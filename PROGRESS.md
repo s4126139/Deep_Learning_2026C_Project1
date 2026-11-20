@@ -90,6 +90,7 @@ Each step has an output and a completion criterion. Dates are tentative.
 - [ ] Hyperparameters: learning rate, schedule, optimiser, batch size
 - [ ] Model-size sweep, plot val acc against parameter count
 - [ ] Candidate methods from outside the book (each needs a citation): label smoothing, cosine LR schedule, AdamW, knowledge distillation (large teacher → small student, helps the efficiency ranking), label-noise detection via out-of-fold loss
+- [ ] Alternative approach (book 8.6): CNN from scratch vs ImageNet-pretrained backbone, both as feature extraction (possibly only the first few layers, since our images differ a lot from ImageNet) and as fine-tuning. Compare accuracy, params, and inference time on the same split; choose by the rule from step 1. If pretrained is used: cite the weights, justify the fit, keep `preprocess_input` inside the model, and have Cell 1 download the weights automatically.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
@@ -131,6 +132,7 @@ Each step has an output and a completion criterion. Dates are tentative.
 - Rechecked the spec and rubric: neither states outright that the grading metric is accuracy (see step 1).
 - Created this file.
 - Added the Working rules section; translated this file to English.
+- Removed "train from scratch, no pretrained" from Decisions: it was never approved and rested on a pre-EDA look at the images. Pretrained vs from scratch is now an experiment in step 5.
 
 ## Decisions
 
@@ -139,7 +141,6 @@ Each step has an output and a completion criterion. Dates are tentative.
 | 20/11 | Python 3.12, constrained to `<3.13` | TF 2.21 has no wheel for 3.14; 3.12 is already on the machine. |
 | 20/11 | Everything installed inside the folder (`.venv`, `.uv-cache`) | Easy to remove afterwards. |
 | 20/11 | Follow chapter 6 of the book; `course-notes/` is a reference, methods from outside the course allowed with citation | The notes and book are what the course taught, not a limit on methods. |
-| 20/11 | Train from scratch, no ImageNet-pretrained weights | Images look like frequency spectra, far from natural images. |
 
 ## Experiment log
 
