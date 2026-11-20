@@ -9,8 +9,8 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** decide how to expose `libcusolver.so.11` to TensorFlow (see Log), then discuss the order of the remaining step 0 tasks.
-- **Blocked by:** TensorFlow does not see the GPU yet.
+- **Next:** discuss the project file structure and experiment-log format (step 0, task 2 of the agreed order: file structure → PDF export test → explainer skeleton).
+- **Blocked by:** nothing.
 
 ## Working rules
 
@@ -45,8 +45,8 @@ Each step has an output and a completion criterion. Dates agreed on 20/11.
 - [x] Git, private GitHub repo `s4126139/Deep_Learning_2026C_Project1`
 - [x] `uv init`, pin Python 3.12, cache inside the folder
 - [x] Install packages into `.venv`, generate `uv.lock`
-- [ ] Check that TensorFlow sees the NVIDIA GPU (fails without a fix: see Log)
-- [ ] Register a Jupyter kernel pointing at `.venv`
+- [x] Check that TensorFlow sees the NVIDIA GPU (needs the `LD_LIBRARY_PATH` fix: see Environment)
+- [x] Register a Jupyter kernel pointing at `.venv`
 - [ ] Project file structure and experiment-log format (open: log kept by hand here, or written automatically by code to `experiments.csv`?)
 - [ ] PDF export smoke test with a sample notebook (open: `nbconvert --to webpdf` with Chromium, or LaTeX)
 - [ ] Explainer page skeleton (location follows the file structure)
@@ -172,6 +172,9 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 - Linux, 32 CPU threads, 2 GPUs: NVIDIA RTX 4070 Laptop 8 GB (driver 615.78), Intel UHD (iGPU). Only the NVIDIA GPU is usable by TensorFlow.
 - Python 3.12.13 (uv). Exact versions of every package are pinned in `uv.lock`. Main ones: TensorFlow 2.21.0 (built with CUDA 12.5.1, cuDNN 9), Keras 3.15.1 (backend `tensorflow`), NumPy 2.5.5, scikit-learn 1.9.1, pandas 3.1.1, Matplotlib 3.11.2, seaborn 0.13.2, JupyterLab 4.6.6, Notebook 7.6.5, ipykernel 7.4.0, nbconvert 7.17.2.
 - Disk: `du` reports `.venv` 6.5 GB and `.uv-cache` 6.6 GB, but the folder is on btrfs and uv cloned the files (shared extents), so the real usage is roughly one copy.
+- **GPU fix (this machine only):** the TF 2.21.0 wheel cannot find `libcusolver.so.11`, so `LD_LIBRARY_PATH` must point at `.venv/lib/python3.12/site-packages/nvidia/cusolver/lib`. No notebook code changes.
+  - Notebooks: open with `uv run jupyter lab` and pick the kernel **"Python 3.12 (dl-project1)"**; its `kernel.json` sets the variable. The kernel lives in `.venv/share/jupyter/kernels/` (git-ignored); after rebuilding `.venv`, re-register it with `uv run python -m ipykernel install --sys-prefix --name dl-project1 --display-name "Python 3.12 (dl-project1)" --env LD_LIBRARY_PATH "$PWD/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib"`.
+  - Command line: `uv run --env-file .env python …`. uv does not override a variable that is already set, so this works only when `LD_LIBRARY_PATH` is unset in the shell.
 
 ## Data (preliminary check, not EDA)
 
@@ -227,4 +230,6 @@ One row per training run. Record val acc, params, and inference time together.
 - Added an explainer page (static HTML, English, for the student's own understanding): skeleton in step 0, updated at the end of every step.
 - Noted that the Python interpreter lives outside the folder; agreed the schedule (step 7 on 5–7/12, buffer 7–9/12); reordered this file (quick-use sections first, Log last); `AGENTS.md` now tells every chat to read this file first.
 - Installed the approved packages with `uv add` (Python 3.12.13, nothing downloaded outside the folder); `uv.lock` created.
-- GPU check failed: TensorFlow loads every CUDA library except `libcusolver.so.11` ("Cannot dlopen some GPU libraries"). The file is present in `.venv/.../nvidia/cusolver/lib/`, but the TF 2.21.0 wheel's RPATH lists the other `nvidia/*` folders and not `nvidia/cusolver`. Setting `LD_LIBRARY_PATH` to that folder makes TensorFlow see `GPU:0`. A permanent fix is still to be chosen.
+- GPU check failed at first: TensorFlow loads every CUDA library except `libcusolver.so.11` ("Cannot dlopen some GPU libraries"). The file is present in `.venv/.../nvidia/cusolver/lib/`, but the TF 2.21.0 wheel's RPATH lists the other `nvidia/*` folders and not `nvidia/cusolver`. Setting `LD_LIBRARY_PATH` to that folder makes TensorFlow see `GPU:0`.
+- Chose fix (a): `LD_LIBRARY_PATH` set in the project kernel's `kernel.json` (kernel `dl-project1`, registered inside `.venv`) and in `.env` for `uv run --env-file`. Rejected: preloading via `ctypes` in notebook code (machine-specific hack in the report), symlinks (lost on reinstall), another TF version (unknown fix), CPU only (slow). Verified: a notebook executed on the `dl-project1` kernel sees `GPU:0` and runs a matmul on it; `uv run --env-file .env` sees `GPU:0` when `LD_LIBRARY_PATH` is unset.
+- Agreed order for the rest of step 0: GPU fix + kernel → file structure and log format → PDF export test → explainer skeleton.
