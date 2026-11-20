@@ -5,6 +5,13 @@ Individual assessment (Design Development and Prototyping 1, 30%). Classify
 pattern classes `{a, b, c, d, e, f, g, h, k}` with Keras on the TensorFlow
 backend. Due 11:59 PM, Wednesday 9 December 2026 (Vietnam time).
 
+## Start here
+
+Read `PROGRESS.md` before doing anything. It holds the plan, the current
+step, the decisions, and the working rules: discuss before doing, confirm
+every installation, and record a proposal as decided only once the student
+approves it.
+
 ## What the grade rewards
 
 `Design Development and Prototyping 1 (30%).pdf`:

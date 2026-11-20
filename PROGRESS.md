@@ -9,8 +9,8 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** install `.venv` (TensorFlow + CUDA, Jupyter) once the package list is approved.
-- **Blocked by:** nothing.
+- **Next:** decide how to expose `libcusolver.so.11` to TensorFlow (see Log), then discuss the order of the remaining step 0 tasks.
+- **Blocked by:** TensorFlow does not see the GPU yet.
 
 ## Working rules
 
@@ -20,33 +20,49 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 - Confirm every installation first, and install only inside the project folder.
 - At the end of a chat: update the Log, Decisions, and "Where we are", then commit and push.
 - Never let two chats edit the same file or train on the GPU at the same time.
+- At the start of each major step: discuss the order of its tasks before doing them.
+- At the end of each major step: draft its report section and update the explainer page.
 
 ## Principles
 
 - Follow the workflow of chapter 6 of *Deep Learning with Python*, third edition (the universal workflow).
 - `course-notes/` (weekly notes + the book) is a **reference** for what the course taught, not a limit. Methods from outside the course are allowed; cite them (papers, documentation) for the report's Sources section.
 - The spec's constraints still hold: Keras with the TensorFlow backend only; no external datasets; cite external code and disclose AI use.
+- **Explainer page:** one static HTML page, in English, to help the student understand the work. One section per step plus "concept" boxes (e.g., Fourier, CNN, overfitting); figures saved as PNG from the notebooks; no extra libraries. Not a submission file, so it must not take time from the main work. Committed to the private repo; it contains sample images from the course data, so remove them if the repo ever goes public.
+
+## Open questions
+
+- Confirm the student ID.
+- What environment (TF/Keras versions, CPU or GPU) does the grader run the reduced notebook on?
+- Language: the report must be in English.
 
 ## Plan
 
-Each step has an output and a completion criterion. Dates are tentative.
+Each step has an output and a completion criterion. Dates agreed on 20/11.
 
 ### Step 0 — Setup (20–21/11)
 
 - [x] Git, private GitHub repo `s4126139/Deep_Learning_2026C_Project1`
 - [x] `uv init`, pin Python 3.12, cache inside the folder
-- [ ] Install packages into `.venv`, generate `uv.lock`
-- [ ] Check that TensorFlow sees the NVIDIA GPU
+- [x] Install packages into `.venv`, generate `uv.lock`
+- [ ] Check that TensorFlow sees the NVIDIA GPU (fails without a fix: see Log)
 - [ ] Register a Jupyter kernel pointing at `.venv`
+- [ ] Project file structure and experiment-log format (open: log kept by hand here, or written automatically by code to `experiments.csv`?)
+- [ ] PDF export smoke test with a sample notebook (open: `nbconvert --to webpdf` with Chromium, or LaTeX)
+- [ ] Explainer page skeleton (location follows the file structure)
 
-**Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU.
+**Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and a sample notebook exports to PDF.
 
 ### Step 1 — Define the task (21–23/11) · book 6.1, 6.3, 6.4
 
 - [ ] State the problem: 9-class classification of 32×32 greyscale images
+- [ ] Ask the lecturer / Canvas whether Project 1's "designated performance metric" is accuracy (decides the metric below)
 - [ ] EDA: sample images, value distribution, class distribution
-- [ ] Quality checks: irrelevant images, suspected mislabels, near-duplicates
+- [ ] Model-free quality checks: visual inspection, statistics, near-duplicates (model-based checks come in step 5)
+- [ ] Check whether the images behave like frequency spectra (point symmetry around the centre); the result guides augmentation in step 5 (e.g., a 180° rotation adds nothing to a symmetric spectrum; a left-right flip changes streak direction and may change the class)
 - [ ] Choose the measure of success, **after** EDA (book: 6.3 Understand your data comes before 6.4 Choose a measure of success)
+- [ ] Draft report sections: Objective, Dataset Inspection
+- [ ] Update explainer page
 
 **Measure of success (proposal, decide after EDA):**
 
@@ -54,25 +70,32 @@ Each step has an output and a completion criterion. Dates are tentative.
 - **Diagnostic metrics** (not used for model selection): confusion matrix, per-class recall, macro-F1. Their weight depends on what EDA shows about class balance.
 - **Efficiency metrics:** trainable parameters; inference time measured with a fixed batch size, warm-up, median over repeated runs, hardware stated.
 - **Common-sense baselines:** majority class and random guessing; compute after EDA.
-- **Loss:** `sparse_categorical_crossentropy` (what training optimises, distinct from the evaluation metric).
 - **Model selection rule:** among models whose val acc is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
 - **No ROC AUC**, because Cell 3 computes only accuracy.
 
-**Done when:** an EDA notebook and a list of suspect images with a handling decision exist.
+**Done when:** an EDA notebook, a list of suspect images from the model-free checks, and the measure of success exist.
 
 ### Step 2 — Prepare the data and evaluation protocol (23–24/11) · book 6.5.1, 6.5.2
 
-- [ ] Decide how to handle bad images / mislabels (keep, drop, or relabel), with reasons
-- [ ] Fixed stratified split with recorded seed: train / val / test
+- [ ] Decide how to handle bad images / mislabels (keep, drop, or relabel), with reasons: first version, revisited in step 5
+- [ ] Fixed stratified split with recorded seed: train / val / test. The test split is the stand-in for the instructor set: carved out once, never used for any decision until step 6.
+- [ ] Leakage audit: near-duplicate groups stay in one split; after splitting, check that no near-duplicates cross train/val/test
+- [ ] Split and cleaning must be reproducible inside Cell 1 from `student_dataset.npz` alone: the split from code + seed, any dropped images by a rule or by indices written into the cell (Cell 1 cannot read our other files)
 - [ ] Learned preprocessing (`Normalization.adapt`) fitted on train only, inside the model
 - [ ] Choose hold-out or K-fold for comparing models
+- [ ] Draft report section: Validation and Preprocessing
+- [ ] Update explainer page
 
-**Done when:** the split indices are saved and anyone rerunning gets the same split.
+**Done when:** the split is saved, reproducible from code and seed alone, and passes the leakage audit.
 
 ### Step 3 — Beat a baseline (24–26/11) · book 6.5.3
 
-- [ ] Build the measurement harness: val acc, params, inference time, one log row per run
+- [ ] Build the measurement harness: val acc, params, inference time, one log row per run; fixed seeds (`keras.utils.set_random_seed`) and deterministic ops
 - [ ] Small convnet from the book that clearly beats the common-sense baseline
+- [ ] Draft report: baseline part of Experiments and Results
+- [ ] Update explainer page
+
+**Loss (proposal):** `sparse_categorical_crossentropy` for the baseline (integer labels, simple). It is what training optimises, distinct from the evaluation metric. If step 5 tries label smoothing, switch to `CategoricalCrossentropy` with one-hot labels: in Keras 3.15.1 (latest release, checked in source) only that loss has `label_smoothing`.
 
 **Done when:** the first row of the experiment log, with all three numbers.
 
@@ -80,17 +103,28 @@ Each step has an output and a completion criterion. Dates are tentative.
 
 - [ ] Add layers, width, epochs until val loss starts getting worse
 - [ ] Plot train/val learning curves
+- [ ] Draft report: capacity findings for Model Architecture
+- [ ] Update explainer page
 
 **Done when:** we know how much capacity the model needs.
 
-### Step 5 — Regularise and tune (28/11–3/12) · book 6.7, plus methods from outside the book
+### Step 5 — Regularise, tune and shrink (28/11–3/12) · book 6.7, plus methods from outside the book
+
+Goal: maximise generalisation, then find the smallest, fastest model that keeps it (efficiency is ranked).
 
 - [ ] Architecture ablations: BatchNorm, residual connections, `SeparableConv2D`, `GlobalAveragePooling2D`
 - [ ] Regularisation: dropout, weight decay, data augmentation (measure each type, assume nothing)
 - [ ] Hyperparameters: learning rate, schedule, optimiser, batch size
+- [ ] Training methodology: activation functions, optimiser, epoch selection (early stopping, `ModelCheckpoint`; book chapter 7); justify each with theory
+- [ ] Repeat close comparisons over several seeds; report mean ± std, so small gaps are not mistaken for real gains
+- [ ] Prefer built-in Keras layers: Keras 3 refuses to load `Lambda` layers by default (`safe_mode`), and any custom layer must be redefined in Cell 2
 - [ ] Model-size sweep, plot val acc against parameter count
-- [ ] Candidate methods from outside the book (each needs a citation): label smoothing, cosine LR schedule, AdamW, knowledge distillation (large teacher → small student, helps the efficiency ranking), label-noise detection via out-of-fold loss
+- [ ] Candidate methods from outside the book (each needs a citation): label smoothing, cosine LR schedule, AdamW, knowledge distillation (large teacher → small student, helps the efficiency ranking)
+- [ ] Revisit data quality with a model (e.g., out-of-fold loss to flag likely mislabels); revise the step 2 decision if the evidence supports it
 - [ ] Alternative approach (book 8.6): CNN from scratch vs ImageNet-pretrained backbone, both as feature extraction (possibly only the first few layers, since our images differ a lot from ImageNet) and as fine-tuning. Compare accuracy, params, and inference time on the same split; choose by the rule from step 1. If pretrained is used: cite the weights, justify the fit, keep `preprocess_input` inside the model, and have Cell 1 download the weights automatically.
+- [ ] Optional, only if step 1 confirms the images are spectra: Fourier-based input features, computed inside the model (Keras 3 has `keras.ops.fft2`)
+- [ ] Draft report sections: Model Architecture, Training Methodology, Experiments and Results
+- [ ] Update explainer page
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
@@ -99,19 +133,60 @@ Each step has an output and a completion criterion. Dates are tentative.
 - [ ] Freeze the configuration (decide here whether to retrain on train+val)
 - [ ] Evaluate on test **exactly once**
 - [ ] Error analysis: confusion matrix, misclassified images
-- [ ] Measure params and inference time on CPU and GPU
-- [ ] Save `<student_id>_project1_model.keras`
+- [ ] Measure params and inference time on CPU and GPU; tune and time `predict_fn` itself (e.g., its batch size), since the grader likely times inference through it
+- [ ] Measure Cell 1 training time from scratch on CPU (the grader may have no GPU)
+- [ ] Optional: robustness check on our test split (mild noise, small shifts, brightness changes), in case the instructor set differs slightly; no external data
+- [ ] Save `<student_id>_project1_model.keras` and back it up: add a `.gitignore` exception so the final model is committed (other `*.keras` stay ignored)
+- [ ] Draft report section: Evaluation and Error Analysis
+- [ ] Update explainer page
 
 **Done when:** the final model file and the numbers for the report exist.
 
-### Step 7 — Submission (5–8/12) · book 6.8
+### Step 7 — Submission (5–7/12) · book 6.8
 
 - [ ] Reduced 3-cell notebook; both Cell 2 → 3 and Cell 1 → 3 run from a fresh kernel
-- [ ] Full experimental notebook following the spec's report sections
+- [ ] Run the reduced notebook in a completely clean environment (new env built from `uv.lock`), in case the grader's setup differs
+- [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates
+- [ ] Assemble the report from the drafted sections and trim to ≤ 30 pages; finalise Objective and Approach; write Reflection and Reproducibility, Sources and Acknowledgements
 - [ ] Export PDF ≤ 30 pages, check legibility
-- [ ] Academic honesty statement, AI disclosure, cited sources
+- [ ] Academic honesty statement, AI disclosure, cited sources in APA style (the rubric links RMIT's APA referencing guide)
+- [ ] Consistency check (spec section 8): model, reduced notebook, and report describe the same final approach
+- [ ] Update explainer page
+- [ ] Upload exactly the three files to Canvas and verify the upload, well before the deadline (late penalty 15% per day; more than 3 days late is not accepted)
 
-**Buffer:** 8–9/12.
+**Buffer:** 7–9/12.
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 20/11 | Python 3.12, constrained to `<3.13` | TF 2.21 has no wheel for 3.14; 3.12 is already on the machine. |
+| 20/11 | Everything installed inside the folder (`.venv`, `.uv-cache`); exception: the Python 3.12.13 interpreter lives in `~/.local/share/uv/python` (already on the machine, not installed by us) | Easy to remove afterwards. |
+| 20/11 | Follow chapter 6 of the book; `course-notes/` is a reference, methods from outside the course allowed with citation | The notes and book are what the course taught, not a limit on methods. |
+| 20/11 | No external data, not even as a test set; our own test split stands in for the instructor set | No outside data shares the source or the meaning of classes `a`–`k`; the spec bans external data for training or validation. |
+| 20/11 | Explainer page: one static HTML page in English, for the student's own understanding, updated each step; not submitted | Helps understand the concepts and results; static keeps it cheap and dependency-free. |
+| 20/11 | Schedule: steps 0–6 as planned, step 7 on 5–7/12, buffer 7–9/12 | Late penalty is 15% per day; report drafting per step makes step 7 lighter. |
+
+## Environment
+
+- Linux, 32 CPU threads, 2 GPUs: NVIDIA RTX 4070 Laptop 8 GB (driver 615.78), Intel UHD (iGPU). Only the NVIDIA GPU is usable by TensorFlow.
+- Python 3.12.13 (uv). Exact versions of every package are pinned in `uv.lock`. Main ones: TensorFlow 2.21.0 (built with CUDA 12.5.1, cuDNN 9), Keras 3.15.1 (backend `tensorflow`), NumPy 2.5.5, scikit-learn 1.9.1, pandas 3.1.1, Matplotlib 3.11.2, seaborn 0.13.2, JupyterLab 4.6.6, Notebook 7.6.5, ipykernel 7.4.0, nbconvert 7.17.2.
+- Disk: `du` reports `.venv` 6.5 GB and `.uv-cache` 6.6 GB, but the folder is on btrfs and uv cloned the files (shared extents), so the real usage is roughly one copy.
+
+## Data (preliminary check, not EDA)
+
+- 30,000 images `(32, 32)`, `float32`, values in [0, 1], no NaN.
+- No exact duplicates.
+- Class counts: a 3334, b 3366, c 3446, d 3309, e 3066, f 3331, g 3492, h 3293, k 3363.
+- Per-image mean brightness: 0.20–0.37; per-image standard deviation: 0.13–0.21.
+- Not yet checked: irrelevant images, mislabels, near-duplicates.
+
+## Experiment log
+
+One row per training run. Record val acc, params, and inference time together.
+
+| # | Date | Model / change | Seed | Params | Val acc | Inference (ms/batch, hardware) | Notes |
+|---|---|---|---|---|---|---|---|
 
 ## Log
 
@@ -131,41 +206,25 @@ Each step has an output and a completion criterion. Dates are tentative.
 - The class count above was only a quick look during consultation, not EDA.
 - Rechecked the spec and rubric: neither states outright that the grading metric is accuracy (see step 1).
 - Created this file.
+- Updated `AGENTS.md`: the grading metric is quoted from the rubric (accuracy is an assumption), `course-notes/` is described as a reference rather than a limit, and the deleted Project 2 rubric is gone from "Where to look".
+- Set a repo-local git credential helper (`gh auth git-credential` in `.git/config`) so pushes work; `~/.gitconfig` untouched.
+- Kept `course-notes/Project1.md` (untracked in `ai-learning-lab`): together with the `course-notes` symlink it links the two repos both ways.
+- Commits so far: `1e4d13b` (plan, uv config, metric wording), `91654d3` (working rules, English), `7062b52` (pretrained as an experiment).
 - Added the Working rules section; translated this file to English.
 - Removed "train from scratch, no pretrained" from Decisions: it was never approved and rested on a pre-EDA look at the images. Pretrained vs from scratch is now an experiment in step 5.
-
-## Decisions
-
-| Date | Decision | Reason |
-|---|---|---|
-| 20/11 | Python 3.12, constrained to `<3.13` | TF 2.21 has no wheel for 3.14; 3.12 is already on the machine. |
-| 20/11 | Everything installed inside the folder (`.venv`, `.uv-cache`) | Easy to remove afterwards. |
-| 20/11 | Follow chapter 6 of the book; `course-notes/` is a reference, methods from outside the course allowed with citation | The notes and book are what the course taught, not a limit on methods. |
-
-## Experiment log
-
-One row per training run. Record val acc, params, and inference time together.
-
-| # | Date | Model / change | Seed | Params | Val acc | Inference (ms/batch, hardware) | Notes |
-|---|---|---|---|---|---|---|---|
-
-## Environment
-
-- Linux, 32 CPU threads, 2 GPUs: NVIDIA RTX 4070 Laptop 8 GB (driver 615.78), Intel UHD (iGPU). Only the NVIDIA GPU is usable by TensorFlow.
-- Python 3.12.13 (uv). Package versions: record after installation, from `uv.lock`.
-
-## Data (preliminary check, not EDA)
-
-- 30,000 images `(32, 32)`, `float32`, values in [0, 1], no NaN.
-- No exact duplicates.
-- Class counts: a 3334, b 3366, c 3446, d 3309, e 3066, f 3331, g 3492, h 3293, k 3363.
-- Per-image mean brightness: 0.20–0.37; per-image standard deviation: 0.13–0.21.
-- Not yet checked: irrelevant images, mislabels, near-duplicates.
-
-## Open questions
-
-- Confirm the student ID.
-- Ask the lecturer / Canvas: is Project 1's "designated performance metric" accuracy?
-- Experiment log: kept by hand here, or written automatically by code to `experiments.csv`?
-- PDF export: `nbconvert --to webpdf` (Chromium) or LaTeX.
-- Language: the report must be in English.
+- Moved the loss from step 1 (measure of success) to step 3 as a proposal: it is a training choice, not a metric.
+- Added a working rule: discuss the task order at the start of each major step.
+- Added "project file structure and experiment-log format" to step 0: no step covered it, and it must be settled before step 1 creates the first notebook.
+- Revised the major steps:
+  - Data quality became a loop: model-free checks in step 1, a first handling decision in step 2, model-based checks in step 5 that may revise it.
+  - Every step now ends by drafting its report section; step 7 assembles and trims instead of writing everything at the end.
+  - Step 0 gained a PDF export smoke test, so export problems surface early.
+  - Step 5 renamed "Regularise, tune and shrink": efficiency is ranked, so the goal includes the smallest, fastest model that keeps accuracy.
+  - Step 6 gained a CPU timing of Cell 1 training, since the grader may have no GPU.
+- Decided against external data as a test set: no outside data shares the instructor set's source or the meaning of classes `a`–`k`, so its accuracy says nothing about the grade, and the spec bans external data for training or validation. The step 2 test split now explicitly plays the instructor-set role; step 6 gained an optional robustness check.
+- Added a spectrum check to step 1 EDA (point symmetry) to guide augmentation, and an optional Fourier-feature experiment to step 5 that runs only if the check confirms spectra. The "looks like a frequency spectrum" observation is still only a visual impression.
+- Reviewed the plan against the spec (sections 3, 4, 5, 8), the rubric, and `AGENTS.md`; added: leakage audit across splits and Cell 1–reproducible split/cleaning (step 2); fixed seeds and deterministic ops (step 3); activation/optimiser/epoch-selection justification, multi-seed comparisons, built-in layers only (step 5); `predict_fn` timing and a committed backup of the final model (step 6); clean-environment run, `predict_fn` spec check, APA citations, consistency check, and Canvas upload (step 7). The metric question to the lecturer moved into step 1.
+- Added an explainer page (static HTML, English, for the student's own understanding): skeleton in step 0, updated at the end of every step.
+- Noted that the Python interpreter lives outside the folder; agreed the schedule (step 7 on 5–7/12, buffer 7–9/12); reordered this file (quick-use sections first, Log last); `AGENTS.md` now tells every chat to read this file first.
+- Installed the approved packages with `uv add` (Python 3.12.13, nothing downloaded outside the folder); `uv.lock` created.
+- GPU check failed: TensorFlow loads every CUDA library except `libcusolver.so.11` ("Cannot dlopen some GPU libraries"). The file is present in `.venv/.../nvidia/cusolver/lib/`, but the TF 2.21.0 wheel's RPATH lists the other `nvidia/*` folders and not `nvidia/cusolver`. Setting `LD_LIBRARY_PATH` to that folder makes TensorFlow see `GPU:0`. A permanent fix is still to be chosen.
