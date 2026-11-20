@@ -1,0 +1,11 @@
+# Course data and trained models stay on this machine.
+*.npz
+*.keras
+
+# Link to the ai-learning-lab weekly notes; machine-specific.
+/course-notes
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
