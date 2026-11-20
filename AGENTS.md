@@ -9,15 +9,18 @@ backend. Due 11:59 PM, Wednesday 9 December 2026 (Vietnam time).
 
 `Design Development and Prototyping 1 (30%).pdf`:
 
-- **Model Performance (50):** accuracy on the private `instructor_dataset.npz`.
+- **Model Performance (50):** ranked on the "designated model performance
+  metric (e.g., accuracy, F1-score)" over the private `instructor_dataset.npz`.
+  Neither document names the metric outright; Cell 3 must report
+  classification accuracy, so accuracy is the working assumption.
   HD and DI require ranking in the top 20% and 40% of valid submissions.
 - **Model Efficiency and Design (30):** trainable parameters and inference
   time, also ranked, plus a justified, systematically refined architecture.
 - **Scientific Reasoning and Communication (20):** baseline, ablations,
   alternative approaches, hyperparameter experiments, reproducibility.
 
-Accuracy and efficiency are both ranked. Every experiment should record
-validation accuracy, trainable parameters, and measured inference time
+Predictive performance and efficiency are both ranked. Every experiment should
+record validation accuracy, trainable parameters, and measured inference time
 together.
 
 ## Hard constraints
@@ -51,12 +54,11 @@ From `project1_instructions.md`:
 - `project1_instructions.md` — the spec: deliverables, notebook cells,
   report sections.
 - `Design Development and Prototyping 1 (30%).pdf` — Project 1 rubric.
-- `Design Development and Prototyping 2 (30%).pdf` — Project 2 rubric (opens
-  10 December 2026, due 14 January 2027); same three criteria.
 - `course-notes/` — link to
   `~/RMIT/ai-learning-lab/03 Deep Learning/Deep Learning at RMIT/`. Weekly
   notes (W3–W5 cover image classification and convnets) and *Deep Learning
-  with Python*, third edition, the Keras reference. Read-only context.
+  with Python*, third edition. A reference for what the course taught, not a
+  limit: methods from outside the course are fine when cited. Read-only.
 
 ## Reusing MLA2 (`~/RMIT/MLA2`)
 
