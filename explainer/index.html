@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSC3007 Project 1 — How the work fits together</title>
+<style>
+  :root {
+    --ink: #1f2430; --muted: #5d6475; --line: #d9dde5; --paper: #ffffff;
+    --bg: #f5f6f8; --accent: #c8102e; --done: #2e7d4f; --doing: #b26a00; --todo: #8a8f9c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { border-left: 6px solid var(--accent); padding: 4px 0 4px 16px; margin-bottom: 28px; }
+  header h1 { margin: 0; font-size: 1.7rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  h2 { margin: 40px 0 12px; font-size: 1.3rem; }
+  h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  section.card, aside.concept { background: var(--paper); border: 1px solid var(--line);
+         border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+  .chip { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .02em;
+          padding: 2px 8px; border-radius: 999px; color: #fff; vertical-align: middle; margin-left: 6px; }
+  .chip.done { background: var(--done); } .chip.doing { background: var(--doing); } .chip.todo { background: var(--todo); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { background: #eef0f4; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .roadmap div { background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+                 padding: 10px 12px; font-size: .9rem; border-top: 4px solid var(--todo); }
+  .roadmap div.done { border-top-color: var(--done); } .roadmap div.doing { border-top-color: var(--doing); }
+  .roadmap b { display: block; }
+  .roadmap span { color: var(--muted); }
+  .concepts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
+  aside.concept { border-left: 4px solid var(--accent); }
+  aside.concept h3::before { content: "Concept · "; color: var(--accent); font-weight: 600; }
+  svg { max-width: 100%; height: auto; display: block; margin: 8px auto; }
+  svg text { font: 13px system-ui, sans-serif; fill: var(--ink); }
+  svg .box { fill: #fff; stroke: #9aa1b0; }
+  svg .hl { fill: #fdeef0; stroke: var(--accent); }
+  @media (max-width: 720px) { .roadmap { grid-template-columns: repeat(2, 1fr); } .concepts { grid-template-columns: 1fr; } }
+  @media print { body { background: #fff; } section.card, aside.concept { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>COSC3007 Project 1 — How the work fits together</h1>
+  <p>Kai Nguyen (s4126139) · Due 11:59 PM, 9 December 2026 (Vietnam time) · Last updated 24 November 2026</p>
+</header>
+
+<h2>The task</h2>
+<section class="card">
+  <p>Teach a model to sort 30,000 small greyscale images (32×32 pixels, values from 0 to 1) into nine classes named
+  <code>a b c d e f g h k</code>, using Keras with TensorFlow. The lecturer then runs the saved model on a private set of
+  images we never see, and compares its answers with the true labels.</p>
+  <table>
+    <tr><th>Marks</th><th>What earns them</th></tr>
+    <tr><td>50</td><td><b>Predictive performance</b> on the private set, ranked against the class (top 20% for HD). Cell 3 reports accuracy, so accuracy is the working metric.</td></tr>
+    <tr><td>30</td><td><b>Efficiency and design</b>: fewer trainable parameters and faster inference, also ranked, plus a justified architecture.</td></tr>
+    <tr><td>20</td><td><b>Scientific reasoning</b>: a baseline, ablations, alternatives, hyperparameter experiments, reproducibility.</td></tr>
+  </table>
+  <p>Because size and speed are ranked too, the goal is not just the most accurate model but a small, fast model that
+  stays close to the best accuracy.</p>
+</section>
+
+<h2>Roadmap</h2>
+<p class="meta">The steps follow chapter 6 of <i>Deep Learning with Python</i> (the "universal workflow").</p>
+<div class="roadmap">
+  <div class="done"><b>0 · Setup</b><span>24–25 Nov · done</span></div>
+  <div><b>1 · Define the task</b><span>25–26 Nov · look at the data, choose the metric</span></div>
+  <div><b>2 · Data and evaluation</b><span>27 Nov · clean, split, prevent leakage</span></div>
+  <div><b>3 · Baseline</b><span>28 Nov · a small model that beats guessing</span></div>
+  <div><b>4 · Scale up</b><span>29 Nov · grow until it overfits</span></div>
+  <div><b>5 · Regularise, tune, shrink</b><span>30 Nov–3 Dec</span></div>
+  <div><b>6 · Final evaluation</b><span>3–5 Dec · test set, exactly once</span></div>
+  <div><b>7 · Submission</b><span>5–7 Dec · buffer to 9 Dec</span></div>
+</div>
+
+<h2>Step 0 · Setup <span class="chip done">done</span></h2>
+<section class="card">
+  <h3>A private, reproducible workspace</h3>
+  <p>Everything lives in one folder tracked by Git and a private GitHub repository. Python 3.12 and every package
+  version are pinned by <code>uv</code> in <code>uv.lock</code>, so the same environment can be rebuilt later; the
+  report must list these versions.</p>
+  <table>
+    <tr><th>Piece</th><th>Version</th><th>Why</th></tr>
+    <tr><td>Python</td><td>3.12.13</td><td>TensorFlow 2.21 has no build for the newer Python 3.14 on this machine.</td></tr>
+    <tr><td>TensorFlow / Keras</td><td>2.21.0 / 3.15.1</td><td>The spec requires Keras on the TensorFlow backend.</td></tr>
+    <tr><td>GPU</td><td>RTX 4070 Laptop, 8 GB</td><td>Training many small experiments is much faster than on the CPU.</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Why the GPU needed a fix</h3>
+  <p>TensorFlow uses NVIDIA math libraries that pip installs inside <code>.venv</code>. The TensorFlow package tells
+  the system where most of them are, but forgets one (<code>libcusolver</code>). Without it TensorFlow silently
+  falls back to the CPU. The fix points the notebook kernel at that folder through the
+  <code>LD_LIBRARY_PATH</code> setting. It lives in the kernel's settings, not in our code, because the lecturer's
+  machine is different.</p>
+</section>
+
+<section class="card">
+  <h3>How the report is produced</h3>
+  <p>The spec says the report must be a PDF <i>exported from the experimental notebook</i>, and the rubric marks that
+  notebook's code and explanations. So the notebook stays the source, and Overleaf only typesets it:</p>
+  <svg viewBox="0 0 860 120" role="img" aria-label="report.ipynb to LaTeX to Overleaf to PDF">
+    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d6475"/></marker></defs>
+    <rect class="hl" x="10" y="30" width="170" height="60" rx="8"/>
+    <text x="95" y="56" text-anchor="middle">report/report.ipynb</text>
+    <text x="95" y="74" text-anchor="middle">text, code, outputs</text>
+    <rect class="box" x="230" y="30" width="170" height="60" rx="8"/>
+    <text x="315" y="56" text-anchor="middle">build_overleaf.py</text>
+    <text x="315" y="74" text-anchor="middle">notebook → LaTeX</text>
+    <rect class="box" x="450" y="30" width="170" height="60" rx="8"/>
+    <text x="535" y="56" text-anchor="middle">Overleaf project</text>
+    <text x="535" y="74" text-anchor="middle">cover, contents, APA</text>
+    <rect class="hl" x="670" y="30" width="170" height="60" rx="8"/>
+    <text x="755" y="56" text-anchor="middle">s4126139_project1_</text>
+    <text x="755" y="74" text-anchor="middle">report.pdf (≤ 30 pages)</text>
+    <line x1="180" y1="60" x2="226" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="400" y1="60" x2="446" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="620" y1="60" x2="666" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
+  </svg>
+  <p>The cover follows the group report template: RMIT logo, course details, and the academic honesty statement the
+  spec requires. The 30-page limit counts every page, cover and contents included.</p>
+</section>
+
+<h2>Step 1 · Define the task <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Look closely at the data before choosing anything: example images per class, value ranges, how many images each
+  class has, and whether some images are irrelevant, mislabelled, or near-copies of each other. Only then choose how to
+  measure success. Figures from this step will appear here.</p>
+</section>
+
+<h2>Step 2 · Data and evaluation protocol <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Decide what to do with suspicious images, then split the data once, with a recorded seed, into training,
+  validation, and test sets, keeping near-copies on the same side of every split.</p>
+</section>
+
+<h2>Step 3 · Beat a baseline <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Train a small convolutional network and show it clearly beats guessing. Every run records accuracy, parameter
+  count, and inference time together.</p>
+</section>
+
+<h2>Step 4 · Scale up until it overfits <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Make the model bigger until validation results start getting worse. That point shows how much capacity the
+  problem needs.</p>
+</section>
+
+<h2>Step 5 · Regularise, tune, and shrink <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Try one change at a time (ablations), tune settings, compare alternatives such as pretrained networks, and find
+  the smallest, fastest model that keeps its accuracy.</p>
+</section>
+
+<h2>Step 6 · Final evaluation <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Freeze the chosen model, evaluate it once on the untouched test set, study its mistakes, and measure its speed on
+  CPU and GPU.</p>
+</section>
+
+<h2>Step 7 · Submission <span class="chip todo">not started</span></h2>
+<section class="card">
+  <p>Write the three-cell reduced notebook, check that it runs both ways from a fresh kernel, finish the report, and
+  upload exactly three files to Canvas.</p>
+</section>
+
+<h2>Concepts</h2>
+<div class="concepts">
+  <aside class="concept">
+    <h3>Training, validation, and test sets</h3>
+    <p>The model learns its weights from the <b>training</b> set. We compare models and settings on the
+    <b>validation</b> set. The <b>test</b> set is opened once at the very end; it plays the role of the lecturer's
+    private set, so its score is our best guess of the final grade.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Data leakage</h3>
+    <p>Information from the validation or test images sneaking into training, for example a near-copy of a test image
+    in the training set, or normalisation statistics computed on all images. It makes scores look better than they
+    will be on new data.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Overfitting</h3>
+    <p>The model starts memorising the training images instead of learning patterns that generalise: training loss
+    keeps falling while validation loss rises. Regularisation (dropout, weight decay, augmentation) pushes back.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Convolutional neural network</h3>
+    <p>Small filters slide over the image and respond to local patterns such as edges and stripes. Stacked layers
+    combine them into larger shapes. Because each filter is reused across the whole image, a CNN needs far fewer
+    parameters than a network that connects every pixel to every unit.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Fourier spectrum</h3>
+    <p>Any image can be described as a sum of stripe patterns, each with its own thickness and direction. A
+    spectrum shows how strong each stripe pattern is: the centre holds slow, large-scale changes, points further out
+    hold fine detail, and a bright streak at an angle means many stripes running across it. Our images
+    <i>look</i> like spectra; step 1 will check (for example, a spectrum is symmetric about its centre).</p>
+  </aside>
+  <aside class="concept">
+    <h3>Parameters and inference time</h3>
+    <p><b>Trainable parameters</b> are the numbers the model learns; fewer means a smaller model.
+    <b>Inference time</b> is how long the trained model takes to label images. Both are ranked, so every experiment
+    measures them the same way: same batch size, a warm-up run, the median of repeated runs, hardware stated.</p>
+  </aside>
+</div>
+
+</main>
+</body>
+</html>

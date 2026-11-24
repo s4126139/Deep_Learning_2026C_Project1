@@ -8,8 +8,8 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 0 — Setup.
-- **Next:** the explainer page skeleton (last step 0 task); then start step 1 by discussing its task order.
+- **Current step:** 1 — Define the task (step 0 done 24/11).
+- **Next:** discuss the order of step 1's tasks with the student, then run them.
 - **Blocked by:** nothing.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -43,7 +43,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 - [x] Report LaTeX sources in `report/overleaf/` (cover, preamble, metadata, body, references), in the style of the student's `Group_Template`
 - [x] Uploaded to Overleaf through Orca's built-in browser (the student's logged-in session): `Individual_Template` and `COSC3007_Project1_Report`, both set to XeLaTeX (TeX Live 2026); both compile with 0 errors; project files match the local build byte for byte
 - [x] Student: check both Overleaf projects
-- [ ] Explainer page skeleton (location follows the file structure)
+- [x] Explainer page skeleton: `explainer/index.html` (task and marks, roadmap with status, a section per step, concept boxes)
 
 **Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and both Overleaf projects compile.
 
@@ -257,3 +257,4 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Removed the general template from the repo (it stays on Overleaf as `Individual_Template`): moved the files the report uses (`main.tex`, `preamble.tex`, `00_cover.tex`, `rmit-logo.png`) into `report/overleaf/`, deleted `report/overleaf-template/`, and cut the template bundle from `report/build_overleaf.py`. The rebuilt report bundle is identical to the Overleaf project, so no re-upload was needed.
 - The student checked both Overleaf projects and supplied the cover details (from a previous assessment's cover): School of Science, Engineering & Technology; Bachelor of Information Technology; Saigon South (SGS); Kai Nguyen, s4126139; lecturer Dr Thao Nguyen. Filled `report/overleaf/metadata.tex`; added cover rows Assignment Due Date (9 December 2026), Date of Submission (compile date, day-month-year), and Pages (incl. cover), computed from the shipout counter for the 30-page check. Uploaded the three changed files to Overleaf, recompiled (0 errors; cover shows 3 pages), and verified the Overleaf project matches the local build.
 - Per the student: lecturer written "Dr. Thao Nguyen"; the cover's page row now counts only the arabic-numbered pages ("Pages (excl. cover and contents)", via `lastpage`), replacing the total-page count. Uploaded the three changed files, recompiled on Overleaf (0 errors; cover shows Dr. Thao Nguyen and 1 page), files match the local build.
+- Wrote the explainer page skeleton `explainer/index.html` (English, static, no libraries): the task and marking, a roadmap with step status, step 0 explained (environment, GPU fix, report pipeline diagram), one card per later step, and concept boxes (train/validation/test, leakage, overfitting, CNN, Fourier spectrum, parameters and inference time). Checked in a browser: renders, no console errors. Step 0 is done.
