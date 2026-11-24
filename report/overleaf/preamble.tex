@@ -112,13 +112,10 @@
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 
-% Total physical pages, cover included, for the cover page and the 30-page
-% limit. Written to the .aux after the last page, so it settles on the next run.
-\makeatletter
-\AddToHook{enddocument/afterlastpage}{%
-  \immediate\write\@auxout{\gdef\string\reportTotalPages{\the\ReadonlyShipoutCounter}}}
-\newcommand{\totalpages}{\ifcsname reportTotalPages\endcsname\reportTotalPages\else ??\fi}
-\makeatother
+% Pages after the cover and contents (the arabic-numbered part), for the cover.
+% The 30-page limit counts every page, so check the PDF's page count too.
+\usepackage{lastpage}
+\newcommand{\contentpages}{\pageref*{LastPage}}
 
 % Appendix headings: \appendixheading{subsection}{Title}{app:label}.
 \titleformat{\paragraph}[hang]{\normalfont\normalsize\bfseries}{}{0pt}{}
