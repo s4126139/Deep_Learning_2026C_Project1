@@ -8,9 +8,9 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 1 — Define the task (step 0 done 24/11).
-- **Next:** run step 1 tasks 2–6 (approved 24/11), then the student chooses the metric (task 7).
-- **Blocked by:** nothing.
+- **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 2–6 done 24/11).
+- **Next:** student chooses the primary metric (task 7) and sends the lecturer email (task 1, drafted); then draft step 1 report sections, update explainer, and commit (task 8).
+- **Blocked by:** awaiting the student's metric decision (step 1, task 7).
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
 
@@ -51,12 +51,12 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 
 Task order approved 24/11 after a source-backed review (see Log). Tasks 2–6 run as one batch; task 7 needs the student.
 
-1. [ ] Draft a message to the lecturer (the student sends it): the grader's environment (TF/Keras versions, CPU or GPU), and whether the instructor set has the same distribution as ours, noisy images included. The metric question is settled: the student chooses it (see Decisions).
-2. [ ] `notebooks/project1_utils.py`: data loading, the fixed label list `a…k`, SHA-256 of `student_dataset.npz`
-3. [ ] `notebooks/01_eda.ipynb`, overview: integrity (NaN, Inf, constant images, number of distinct pixel values), label strings, label order in the file (sorted by class? then shuffle before splitting), class counts, sample grid per class, mean image per class, per-class distributions of brightness, contrast, and border statistics (shortcut / target-leak screen; plots only, no fitting)
-4. [ ] Structure: PCA explained variance (components for 95%), one 2-D projection coloured by class, mean energy map (where the information sits; hints for a small model)
-5. [ ] Spectrum and orientation: point symmetry about the `fftshift` centre (16, 16), i.e. (i, j) ↔ ((32−i) mod 32, (32−j) mod 32), not a plain 180° rotation; mirror symmetry; dominant streak orientation per class → a table of which augmentations are likely label-preserving
-6. [ ] Quality, model-free: nearest-neighbour similarity histogram → threshold → visual check around it; near-duplicate groups split into same-label (leakage risk) and conflicting-label (likely mislabel or irrelevant); outliers (statistic z-scores, distance to class mean); visual review; `artifacts/suspects.csv` with a reason column; estimated suspect rate, and whether irrelevant images' labels spread across classes (input to step 2; the instructor set likely holds similar noise)
+1. [ ] Draft a message to the lecturer (drafted 24/11; awaiting the student to send): the grader's environment (TF/Keras versions, CPU or GPU), and whether the instructor set has the same distribution as ours, noisy images included. The metric question is settled: the student chooses it (see Decisions).
+2. [x] `notebooks/project1_utils.py`: data loading, the fixed label list `a…k`, SHA-256 of `student_dataset.npz`
+3. [x] `notebooks/01_eda.ipynb`, overview: integrity (NaN, Inf, constant images, number of distinct pixel values), label strings, label order in the file (sorted by class? then shuffle before splitting), class counts, sample grid per class, mean image per class, per-class distributions of brightness, contrast, and border statistics (shortcut / target-leak screen; plots only, no fitting)
+4. [x] Structure: PCA explained variance (components for 95%), one 2-D projection coloured by class, mean energy map (where the information sits; hints for a small model)
+5. [x] Spectrum and orientation: point symmetry about the `fftshift` centre (16, 16), i.e. (i, j) ↔ ((32−i) mod 32, (32−j) mod 32), not a plain 180° rotation; mirror symmetry; dominant streak orientation per class → a table of which augmentations are likely label-preserving
+6. [x] Quality, model-free: nearest-neighbour similarity histogram → threshold → visual check around it; near-duplicate groups split into same-label (leakage risk) and conflicting-label (likely mislabel or irrelevant); outliers (statistic z-scores, distance to class mean); visual review; `artifacts/suspects.csv` with a reason column; estimated suspect rate, and whether irrelevant images' labels spread across classes (input to step 2; the instructor set likely holds similar noise)
 7. [ ] The student chooses the metric, from tasks 3–6 and the common-sense baselines (majority class, random guessing)
 8. [ ] Draft report sections (Objective; Dataset Inspection in datasheet style); update the explainer page; update this file; commit
 
@@ -267,3 +267,12 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Wrote the explainer page skeleton `explainer/index.html` (English, static, no libraries): the task and marking, a roadmap with step status, step 0 explained (environment, GPU fix, report pipeline diagram), one card per later step, and concept boxes (train/validation/test, leakage, overfitting, CNN, Fourier spectrum, parameters and inference time). Checked in a browser: renders, no console errors. Step 0 is done.
 - Step 1 review against the spec (section 4), rubric, book 6.2.2/6.3, week 3 notes, and verified sources (Barz & Denzler 2020; Gebru et al. 2021; Geirhos et al. 2020; Gonzalez & Woods 2018; Kapoor & Narayanan 2023; Northcutt et al. 2021a, 2021b; Pope et al. 2021; Shorten & Khoshgoftaar 2019): the plan covered the basics but lacked a target-leak/shortcut screen, conflicting-label near-duplicates, the correct spectrum centre, augmentation safety, a suspect-rate estimate for step 2, and data-structure hints for efficiency. The student approved all additions and the new task order.
 - The student reported that the lecturer lets each student choose the metric and ranks on it. Dropped the metric question to the lecturer; the metric is now the student's decision in step 1 task 7.
+- Completed step 1 tasks 2–6: wrote `notebooks/project1_utils.py` and executed `notebooks/01_eda.ipynb` top to bottom on the `dl-project1` kernel; saved 11 figures (`artifacts/figures/eda_*.png`) and `artifacts/suspects.csv` (3,601 flagged images, 12.0%). Key findings:
+  - Dataset SHA-256 `e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded`; 30,000 × 32×32 `float32`, no NaN/Inf/constant images, continuous values (11,755,392 distinct, not 8-bit), every image scaled to exact `[0, 1]` with pixel `(16, 16)` always `1.0`.
+  - Nine near-balanced classes (3,066–3,492, ratio 1.14), file already shuffled (26,577 consecutive label changes vs 26,662 expected). Common-sense baselines: majority class 11.64% (`g`), random guessing 11.11%.
+  - Shortcut screen: global/border/centre/high-frequency statistics explain at most `η² = 0.116`; no trivial shortcut.
+  - Confirmed Fourier magnitude spectra: exact point symmetry about `(16, 16)` (`r = 1.0000`, max pixel diff `2.38e-15`), 514 independent pixels; 180° reflection is a no-op; flips, 90° rotations, shifts, and un-renormalised brightness shifts are unsafe augmentations because classes sit along `98°–142°` with only `1.4%–7.0%` in the mirror quadrant `15°–75°`.
+  - Structure: 377 PCA components for 95% variance; central 16×16 holds 67% and 20×20 holds 80% of between-class variance (step 5 cropping candidate).
+  - No near-duplicates (`r_max = 0.972`, 0 images ≥ 0.98, 34 ≥ 0.95 of which 32 have conflicting labels).
+  - Major quality finding: t-SNE shows a completely detached crescent island of 500/5,000 images (**10.0%**) with random labels across all 9 classes (`1-NN same-label = 12.6%` vs `73.1%` in main cloud, `χ² = 4.3`). These are single-line spectra through `(16, 16)` with dark off-line background. An angle-scanning pixel-only `line_ratio = max_φ (mean_on / mean_off)` separates the t-SNE island with ROC-AUC `0.9927`, flagging 2,572 clear line artefacts (`line_ratio > 2.5`, 8.6%, `χ² = 3.9`, `1-NN same-label = 13.1%`, direction `p = 0.33–0.82`) plus 909 borderline `(2.3, 2.5]` (3.0%). If `instructor_dataset.npz` shares this ~10% noise, reachable accuracy caps near ~91%.
+  - Awaiting the student's metric decision (task 7) before drafting the step 1 report sections (task 8).
