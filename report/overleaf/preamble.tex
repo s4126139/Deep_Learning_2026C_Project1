@@ -92,6 +92,11 @@
 \renewcommand{\thetable}{\Roman{srssummarytable}}
 \setlength{\LTpre}{4pt}
 \setlength{\LTpost}{4pt}
+% Markdown tables from the notebook arrive as pandoc longtables wrapped in
+% \def\LTcaptype{none}; pandoc's own template defines this counter, nbconvert's does not.
+\makeatletter
+\@ifundefined{c@none}{\newcounter{none}}{}
+\makeatother
 
 \pagestyle{fancy}
 \fancyhf{}
