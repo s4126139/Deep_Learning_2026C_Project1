@@ -1,14 +1,28 @@
-% Individual assignment report: Overleaf template.
+% Individual assignment report template, based on the group report template.
 % Compiler: XeLaTeX (Overleaf: Menu > Settings > Compiler). See README.md.
 \documentclass[11pt,a4paper]{article}
 
-% Present only in projects built from a Jupyter notebook; it must load first.
+% Present only in reports exported from a Jupyter notebook; it must load first.
 \InputIfFileExists{notebook-preamble.tex}{}{}
 \input{metadata}
 \input{preamble}
 
 \begin{document}
-\input{titleblock}
-\input{content}
-\printbibliography
+\input{00_cover}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\input{body}
+\clearpage
+\printbibliography[heading=bibnumbered, title=References]
+\IfFileExists{appendix_a.tex}{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{section}{Appendix}
+  \section*{Appendix}
+  \renewcommand{\srsCaptionTocType}{srsappendixentry}
+  \addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+  \input{appendix_a}
+}{}
 \end{document}

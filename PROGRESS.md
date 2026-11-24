@@ -9,7 +9,7 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** the student uploads the two Overleaf zips (see Step 0); then the explainer page skeleton.
+- **Next:** the student checks the two Overleaf projects (links in Decisions); then the explainer page skeleton.
 - **Blocked by:** nothing.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -42,7 +42,8 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 - [x] Agent setup: `AGENTS.md` (start here, working rules, autonomy, commands, layout, conventions, definition of done, off-limits), `README.md`, `models/` ignored
 - [x] Report pipeline (replaces the PDF export test): `report/report.ipynb` → `nbconvert --to latex` (pandoc from `pypandoc-binary` in `.venv`) → `report/build_overleaf.py` → Overleaf zip; compiled locally with tectonic + biber
 - [x] General individual-assignment Overleaf template (`report/overleaf-template/`) and the Project 1 overlay (`report/overleaf/`)
-- [ ] Student: put the general template into project `6b056c52…` (open it, **Upload**, select all files in `report/build/individual-template/`) and create the report project with **New Project → Upload Project** using `report/build/dl-project1-overleaf.zip`; set Compiler to XeLaTeX in both; check that both compile
+- [x] Uploaded to Overleaf through Orca's built-in browser (the student's logged-in session): `Individual_Template` and `COSC3007_Project1_Report`, both set to XeLaTeX (TeX Live 2026); both compile with 0 errors; project files match the local build byte for byte
+- [ ] Student: check both Overleaf projects
 - [ ] Explainer page skeleton (location follows the file structure)
 
 **Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and both Overleaf projects compile.
@@ -168,8 +169,9 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 24/11 | Editors: JupyterLab to run notebooks, VSCodium (no extensions) to read files | JupyterLab with the `dl-project1` kernel is verified on the GPU; VSCodium's Jupyter extension on Open VSX is a year old and the GPU fix is unverified there. |
 | 24/11 | Schedule revised: step 0 24–25/11, step 1 25–26/11, step 2 27/11, step 3 28/11, step 4 29/11, step 5 30/11–3/12; steps 6–7 and buffer unchanged | 3-day slip; keep the buffer because of the late penalty; steps 2–4 are short. |
 | 24/11 | Report: option A. `report/report.ipynb` stays the source; it is exported to LaTeX and typeset on Overleaf with our template. Not a hand-written Overleaf report | The spec requires "a PDF export of your full experimental notebook" and the rubric grades the notebook's code and explanations; Overleaf gives the LaTeX layout. |
-| 24/11 | General Overleaf template for individual assignments in any course, kept in `report/overleaf-template/`; Project 1 adds an overlay. A4, XeLaTeX, Libertinus + DejaVu Sans Mono, APA 7 (biblatex + biber), compact title block with honesty statement, "Page X of Y" footer | One template for every course; a compact title block saves page budget. |
-| 24/11 | No Overleaf Git (free plan): Overleaf receives files by manual upload. Project `6b056c52…` holds the general template (upload its files into it); the Project 1 report is a new project uploaded from its zip | Overleaf Git integration needs a paid plan; agents cannot reach Overleaf. |
+| 24/11 | ~~General Overleaf template: compact title block, Libertinus, "Page X of Y" footer~~ (superseded the same day by the next row) | |
+| 24/11 | The individual template follows the student's `Group_Template` (Overleaf project `6b056c52…`, left untouched): RMIT cover page with one student and a declaration, contents page, "TABLE I" / "Fig. 1" captions in the contents, course header, Latin Modern, 2 cm margins. Changed: APA 7 via biblatex + biber instead of hand-typed [n] references; DejaVu Sans Mono for code; ≤ ≥ ≈ from the math font; notebook preamble hook. Project 1 cover uses the spec's honesty statement | The student asked for an individual version of the group template; the DL rubric links the APA guide. |
+| 24/11 | Overleaf projects (uploaded by the agent via Orca's browser, the student's session): template https://www.overleaf.com/project/6b0575edb259bb6fd0e7a3cb (`Individual_Template`), report https://www.overleaf.com/project/6b057674b2c2f4f8981e2359 (`COSC3007_Project1_Report`). `Group_Template` (`6b056c52…`) is not modified | Uploading into `Group_Template` would have overwritten its `main.tex`; no Overleaf Git on the free plan, so uploads go through the browser. |
 | 24/11 | Tools: `pypandoc-binary` (dev group, pandoc 3.9) for the LaTeX export; tectonic 0.17.0 + biber 2.17 in `.tools/` for local test compiles (git-ignored) | nbconvert's LaTeX export needs pandoc; local compiles catch LaTeX errors before upload. |
 
 ## Environment
@@ -249,4 +251,6 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Added `models/` to `.gitignore`.
 - Report on Overleaf, option A (the student chose it after the spec conflict was flagged): installed `pypandoc-binary`; wrote `report/notebook-latex.tex.j2` (drops nbconvert's class, title, and margins), `report/build_overleaf.py` (exports the notebook, drops stderr logs, splits preamble/body, builds the two zips), the general template `report/overleaf-template/` (main, preamble, metadata, titleblock, content, references, README), the Project 1 overlay `report/overleaf/`, and the `report/report.ipynb` skeleton (spec section headings plus an environment cell, executed).
 - Verified: both bundles compile with tectonic + biber (template 1 page, Project 1 2 pages, A4, no LaTeX errors); rendered pages checked; APA reference renders; `\textcite`/`\parencite` in notebook markdown survive the export. Fixed a footer collision (long assessment name over the page number) and the APA title case of "Python".
-- Could not push to Overleaf: no Git integration on the free plan; the project link returns 403.
+- Overleaf Git is unavailable (free plan) and a fresh Chromium window was not logged in; the student pointed to Orca's built-in browser, which has their Overleaf session.
+- Found that project `6b056c52…` is the student's `Group_Template`; read it (download only, no edits) and, with the student's approval, rebuilt the individual template in its style (see Decisions). Bundles renamed `Individual_Template.zip` and `COSC3007_Project1_Report.zip` (Overleaf names a project after its zip). Local tectonic compiles: template 5 pages, Project 1 3 pages, no errors, no missing characters after mapping ≤ ≥ ≈.
+- Created both Overleaf projects through Orca's browser (Upload Project), set XeLaTeX, recompiled: template 0 errors, 0 warnings (3 overfull-box infos from the example table, 0.4 pt); report 0 errors, 4 warnings (empty bibliography and unused caption settings, expected while nothing is cited). Downloaded both projects back and compared with the local build: identical.

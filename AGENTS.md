@@ -54,11 +54,11 @@ Run everything through `uv` from the repository root.
   check `nvidia-smi` first: one training job on the GPU at a time.
 - **Report bundle for Overleaf:** execute `report/report.ipynb` headless, then
   `uv run python report/build_overleaf.py`. It writes
-  `report/build/dl-project1-overleaf.zip` (and the general template zip).
+  `report/build/COSC3007_Project1_Report.zip` (and `Individual_Template.zip`).
 - **Test-compile a bundle locally** (optional; `.tools/` holds tectonic and
   biber, local-only and git-ignored). Compile in a copy so the build folder
   stays clean:
-  `rm -rf /tmp/olv && cp -r report/build/dl-project1 /tmp/olv && (cd /tmp/olv && PATH="$OLDPWD/.tools/bin:$PATH" TECTONIC_CACHE_DIR="$OLDPWD/.tools/tectonic-cache" tectonic -X compile main.tex)`
+  `rm -rf /tmp/olv && cp -r report/build/COSC3007_Project1_Report /tmp/olv && (cd /tmp/olv && PATH="$OLDPWD/.tools/bin:$PATH" TECTONIC_CACHE_DIR="$OLDPWD/.tools/tectonic-cache" tectonic -X compile main.tex)`
 
 GPU caveat: the TensorFlow 2.21.0 wheel cannot find `libcusolver.so.11`, so
 TensorFlow sees no GPU unless `LD_LIBRARY_PATH` points at
@@ -89,7 +89,7 @@ notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb,
 report/      report.ipynb (the report source: drafted step by step)
              build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX → Overleaf bundle)
              overleaf-template/ (general individual-assignment template, any course)
-             overleaf/ (Project 1 overlay: metadata, content, references.bib)
+             overleaf/ (Project 1 overlay: metadata, body, references.bib)
              build/ (generated bundles, ignored)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)

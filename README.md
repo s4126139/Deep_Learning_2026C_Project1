@@ -49,15 +49,16 @@ Overleaf:
 
 1. Execute the notebook (headless command above), then
    `uv run python report/build_overleaf.py`.
-2. On Overleaf: **New Project → Upload Project** with
-   `report/build/dl-project1-overleaf.zip`, then **Menu → Settings →
-   Compiler: XeLaTeX**. Later updates: upload `notebook.tex` and the files in
-   `notebook_files/` again, replacing the old ones.
+2. On Overleaf (project `COSC3007_Project1_Report`): the first time, **New
+   Project → Upload Project** with `report/build/COSC3007_Project1_Report.zip`,
+   then **Menu → Settings → Compiler: XeLaTeX**. Later updates: upload
+   `notebook.tex` and the files in `notebook_files/` again, replacing the old
+   ones.
 3. Download the PDF from Overleaf as `<student_id>_project1_report.pdf`.
 
-Edit the sources here, not on Overleaf. `report/build/individual-template-overleaf.zip`
-is a general report template for individual assignments in any course (see
-`report/overleaf-template/README.md`).
+Edit the sources here, not on Overleaf. `report/build/Individual_Template.zip`
+is the general report template for individual assignments in any course,
+modelled on the group report template (see `report/overleaf-template/README.md`).
 
 ## Layout
 

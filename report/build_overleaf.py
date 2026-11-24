@@ -1,12 +1,13 @@
 """Build the Overleaf upload bundles.
 
-Outputs in report/build/ (git-ignored):
+Outputs in report/build/ (git-ignored); Overleaf names an uploaded project
+after its zip file:
 
-- individual-template-overleaf.zip: the general template (report/overleaf-template/).
-- dl-project1-overleaf.zip: the template, the Project 1 overlay (report/overleaf/),
-  and report/report.ipynb exported to LaTeX (notebook-preamble.tex, notebook.tex,
-  notebook_files/).
-- individual-template/ and dl-project1/: the same bundles unzipped.
+- Individual_Template.zip: the general template (report/overleaf-template/).
+- COSC3007_Project1_Report.zip: the template without its example sections, the
+  Project 1 overlay (report/overleaf/), and report/report.ipynb exported to
+  LaTeX (notebook-preamble.tex, notebook.tex, notebook_files/).
+- Individual_Template/ and COSC3007_Project1_Report/: the same bundles unzipped.
 
 The notebook is exported as saved: execute it first so its outputs are current.
 
@@ -82,18 +83,24 @@ def fresh_dir(path: Path) -> Path:
     return path
 
 
+TEMPLATE_NAME = "Individual_Template"
+PROJECT1_NAME = "COSC3007_Project1_Report"
+# Template files the notebook-based report replaces or does not use.
+PROJECT1_SKIP = {"README.md", "01_section.tex", "appendix_a.tex"}
+
+
 def build_template() -> Path:
-    folder = fresh_dir(BUILD / "individual-template")
+    folder = fresh_dir(BUILD / TEMPLATE_NAME)
     copy_tree(TEMPLATE_DIR, folder)
-    archive = BUILD / "individual-template-overleaf.zip"
+    archive = BUILD / f"{TEMPLATE_NAME}.zip"
     write_zip(folder, archive)
     return archive
 
 
 def build_project1() -> Path:
-    folder = fresh_dir(BUILD / "dl-project1")
-    copy_tree(TEMPLATE_DIR, folder, skip={"README.md"})
-    copy_tree(OVERLAY_DIR, folder)  # overrides metadata.tex, content.tex, references.bib
+    folder = fresh_dir(BUILD / PROJECT1_NAME)
+    copy_tree(TEMPLATE_DIR, folder, skip=PROJECT1_SKIP)
+    copy_tree(OVERLAY_DIR, folder)  # overrides metadata.tex, body.tex, references.bib
 
     preamble, body, figures = export_notebook()
     (folder / "notebook-preamble.tex").write_text(preamble, encoding="utf-8")
@@ -103,7 +110,7 @@ def build_project1() -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
 
-    archive = BUILD / "dl-project1-overleaf.zip"
+    archive = BUILD / f"{PROJECT1_NAME}.zip"
     write_zip(folder, archive)
     return archive
 
