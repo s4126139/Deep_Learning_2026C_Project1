@@ -54,7 +54,7 @@ Run everything through `uv` from the repository root.
   check `nvidia-smi` first: one training job on the GPU at a time.
 - **Report bundle for Overleaf:** execute `report/report.ipynb` headless, then
   `uv run python report/build_overleaf.py`. It writes
-  `report/build/COSC3007_Project1_Report.zip` (and `Individual_Template.zip`).
+  `report/build/COSC3007_Project1_Report.zip`.
 - **Test-compile a bundle locally** (optional; `.tools/` holds tectonic and
   biber, local-only and git-ignored). Compile in a copy so the build folder
   stays clean:
@@ -88,8 +88,7 @@ student_dataset.npz                             course data (ignored)
 notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
 report/      report.ipynb (the report source: drafted step by step)
              build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX → Overleaf bundle)
-             overleaf-template/ (general individual-assignment template, any course)
-             overleaf/ (Project 1 overlay: metadata, body, references.bib)
+             overleaf/ (LaTeX sources: cover, preamble, metadata, body, references.bib)
              build/ (generated bundles, ignored)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)

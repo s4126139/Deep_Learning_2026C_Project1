@@ -1,13 +1,11 @@
-"""Build the Overleaf upload bundles.
+"""Build the Overleaf upload bundle for the Project 1 report.
 
-Outputs in report/build/ (git-ignored); Overleaf names an uploaded project
-after its zip file:
+Outputs in report/build/ (git-ignored):
 
-- Individual_Template.zip: the general template (report/overleaf-template/).
-- COSC3007_Project1_Report.zip: the template without its example sections, the
-  Project 1 overlay (report/overleaf/), and report/report.ipynb exported to
-  LaTeX (notebook-preamble.tex, notebook.tex, notebook_files/).
-- Individual_Template/ and COSC3007_Project1_Report/: the same bundles unzipped.
+- COSC3007_Project1_Report.zip: the LaTeX sources (report/overleaf/) and
+  report/report.ipynb exported to LaTeX (notebook-preamble.tex, notebook.tex,
+  notebook_files/). Overleaf names an uploaded project after its zip file.
+- COSC3007_Project1_Report/: the same bundle unzipped.
 
 The notebook is exported as saved: execute it first so its outputs are current.
 
@@ -24,8 +22,7 @@ import pypandoc
 from nbconvert import LatexExporter
 
 REPORT = Path(__file__).resolve().parent
-TEMPLATE_DIR = REPORT / "overleaf-template"
-OVERLAY_DIR = REPORT / "overleaf"
+SOURCES_DIR = REPORT / "overleaf"
 NOTEBOOK = REPORT / "report.ipynb"
 NOTEBOOK_TEMPLATE = REPORT / "notebook-latex.tex.j2"
 BUILD = REPORT / "build"
@@ -62,9 +59,9 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     return preamble.strip() + "\n", body.strip() + "\n", resources.get("outputs", {})
 
 
-def copy_tree(src: Path, dest: Path, skip: set[str] = frozenset()) -> None:
+def copy_tree(src: Path, dest: Path) -> None:
     for path in sorted(src.rglob("*")):
-        if path.is_file() and path.name not in skip:
+        if path.is_file():
             target = dest / path.relative_to(src)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
@@ -83,24 +80,12 @@ def fresh_dir(path: Path) -> Path:
     return path
 
 
-TEMPLATE_NAME = "Individual_Template"
 PROJECT1_NAME = "COSC3007_Project1_Report"
-# Template files the notebook-based report replaces or does not use.
-PROJECT1_SKIP = {"README.md", "01_section.tex", "appendix_a.tex"}
-
-
-def build_template() -> Path:
-    folder = fresh_dir(BUILD / TEMPLATE_NAME)
-    copy_tree(TEMPLATE_DIR, folder)
-    archive = BUILD / f"{TEMPLATE_NAME}.zip"
-    write_zip(folder, archive)
-    return archive
 
 
 def build_project1() -> Path:
     folder = fresh_dir(BUILD / PROJECT1_NAME)
-    copy_tree(TEMPLATE_DIR, folder, skip=PROJECT1_SKIP)
-    copy_tree(OVERLAY_DIR, folder)  # overrides metadata.tex, body.tex, references.bib
+    copy_tree(SOURCES_DIR, folder)
 
     preamble, body, figures = export_notebook()
     (folder / "notebook-preamble.tex").write_text(preamble, encoding="utf-8")
@@ -117,9 +102,9 @@ def build_project1() -> Path:
 
 def main() -> None:
     BUILD.mkdir(exist_ok=True)
-    for archive in (build_template(), build_project1()):
-        with zipfile.ZipFile(archive) as zf:
-            print(f"{archive.relative_to(REPORT.parent)}: {len(zf.namelist())} files")
+    archive = build_project1()
+    with zipfile.ZipFile(archive) as zf:
+        print(f"{archive.relative_to(REPORT.parent)}: {len(zf.namelist())} files")
 
 
 if __name__ == "__main__":
