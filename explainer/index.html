@@ -41,6 +41,10 @@
   svg text { font: 13px system-ui, sans-serif; fill: var(--ink); }
   svg .box { fill: #fff; stroke: #9aa1b0; }
   svg .hl { fill: #fdeef0; stroke: var(--accent); }
+  figure { margin: 14px 0; }
+  figure img { max-width: 100%; display: block; margin: 0 auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 6px; text-align: center; }
+  ul { padding-left: 1.2em; }
   @media (max-width: 720px) { .roadmap { grid-template-columns: repeat(2, 1fr); } .concepts { grid-template-columns: 1fr; } }
   @media print { body { background: #fff; } section.card, aside.concept { break-inside: avoid; } }
 </style>
@@ -60,7 +64,7 @@
   images we never see, and compares its answers with the true labels.</p>
   <table>
     <tr><th>Marks</th><th>What earns them</th></tr>
-    <tr><td>50</td><td><b>Predictive performance</b> on the private set, ranked against the class (top 20% for HD). Cell 3 reports accuracy, so accuracy is the working metric.</td></tr>
+    <tr><td>50</td><td><b>Predictive performance</b> on the private set, ranked against the class (top 20% for HD). Each student chooses the metric; we chose accuracy (step 1).</td></tr>
     <tr><td>30</td><td><b>Efficiency and design</b>: fewer trainable parameters and faster inference, also ranked, plus a justified architecture.</td></tr>
     <tr><td>20</td><td><b>Scientific reasoning</b>: a baseline, ablations, alternatives, hyperparameter experiments, reproducibility.</td></tr>
   </table>
@@ -72,7 +76,7 @@
 <p class="meta">The steps follow chapter 6 of <i>Deep Learning with Python</i> (the "universal workflow").</p>
 <div class="roadmap">
   <div class="done"><b>0 · Setup</b><span>24–25 Nov · done</span></div>
-  <div><b>1 · Define the task</b><span>25–26 Nov · look at the data, choose the metric</span></div>
+  <div class="doing"><b>1 · Define the task</b><span>25–26 Nov · look at the data, choose the metric</span></div>
   <div><b>2 · Data and evaluation</b><span>27 Nov · clean, split, prevent leakage</span></div>
   <div><b>3 · Baseline</b><span>28 Nov · a small model that beats guessing</span></div>
   <div><b>4 · Scale up</b><span>29 Nov · grow until it overfits</span></div>
@@ -131,11 +135,75 @@
   spec requires. The 30-page limit counts every page, cover and contents included.</p>
 </section>
 
-<h2>Step 1 · Define the task <span class="chip todo">not started</span></h2>
+<h2>Step 1 · Define the task <span class="chip doing">in progress</span></h2>
 <section class="card">
-  <p>Look closely at the data before choosing anything: example images per class, value ranges, how many images each
-  class has, and whether some images are irrelevant, mislabelled, or near-copies of each other. Only then choose how to
-  measure success. Figures from this step will appear here.</p>
+  <h3>What we checked</h3>
+  <p>Before training anything, we looked at all 30,000 images without fitting any model (book §6.3): what the
+  images are, how the labels are spread, whether a trivial cue gives the label away, and which images look wrong.
+  The full analysis is in <code>notebooks/01_eda.ipynb</code>; the list of suspect images is
+  <code>artifacts/suspects.csv</code>.</p>
+</section>
+
+<section class="card">
+  <h3>The images are Fourier spectra</h3>
+  <figure><img src="../artifacts/figures/eda_samples.png" alt="Twelve random images for each of the nine classes">
+    <figcaption>Twelve random images per class (rows a to k).</figcaption></figure>
+  <p>Every image is exactly symmetric through its centre pixel (16, 16): turn it half a circle around that pixel and
+  nothing changes. That is the fingerprint of a Fourier magnitude spectrum (see the concept box). So each image is
+  not a photo but a "recipe" listing the stripe patterns of some hidden picture. Two consequences: only 514 of the
+  1,024 pixels carry independent information, and the centre pixel is always 1.</p>
+</section>
+
+<section class="card">
+  <h3>Classes differ by streak direction and texture</h3>
+  <figure><img src="../artifacts/figures/eda_class_means.png" alt="Average image of each class">
+    <figcaption>Average image of each class.</figcaption></figure>
+  <figure><img src="../artifacts/figures/eda_orientation.png" alt="Direction of the main streak per class">
+    <figcaption>Direction of the main streak in each class (0° horizontal, 90° vertical).</figcaption></figure>
+  <p>Streak direction splits the classes into three groups: near-vertical (<code>c</code>, <code>e</code>), steep
+  diagonal (<code>b</code>, <code>g</code>), and diagonal (<code>h</code>, <code>k</code>, <code>f</code>,
+  <code>a</code>, <code>d</code>). Inside the diagonal group the typical directions differ by only about 1°–5°, so
+  the model has to read texture, not just direction. Overall brightness says almost nothing about the class, so
+  there is no easy shortcut.</p>
+  <p><b>What this means for augmentation</b> (making extra training images by transforming existing ones): a flip
+  turns a streak at 140° into one at 40°, a direction no class has, so flips would teach the model nonsense.
+  Shifting moves the centre pixel, and brightness changes break the 0–1 scaling. Only small rotations, zoom, or mild
+  noise are worth testing later, in step 5.</p>
+</section>
+
+<section class="card">
+  <h3>About one image in ten looks like noise</h3>
+  <figure><img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images coloured by class">
+    <figcaption>t-SNE map of 5,000 images: similar images land close together. The crescent on the right is
+    detached and mixes all nine colours.</figcaption></figure>
+  <figure><img src="../artifacts/figures/eda_line_images.png" alt="Streak-dominated images with their labels">
+    <figcaption>Streak-dominated images, strongest at the top, with their labels.</figcaption></figure>
+  <p>About 10% of the images are dominated by one bright streak. For them the labels behave as if random: every
+  class appears about equally often, the label does not follow the streak direction, and the most similar other
+  image shares the label only 11%–13% of the time, the same as guessing. This matches the spec's warning about
+  irrelevant or mislabelled images.</p>
+  <p>Why it matters: if the lecturer's private set has the same 10% and they really are unpredictable, no model can
+  beat guessing on them, so accuracy tops out near 91% (90% right plus 10% × 1/9). These checks used no model;
+  steps 3 and 5 test whether a trained network finds any signal in them. Step 2 decides whether to remove them from
+  training; they stay in the test set so that it mirrors the lecturer's set.</p>
+  <p>No near-duplicates exist: the most similar pair of images correlates at 0.97, and there is no group of
+  copies.</p>
+</section>
+
+<section class="card">
+  <h3>Measure of success: accuracy</h3>
+  <p>The lecturer lets each student choose the metric. We chose <b>accuracy</b>, the share of images labelled
+  correctly:</p>
+  <ul>
+    <li>The nine classes are almost equal in size (3,066 to 3,492 images), so accuracy treats them fairly.</li>
+    <li>The noise images are spread evenly over the classes, so removing them later keeps that balance.</li>
+    <li>On a noise image any guess is right one time in nine under accuracy; under macro-F1 the score would also
+    depend on <i>which</i> class the model tends to guess.</li>
+    <li>Cell 3 of the reduced notebook must print accuracy anyway.</li>
+  </ul>
+  <p>We still report macro-F1, accuracy per class, a confusion matrix, and accuracy on the images outside the noise
+  group, to see where the model fails. Reference points: always guessing the largest class scores 11.64%, random
+  guessing 11.11%.</p>
 </section>
 
 <h2>Step 2 · Data and evaluation protocol <span class="chip todo">not started</span></h2>
@@ -203,14 +271,27 @@
     <h3>Fourier spectrum</h3>
     <p>Any image can be described as a sum of stripe patterns, each with its own thickness and direction. A
     spectrum shows how strong each stripe pattern is: the centre holds slow, large-scale changes, points further out
-    hold fine detail, and a bright streak at an angle means many stripes running across it. Our images
-    <i>look</i> like spectra; step 1 will check (for example, a spectrum is symmetric about its centre).</p>
+    hold fine detail, and a bright streak at an angle means many stripes running across it. A spectrum is always
+    symmetric through its centre, and step 1 found that every one of our images is: they are spectra.</p>
   </aside>
   <aside class="concept">
     <h3>Parameters and inference time</h3>
     <p><b>Trainable parameters</b> are the numbers the model learns; fewer means a smaller model.
     <b>Inference time</b> is how long the trained model takes to label images. Both are ranked, so every experiment
     measures them the same way: same batch size, a warm-up run, the median of repeated runs, hardware stated.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Accuracy and macro-F1</h3>
+    <p><b>Accuracy</b> is the share of all images labelled correctly. <b>Macro-F1</b> first scores each class
+    separately, balancing precision (when the model says "c", how often it is right) against recall (of all real
+    "c" images, how many it finds), then averages the nine class scores with equal weight. With classes of equal
+    size the two numbers are usually close.</p>
+  </aside>
+  <aside class="concept">
+    <h3>Reading a t-SNE map</h3>
+    <p>t-SNE squeezes each image's 1,024 numbers into two coordinates so that images that are similar stay close.
+    Islands and gaps are useful hints that a group is different; distances between groups and the sizes of groups
+    are not reliable measurements, so every hint is checked with numbers.</p>
   </aside>
 </div>
 

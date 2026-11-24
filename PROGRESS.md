@@ -8,9 +8,9 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 2–6 done 24/11).
-- **Next:** student chooses the primary metric (task 7) and sends the lecturer email (task 1, drafted); then draft step 1 report sections, update explainer, and commit (task 8).
-- **Blocked by:** awaiting the student's metric decision (step 1, task 7).
+- **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 1–7 done 24/11).
+- **Next:** task 8 — draft the step 1 report sections and update the explainer page; open question on how the report notebook shows code (see Open questions).
+- **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
 
@@ -23,7 +23,8 @@ Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS
 
 ## Open questions
 
-- What environment (TF/Keras versions, CPU or GPU) does the grader run the reduced notebook on?
+- Asked the lecturer by email on 24/11, reply pending: which Python/TensorFlow/Keras versions and CPU or GPU the grader uses; whether `instructor_dataset.npz` has the same distribution as ours, noisy images included.
+- How `report/report.ipynb` shows the work: runnable compact code per section, or figures only (to be decided before task 8's report draft).
 - Language: the report must be in English.
 
 ## Plan
@@ -51,25 +52,25 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 
 Task order approved 24/11 after a source-backed review (see Log). Tasks 2–6 run as one batch; task 7 needs the student.
 
-1. [ ] Draft a message to the lecturer (drafted 24/11; awaiting the student to send): the grader's environment (TF/Keras versions, CPU or GPU), and whether the instructor set has the same distribution as ours, noisy images included. The metric question is settled: the student chooses it (see Decisions).
+1. [x] Email the lecturer (sent by the student 24/11; reply pending, see Open questions): the grader's environment (TF/Keras versions, CPU or GPU), and whether the instructor set has the same distribution as ours, noisy images included. The metric question is settled: the student chooses it (see Decisions).
 2. [x] `notebooks/project1_utils.py`: data loading, the fixed label list `a…k`, SHA-256 of `student_dataset.npz`
 3. [x] `notebooks/01_eda.ipynb`, overview: integrity (NaN, Inf, constant images, number of distinct pixel values), label strings, label order in the file (sorted by class? then shuffle before splitting), class counts, sample grid per class, mean image per class, per-class distributions of brightness, contrast, and border statistics (shortcut / target-leak screen; plots only, no fitting)
 4. [x] Structure: PCA explained variance (components for 95%), one 2-D projection coloured by class, mean energy map (where the information sits; hints for a small model)
 5. [x] Spectrum and orientation: point symmetry about the `fftshift` centre (16, 16), i.e. (i, j) ↔ ((32−i) mod 32, (32−j) mod 32), not a plain 180° rotation; mirror symmetry; dominant streak orientation per class → a table of which augmentations are likely label-preserving
 6. [x] Quality, model-free: nearest-neighbour similarity histogram → threshold → visual check around it; near-duplicate groups split into same-label (leakage risk) and conflicting-label (likely mislabel or irrelevant); outliers (statistic z-scores, distance to class mean); visual review; `artifacts/suspects.csv` with a reason column; estimated suspect rate, and whether irrelevant images' labels spread across classes (input to step 2; the instructor set likely holds similar noise)
-7. [ ] The student chooses the metric, from tasks 3–6 and the common-sense baselines (majority class, random guessing)
+7. [x] The student chose **accuracy** (24/11), from tasks 3–6 and the common-sense baselines (majority class, random guessing)
 8. [ ] Draft report sections (Objective; Dataset Inspection in datasheet style); update the explainer page; update this file; commit
 
 Not in step 1: model-based label-error detection (step 5); fitting any classifier, including the simple-statistics one (step 3); deciding what to drop (step 2). EDA uses all 30,000 images for description only; nothing computed here enters a model.
 
-**Measure of success (proposal, the student decides in task 7):**
+**Measure of success (decided 24/11):**
 
-- **Primary metric: the student's choice; the lecturer ranks on it.** Candidates: accuracy or macro-F1 (standard metrics; an easier metric such as top-3 accuracy could read as gaming). Leaning: accuracy if classes stay near-balanced (3,066–3,492 now), macro-F1 if cleaning skews them. Model selection in step 5 optimises the chosen metric on validation.
-- **Cell 3** must report accuracy (spec 3B); if the chosen metric differs, Cell 3 reports both.
-- **Diagnostic metrics** (not used for model selection): confusion matrix, per-class recall, the other of accuracy / macro-F1.
+- **Primary metric: accuracy.** Model selection uses validation accuracy; the lecturer ranks on accuracy over the instructor set; Cell 3 reports accuracy (spec 3B).
+- **Why:** classes are near-balanced (ratio 1.14) and the streak-dominated group spreads evenly across classes (222–250 per class above `line_ratio` 2.6), so balance survives cleaning; book 6.4 names accuracy for balanced classification. If the instructor set holds ≈10% label-independent images, accuracy scores them 1/9 in expectation whatever the model predicts, while macro-F1 would also depend on how the model spreads those predictions across classes (inference from the definitions, not measured).
+- **Diagnostic metrics** (reported, not used for model selection): macro-F1, per-class recall, confusion matrix, and accuracy on the images outside the streak-dominated group (as defined by the step 2 rule), which separates model quality from the noise ceiling.
 - **Efficiency metrics:** trainable parameters; inference time measured with a fixed batch size, warm-up, median over repeated runs, hardware stated.
-- **Common-sense baselines:** majority class and random guessing; compute after EDA.
-- **Model selection rule:** among models whose val score is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
+- **Common-sense baselines:** majority class 11.64% (`g`), random guessing 11.11%; step 3 adds the simple-statistics logistic regression.
+- **Model selection rule (proposal):** among models whose validation accuracy is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
 
 **Done when:** an EDA notebook, `artifacts/suspects.csv`, the augmentation-safety table, and the chosen metric exist.
 
@@ -180,6 +181,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 24/11 | Tools: `pypandoc-binary` (dev group, pandoc 3.9) for the LaTeX export; tectonic 0.17.0 + biber 2.17 in `.tools/` for local test compiles (git-ignored) | nbconvert's LaTeX export needs pandoc; local compiles catch LaTeX errors before upload. |
 | 24/11 | Metric: the lecturer lets the student choose it and ranks on the chosen metric (student-reported). It is decided after EDA (step 1, task 7); the "ask the lecturer about the metric" task is dropped | Book 6.3 before 6.4; Cell 3 still reports accuracy (spec 3B). |
 | 24/11 | Step 1 scope extended after a source-backed review: target-leak/shortcut screen, conflicting-label near-duplicates, correct spectrum centre, orientation-based augmentation safety, suspect-rate estimate, PCA/energy structure, dataset SHA-256, integrity checks. The simple-statistics classifier moves to step 3 as a baseline | Book 6.3 lists target leaking; sources in the Log entry; fitting a classifier before the split would use test data. |
+| 24/11 | Primary metric: accuracy; diagnostics: macro-F1, per-class recall, confusion matrix, accuracy outside the streak-dominated group | Balanced classes (1.14) that stay balanced after cleaning; with ≈10% label-independent images, accuracy's expected score on them does not depend on how the model spreads its predictions, macro-F1's does; Cell 3 must report accuracy anyway; book 6.4. |
 
 ## Environment
 
@@ -276,3 +278,5 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
   - No near-duplicates (`r_max = 0.972`, 0 images ≥ 0.98, 34 ≥ 0.95 of which 32 have conflicting labels).
   - Major quality finding: roughly ≈10% of the dataset consists of streak-dominated images (a thin bright line on a dark background at the highest ratios, a dominant diagonal streak over a textured background near 2.6) whose labels are consistent with random assignment under three model-free tests (class shares, 45° direction sectors, and raw-pixel 1-NN); whether a CNN can extract texture signal from them must be confirmed in steps 3 and 5. Specifically, an angle-scanning pixel-only `line_ratio = max_φ (mean_on / mean_off)` flags 2,124 images above 2.6 (7.1%; per-band `χ² = 3.2` in `(2.6, 2.8]` and `7.4` in `> 2.8`, 1-NN same-label `13.7%` and `11.1%`, direction `p = 0.33` and `0.51`) plus 1,357 borderline images in `(2.3, 2.6]` (4.5%; all three sub-bands reject uniformity, including `(2.5, 2.6]` at `χ² = 16.5 > 15.5`, 1-NN `17.6%`, with excess `d` and `g`). Two independent cross-checks converge on ≈10%: a per-band 1-NN mixture estimate above 2.2 gives ≈2,980 images (9.9%), matching the supporting t-SNE check on this layout (2nd-largest DBSCAN cluster: 500/5,000 = 10.0%, 1-NN `12.6%` vs `73.1%` main cloud, `χ² = 4.3`, `line_ratio` ROC-AUC `0.9927`). Conditionally, if `instructor_dataset.npz` holds the same ≈10% population and a model confirms their labels carry no signal, reachable accuracy would be capped near ~91% (`0.90 + 0.10 × 1/9`). Because the 2.6 and 2.3 descriptive thresholds were inspected using all 30,000 labels (feature-selection leakage), step 2 must re-derive any drop threshold on the training split only.
   - Addressed peer review of `971933a` (fixes 1–5 + t-SNE cluster selection); re-executed `01_eda.ipynb` twice from a fresh kernel with identical `artifacts/suspects.csv` SHA-256 (`627d7157…ec402`). Awaiting the student's metric decision (task 7) before drafting the step 1 report sections (task 8).
+- Reviewed Neon's fixes (`5a39510`) against the five review points: all addressed. Fresh-kernel re-run in a copy reproduced `artifacts/suspects.csv` (SHA-256 `627d7157…`) and all 11 figures byte for byte; every markdown claim matches its output. Remaining nit, no change needed: the mixture estimate anchors on the t-SNE main-cloud 1-NN rate (73.1%); anchoring on `line_ratio` ≤ 2.2 gives 73.2% and the same ≈9.9%.
+- The student sent the email to the lecturer (task 1) and chose accuracy as the primary metric (task 7; see Decisions).

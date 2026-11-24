@@ -144,8 +144,8 @@ work is committed and pushed.
 - **Model Performance (50):** ranked on the "designated model performance
   metric (e.g., accuracy, F1-score)" over the private `instructor_dataset.npz`.
   The lecturer lets each student choose the metric and ranks on it; the
-  choice is recorded in `PROGRESS.md` (Decisions). Cell 3 must still report
-  classification accuracy.
+  student chose **accuracy** (24/11, see `PROGRESS.md` Decisions), which is
+  also what Cell 3 must report. Select models by validation accuracy.
   HD and DI require ranking in the top 20% and 40% of valid submissions.
 - **Model Efficiency and Design (30):** trainable parameters and inference
   time, also ranked, plus a justified, systematically refined architecture.
