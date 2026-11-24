@@ -9,19 +9,10 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** discuss the project file structure and experiment-log format (step 0, task 2 of the agreed order: file structure → PDF export test → explainer skeleton).
+- **Next:** PDF export smoke test (choose `nbconvert --to webpdf` with Chromium, or LaTeX; any install needs approval), then the explainer page skeleton.
 - **Blocked by:** nothing.
 
-## Working rules
-
-- One chat per major step. Long steps (3–5) may span several chats.
-- At the start of a chat: read this file and continue from "Where we are".
-- Discuss before doing. Mark something "decided" or tick `[x]` only once it is approved; until then, record it as a **proposal**.
-- Confirm every installation first, and install only inside the project folder.
-- At the end of a chat: update the Log, Decisions, and "Where we are", then commit and push.
-- Never let two chats edit the same file or train on the GPU at the same time.
-- At the start of each major step: discuss the order of its tasks before doing them.
-- At the end of each major step: draft its report section and update the explainer page.
+Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
 
 ## Principles
 
@@ -38,22 +29,23 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 
 ## Plan
 
-Each step has an output and a completion criterion. Dates agreed on 20/11.
+Each step has an output and a completion criterion. Dates agreed on 20/11, revised on 24/11 (steps 0–5 compressed after a 3-day slip; steps 6–7 and the buffer unchanged).
 
-### Step 0 — Setup (20–21/11)
+### Step 0 — Setup (24–25/11)
 
 - [x] Git, private GitHub repo `s4126139/Deep_Learning_2026C_Project1`
 - [x] `uv init`, pin Python 3.12, cache inside the folder
 - [x] Install packages into `.venv`, generate `uv.lock`
 - [x] Check that TensorFlow sees the NVIDIA GPU (needs the `LD_LIBRARY_PATH` fix: see Environment)
 - [x] Register a Jupyter kernel pointing at `.venv`
-- [ ] Project file structure and experiment-log format (open: log kept by hand here, or written automatically by code to `experiments.csv`?)
+- [x] Project file structure and experiment-log format (see `AGENTS.md`: Layout, Conventions)
+- [x] Agent setup: `AGENTS.md` (start here, working rules, autonomy, commands, layout, conventions, definition of done, off-limits), `README.md`, `models/` ignored
 - [ ] PDF export smoke test with a sample notebook (open: `nbconvert --to webpdf` with Chromium, or LaTeX)
 - [ ] Explainer page skeleton (location follows the file structure)
 
 **Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and a sample notebook exports to PDF.
 
-### Step 1 — Define the task (21–23/11) · book 6.1, 6.3, 6.4
+### Step 1 — Define the task (25–26/11) · book 6.1, 6.3, 6.4
 
 - [ ] State the problem: 9-class classification of 32×32 greyscale images
 - [ ] Ask the lecturer / Canvas whether Project 1's "designated performance metric" is accuracy (decides the metric below)
@@ -75,7 +67,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11.
 
 **Done when:** an EDA notebook, a list of suspect images from the model-free checks, and the measure of success exist.
 
-### Step 2 — Prepare the data and evaluation protocol (23–24/11) · book 6.5.1, 6.5.2
+### Step 2 — Prepare the data and evaluation protocol (27/11) · book 6.5.1, 6.5.2
 
 - [ ] Decide how to handle bad images / mislabels (keep, drop, or relabel), with reasons: first version, revisited in step 5
 - [ ] Fixed stratified split with recorded seed: train / val / test. The test split is the stand-in for the instructor set: carved out once, never used for any decision until step 6.
@@ -88,7 +80,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11.
 
 **Done when:** the split is saved, reproducible from code and seed alone, and passes the leakage audit.
 
-### Step 3 — Beat a baseline (24–26/11) · book 6.5.3
+### Step 3 — Beat a baseline (28/11) · book 6.5.3
 
 - [ ] Build the measurement harness: val acc, params, inference time, one log row per run; fixed seeds (`keras.utils.set_random_seed`) and deterministic ops
 - [ ] Small convnet from the book that clearly beats the common-sense baseline
@@ -99,7 +91,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11.
 
 **Done when:** the first row of the experiment log, with all three numbers.
 
-### Step 4 — Scale up until it overfits (26–28/11) · book 6.6
+### Step 4 — Scale up until it overfits (29/11) · book 6.6
 
 - [ ] Add layers, width, epochs until val loss starts getting worse
 - [ ] Plot train/val learning curves
@@ -108,7 +100,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11.
 
 **Done when:** we know how much capacity the model needs.
 
-### Step 5 — Regularise, tune and shrink (28/11–3/12) · book 6.7, plus methods from outside the book
+### Step 5 — Regularise, tune and shrink (30/11–3/12) · book 6.7, plus methods from outside the book
 
 Goal: maximise generalisation, then find the smallest, fastest model that keeps it (efficiency is ranked).
 
@@ -166,6 +158,12 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 20/11 | No external data, not even as a test set; our own test split stands in for the instructor set | No outside data shares the source or the meaning of classes `a`–`k`; the spec bans external data for training or validation. |
 | 20/11 | Explainer page: one static HTML page in English, for the student's own understanding, updated each step; not submitted | Helps understand the concepts and results; static keeps it cheap and dependency-free. |
 | 20/11 | Schedule: steps 0–6 as planned, step 7 on 5–7/12, buffer 7–9/12 | Late penalty is 15% per day; report drafting per step makes step 7 lighter. |
+| 24/11 | Agents: Antigravity and omp (Claude and other models). `AGENTS.md` is the single rule source; `CLAUDE.md` keeps `@AGENTS.md`; no `GEMINI.md`, no per-tool permission files | Both tools read `AGENTS.md`; omp subagents skip files named `AGENTS.md` but receive the `CLAUDE.md` import. |
+| 24/11 | Autonomy: inside an approved step, agents run the whole batch and report once; a fixed list of actions needs approval first (`AGENTS.md`: Autonomy) | The student wants agents to run on their own without losing control of decisions. |
+| 24/11 | Folder layout: `notebooks/` (with one `project1_utils.py`), `report/`, `artifacts/`, `models/`, `explainer/`; submission files at the root; folders created on first use | One notebook per step; shared helpers in one small file; artifacts feed both report and explainer. |
+| 24/11 | Experiment log written by code: `log_run()` appends to `artifacts/experiments.csv`; this file keeps only a summary | Dozens of runs; hand logging drifts, especially with autonomous agents. |
+| 24/11 | Editors: JupyterLab to run notebooks, VSCodium (no extensions) to read files | JupyterLab with the `dl-project1` kernel is verified on the GPU; VSCodium's Jupyter extension on Open VSX is a year old and the GPU fix is unverified there. |
+| 24/11 | Schedule revised: step 0 24–25/11, step 1 25–26/11, step 2 27/11, step 3 28/11, step 4 29/11, step 5 30/11–3/12; steps 6–7 and buffer unchanged | 3-day slip; keep the buffer because of the late penalty; steps 2–4 are short. |
 
 ## Environment
 
@@ -173,8 +171,9 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 - Python 3.12.13 (uv). Exact versions of every package are pinned in `uv.lock`. Main ones: TensorFlow 2.21.0 (built with CUDA 12.5.1, cuDNN 9), Keras 3.15.1 (backend `tensorflow`), NumPy 2.5.5, scikit-learn 1.9.1, pandas 3.1.1, Matplotlib 3.11.2, seaborn 0.13.2, JupyterLab 4.6.6, Notebook 7.6.5, ipykernel 7.4.0, nbconvert 7.17.2.
 - Disk: `du` reports `.venv` 6.5 GB and `.uv-cache` 6.6 GB, but the folder is on btrfs and uv cloned the files (shared extents), so the real usage is roughly one copy.
 - **GPU fix (this machine only):** the TF 2.21.0 wheel cannot find `libcusolver.so.11`, so `LD_LIBRARY_PATH` must point at `.venv/lib/python3.12/site-packages/nvidia/cusolver/lib`. No notebook code changes.
-  - Notebooks: open with `uv run jupyter lab` and pick the kernel **"Python 3.12 (dl-project1)"**; its `kernel.json` sets the variable. The kernel lives in `.venv/share/jupyter/kernels/` (git-ignored); after rebuilding `.venv`, re-register it with `uv run python -m ipykernel install --sys-prefix --name dl-project1 --display-name "Python 3.12 (dl-project1)" --env LD_LIBRARY_PATH "$PWD/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib"`.
-  - Command line: `uv run --env-file .env python …`. uv does not override a variable that is already set, so this works only when `LD_LIBRARY_PATH` is unset in the shell.
+  - Notebooks: open with `uv run jupyter lab` and pick the kernel **"Python 3.12 (dl-project1)"**; its `kernel.json` sets the variable. Agents run notebooks headless with `nbconvert --execute` on the same kernel. The kernel lives in `.venv/share/jupyter/kernels/` (git-ignored); after rebuilding `.venv`, re-register it with `uv run python -m ipykernel install --sys-prefix --name dl-project1 --display-name "Python 3.12 (dl-project1)" --env LD_LIBRARY_PATH "$PWD/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib"`.
+  - Command line: `env -u LD_LIBRARY_PATH uv run --env-file .env python …` (uv does not override a variable already set in the shell).
+- Editors: JupyterLab runs notebooks; VSCodium 1.143 is used to read files, with no extensions installed.
 
 ## Data (preliminary check, not EDA)
 
@@ -184,12 +183,12 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 - Per-image mean brightness: 0.20–0.37; per-image standard deviation: 0.13–0.21.
 - Not yet checked: irrelevant images, mislabels, near-duplicates.
 
-## Experiment log
+## Experiment summary
 
-One row per training run. Record val acc, params, and inference time together.
+Every training run is logged automatically to `artifacts/experiments.csv`. This table keeps only the key results.
 
-| # | Date | Model / change | Seed | Params | Val acc | Inference (ms/batch, hardware) | Notes |
-|---|---|---|---|---|---|---|---|
+| Date | Model / change | Seed | Params | Val acc | Inference (ms/image, hardware) | Notes |
+|---|---|---|---|---|---|---|
 
 ## Log
 
@@ -233,3 +232,10 @@ One row per training run. Record val acc, params, and inference time together.
 - GPU check failed at first: TensorFlow loads every CUDA library except `libcusolver.so.11` ("Cannot dlopen some GPU libraries"). The file is present in `.venv/.../nvidia/cusolver/lib/`, but the TF 2.21.0 wheel's RPATH lists the other `nvidia/*` folders and not `nvidia/cusolver`. Setting `LD_LIBRARY_PATH` to that folder makes TensorFlow see `GPU:0`.
 - Chose fix (a): `LD_LIBRARY_PATH` set in the project kernel's `kernel.json` (kernel `dl-project1`, registered inside `.venv`) and in `.env` for `uv run --env-file`. Rejected: preloading via `ctypes` in notebook code (machine-specific hack in the report), symlinks (lost on reinstall), another TF version (unknown fix), CPU only (slow). Verified: a notebook executed on the `dl-project1` kernel sees `GPU:0` and runs a matmul on it; `uv run --env-file .env` sees `GPU:0` when `LD_LIBRARY_PATH` is unset.
 - Agreed order for the rest of step 0: GPU fix + kernel → file structure and log format → PDF export test → explainer skeleton.
+
+### 2026-11-24
+
+- Agreed, one question at a time: agents (Antigravity + omp), autonomy within approved steps, folder layout, automatic experiment log, editors (JupyterLab to run, VSCodium to read), revised schedule (see Decisions).
+- Rewrote `AGENTS.md` as the single rule source for every agent: start here, working rules (moved from this file), autonomy table, commands, GPU caveat, layout, conventions, definition of done, off-limits; kept the grading, constraints, sources, and MLA2 sections.
+- Wrote `README.md` (purpose, setup, usage, layout, submission, data).
+- Added `models/` to `.gitignore`.

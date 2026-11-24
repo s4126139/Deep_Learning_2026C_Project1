@@ -1,6 +1,7 @@
 # Course data and trained models stay on this machine.
 *.npz
 *.keras
+models/
 
 # Link to the ai-learning-lab weekly notes; machine-specific.
 /course-notes

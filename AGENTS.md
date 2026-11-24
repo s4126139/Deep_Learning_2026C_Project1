@@ -5,12 +5,120 @@ Individual assessment (Design Development and Prototyping 1, 30%). Classify
 pattern classes `{a, b, c, d, e, f, g, h, k}` with Keras on the TensorFlow
 backend. Due 11:59 PM, Wednesday 9 December 2026 (Vietnam time).
 
+This file is the single source of rules for every agent (omp, Antigravity,
+and their subagents; `CLAUDE.md` imports it).
+
 ## Start here
 
-Read `PROGRESS.md` before doing anything. It holds the plan, the current
-step, the decisions, and the working rules: discuss before doing, confirm
-every installation, and record a proposal as decided only once the student
-approves it.
+1. Read `PROGRESS.md`: the plan, the decisions, and the log.
+2. Continue from its "Where we are" section.
+3. If the next task starts a new major step, discuss the order of that step's
+   tasks with the student before doing any of them.
+
+## Working rules
+
+- Discuss before doing. Record something as decided, or tick `[x]`, only once
+  the student approves it; until then it is a **proposal**.
+- One chat per major step; long steps (3–5) may span several chats.
+- Never let two sessions edit the same file or train on the GPU at once.
+- At the end of a chat: update the Log, Decisions, and "Where we are" in
+  `PROGRESS.md`, then commit and push.
+- At the end of each major step: draft its report section in
+  `report/report.ipynb` and update `explainer/index.html`.
+- Reply to the student in Vietnamese. Write every file in English.
+
+## Autonomy
+
+Inside a major step whose task order the student approved, work without
+asking: run the whole batch of notebooks and experiments, then report once.
+
+| Do without asking | Ask first |
+|---|---|
+| Read anything in the repo; read `course-notes/` | Install, upgrade, or remove packages, including `uv sync` |
+| Create and run notebooks and experiments that are in the approved plan | Start a new major step (discuss its task order) |
+| Edit `notebooks/`, `artifacts/`, `report/`, `explainer/` | Decide anything: metric, data handling, split, model choice, schedule |
+| Log runs; tick tasks and update the Log and "Where we are" in `PROGRESS.md` | Evaluate on the test split (step 6 only) |
+| Commit and push | Create or change the three submission files |
+| | Delete files; touch anything outside this folder; change the plan |
+
+## Commands
+
+Run everything through `uv` from the repository root.
+
+- **Python script:** `env -u LD_LIBRARY_PATH uv run --env-file .env python <script>`
+- **Notebook, headless (agents):**
+  `uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=dl-project1 --ExecutePreprocessor.timeout=-1 <notebook>`
+- **Notebook, interactive (student):** `uv run jupyter lab`, then pick the
+  kernel "Python 3.12 (dl-project1)".
+- **Long runs:** start in the background, write output to a log file, and
+  check `nvidia-smi` first: one training job on the GPU at a time.
+
+GPU caveat: the TensorFlow 2.21.0 wheel cannot find `libcusolver.so.11`, so
+TensorFlow sees no GPU unless `LD_LIBRARY_PATH` points at
+`.venv/lib/python3.12/site-packages/nvidia/cusolver/lib`. The kernel
+`dl-project1` and `.env` set it; `uv run --env-file` does not override a
+variable already set in the shell, hence `env -u LD_LIBRARY_PATH`. After
+rebuilding `.venv`, re-register the kernel:
+
+```
+uv run python -m ipykernel install --sys-prefix --name dl-project1 \
+  --display-name "Python 3.12 (dl-project1)" \
+  --env LD_LIBRARY_PATH "$PWD/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib"
+```
+
+Never put this workaround in notebook code: the grader's machine differs.
+
+## Layout
+
+```
+AGENTS.md, CLAUDE.md, PROGRESS.md, README.md    project docs
+project1_instructions.md, rubric PDF            the spec and rubric
+pyproject.toml, uv.lock, .python-version, .env  environment
+student_dataset.npz                             course data (ignored)
+<sid>_project1_reduced_notebook.ipynb           submission files, at the root
+<sid>_project1_model.keras                        beside the dataset, as the
+<sid>_project1_report.pdf                         grader runs them
+notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
+report/      report.ipynb (drafted step by step, exported to PDF in step 7)
+artifacts/   split.json, experiments.csv, figures/*.png (committed)
+models/      experiment models (ignored)
+explainer/   index.html (static, English, for the student)
+```
+
+Create a folder when its first file is written; no placeholder files.
+
+## Conventions
+
+- Notebooks are numbered by step (`01_eda.ipynb`, `05a_ablations.ipynb`) and
+  must run top to bottom on a fresh kernel.
+- `notebooks/project1_utils.py` holds only shared helpers (data loading,
+  timing, `log_run`). Model and training code stay visible in the notebooks:
+  the report is a PDF of a notebook, and the reduced notebook cannot import
+  local files.
+- Seed every training run with `keras.utils.set_random_seed(seed)` and enable
+  deterministic ops; record the seed.
+- Every training run calls `log_run(...)`, which appends one row to
+  `artifacts/experiments.csv`: time, step, notebook, config, seed, trainable
+  params, val acc, val loss, epochs, inference time (ms per image), hardware,
+  notes. `PROGRESS.md` only summarises key results.
+- Measure inference time the same way every time: fixed batch size, warm-up,
+  median of repeated runs, hardware stated.
+- Save figures to `artifacts/figures/` as PNG; the report and the explainer
+  both use them.
+- Cite every method from outside the course book (APA style).
+
+## Definition of done
+
+A task is done when its notebook runs top to bottom on a fresh kernel, its
+runs are logged, its figures are saved, `PROGRESS.md` is updated, and the
+work is committed and pushed.
+
+## Off-limits
+
+- The test split: no use for any decision before step 6, then exactly once.
+- `course-notes/`: read-only (it is another repository).
+- Course data and experiment models: never commit them.
+- Pretrained weights, external code, and outside methods: only with a citation.
 
 ## What the grade rewards
 
@@ -58,6 +166,7 @@ From `project1_instructions.md`:
 
 ## Where to look
 
+- `PROGRESS.md` — plan, decisions, log, experiment summary.
 - `project1_instructions.md` — the spec: deliverables, notebook cells,
   report sections.
 - `Design Development and Prototyping 1 (30%).pdf` — Project 1 rubric.
