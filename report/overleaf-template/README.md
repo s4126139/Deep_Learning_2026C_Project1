@@ -8,6 +8,8 @@ honesty statement, footer with course, student ID, and "Page X of Y".
 1. Either **New Project → Upload Project** with `individual-template-overleaf.zip`,
    or open an existing empty project, click **Upload**, and select all files
    of the unzipped template.
+2. **Menu → Settings → Compiler: XeLaTeX.**
+3. Keep this project as the master copy. For each assignment, open the project
    list and use **Copy** on it, then work in the copy.
 
 ## Files
