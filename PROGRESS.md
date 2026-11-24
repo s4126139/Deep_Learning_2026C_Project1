@@ -4,12 +4,12 @@ Due: **11:59 PM, 9 December 2026 (Vietnam time)**. Submit exactly 3 files:
 `<student_id>_project1_model.keras`, `<student_id>_project1_reduced_notebook.ipynb`,
 `<student_id>_project1_report.pdf` (≤ 30 A4 pages).
 
-Student ID: _not confirmed_ (GitHub account is `s4126139`).
+Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139_project1_model.keras`, `s4126139_project1_reduced_notebook.ipynb`, `s4126139_project1_report.pdf`. Lecturer: Dr Thao Nguyen. Campus: Saigon South (SGS).
 
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** the student checks the two Overleaf projects (links in Decisions); then the explainer page skeleton.
+- **Next:** the explainer page skeleton (last step 0 task); then start step 1 by discussing its task order.
 - **Blocked by:** nothing.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -23,7 +23,6 @@ Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS
 
 ## Open questions
 
-- Confirm the student name and ID (needed in `report/overleaf/metadata.tex` and the submission file names).
 - What environment (TF/Keras versions, CPU or GPU) does the grader run the reduced notebook on?
 - Language: the report must be in English.
 
@@ -43,7 +42,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 - [x] Report pipeline (replaces the PDF export test): `report/report.ipynb` → `nbconvert --to latex` (pandoc from `pypandoc-binary` in `.venv`) → `report/build_overleaf.py` → Overleaf zip; compiled locally with tectonic + biber
 - [x] Report LaTeX sources in `report/overleaf/` (cover, preamble, metadata, body, references), in the style of the student's `Group_Template`
 - [x] Uploaded to Overleaf through Orca's built-in browser (the student's logged-in session): `Individual_Template` and `COSC3007_Project1_Report`, both set to XeLaTeX (TeX Live 2026); both compile with 0 errors; project files match the local build byte for byte
-- [ ] Student: check both Overleaf projects
+- [x] Student: check both Overleaf projects
 - [ ] Explainer page skeleton (location follows the file structure)
 
 **Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and both Overleaf projects compile.
@@ -143,7 +142,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 - [ ] Run the reduced notebook in a completely clean environment (new env built from `uv.lock`), in case the grader's setup differs
 - [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates
 - [ ] Assemble the report from the drafted sections and trim to ≤ 30 pages; finalise Objective and Approach; write Reflection and Reproducibility, Sources and Acknowledgements
-- [ ] Fill the student name and ID in `report/overleaf/metadata.tex`
+- [x] Fill the student name and ID in `report/overleaf/metadata.tex` (done 24/11)
 - [ ] Build the bundle, upload to Overleaf, compile (XeLaTeX), download the PDF ≤ 30 pages, check legibility
 - [ ] Academic honesty statement (title block), AI disclosure, cited sources in APA style (the rubric links RMIT's APA referencing guide)
 - [ ] Consistency check (spec section 8): model, reduced notebook, and report describe the same final approach
@@ -256,3 +255,4 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Found that project `6b056c52…` is the student's `Group_Template`; read it (download only, no edits) and, with the student's approval, rebuilt the individual template in its style (see Decisions). Bundles renamed `Individual_Template.zip` and `COSC3007_Project1_Report.zip` (Overleaf names a project after its zip). Local tectonic compiles: template 5 pages, Project 1 3 pages, no errors, no missing characters after mapping ≤ ≥ ≈.
 - Created both Overleaf projects through Orca's browser (Upload Project), set XeLaTeX, recompiled: template 0 errors, 0 warnings (3 overfull-box infos from the example table, 0.4 pt); report 0 errors, 4 warnings (empty bibliography and unused caption settings, expected while nothing is cited). Downloaded both projects back and compared with the local build: identical.
 - Removed the general template from the repo (it stays on Overleaf as `Individual_Template`): moved the files the report uses (`main.tex`, `preamble.tex`, `00_cover.tex`, `rmit-logo.png`) into `report/overleaf/`, deleted `report/overleaf-template/`, and cut the template bundle from `report/build_overleaf.py`. The rebuilt report bundle is identical to the Overleaf project, so no re-upload was needed.
+- The student checked both Overleaf projects and supplied the cover details (from a previous assessment's cover): School of Science, Engineering & Technology; Bachelor of Information Technology; Saigon South (SGS); Kai Nguyen, s4126139; lecturer Dr Thao Nguyen. Filled `report/overleaf/metadata.tex`; added cover rows Assignment Due Date (9 December 2026), Date of Submission (compile date, day-month-year), and Pages (incl. cover), computed from the shipout counter for the 30-page check. Uploaded the three changed files to Overleaf, recompiled (0 errors; cover shows 3 pages), and verified the Overleaf project matches the local build.
