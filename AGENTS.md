@@ -143,8 +143,9 @@ work is committed and pushed.
 
 - **Model Performance (50):** ranked on the "designated model performance
   metric (e.g., accuracy, F1-score)" over the private `instructor_dataset.npz`.
-  Neither document names the metric outright; Cell 3 must report
-  classification accuracy, so accuracy is the working assumption.
+  The lecturer lets each student choose the metric and ranks on it; the
+  choice is recorded in `PROGRESS.md` (Decisions). Cell 3 must still report
+  classification accuracy.
   HD and DI require ranking in the top 20% and 40% of valid submissions.
 - **Model Efficiency and Design (30):** trainable parameters and inference
   time, also ranked, plus a justified, systematically refined architecture.
@@ -152,8 +153,8 @@ work is committed and pushed.
   alternative approaches, hyperparameter experiments, reproducibility.
 
 Predictive performance and efficiency are both ranked. Every experiment should
-record validation accuracy, trainable parameters, and measured inference time
-together.
+record the validation score, trainable parameters, and measured inference
+time together.
 
 ## Hard constraints
 

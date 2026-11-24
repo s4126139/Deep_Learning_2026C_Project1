@@ -9,7 +9,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 ## Where we are
 
 - **Current step:** 1 — Define the task (step 0 done 24/11).
-- **Next:** discuss the order of step 1's tasks with the student, then run them.
+- **Next:** run step 1 tasks 2–6 (approved 24/11), then the student chooses the metric (task 7).
 - **Blocked by:** nothing.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -49,25 +49,29 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 
 ### Step 1 — Define the task (25–26/11) · book 6.1, 6.3, 6.4
 
-- [ ] State the problem: 9-class classification of 32×32 greyscale images
-- [ ] Ask the lecturer / Canvas whether Project 1's "designated performance metric" is accuracy (decides the metric below)
-- [ ] EDA: sample images, value distribution, class distribution
-- [ ] Model-free quality checks: visual inspection, statistics, near-duplicates (model-based checks come in step 5)
-- [ ] Check whether the images behave like frequency spectra (point symmetry around the centre); the result guides augmentation in step 5 (e.g., a 180° rotation adds nothing to a symmetric spectrum; a left-right flip changes streak direction and may change the class)
-- [ ] Choose the measure of success, **after** EDA (book: 6.3 Understand your data comes before 6.4 Choose a measure of success)
-- [ ] Draft report sections: Objective, Dataset Inspection
-- [ ] Update explainer page
+Task order approved 24/11 after a source-backed review (see Log). Tasks 2–6 run as one batch; task 7 needs the student.
 
-**Measure of success (proposal, decide after EDA):**
+1. [ ] Draft a message to the lecturer (the student sends it): the grader's environment (TF/Keras versions, CPU or GPU), and whether the instructor set has the same distribution as ours, noisy images included. The metric question is settled: the student chooses it (see Decisions).
+2. [ ] `notebooks/project1_utils.py`: data loading, the fixed label list `a…k`, SHA-256 of `student_dataset.npz`
+3. [ ] `notebooks/01_eda.ipynb`, overview: integrity (NaN, Inf, constant images, number of distinct pixel values), label strings, label order in the file (sorted by class? then shuffle before splitting), class counts, sample grid per class, mean image per class, per-class distributions of brightness, contrast, and border statistics (shortcut / target-leak screen; plots only, no fitting)
+4. [ ] Structure: PCA explained variance (components for 95%), one 2-D projection coloured by class, mean energy map (where the information sits; hints for a small model)
+5. [ ] Spectrum and orientation: point symmetry about the `fftshift` centre (16, 16), i.e. (i, j) ↔ ((32−i) mod 32, (32−j) mod 32), not a plain 180° rotation; mirror symmetry; dominant streak orientation per class → a table of which augmentations are likely label-preserving
+6. [ ] Quality, model-free: nearest-neighbour similarity histogram → threshold → visual check around it; near-duplicate groups split into same-label (leakage risk) and conflicting-label (likely mislabel or irrelevant); outliers (statistic z-scores, distance to class mean); visual review; `artifacts/suspects.csv` with a reason column; estimated suspect rate, and whether irrelevant images' labels spread across classes (input to step 2; the instructor set likely holds similar noise)
+7. [ ] The student chooses the metric, from tasks 3–6 and the common-sense baselines (majority class, random guessing)
+8. [ ] Draft report sections (Objective; Dataset Inspection in datasheet style); update the explainer page; update this file; commit
 
-- **Primary metric: accuracy, inferred from the spec, not stated outright.** Cell 3 must "report classification accuracy" on the instructor set. The rubric only says "designated model performance metric (e.g., accuracy, F1-score)".
-- **Diagnostic metrics** (not used for model selection): confusion matrix, per-class recall, macro-F1. Their weight depends on what EDA shows about class balance.
+Not in step 1: model-based label-error detection (step 5); fitting any classifier, including the simple-statistics one (step 3); deciding what to drop (step 2). EDA uses all 30,000 images for description only; nothing computed here enters a model.
+
+**Measure of success (proposal, the student decides in task 7):**
+
+- **Primary metric: the student's choice; the lecturer ranks on it.** Candidates: accuracy or macro-F1 (standard metrics; an easier metric such as top-3 accuracy could read as gaming). Leaning: accuracy if classes stay near-balanced (3,066–3,492 now), macro-F1 if cleaning skews them. Model selection in step 5 optimises the chosen metric on validation.
+- **Cell 3** must report accuracy (spec 3B); if the chosen metric differs, Cell 3 reports both.
+- **Diagnostic metrics** (not used for model selection): confusion matrix, per-class recall, the other of accuracy / macro-F1.
 - **Efficiency metrics:** trainable parameters; inference time measured with a fixed batch size, warm-up, median over repeated runs, hardware stated.
 - **Common-sense baselines:** majority class and random guessing; compute after EDA.
-- **Model selection rule:** among models whose val acc is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
-- **No ROC AUC**, because Cell 3 computes only accuracy.
+- **Model selection rule:** among models whose val score is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
 
-**Done when:** an EDA notebook, a list of suspect images from the model-free checks, and the measure of success exist.
+**Done when:** an EDA notebook, `artifacts/suspects.csv`, the augmentation-safety table, and the chosen metric exist.
 
 ### Step 2 — Prepare the data and evaluation protocol (27/11) · book 6.5.1, 6.5.2
 
@@ -86,6 +90,7 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 
 - [ ] Build the measurement harness: val acc, params, inference time, one log row per run; fixed seeds (`keras.utils.set_random_seed`) and deterministic ops
 - [ ] Small convnet from the book that clearly beats the common-sense baseline
+- [ ] Extra common-sense baseline: logistic regression on a few per-image statistics (brightness, contrast, centre vs border), trained on train, scored on val; shows whether a trivial cue predicts the class (shortcut check, moved from step 1)
 - [ ] Draft report: baseline part of Experiments and Results
 - [ ] Update explainer page
 
@@ -140,7 +145,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 
 - [ ] Reduced 3-cell notebook; both Cell 2 → 3 and Cell 1 → 3 run from a fresh kernel
 - [ ] Run the reduced notebook in a completely clean environment (new env built from `uv.lock`), in case the grader's setup differs
-- [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates
+- [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates. Cell 3 reports accuracy and, if different, the chosen metric
 - [ ] Assemble the report from the drafted sections and trim to ≤ 30 pages; finalise Objective and Approach; write Reflection and Reproducibility, Sources and Acknowledgements
 - [x] Fill the student name and ID in `report/overleaf/metadata.tex` (done 24/11)
 - [ ] Build the bundle, upload to Overleaf, compile (XeLaTeX), download the PDF, check legibility. The 30-page limit counts every page, cover and contents included (`pdfinfo` page count ≤ 30); the cover's "Pages" row counts only the numbered content pages
@@ -173,6 +178,8 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 24/11 | Overleaf projects (uploaded by the agent via Orca's browser, the student's session): template https://www.overleaf.com/project/6b0575edb259bb6fd0e7a3cb (`Individual_Template`), report https://www.overleaf.com/project/6b057674b2c2f4f8981e2359 (`COSC3007_Project1_Report`). `Group_Template` (`6b056c52…`) is not modified | Uploading into `Group_Template` would have overwritten its `main.tex`; no Overleaf Git on the free plan, so uploads go through the browser. |
 | 24/11 | The general `Individual_Template` lives only on Overleaf (for other courses); this repo keeps only the Project 1 report sources (`report/overleaf/`) | The student wants this repo focused on this course. |
 | 24/11 | Tools: `pypandoc-binary` (dev group, pandoc 3.9) for the LaTeX export; tectonic 0.17.0 + biber 2.17 in `.tools/` for local test compiles (git-ignored) | nbconvert's LaTeX export needs pandoc; local compiles catch LaTeX errors before upload. |
+| 24/11 | Metric: the lecturer lets the student choose it and ranks on the chosen metric (student-reported). It is decided after EDA (step 1, task 7); the "ask the lecturer about the metric" task is dropped | Book 6.3 before 6.4; Cell 3 still reports accuracy (spec 3B). |
+| 24/11 | Step 1 scope extended after a source-backed review: target-leak/shortcut screen, conflicting-label near-duplicates, correct spectrum centre, orientation-based augmentation safety, suspect-rate estimate, PCA/energy structure, dataset SHA-256, integrity checks. The simple-statistics classifier moves to step 3 as a baseline | Book 6.3 lists target leaking; sources in the Log entry; fitting a classifier before the split would use test data. |
 
 ## Environment
 
@@ -258,3 +265,5 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - The student checked both Overleaf projects and supplied the cover details (from a previous assessment's cover): School of Science, Engineering & Technology; Bachelor of Information Technology; Saigon South (SGS); Kai Nguyen, s4126139; lecturer Dr Thao Nguyen. Filled `report/overleaf/metadata.tex`; added cover rows Assignment Due Date (9 December 2026), Date of Submission (compile date, day-month-year), and Pages (incl. cover), computed from the shipout counter for the 30-page check. Uploaded the three changed files to Overleaf, recompiled (0 errors; cover shows 3 pages), and verified the Overleaf project matches the local build.
 - Per the student: lecturer written "Dr. Thao Nguyen"; the cover's page row now counts only the arabic-numbered pages ("Pages (excl. cover and contents)", via `lastpage`), replacing the total-page count. Uploaded the three changed files, recompiled on Overleaf (0 errors; cover shows Dr. Thao Nguyen and 1 page), files match the local build.
 - Wrote the explainer page skeleton `explainer/index.html` (English, static, no libraries): the task and marking, a roadmap with step status, step 0 explained (environment, GPU fix, report pipeline diagram), one card per later step, and concept boxes (train/validation/test, leakage, overfitting, CNN, Fourier spectrum, parameters and inference time). Checked in a browser: renders, no console errors. Step 0 is done.
+- Step 1 review against the spec (section 4), rubric, book 6.2.2/6.3, week 3 notes, and verified sources (Barz & Denzler 2020; Gebru et al. 2021; Geirhos et al. 2020; Gonzalez & Woods 2018; Kapoor & Narayanan 2023; Northcutt et al. 2021a, 2021b; Pope et al. 2021; Shorten & Khoshgoftaar 2019): the plan covered the basics but lacked a target-leak/shortcut screen, conflicting-label near-duplicates, the correct spectrum centre, augmentation safety, a suspect-rate estimate for step 2, and data-structure hints for efficiency. The student approved all additions and the new task order.
+- The student reported that the lecturer lets each student choose the metric and ranks on it. Dropped the metric question to the lecturer; the metric is now the student's decision in step 1 task 7.
