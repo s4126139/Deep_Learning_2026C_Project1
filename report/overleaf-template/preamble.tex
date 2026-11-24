@@ -1,0 +1,69 @@
+% Packages and layout. A notebook preamble, when present, is loaded before this
+% file, so packages it also loads (geometry, hyperref, xcolor, graphicx,
+% booktabs, parskip, amsmath, fontspec, unicode-math) are loaded here without
+% options and configured afterwards; loading them with options would clash.
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+\else
+  % File names rather than font names, so the fonts resolve on any TeX Live.
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{LibertinusSerif}[
+    Extension = .otf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic]
+  \setsansfont{LibertinusSans}[
+    Extension = .otf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic]
+  % DejaVu Sans Mono covers symbols that appear in code output (e.g. ±, ≤, ×).
+  \setmonofont{DejaVuSansMono}[
+    Extension = .ttf,
+    UprightFont = *,
+    BoldFont = *-Bold,
+    ItalicFont = *-Oblique,
+    BoldItalicFont = *-BoldOblique,
+    Scale = MatchLowercase]
+  \setmathfont{LibertinusMath-Regular.otf}
+\fi
+
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+% Course code and student ID only: assessment names can be long enough to
+% collide with the page number.
+\fancyfoot[L]{\small\coursecode{} \textendash{} \studentid}
+\fancyfoot[R]{\small Page \thepage{} of \pageref*{LastPage}}
+
+% APA 7 references (biber runs automatically on Overleaf).
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks = true,
+  linkcolor = black,
+  citecolor = blue!50!black,
+  urlcolor = blue!50!black,
+  pdftitle = {\reporttitle},
+  pdfauthor = {\studentname}}

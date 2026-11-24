@@ -42,12 +42,32 @@ this machine; edit it if the project lives elsewhere.
   `uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=dl-project1 --ExecutePreprocessor.timeout=-1 notebooks/<notebook>.ipynb`
 - Scripts: `env -u LD_LIBRARY_PATH uv run --env-file .env python <script>`
 
+### Report
+
+The report is the experimental notebook `report/report.ipynb`, typeset on
+Overleaf:
+
+1. Execute the notebook (headless command above), then
+   `uv run python report/build_overleaf.py`.
+2. On Overleaf: **New Project → Upload Project** with
+   `report/build/dl-project1-overleaf.zip`, then **Menu → Settings →
+   Compiler: XeLaTeX**. Later updates: upload `notebook.tex` and the files in
+   `notebook_files/` again, replacing the old ones.
+3. Download the PDF from Overleaf as `<student_id>_project1_report.pdf`.
+
+Edit the sources here, not on Overleaf. `report/build/individual-template-overleaf.zip`
+is a general report template for individual assignments in any course (see
+`report/overleaf-template/README.md`).
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `notebooks/` | One experimental notebook per step, plus `project1_utils.py` (shared helpers) |
-| `report/report.ipynb` | Full experimental notebook; exported to the report PDF |
+| `report/report.ipynb` | Full experimental notebook; the report source |
+| `report/overleaf-template/` | General individual-assignment LaTeX template (any course) |
+| `report/overleaf/` | Project 1 overlay for the template: metadata, references |
+| `report/build_overleaf.py` | Exports the notebook to LaTeX and builds the Overleaf zips in `report/build/` |
 | `artifacts/` | Split indices, `experiments.csv` (one row per training run), figures |
 | `models/` | Experiment models (not committed) |
 | `explainer/index.html` | Static page explaining the work, with figures |

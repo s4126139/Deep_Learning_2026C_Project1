@@ -52,6 +52,13 @@ Run everything through `uv` from the repository root.
   kernel "Python 3.12 (dl-project1)".
 - **Long runs:** start in the background, write output to a log file, and
   check `nvidia-smi` first: one training job on the GPU at a time.
+- **Report bundle for Overleaf:** execute `report/report.ipynb` headless, then
+  `uv run python report/build_overleaf.py`. It writes
+  `report/build/dl-project1-overleaf.zip` (and the general template zip).
+- **Test-compile a bundle locally** (optional; `.tools/` holds tectonic and
+  biber, local-only and git-ignored). Compile in a copy so the build folder
+  stays clean:
+  `rm -rf /tmp/olv && cp -r report/build/dl-project1 /tmp/olv && (cd /tmp/olv && PATH="$OLDPWD/.tools/bin:$PATH" TECTONIC_CACHE_DIR="$OLDPWD/.tools/tectonic-cache" tectonic -X compile main.tex)`
 
 GPU caveat: the TensorFlow 2.21.0 wheel cannot find `libcusolver.so.11`, so
 TensorFlow sees no GPU unless `LD_LIBRARY_PATH` points at
@@ -79,7 +86,11 @@ student_dataset.npz                             course data (ignored)
 <sid>_project1_model.keras                        beside the dataset, as the
 <sid>_project1_report.pdf                         grader runs them
 notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
-report/      report.ipynb (drafted step by step, exported to PDF in step 7)
+report/      report.ipynb (the report source: drafted step by step)
+             build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX → Overleaf bundle)
+             overleaf-template/ (general individual-assignment template, any course)
+             overleaf/ (Project 1 overlay: metadata, content, references.bib)
+             build/ (generated bundles, ignored)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)
 explainer/   index.html (static, English, for the student)
@@ -105,7 +116,14 @@ Create a folder when its first file is written; no placeholder files.
   median of repeated runs, hardware stated.
 - Save figures to `artifacts/figures/` as PNG; the report and the explainer
   both use them.
-- Cite every method from outside the course book (APA style).
+- Cite every method from outside the course book (APA style): add the BibTeX
+  entry to `report/overleaf/references.bib` and write `\textcite{key}` or
+  `\parencite{key}` in the report notebook's markdown.
+- Report notebook: top-level sections are `#` headings without numbers (LaTeX
+  numbers them). stderr output (library logs) is dropped from the export.
+- The report PDF is compiled on Overleaf (XeLaTeX) from the uploaded bundle.
+  Edit the sources in this repository, never in Overleaf: re-uploading
+  overwrites Overleaf edits.
 
 ## Definition of done
 

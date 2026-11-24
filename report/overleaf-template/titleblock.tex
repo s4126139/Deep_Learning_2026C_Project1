@@ -1,0 +1,16 @@
+% Compact title block on page 1 (no separate cover page, to save page budget).
+\thispagestyle{fancy}
+\begin{center}
+  {\large\textsc{\university}}\par\medskip
+  {\LARGE\bfseries \reporttitle}\par\medskip
+  {\large \coursecode{} \textendash{} \coursename}\par
+  {\large \assessment}\par\bigskip
+  \begin{tabular}{@{}ll@{}}
+    Student & \studentname{} (\studentid) \\
+    Date    & \submissiondate
+  \end{tabular}
+\end{center}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \textbf{Academic honesty statement.} \honestystatement}}
+\bigskip

@@ -9,7 +9,7 @@ Student ID: _not confirmed_ (GitHub account is `s4126139`).
 ## Where we are
 
 - **Current step:** 0 — Setup.
-- **Next:** PDF export smoke test (choose `nbconvert --to webpdf` with Chromium, or LaTeX; any install needs approval), then the explainer page skeleton.
+- **Next:** the student uploads the two Overleaf zips (see Step 0); then the explainer page skeleton.
 - **Blocked by:** nothing.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -23,7 +23,7 @@ Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS
 
 ## Open questions
 
-- Confirm the student ID.
+- Confirm the student name and ID (needed in `report/overleaf/metadata.tex` and the submission file names).
 - What environment (TF/Keras versions, CPU or GPU) does the grader run the reduced notebook on?
 - Language: the report must be in English.
 
@@ -40,10 +40,12 @@ Each step has an output and a completion criterion. Dates agreed on 20/11, revis
 - [x] Register a Jupyter kernel pointing at `.venv`
 - [x] Project file structure and experiment-log format (see `AGENTS.md`: Layout, Conventions)
 - [x] Agent setup: `AGENTS.md` (start here, working rules, autonomy, commands, layout, conventions, definition of done, off-limits), `README.md`, `models/` ignored
-- [ ] PDF export smoke test with a sample notebook (open: `nbconvert --to webpdf` with Chromium, or LaTeX)
+- [x] Report pipeline (replaces the PDF export test): `report/report.ipynb` → `nbconvert --to latex` (pandoc from `pypandoc-binary` in `.venv`) → `report/build_overleaf.py` → Overleaf zip; compiled locally with tectonic + biber
+- [x] General individual-assignment Overleaf template (`report/overleaf-template/`) and the Project 1 overlay (`report/overleaf/`)
+- [ ] Student: put the general template into project `6b056c52…` (open it, **Upload**, select all files in `report/build/individual-template/`) and create the report project with **New Project → Upload Project** using `report/build/dl-project1-overleaf.zip`; set Compiler to XeLaTeX in both; check that both compile
 - [ ] Explainer page skeleton (location follows the file structure)
 
-**Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and a sample notebook exports to PDF.
+**Done when:** a notebook runs `import keras` on the TensorFlow backend and sees the GPU, the file structure is agreed, and both Overleaf projects compile.
 
 ### Step 1 — Define the task (25–26/11) · book 6.1, 6.3, 6.4
 
@@ -140,8 +142,9 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 - [ ] Run the reduced notebook in a completely clean environment (new env built from `uv.lock`), in case the grader's setup differs
 - [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates
 - [ ] Assemble the report from the drafted sections and trim to ≤ 30 pages; finalise Objective and Approach; write Reflection and Reproducibility, Sources and Acknowledgements
-- [ ] Export PDF ≤ 30 pages, check legibility
-- [ ] Academic honesty statement, AI disclosure, cited sources in APA style (the rubric links RMIT's APA referencing guide)
+- [ ] Fill the student name and ID in `report/overleaf/metadata.tex`
+- [ ] Build the bundle, upload to Overleaf, compile (XeLaTeX), download the PDF ≤ 30 pages, check legibility
+- [ ] Academic honesty statement (title block), AI disclosure, cited sources in APA style (the rubric links RMIT's APA referencing guide)
 - [ ] Consistency check (spec section 8): model, reduced notebook, and report describe the same final approach
 - [ ] Update explainer page
 - [ ] Upload exactly the three files to Canvas and verify the upload, well before the deadline (late penalty 15% per day; more than 3 days late is not accepted)
@@ -164,6 +167,10 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 24/11 | Experiment log written by code: `log_run()` appends to `artifacts/experiments.csv`; this file keeps only a summary | Dozens of runs; hand logging drifts, especially with autonomous agents. |
 | 24/11 | Editors: JupyterLab to run notebooks, VSCodium (no extensions) to read files | JupyterLab with the `dl-project1` kernel is verified on the GPU; VSCodium's Jupyter extension on Open VSX is a year old and the GPU fix is unverified there. |
 | 24/11 | Schedule revised: step 0 24–25/11, step 1 25–26/11, step 2 27/11, step 3 28/11, step 4 29/11, step 5 30/11–3/12; steps 6–7 and buffer unchanged | 3-day slip; keep the buffer because of the late penalty; steps 2–4 are short. |
+| 24/11 | Report: option A. `report/report.ipynb` stays the source; it is exported to LaTeX and typeset on Overleaf with our template. Not a hand-written Overleaf report | The spec requires "a PDF export of your full experimental notebook" and the rubric grades the notebook's code and explanations; Overleaf gives the LaTeX layout. |
+| 24/11 | General Overleaf template for individual assignments in any course, kept in `report/overleaf-template/`; Project 1 adds an overlay. A4, XeLaTeX, Libertinus + DejaVu Sans Mono, APA 7 (biblatex + biber), compact title block with honesty statement, "Page X of Y" footer | One template for every course; a compact title block saves page budget. |
+| 24/11 | No Overleaf Git (free plan): Overleaf receives files by manual upload. Project `6b056c52…` holds the general template (upload its files into it); the Project 1 report is a new project uploaded from its zip | Overleaf Git integration needs a paid plan; agents cannot reach Overleaf. |
+| 24/11 | Tools: `pypandoc-binary` (dev group, pandoc 3.9) for the LaTeX export; tectonic 0.17.0 + biber 2.17 in `.tools/` for local test compiles (git-ignored) | nbconvert's LaTeX export needs pandoc; local compiles catch LaTeX errors before upload. |
 
 ## Environment
 
@@ -174,6 +181,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
   - Notebooks: open with `uv run jupyter lab` and pick the kernel **"Python 3.12 (dl-project1)"**; its `kernel.json` sets the variable. Agents run notebooks headless with `nbconvert --execute` on the same kernel. The kernel lives in `.venv/share/jupyter/kernels/` (git-ignored); after rebuilding `.venv`, re-register it with `uv run python -m ipykernel install --sys-prefix --name dl-project1 --display-name "Python 3.12 (dl-project1)" --env LD_LIBRARY_PATH "$PWD/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib"`.
   - Command line: `env -u LD_LIBRARY_PATH uv run --env-file .env python …` (uv does not override a variable already set in the shell).
 - Editors: JupyterLab runs notebooks; VSCodium 1.143 is used to read files, with no extensions installed.
+- Report tooling: pandoc 3.9 from `pypandoc-binary` 1.17 (`uv` dev group). `.tools/` (git-ignored, local-only): tectonic 0.17.0 (XeTeX, TeX Live 2022 bundle cached in `.tools/tectonic-cache/`), biber 2.17 (matches the bundle's biblatex 3.17) with `libcrypt.so.1` copied from Arch's `libxcrypt-compat` into `.tools/lib/` because the biber binary needs it. Overleaf uses a newer TeX Live, so local compiles approximate it.
 
 ## Data (preliminary check, not EDA)
 
@@ -239,3 +247,6 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Rewrote `AGENTS.md` as the single rule source for every agent: start here, working rules (moved from this file), autonomy table, commands, GPU caveat, layout, conventions, definition of done, off-limits; kept the grading, constraints, sources, and MLA2 sections.
 - Wrote `README.md` (purpose, setup, usage, layout, submission, data).
 - Added `models/` to `.gitignore`.
+- Report on Overleaf, option A (the student chose it after the spec conflict was flagged): installed `pypandoc-binary`; wrote `report/notebook-latex.tex.j2` (drops nbconvert's class, title, and margins), `report/build_overleaf.py` (exports the notebook, drops stderr logs, splits preamble/body, builds the two zips), the general template `report/overleaf-template/` (main, preamble, metadata, titleblock, content, references, README), the Project 1 overlay `report/overleaf/`, and the `report/report.ipynb` skeleton (spec section headings plus an environment cell, executed).
+- Verified: both bundles compile with tectonic + biber (template 1 page, Project 1 2 pages, A4, no LaTeX errors); rendered pages checked; APA reference renders; `\textcite`/`\parencite` in notebook markdown survive the export. Fixed a footer collision (long assessment name over the page number) and the APA title case of "Python".
+- Could not push to Overleaf: no Git integration on the free plan; the project link returns 403.

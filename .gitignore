@@ -11,3 +11,9 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .uv-cache/
+
+# Overleaf bundles are rebuilt by report/build_overleaf.py.
+report/build/
+
+# Local-only tools (e.g. tectonic for test compiles) and their caches.
+.tools/
