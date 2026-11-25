@@ -127,6 +127,9 @@
   \caption{#2}\label{fig:#1}%
   \addcontentsline{toc}{\srsCaptionTocType}{\protect\numberline{Fig.~\thefigure}#2}%
 }
+% A figure drawn by a notebook cell is not a float: caption it from a markdown cell placed
+% right below the figure with \notebookfigure{label}{Caption.}; cite it with \figref{label}.
+\newcommand{\notebookfigure}[2]{\captionof{figure}{#2}\label{fig:#1}}
 \newcounter{srssummarytable}
 \renewcommand{\thetable}{\Roman{srssummarytable}}
 \setlength{\LTpre}{4pt}
