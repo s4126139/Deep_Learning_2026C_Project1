@@ -8,8 +8,8 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 1–7 done 24/11).
-- **Next:** task 8, report phase, round 4. The step 1 draft passed omp's review (`15b8f06`). When the student reviewed it, they asked for complexity and compute measures, which led to the three-tier measures (Decisions 25/11). omp briefed Neon to rewrite "Measures of Success" and the explainer's metric card; omp checks it, the student approves, then omp closes step 1 and discusses step 2's task order.
+- **Current step:** 2 — Prepare the data and evaluation protocol (step 0 done 24/11; step 1 done 25/11).
+- **Next:** agree step 2's task order and its decisions with the student (plan phase), then brief Neon.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -58,7 +58,7 @@ Task order approved 24/11 after a source-backed review (see Log). Tasks 2–6 ru
 5. [x] Spectrum and orientation: point symmetry about the `fftshift` centre (16, 16), i.e. (i, j) ↔ ((32−i) mod 32, (32−j) mod 32), not a plain 180° rotation; mirror symmetry; dominant streak orientation per class → a table of which augmentations are likely label-preserving
 6. [x] Quality, model-free: nearest-neighbour similarity histogram → threshold → visual check around it; near-duplicate groups split into same-label (leakage risk) and conflicting-label (likely mislabel or irrelevant); outliers (statistic z-scores, distance to class mean); visual review; `artifacts/suspects.csv` with a reason column; estimated suspect rate, and whether irrelevant images' labels spread across classes (input to step 2; the instructor set likely holds similar noise)
 7. [x] The student chose **accuracy** (24/11), from tasks 3–6 and the common-sense baselines (majority class, random guessing)
-8. [ ] Draft report sections (Objective; Dataset Inspection in datasheet style); update the explainer page; update this file; commit
+8. [x] Draft report sections (Objective; Dataset Inspection in datasheet style); update the explainer page; update this file; commit. Neon drafted them; omp reviewed four rounds; the student approved them on 25/11 (`32040b7`, 6.77 pages)
 
 Not in step 1: model-based label-error detection (step 5); fitting any classifier, including the simple-statistics one (step 3); deciding what to drop (step 2). EDA uses all 30,000 images for description only; nothing computed here enters a model.
 
