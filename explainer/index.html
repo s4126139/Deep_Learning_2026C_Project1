@@ -160,15 +160,23 @@
     <figcaption>Average image of each class.</figcaption></figure>
   <figure><img src="../artifacts/figures/eda_orientation.png" alt="Direction of the main streak per class">
     <figcaption>Direction of the main streak in each class (0° horizontal, 90° vertical).</figcaption></figure>
-  <p>Streak direction splits the classes into three groups: near-vertical (<code>c</code>, <code>e</code>), steep
-  diagonal (<code>b</code>, <code>g</code>), and diagonal (<code>h</code>, <code>k</code>, <code>f</code>,
-  <code>a</code>, <code>d</code>). Inside the diagonal group the typical directions differ by only about 1°–5°, so
-  the model has to read texture, not just direction. Overall brightness says almost nothing about the class, so
-  there is no easy shortcut.</p>
-  <p><b>What this means for augmentation</b> (making extra training images by transforming existing ones): a flip
-  turns a streak at 140° into one at 40°, a direction no class has, so flips would teach the model nonsense.
-  Shifting moves the centre pixel, and brightness changes break the 0–1 scaling. Only small rotations, zoom, or mild
-  noise are worth testing later, in step 5.</p>
+  <p>Streak direction splits the classes into three groups: <b>near-vertical</b> (<code>e</code>, <code>c</code>),
+  <b>intermediate</b> (<code>b</code>, <code>g</code>), and <b>diagonal</b> (<code>h</code>, <code>k</code>,
+  <code>f</code>, <code>a</code>, <code>d</code>). Inside the diagonal group adjacent class medians differ by only
+  0.7°–4.6° (0.7°–12.5° across all nine classes), so the model has to read texture, not just direction. Overall
+  brightness says almost nothing about the class (η² ≤ 0.116), so there is no easy shortcut.</p>
+  <p><b>What this means for augmentation</b> (making extra training images by transforming existing ones):
+  most standard image augmentations are unsafe or pointless here:</p>
+  <ul>
+    <li><b>Pointless (no-op):</b> a 180° point reflection about pixel (16, 16) leaves every image unchanged because
+    Fourier spectra are already symmetric through their centre.</li>
+    <li><b>Unsafe:</b> left–right and up–down flips send streaks into the almost empty 15°–75° quadrant; 90° rotations
+    turn near-vertical classes (<code>e</code>, <code>c</code>) into unseen horizontal streaks; shifts move the constant
+    peak off (16, 16); and brightness or contrast shifts break the exact 0–1 scaling unless re-normalised.</li>
+    <li><b>Worth testing in step 5:</b> small rotations about (16, 16) (tested carefully around ±5°, since diagonal
+    medians sit only 0.7°–4.6° apart, and Keras's built-in <code>RandomRotation</code> turns about (15.5, 15.5) rather
+    than (16, 16)), zoom about (16, 16), and mild noise.</li>
+  </ul>
 </section>
 
 <section class="card">
@@ -185,7 +193,8 @@
   <p>Why it matters: if the lecturer's private set has the same 10% and they really are unpredictable, no model can
   beat guessing on them, so accuracy tops out near 91% (90% right plus 10% × 1/9). These checks used no model;
   steps 3 and 5 test whether a trained network finds any signal in them. Step 2 decides whether to remove them from
-  training; they stay in the test set so that it mirrors the lecturer's set.</p>
+  training (re-deriving any threshold on the training split only); they stay in the test set so that it mirrors the
+  lecturer's set.</p>
   <p>No near-duplicates exist: the most similar pair of images correlates at 0.97, and there is no group of
   copies.</p>
 </section>
