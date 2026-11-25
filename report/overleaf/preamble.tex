@@ -10,22 +10,58 @@
   \usepackage[utf8]{inputenc}
   \usepackage{lmodern}
 \else
+  % Fonts (chosen 24/11): STIX Two for text and maths (designed for scientific
+  % publishing), TeX Gyre Heros for headings and the cover (a free Helvetica,
+  % close to RMIT's Helvetica Neue), Source Code Pro for code. File names, so
+  % the same fonts resolve on Overleaf's TeX Live and locally.
   \usepackage{fontspec}
   \usepackage{unicode-math}
-  % DejaVu Sans Mono covers symbols that appear in code output (e.g. ±, ≤, ×).
-  \setmonofont{DejaVuSansMono}[
-    Extension = .ttf,
-    UprightFont = *,
+  \setmainfont{STIXTwoText}[
+    Extension = .otf,
+    UprightFont = *-Regular,
     BoldFont = *-Bold,
-    ItalicFont = *-Oblique,
-    BoldItalicFont = *-BoldOblique,
-    Scale = MatchLowercase]
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic]
+  \setsansfont{texgyreheros}[
+    Extension = .otf,
+    UprightFont = *-regular,
+    BoldFont = *-bold,
+    ItalicFont = *-italic,
+    BoldItalicFont = *-bolditalic]
+  % Scaled so that about 88 characters fit on a code line at \small.
+  \setmonofont{SourceCodePro}[
+    Extension = .otf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-RegularIt,
+    BoldItalicFont = *-BoldIt,
+    Scale = 0.88]
+  \setmathfont{STIXTwoMath-Regular.otf}
 \fi
-% Latin Modern text fonts lack these symbols; typeset them from the math font.
+% STIX Two Text lacks these symbols; typeset them from the maths font.
 \usepackage{newunicodechar}
 \newunicodechar{≤}{\ensuremath{\le}}
 \newunicodechar{≥}{\ensuremath{\ge}}
 \newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{√}{\ensuremath{\surd}}
+
+\usepackage{xcolor}
+\definecolor{rmitred}{HTML}{E60028}
+\definecolor{rmitblue}{HTML}{000054}
+% Code cells and outputs (fancyvrb Verbatim from nbconvert) at 10 pt.
+\usepackage{fancyvrb}
+\fvset{fontsize=\small}
+% nbconvert marks code lines wrapped at a space with \textvisiblespace (U+2423),
+% which Source Code Pro lacks; take that one glyph from DejaVu Sans Mono.
+\ifPDFTeX\else
+  \newfontfamily\visiblespacefont{DejaVuSansMono.ttf}
+  \providecommand*\Wrappedvisiblespace{}
+  \renewcommand*\Wrappedvisiblespace{\textcolor{red}{\visiblespacefont\symbol{"2423}}}
+\fi
 
 \usepackage[english]{babel}
 \usepackage{csquotes}
@@ -45,6 +81,9 @@
 \makeatother
 \usepackage{float}
 \usepackage[compact]{titlesec}
+\titleformat*{\section}{\Large\sffamily\bfseries}
+\titleformat*{\subsection}{\large\sffamily\bfseries}
+\titleformat*{\subsubsection}{\normalsize\sffamily\bfseries}
 \usepackage{fancyhdr}
 \usepackage{xurl}
 
