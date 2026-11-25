@@ -204,20 +204,32 @@
 </section>
 
 <section class="card">
-  <h3>Measure of success: accuracy</h3>
-  <p>The lecturer lets each student choose the metric. We chose <b>accuracy</b>, the share of images labelled
-  correctly:</p>
+  <h3>Measures of success: accuracy, size, and speed</h3>
+  <p>The grading rubric ranks submissions on two axes: <b>Model Performance (50%)</b> on the student's chosen metric,
+  and <b>Model Efficiency and Design (30%)</b>, ranked primarily on trainable parameter count and inference time
+  (while penalising unnecessarily complex, computationally expensive models). Every experiment logs three tiers of
+  measures:</p>
   <ul>
-    <li>The nine classes are almost equal in size (3,066 to 3,492 images), so accuracy treats them fairly.</li>
-    <li>The noise images are spread evenly over the classes, so removing them later keeps that balance.</li>
-    <li>On label-independent images, accuracy averages roughly one in nine (between 10.2% and 11.6%, the smallest and
-    largest class shares, depending on how predictions spread across classes), whereas macro-F1 depends on that
-    prediction mix far more.</li>
-    <li>Cell 3 of the reduced notebook must print accuracy anyway.</li>
+    <li><b>Tier 1 (ranked):</b> <b>accuracy</b> (the share of images labelled correctly), <b>trainable parameters</b>,
+    and <b>inference time</b>. We chose accuracy because the nine classes are near-balanced (3,066–3,492) and stay
+    balanced after cleaning, Cell 3 must print accuracy anyway, and on label-independent images accuracy averages
+    roughly 1/9 (between 10.2% and 11.6%, the smallest and largest class shares, depending on prediction mix), whereas
+    macro-F1 depends on that mix far more.</li>
+    <li><b>Tier 2 (cost indicators):</b> FLOPs per image (from TensorFlow's profiler), total parameters including
+    non-trainable ones, saved <code>.keras</code> file size, and training wall time and epochs. Parameter count, FLOPs,
+    and real speed can disagree, so relying on a single cost number can mislead.</li>
+    <li><b>Tier 3 (reliability):</b> mean ± std across several seeds for close comparisons, the train–validation gap,
+    and diagnostics (macro-F1, per-class recall, confusion matrix, and accuracy outside the noise group) to see where
+    errors happen.</li>
   </ul>
-  <p>We still report macro-F1, accuracy per class, a confusion matrix, and accuracy on the images outside the noise
-  group, to see where the model fails. Reference points: always guessing the largest class scores 11.64%, random
-  guessing 11.11%.</p>
+  <p><b>Why inference time is measured two ways:</b> the grader's timing procedure is not published, so we assume it
+  times <code>predict_fn</code> over the whole private dataset (as Cell 3 calls it). After a warm-up (with hardware,
+  batch size, and TensorFlow version recorded), we report (a) whole-split <code>predict_fn</code> time in ms per image
+  on both CPU and GPU as the primary speed figure, and (b) single-image (batch-1) median and 90th-percentile latency
+  over at least 1,000 calls. Reference baselines: always guessing the largest class (<code>g</code>) scores 11.64%,
+  random guessing 11.11%. Proposed model selection (margin <i>X</i> set after the baseline): pick the smallest and
+  fastest model on the Pareto front within <i>X</i> percentage points of the best validation accuracy, using tiers 2
+  and 3 to break ties and justify the choice.</p>
 </section>
 
 <h2>Step 2 · Data and evaluation protocol <span class="chip todo">not started</span></h2>
