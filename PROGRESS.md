@@ -9,7 +9,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 ## Where we are
 
 - **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 1–7 done 24/11).
-- **Next:** task 8, report phase. omp briefed Neon (Orca mail, 25/11) to draft Objective and Approach and Dataset Inspection in `report/report.ipynb` and to update the explainer's step 1 section; omp checks the draft and returns notes until it passes, then closes step 1 here and discusses step 2's task order with the student.
+- **Next:** task 8, report phase, round 4. The step 1 draft passed omp's review (`15b8f06`). When the student reviewed it, they asked for complexity and compute measures, which led to the three-tier measures (Decisions 25/11). omp briefed Neon to rewrite "Measures of Success" and the explainer's metric card; omp checks it, the student approves, then omp closes step 1 and discusses step 2's task order.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -62,14 +62,27 @@ Task order approved 24/11 after a source-backed review (see Log). Tasks 2–6 ru
 
 Not in step 1: model-based label-error detection (step 5); fitting any classifier, including the simple-statistics one (step 3); deciding what to drop (step 2). EDA uses all 30,000 images for description only; nothing computed here enters a model.
 
-**Measure of success (decided 24/11):**
+**Measure of success (decided 24/11; efficiency and reliability tiers added 25/11 after a rubric review):**
 
 - **Primary metric: accuracy.** Model selection uses validation accuracy; the lecturer ranks on accuracy over the instructor set; Cell 3 reports accuracy (spec 3B).
-- **Why:** classes are near-balanced (ratio 1.14) and the streak-dominated group spreads evenly across classes (222–250 per class above `line_ratio` 2.6), so balance survives cleaning; book 6.4 names accuracy for balanced classification. If the instructor set holds ≈10% label-independent images, accuracy scores them 1/9 in expectation whatever the model predicts, while macro-F1 would also depend on how the model spreads those predictions across classes (inference from the definitions, not measured).
+- **Why:** classes are near-balanced (ratio 1.14) and the streak-dominated group spreads evenly across classes (222–250 per class above `line_ratio` 2.6), so balance survives cleaning; book 6.4 names accuracy for balanced classification. If the instructor set holds ≈10% label-independent images, accuracy scores them about 1/9 in expectation (10.2%–11.6%, the smallest and largest class shares, depending on the prediction mix), while macro-F1 depends on that mix far more (inference from the definitions, not measured).
 - **Diagnostic metrics** (reported, not used for model selection): macro-F1, per-class recall, confusion matrix, and accuracy on the images outside the streak-dominated group (as defined by the step 2 rule), which separates model quality from the noise ceiling.
-- **Efficiency metrics:** trainable parameters; inference time measured with a fixed batch size, warm-up, median over repeated runs, hardware stated.
+- **Tier 1, ranked by the rubric** ("primarily measured by the number of trainable parameters and inference time"):
+  - trainable parameters;
+  - inference time, measured two ways, each after a warm-up and with hardware, batch size, and TensorFlow version stated:
+    - (a) `predict_fn` on a whole split, as Cell 3 calls it, in ms per image, median of repeated runs, on CPU and on GPU; this is the primary time figure;
+    - (b) batch-1 latency, median and 90th percentile over at least 1,000 calls, in the style of MLPerf single-stream (Reddi et al., 2020).
+  - How the grader times inference is unknown. The student chose not to ask; we assume the wall clock of `predict_fn` on the whole instructor set (Cell 3), hence (a).
+- **Tier 2, cost indicators** (the rubric's "unnecessarily complex, computationally expensive"; Dehghani et al., 2022, show that parameters, FLOPs, and speed can disagree):
+  - FLOPs per image, from the TF profiler on the inference graph (checked 25/11 on a toy model: within 2% of 2 × MACs);
+  - total parameters including non-trainable ones, and the `.keras` file size;
+  - training wall time and epochs (GPU; on CPU as well for the final model).
+- **Tier 3, reliability** (the rubric's "reliable and reproducible", "generalization", "consistent"):
+  - mean ± std over several seeds for close comparisons;
+  - the train–validation accuracy gap;
+  - the diagnostic metrics above.
 - **Common-sense baselines:** majority class 11.64% (`g`), random guessing 11.11%; step 3 adds the simple-statistics logistic regression.
-- **Model selection rule (proposal):** among models whose validation accuracy is within **X** percentage points of the best, pick the one with the fewest parameters and fastest inference. Set X after the baseline.
+- **Model selection rule (proposal):** among models on the Pareto front of (validation accuracy, trainable parameters, inference time (a)) whose validation accuracy is within **X** percentage points of the best, pick the smallest and fastest; tier 2 and tier 3 break ties and justify the choice. Set X after the baseline.
 
 **Done when:** an EDA notebook, `artifacts/suspects.csv`, the augmentation-safety table, and the chosen metric exist.
 
@@ -88,7 +101,7 @@ Not in step 1: model-based label-error detection (step 5); fitting any classifie
 
 ### Step 3 — Beat a baseline (28/11) · book 6.5.3
 
-- [ ] Build the measurement harness: val acc, params, inference time, one log row per run; fixed seeds (`keras.utils.set_random_seed`) and deterministic ops
+- [ ] Build the measurement harness: one log row per run with the tier 1–3 measures (val acc, trainable and total params, `predict_fn` time per image on CPU and GPU, batch-1 latency p50/p90, FLOPs, `.keras` size, training time, epochs, train–val gap); fixed seeds (`keras.utils.set_random_seed`) and deterministic ops
 - [ ] Small convnet from the book that clearly beats the common-sense baseline
 - [ ] Extra common-sense baseline: logistic regression on a few per-image statistics (brightness, contrast, centre vs border), trained on train, scored on val; shows whether a trivial cue predicts the class (shortcut check, moved from step 1)
 - [ ] Draft report: baseline part of Experiments and Results
@@ -185,6 +198,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 25/11 | Fonts: STIX Two Text + STIX Two Math (body, maths), TeX Gyre Heros (headings, cover), Source Code Pro scaled 0.88 (code, ≈88 characters per line at `\small`) | STIX Two is built for scientific publishing, 5% more compact than Latin Modern with a larger x-height; Heros stands in for RMIT's Helvetica Neue (RMIT's Museo and Helvetica Neue are commercial and not on Overleaf); Latin Modern lacks Greek letters, so η, χ, θ in text would vanish. |
 | 25/11 | Cover: full-bleed blue gradient, a wallpaper of the dataset's spectra fading in from the top right, the RMIT logo with a white wordmark, the title with "with Keras" in a light tint, one typical image per class, details, the honesty statement in a translucent box with an RMIT-red bar | The student chose a full-colour theme from a reference image, asked for a more artistic version, the class strip, and no white box behind the logo. White text keeps ≥ 5.7:1 contrast on the lightest background. |
 | 25/11 | Workflow: omp plans with the student and writes briefs; Neon (Antigravity) builds from the briefs; omp reviews and fixes; Neon then drafts the step's report sections and explainer update; omp checks and returns notes until they pass (see `AGENTS.md`, Roles and workflow) | The student's choice: one agent plans and checks, the other executes, so every result and every report section is reviewed by a second agent. |
+| 25/11 | Measures of success extended into three tiers: (1) ranked: accuracy, trainable parameters, inference time as `predict_fn` ms/image on a whole split (CPU and GPU, primary) and batch-1 latency p50/p90; (2) cost: FLOPs, total parameters, `.keras` size, training time; (3) reliability: seed mean ± std, train–val gap, diagnostics. Selection rule (still a proposal) moves to a Pareto front | The student asked for complexity and compute measures and for the real grading to be researched. The rubric ranks efficiency "primarily" by parameters and inference time and penalises "unnecessarily complex, computationally expensive" models; the spec asks to discuss computational efficiency with hardware and procedure stated; Dehghani et al. (2022) show single cost indicators mislead. The grader's timing procedure is unknown; the student chose to infer it rather than ask. |
 
 ## Environment
 
@@ -290,3 +304,13 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - Task 8 handover (25/11): omp had drafted Objective and Dataset Inspection (compact recomputing code, datasheet table, augmentation table, summary; every number matched `01_eda.ipynb`; ≈6.7 PDF pages, 0 compile errors). The student then assigned the report writing to Neon, with omp as reviewer. The draft is parked on branch `omp/step1-report-draft` (`75b5ee0`) for reference; `report/report.ipynb` on `main` stays the skeleton. Committed the reusable report infrastructure to `main`: `\notebookfigure{label}{caption}` in `preamble.tex` (captions for figures drawn by notebook cells; cite with `\figref`), centred pandas LaTeX tables in `notebook-latex.tex.j2` (use `pd.set_option("styler.render.repr", "latex")` and `pd.set_option("styler.format.escape", "latex")`, otherwise `%` in a cell breaks the compile), and APA BibTeX entries for the nine step 1 sources in `references.bib`.
 - The student set the workflow for the rest of the project (plan with omp → Neon builds → omp reviews and fixes → Neon drafts the report → omp checks until it passes); recorded in `AGENTS.md` (new section "Roles and workflow") and Decisions. Neon is the Antigravity chat in this repository (found with `orca agent list --json`). Sent Neon the step 1 report brief by Orca mail.
 - Neon drafted `# Objective and Approach` and `# Dataset Inspection` in `report/report.ipynb` (recomputing all step 1 numbers and three figures; all code lines ≤ 88 chars) and aligned step 1 in `explainer/index.html` (group names, `0.7°–4.6°` diagonal gaps, plain-words augmentation safety, train-only threshold note; chip kept `in progress`). Local build and tectonic compile pass with 0 errors, 0 missing characters, and 0 overfull boxes (10 pages total; sections 1–2 span PDF pages 3–9, ≈6.35 pages); flagged `format=nocaption` override in `report/overleaf/preamble.tex` for omp to fix.
+- omp reviewed Neon's draft in three rounds:
+  - Round 1 (`39c5c6a`): 5 must-fix items (illegible figures, undefined tests, overclaims, class counts, code readability) and 4 should-fix items. omp itself fixed the invisible captions (`57a293d`).
+  - Round 2 (`c575ec4`): 4 small edits.
+  - Round 3 (`15b8f06`): passed. A fresh-kernel re-run reproduced every output; 0 compile errors; 6.47 pages.
+- The student then asked for measures of model complexity and compute, and for research into how grading really works. The research covered:
+  - the full rubric: efficiency is ranked "primarily" on trainable parameters and inference time; PA describes "unnecessarily complex, computationally expensive" models; NN describes unverifiable counts or times;
+  - spec section 4: discuss computational efficiency, stating the hardware and the procedure;
+  - Dehghani et al. (2022, ICLR), "The Efficiency Misnomer"; Canziani et al. (2016); Reddi et al. (2020, MLPerf Inference); the W4 note that separable convolutions cut parameters but not necessarily latency;
+  - a probe: the TF profiler counts FLOPs of a Keras 3 model within 2% of 2 × MACs; batch and batch-1 timing both work.
+- The student approved all three tiers and chose to infer the grader's timing procedure rather than ask. Updated the step 1 measures, the step 3 harness task, `AGENTS.md` (log columns, timing convention, grading summary), and Decisions.

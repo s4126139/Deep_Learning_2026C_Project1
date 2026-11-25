@@ -133,11 +133,16 @@ Create a folder when its first file is written; no placeholder files.
 - Seed every training run with `keras.utils.set_random_seed(seed)` and enable
   deterministic ops; record the seed.
 - Every training run calls `log_run(...)`, which appends one row to
-  `artifacts/experiments.csv`: time, step, notebook, config, seed, trainable
-  params, val acc, val loss, epochs, inference time (ms per image), hardware,
-  notes. `PROGRESS.md` only summarises key results.
-- Measure inference time the same way every time: fixed batch size, warm-up,
-  median of repeated runs, hardware stated.
+  `artifacts/experiments.csv`: time, step, notebook, config, seed, val acc,
+  val loss, train–val accuracy gap, trainable and total params, FLOPs per
+  image, `.keras` size, epochs, training time, inference time, hardware,
+  notes. `PROGRESS.md` only summarises key results (the three tiers of
+  measures are defined in its step 1 "Measure of success").
+- Measure inference time the same way every time, after a warm-up, with the
+  hardware, batch size, and TensorFlow version stated: (a) `predict_fn` on a
+  whole split, as Cell 3 calls it, in ms per image, median of repeated runs,
+  on CPU and GPU (the primary figure); (b) batch-1 latency, median and 90th
+  percentile over at least 1,000 calls.
 - Save figures to `artifacts/figures/` as PNG; the report and the explainer
   both use them.
 - Cite every method from outside the course book (APA style): add the BibTeX
@@ -172,14 +177,17 @@ work is committed and pushed.
   student chose **accuracy** (24/11, see `PROGRESS.md` Decisions), which is
   also what Cell 3 must report. Select models by validation accuracy.
   HD and DI require ranking in the top 20% and 40% of valid submissions.
-- **Model Efficiency and Design (30):** trainable parameters and inference
-  time, also ranked, plus a justified, systematically refined architecture.
+- **Model Efficiency and Design (30):** ranked "primarily" on trainable
+  parameters and inference time; "unnecessarily complex, computationally
+  expensive" models score PA, unverifiable counts or times score NN. Also
+  needs a justified, systematically refined architecture.
 - **Scientific Reasoning and Communication (20):** baseline, ablations,
   alternative approaches, hyperparameter experiments, reproducibility.
 
-Predictive performance and efficiency are both ranked. Every experiment should
-record the validation score, trainable parameters, and measured inference
-time together.
+Predictive performance and efficiency are both ranked. Every experiment
+records the three tiers together: accuracy, trainable parameters, and
+inference time; FLOPs, size, and training time; seed spread and the
+train–validation gap.
 
 ## Hard constraints
 
