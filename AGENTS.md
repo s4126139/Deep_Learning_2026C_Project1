@@ -156,9 +156,30 @@ Create a folder when its first file is written; no placeholder files.
   percentile over at least 1,000 calls.
 - Save figures to `artifacts/figures/` as PNG; the report and the explainer
   both use them.
-- Cite every method from outside the course book (APA style): add the BibTeX
-  entry to `report/overleaf/references.bib` and write `\textcite{key}` or
-  `\parencite{key}` in the report notebook's markdown.
+- Keep three things separate:
+  - **the report** (text and `report/overleaf/references.bib`);
+  - **the code behind the report** (`notebooks/*.ipynb` and the code in `report/report.ipynb`);
+  - **the explainer**.
+  Cite every method from outside the course book in the report (APA style):
+  add the BibTeX entry to `references.bib` and write `\textcite{key}` or
+  `\parencite{key}` in the report notebook's markdown. Step notebooks may cite
+  more sources than the report. The explainer cites only `references.bib`
+  sources and points only to the code behind the report.
+- Numeric precision:
+  - Arrays go in binary files (`.npz`, `.npy`, `.keras`). Floats in JSON or
+    CSV are written at full round-trip precision: never round before saving,
+    only when displaying.
+  - Statistics, means, thresholds, and CIs are computed in float64. Accuracy
+    comes from integer counts; store both counts. Training and inference stay
+    float32; float16 or mixed precision only as a measured step 5 experiment.
+    Accumulate with `np.sum` or float64, never with a float32 running loop.
+  - Every threshold decision asserts a margin between the threshold and the
+    nearest value. Thresholds are stored at full float64.
+  - Displayed digits match the uncertainty: accuracy to 0.1 pp, p-values to
+    2 significant figures, parameters and FLOPs as exact integers, times to
+    3 significant figures with the hardware.
+  - Verification compares hashes, indices, and counts exactly, and floats
+    with `np.isclose` at a stated tolerance.
 - Report notebook: top-level sections are `#` headings without numbers (LaTeX
   numbers them). stderr output (library logs) is dropped from the export.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
