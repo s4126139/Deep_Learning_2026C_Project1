@@ -9,7 +9,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 ## Where we are
 
 - **Current step:** 2 — Prepare the data and evaluation protocol (step 0 done 24/11; step 1 done 25/11).
-- **Next:** step 2 build. omp briefed Neon (`notebooks/02_split.ipynb`, tasks 1–9); then omp reviews, then the report phase.
+- **Next:** step 2 report phase. Neon drafts "Validation and Preprocessing" and the explainer's step 2 section; omp checks until it passes; then the student approves and step 2 closes.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -356,3 +356,9 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
   - omp proposed an 8-item plan; the student approved each item in turn (Decisions, "Step 2 protocol").
   - The student noted that the report's baseline must be a deep learning model; recorded for the step 3 plan.
 - Step 2 build (25/11): Neon built and executed `notebooks/02_split.ipynb` (tasks 1–9), added `load_split()` to `notebooks/project1_utils.py`, saved `artifacts/split.json` and `artifacts/figures/split_tau.png`, and verified byte-identical outputs across two fresh-kernel runs. Exact float64 `line_ratio` (integer ring `4 <= dx² + dy² <= 196`, `1e-9` boundary tolerance, min non-boundary margin `7.66e-4 > 1e-6`, `2,128` > 2.6 vs `2,124` in float32 `01_eda`) gives `v[2999] = 2.399350` (gap `2.78e-4 > 1e-6`), 18-stratum SHA-256 split `20,996 / 4,502 / 4,502` (max class dev `0.0095 pp`, flag dev `0.0044 pp`), `9` cross-split 1-NN pairs (`r >= 0.95`, 0 same-label; `13` all-pairs, 0 same-label), train-only `transition_low = 2.1633` and `τ = 2.7595` (anchor `71.48%`, chance `11.12%`, conservative +0.16 above all-data `2.60` due to 5% bin width), and a pure `numpy`+`hashlib` Cell 1 prototype running in `0.59 s` with verified SHA-256 asserts. Ready for omp review.
+- omp reviewed the step 2 build (`3d3ce5b`):
+  - **Independent check.** omp's own implementation (a different boundary handling: rounding to 9 decimals) reproduced the flag gap, all three split SHA-256 values, and the train-only bin rates and τ.
+  - **Reproducibility.** A fresh-kernel rerun gives byte-identical `split.json` and `split_tau.png`. The Cell 1 prototype runs standalone in an isolated Python with numpy and hashlib only (0.58 s).
+  - **Exact line_ratio.** During the build Neon found that float32 masks drop pixels lying exactly on a boundary. omp chose the exact float64 definition: integer ring, 1e-9 tolerance, and an asserted non-boundary margin ≥ 1e-6 (actual 7.7e-4). This gives 2,128 images above 2.6 instead of 2,124, and 2 flag swaps.
+  - **Results.** τ = 2.7595 and transition_low = 2.1633 (train only); 0 same-label near-duplicate pairs cross splits.
+  - **Fixes omp made.** The band × class table printed test labels (omp's brief had asked for it per class); it now shows test band totals only. The checklist and leakage wording were corrected. Artifacts are unchanged.
