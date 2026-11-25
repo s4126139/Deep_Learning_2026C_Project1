@@ -26,7 +26,12 @@ Two agents share this repository (decided by the student, 25/11):
 
 Each major step runs in four phases:
 
-1. **Plan.** The student and omp agree the step's task order and decisions.
+1. **Plan.** In this order:
+   - omp first researches what real practice offers for the step (papers,
+     documentation, established methods);
+   - omp proposes an overall plan built on that research;
+   - omp and the student discuss its items one at a time.
+   No work starts until the student approves.
 2. **Build.** omp sends Neon a self-contained brief by Orca mail; Neon does
    the work, commits, pushes, and replies with a summary.
 3. **Review.** omp reproduces and checks Neon's work and fixes what is wrong.
@@ -77,13 +82,17 @@ Run everything through `uv` from the repository root.
   kernel "Python 3.12 (dl-project1)".
 - **Long runs:** start in the background, write output to a log file, and
   check `nvidia-smi` first: one training job on the GPU at a time.
-- **Report bundle for Overleaf:** execute `report/report.ipynb` headless, then
-  `uv run python report/build_overleaf.py`. It writes
-  `report/build/COSC3007_Project1_Report.zip`.
-- **Test-compile a bundle locally** (optional; `.tools/` holds tectonic and
-  biber, local-only and git-ignored). Compile in a copy so the build folder
-  stays clean:
-  `rm -rf /tmp/olv && cp -r report/build/COSC3007_Project1_Report /tmp/olv && (cd /tmp/olv && PATH="$OLDPWD/.tools/bin:$PATH" TECTONIC_CACHE_DIR="$OLDPWD/.tools/tectonic-cache" tectonic -X compile main.tex)`
+- **Report PDF (build of record):** execute `report/report.ipynb` headless,
+  then `uv run python report/build_overleaf.py` (writes the bundle
+  `report/build/COSC3007_Project1_Report/` and its zip), then compile a copy
+  with tectonic (`.tools/` holds tectonic and biber, local-only and
+  git-ignored) and keep the PDF in `report/build/`:
+  `rm -rf /tmp/olv && cp -r report/build/COSC3007_Project1_Report /tmp/olv && (cd /tmp/olv && PATH="$OLDPWD/.tools/bin:$PATH" TECTONIC_CACHE_DIR="$OLDPWD/.tools/tectonic-cache" tectonic -X compile --keep-logs main.tex) && cp /tmp/olv/main.pdf report/build/COSC3007_Project1_Report.pdf`
+  Require 0 errors, 0 "Missing character", and 0 "Overfull" in `main.log`.
+- **Overleaf mirror:** upload the changed sources and the compiled PDF to
+  project `COSC3007_Project1_Report` so the student can read it there. It does
+  not compile on Overleaf: the free plan stops at 10 s, and the report needs
+  about 9 s locally at 11 pages.
 
 GPU caveat: the TensorFlow 2.21.0 wheel cannot find `libcusolver.so.11`, so
 TensorFlow sees no GPU unless `LD_LIBRARY_PATH` points at
@@ -112,7 +121,7 @@ student_dataset.npz                             course data (ignored)
 <sid>_project1_report.pdf                         grader runs them
 notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
 report/      report.ipynb (the report source: drafted step by step)
-             build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX → Overleaf bundle)
+             build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX bundle)
              overleaf/ (LaTeX sources: cover, preamble, metadata, body, references.bib)
              build/ (generated bundles, ignored)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
@@ -150,9 +159,9 @@ Create a folder when its first file is written; no placeholder files.
   `\parencite{key}` in the report notebook's markdown.
 - Report notebook: top-level sections are `#` headings without numbers (LaTeX
   numbers them). stderr output (library logs) is dropped from the export.
-- The report PDF is compiled on Overleaf (XeLaTeX) from the uploaded bundle.
-  Edit the sources in this repository, never in Overleaf: re-uploading
-  overwrites Overleaf edits.
+- The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
+  bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
+  this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
 
 ## Definition of done
 

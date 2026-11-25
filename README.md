@@ -44,16 +44,18 @@ this machine; edit it if the project lives elsewhere.
 
 ### Report
 
-The report is the experimental notebook `report/report.ipynb`, typeset on
-Overleaf:
+The report is the experimental notebook `report/report.ipynb`, typeset with
+LaTeX and compiled locally with tectonic (the Overleaf free plan's 10-second
+compile limit is too short for it):
 
 1. Execute the notebook (headless command above), then
    `uv run python report/build_overleaf.py`.
-2. On Overleaf, project `COSC3007_Project1_Report`
-   (https://www.overleaf.com/project/6b057674b2c2f4f8981e2359, compiler
-   XeLaTeX): upload `notebook.tex` and the files in `notebook_files/` again,
-   replacing the old ones. If other sources changed, upload those too.
-3. Download the PDF from Overleaf as `<student_id>_project1_report.pdf`.
+2. Compile the bundle with tectonic (command in `AGENTS.md`, Commands); the
+   PDF lands in `report/build/COSC3007_Project1_Report.pdf`. It becomes
+   `<student_id>_project1_report.pdf` at submission.
+3. Mirror the changed sources and the PDF to the Overleaf project
+   `COSC3007_Project1_Report`
+   (https://www.overleaf.com/project/6b057674b2c2f4f8981e2359) for reading.
 
 Edit the sources here (`report/overleaf/`, the notebook), not on Overleaf.
 
@@ -64,7 +66,7 @@ Edit the sources here (`report/overleaf/`, the notebook), not on Overleaf.
 | `notebooks/` | One experimental notebook per step, plus `project1_utils.py` (shared helpers) |
 | `report/report.ipynb` | Full experimental notebook; the report source |
 | `report/overleaf/` | LaTeX sources of the report: cover, preamble, metadata, references |
-| `report/build_overleaf.py` | Exports the notebook to LaTeX and builds the Overleaf zip in `report/build/` |
+| `report/build_overleaf.py` | Exports the notebook to LaTeX and builds the report bundle and zip in `report/build/` |
 | `artifacts/` | Split indices, `experiments.csv` (one row per training run), figures |
 | `models/` | Experiment models (not committed) |
 | `explainer/index.html` | Static page explaining the work, with figures |
