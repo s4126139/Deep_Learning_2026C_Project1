@@ -36,7 +36,7 @@ Each major step runs in four phases:
    the work, commits, pushes, and replies with a summary.
 3. **Review.** omp reproduces and checks Neon's work and fixes what is wrong.
 4. **Report.** Once the step's work is final, omp briefs Neon to draft the
-   step's report sections and update `explainer/index.html`. omp checks the
+   step's report sections and update the step's explainer page. omp checks the
    draft and returns review notes until it passes.
 
 Neon raises open decisions with omp or the student instead of deciding them.
@@ -54,7 +54,7 @@ with `orca agent list --json` (Neon: agent `antigravity` in this repository).
 - At the end of a chat: update the Log, Decisions, and "Where we are" in
   `PROGRESS.md`, then commit and push.
 - At the end of each major step: the report phase above drafts its sections
-  in `report/report.ipynb` and updates `explainer/index.html`.
+  in `report/report.ipynb` and updates the step's page in `explainer/`.
 - Reply to the student in Vietnamese. Write every file in English.
 
 ## Autonomy
@@ -126,7 +126,9 @@ report/      report.ipynb (the report source: drafted step by step)
              build/ (generated bundles, ignored)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)
-explainer/   index.html (static, English, for the student)
+explainer/   static multi-page study site for the student (English): index.html,
+             step-N.html, glossary.html, references.html, shared site.css/site.js
+             (vanilla JS only; no libraries, CDNs, or remote fonts)
 ```
 
 Create a folder when its first file is written; no placeholder files.
