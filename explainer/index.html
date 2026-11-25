@@ -145,13 +145,14 @@
 </section>
 
 <section class="card">
-  <h3>The images are Fourier spectra</h3>
+  <h3>The images match Fourier spectra</h3>
   <figure><img src="../artifacts/figures/eda_samples.png" alt="Twelve random images for each of the nine classes">
     <figcaption>Twelve random images per class (rows a to k).</figcaption></figure>
   <p>Every image is exactly symmetric through its centre pixel (16, 16): turn it half a circle around that pixel and
-  nothing changes. That is the fingerprint of a Fourier magnitude spectrum (see the concept box). So each image is
-  not a photo but a "recipe" listing the stripe patterns of some hidden picture. Two consequences: only 514 of the
-  1,024 pixels carry independent information, and the centre pixel is always 1.</p>
+  nothing changes. How the dataset was generated is not documented, but exact centre symmetry plus a constant peak of
+  1 at (16, 16) is strongly consistent with a centred Fourier magnitude spectrum (see the concept box). Two practical
+  consequences follow directly from that symmetry: only 514 of the 1,024 pixels carry independent information, and the
+  centre pixel is always 1.</p>
 </section>
 
 <section class="card">
@@ -169,13 +170,14 @@
   most standard image augmentations are unsafe or pointless here:</p>
   <ul>
     <li><b>Pointless (no-op):</b> a 180° point reflection about pixel (16, 16) leaves every image unchanged because
-    Fourier spectra are already symmetric through their centre.</li>
+    the images are already symmetric through their centre.</li>
     <li><b>Unsafe:</b> left–right and up–down flips send streaks into the almost empty 15°–75° quadrant; 90° rotations
     turn near-vertical classes (<code>e</code>, <code>c</code>) into unseen horizontal streaks; shifts move the constant
     peak off (16, 16); and brightness or contrast shifts break the exact 0–1 scaling unless re-normalised.</li>
-    <li><b>Worth testing in step 5:</b> small rotations about (16, 16) (tested carefully around ±5°, since diagonal
+    <li><b>Worth testing in step 5:</b> small rotations about (16, 16) (e.g., ±5°, range set in step 5; diagonal
     medians sit only 0.7°–4.6° apart, and Keras's built-in <code>RandomRotation</code> turns about (15.5, 15.5) rather
-    than (16, 16)), zoom about (16, 16), and mild noise.</li>
+    than (16, 16)), zoom about (16, 16) (which also rescales radial frequency / texture scale, so it must be tested),
+    and mild noise.</li>
   </ul>
 </section>
 
@@ -186,15 +188,15 @@
     detached and mixes all nine colours.</figcaption></figure>
   <figure><img src="../artifacts/figures/eda_line_images.png" alt="Streak-dominated images with their labels">
     <figcaption>Streak-dominated images, strongest at the top, with their labels.</figcaption></figure>
-  <p>About 10% of the images are dominated by one bright streak. For them the labels behave as if random: every
-  class appears about equally often, the label does not follow the streak direction, and the most similar other
-  image shares the label only 11%–13% of the time, the same as guessing. This matches the spec's warning about
-  irrelevant or mislabelled images.</p>
+  <p>About 10% of the images are dominated by one bright streak. Under three model-free checks their labels behave
+  as if random: every class appears about equally often, the label does not follow the streak direction, and the most
+  similar other image shares the label only 11%–13% of the time, close to guessing. This matches the spec's warning
+  about irrelevant or mislabelled images.</p>
   <p>Why it matters: if the lecturer's private set has the same 10% and they really are unpredictable, no model can
   beat guessing on them, so accuracy tops out near 91% (90% right plus 10% × 1/9). These checks used no model;
-  steps 3 and 5 test whether a trained network finds any signal in them. Step 2 decides whether to remove them from
-  training (re-deriving any threshold on the training split only); they stay in the test set so that it mirrors the
-  lecturer's set.</p>
+  steps 3 and 5 test whether a trained network finds any signal in them. Step 2 will decide whether to remove them
+  from training (re-deriving any threshold on the training split only), and is proposed to keep them in the test set
+  so that it mirrors the lecturer's set.</p>
   <p>No near-duplicates exist: the most similar pair of images correlates at 0.97, and there is no group of
   copies.</p>
 </section>
@@ -206,8 +208,9 @@
   <ul>
     <li>The nine classes are almost equal in size (3,066 to 3,492 images), so accuracy treats them fairly.</li>
     <li>The noise images are spread evenly over the classes, so removing them later keeps that balance.</li>
-    <li>On a noise image any guess is right one time in nine under accuracy; under macro-F1 the score would also
-    depend on <i>which</i> class the model tends to guess.</li>
+    <li>On label-independent images, accuracy averages roughly one in nine (between 10.2% and 11.6%, the smallest and
+    largest class shares, depending on how predictions spread across classes), whereas macro-F1 depends on that
+    prediction mix far more.</li>
     <li>Cell 3 of the reduced notebook must print accuracy anyway.</li>
   </ul>
   <p>We still report macro-F1, accuracy per class, a confusion matrix, and accuracy on the images outside the noise
