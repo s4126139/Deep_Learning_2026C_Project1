@@ -9,7 +9,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 ## Where we are
 
 - **Current step:** 2 — Prepare the data and evaluation protocol (step 0 done 24/11; step 1 done 25/11).
-- **Next:** agree step 2's task order and its decisions with the student (plan phase), then brief Neon.
+- **Next:** step 2 build. omp briefed Neon (`notebooks/02_split.ipynb`, tasks 1–9); then omp reviews, then the report phase.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -86,18 +86,42 @@ Not in step 1: model-based label-error detection (step 5); fitting any classifie
 
 **Done when:** an EDA notebook, `artifacts/suspects.csv`, the augmentation-safety table, and the chosen metric exist.
 
-### Step 2 — Prepare the data and evaluation protocol (27/11) · book 6.5.1, 6.5.2
+### Step 2 — Prepare the data and evaluation protocol (26–27/11) · book 5.2, 6.5.1, 6.5.2
 
-- [ ] Decide how to handle bad images / mislabels (keep, drop, or relabel), with reasons: first version, revisited in step 5; re-derive the `line_ratio` threshold on the training split only before using it as a drop rule
-- [ ] Fixed stratified split with recorded seed: train / val / test. The test split is the stand-in for the instructor set: carved out once, never used for any decision until step 6.
-- [ ] Leakage audit: near-duplicate groups stay in one split; after splitting, check that no near-duplicates cross train/val/test
-- [ ] Split and cleaning must be reproducible inside Cell 1 from `student_dataset.npz` alone: the split from code + seed, any dropped images by a rule or by indices written into the cell (Cell 1 cannot read our other files)
-- [ ] Learned preprocessing (`Normalization.adapt`) fitted on train only, inside the model
-- [ ] Choose hold-out or K-fold for comparing models
-- [ ] Draft report section: Validation and Preprocessing
-- [ ] Update explainer page
+Plan approved 25/11, item by item, after research.
+- **Practice and evaluation:** Chollet & Watson ch. 5–6; Raschka 2018; Dietterich 1998; Bouthillier et al. 2021; Picard 2021; Recht et al. 2019; Kapoor & Narayanan 2023.
+- **Reproducibility and preprocessing:** NumPy NEP 19 and its compatibility policy; Keras `Normalization` docs; LeCun et al. 2012.
+- **Noisy labels:** Wang et al. 2018; Arpit et al. 2017; Zhang et al. 2017; Li et al. 2020; Chen et al. 2019; Wei et al. 2021; Northcutt et al. 2021; Lukasik et al. 2020; Song et al. 2023.
 
-**Done when:** the split is saved, reproducible from code and seed alone, and passes the leakage audit.
+Decisions are in the Decisions table, row "Step 2 protocol". Neon builds `notebooks/02_split.ipynb`:
+
+1. [ ] `line_ratio` for every image, in float64; it is label-free. Flag = the 3,000 highest; assert a clear gap between the 3,000th and 3,001st values.
+2. [ ] 70/15/15 split (21,000 / 4,500 / 4,500), stratified by class × flag (18 strata). Within each stratum, order by SHA-256 of `f"{3007}:{index}"`; per-stratum counts use integer arithmetic.
+3. [ ] Checks: sizes; class and flag shares per split; disjoint; the union is all 30,000.
+4. [ ] `artifacts/split.json`: seed, method, flag rule, index arrays, SHA-256 of each index array and of the dataset file. Add `load_split()` to `notebooks/project1_utils.py`.
+5. [ ] Leakage audit: count the near-duplicate pairs (r ≥ 0.95) that cross splits; no grouping. Add a Kapoor & Narayanan checklist table.
+6. [ ] Train-only cleaning threshold:
+   - put train `line_ratio` into ≈20 quantile bins;
+   - per bin, the within-train 1-NN same-label rate with a Wilson 95% CI, and χ² against the train class shares;
+   - τ = the lowest bin edge above which every bin's CI contains chance (Σp² ≈ 11.1%), plus the lower edge of the transition zone;
+   - compare with the all-data 2.6; save the figure and record the thresholds in `split.json`.
+7. [ ] Band counts (clean / transition / streak) in val and test, for later per-band accuracy.
+8. [ ] Self-contained Cell 1 prototype that recreates the split from `student_dataset.npz` with the SHA-256 asserts, tested against `split.json`.
+9. [ ] Update this file, commit, push. omp reviews.
+10. [ ] Report phase: Neon drafts "Validation and Preprocessing" and updates the explainer; omp reviews until it passes.
+
+Used from step 3 on:
+- **Normalisation:** `Normalization(axis=None)` inside the model, adapted on train only; per-pixel and no normalisation are step 5 ablations.
+- **Cleaning arms A–E,** run with 5 paired seeds:
+  - A: keep all, with early stopping on validation accuracy;
+  - B: drop `line_ratio > τ`;
+  - C: B plus weight 0.5 on the transition zone;
+  - D: label smoothing 0.1;
+  - E: B + D.
+  Adopt cleaning only if its mean paired gain exceeds 2 SE. Sanity check: streak-band validation accuracy ≈ 11.1%. Never clean val or test. Relabelling is ruled out (open-set noise).
+- **Comparison protocol:** exact McNemar on the same validation set. Close calls (< ≈1 pp) get 5 fixed seeds and mean ± SD. A gap under 0.5 pp is a tie, settled by the Pareto rule. K-fold only for an unresolved final choice. Test used once, in step 6.
+
+**Done when:** the split is saved, reproducible from code and seed alone (SHA-256 verified), passes the leakage audit, and τ is derived on train only.
 
 ### Step 3 — Beat a baseline (28/11) · book 6.5.3
 
@@ -106,6 +130,8 @@ Not in step 1: model-based label-error detection (step 5); fitting any classifie
 - [ ] Extra common-sense baseline: logistic regression on a few per-image statistics (brightness, contrast, centre vs border), trained on train, scored on val; shows whether a trivial cue predicts the class (shortcut check, moved from step 1)
 - [ ] Draft report: baseline part of Experiments and Results
 - [ ] Update explainer page
+
+**Student note (25/11), for the step 3 plan:** the baseline the report compares against must be a deep learning model, i.e. the small Keras convnet, as in the course's "baseline convnet" (W3 notes, book listings 8.7–8.8) and the spec's "design … a deep learning classifier". The spec says only "including a baseline". The common-sense floors (majority, random) and the statistics model are reference points and a shortcut check, not the baseline. Research and discuss this in step 3's plan phase.
 
 **Loss (proposal):** `sparse_categorical_crossentropy` for the baseline (integer labels, simple). It is what training optimises, distinct from the evaluation metric. If step 5 tries label smoothing, switch to `CategoricalCrossentropy` with one-hot labels: in Keras 3.15.1 (latest release, checked in source) only that loss has `label_smoothing`.
 
@@ -201,6 +227,7 @@ Goal: maximise generalisation, then find the smallest, fastest model that keeps 
 | 25/11 | Plan phase of every step: research real practice for the step first, propose an overall plan, then discuss its items one at a time; no work before the student approves (`AGENTS.md`, Roles and workflow) | The student's rule, so each step's plan rests on established methods rather than on the first idea. |
 | 25/11 | The report PDF is compiled locally with tectonic (build of record, `report/build/COSC3007_Project1_Report.pdf`); Overleaf only mirrors the sources and the PDF | The Overleaf free plan stops a compile at 10 s (since 9/2025; paid plans 240 s), and the report already takes 8.9 s locally at 11 pages. RMIT has no Overleaf institutional licence (according to web search). The student chose local compilation over paying or squeezing the build. |
 | 25/11 | Measures of success extended into three tiers: (1) ranked: accuracy, trainable parameters, inference time as `predict_fn` ms/image on a whole split (CPU and GPU, primary) and batch-1 latency p50/p90; (2) cost: FLOPs, total parameters, `.keras` size, training time; (3) reliability: seed mean ± std, train–val gap, diagnostics. Selection rule (still a proposal) moves to a Pareto front | The student asked for complexity and compute measures and for the real grading to be researched. The rubric ranks efficiency "primarily" by parameters and inference time and penalises "unnecessarily complex, computationally expensive" models; the spec asks to discuss computational efficiency with hardware and procedure stated; Dehghani et al. (2022) show single cost indicators mislead. The grader's timing procedure is unknown; the student chose to infer it rather than ask. |
+| 25/11 | Step 2 protocol (agreed item by item):<br>1. Hold-out 70/15/15 (21,000 / 4,500 / 4,500); K-fold only for an unresolved final choice.<br>2. Stratified by class × flag, where the flag marks the top 10% by `line_ratio` (a label-free rule).<br>3. Within each stratum, order by SHA-256 of `"3007:index"`; Cell 1 asserts the SHA-256 of the data and of each index array.<br>4. Leakage audit reports the near-duplicate pairs that cross splits; no grouping.<br>5. `Normalization(axis=None)` inside the model, adapted on train only; per-pixel and none as ablations.<br>6. First version keeps all images with early stopping; τ is derived on train only; arms A–E with 5 paired seeds decide cleaning (adopt only if the gain exceeds 2 SE); val and test are never cleaned; no relabelling.<br>7. Exact McNemar on the same validation set, 5 seeds for close calls, a gap under 0.5 pp is a tie settled by the Pareto rule; test used once in step 6 | Hold-out suits 30,000 samples (book ch. 5–6). 4,500 images give a 95% CI of about ±1 pp and paired detection near 1 pp. Joint stratification removes about ±0.4 pp of noise-share variance between splits. NumPy allows Generator streams to change between versions (NEP 19), while SHA-256 is fixed by FIPS 180-4. Relabelling fails on open-set noise, and reweighting beat removal (Wang et al., 2018). Memorising random labels costs nothing on equally noisy test images (Chen et al., 2019), so any benefit of cleaning must be measured. Seed variance alone can reach 0.5 pp (Picard, 2021). |
 
 ## Environment
 
@@ -324,3 +351,7 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
   - The compile hit the free plan's 10 s limit.
   The student chose local tectonic builds of record. Updated `AGENTS.md` and `README.md`; uploaded the compiled PDF (11 pages, 0 errors) to Overleaf for reading.
 - The student set the plan-phase rule: research real practice first, propose an overall plan, then discuss the items one at a time before any work. Recorded in `AGENTS.md` and Decisions. Step 2's first proposal (sent before this rule) was withdrawn; the research comes first.
+- Step 2 plan phase:
+  - Two research subagents surveyed the evaluation protocol and the label-noise literature (sources listed in step 2), and omp read the book's ch. 5.2 and 6.5.
+  - omp proposed an 8-item plan; the student approved each item in turn (Decisions, "Step 2 protocol").
+  - The student noted that the report's baseline must be a deep learning model; recorded for the step 3 plan.
