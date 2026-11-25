@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 3 · Beat a Baseline (Planned) — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html" aria-current="page">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 3 of 7 · Planned 28 November 2026 · Book §6.5.3</span>
+      <span class="chip todo">not started</span>
+    </div>
+    <h1>Beat a Baseline (Planned Preview)</h1>
+    <p class="hero-question">Does our end-to-end training and logging pipeline work, and what score does a small Keras convnet set as our baseline to beat?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds (all items planned — no results yet)</p>
+      <ul>
+        <li><b>Official baseline (student note, 25 Nov):</b> a <b>small Keras <a class="term" href="glossary.html#concept-cnn" data-term="concept-cnn">convnet</a></b> (course W3 / book listings 8.7–8.8), matching the spec's deep learning requirement.</li>
+        <li><b>Reference floors (not the baseline):</b> majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), plus a simple-statistics logistic regression shortcut check trained on <span class="tag tag-train">Train</span> and scored on <span class="tag tag-val">Val</span>.</li>
+        <li>Build the automated <code>log_run()</code> measurement harness recording all three tiers into <code>artifacts/experiments.csv</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-cnn">
+      <b>Convolutional neural network</b>
+      <span>Sliding filters and pooling layers that learn spatial textures with far fewer weights than dense nets.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-normalisation">
+      <b>Normalisation layer</b>
+      <span><code>Normalization(axis=None)</code> adapted on train only and stored inside the saved <code>.keras</code> model.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-compute">
+      <b>Dual inference timing</b>
+      <span>Whole-split <code>predict_fn</code> ms/img (CPU &amp; GPU, primary) plus batch-1 p50/p90 latency over ≥ 1,000 calls.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-seed">
+      <b>Deterministic seed</b>
+      <span><code>keras.utils.set_random_seed(seed)</code> + deterministic ops recorded on every log row.</span>
+    </a>
+  </div>
+
+  <h2 class="section-head">What Is Planned</h2>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 175" role="img" aria-label="Planned Step 3 ladder: random 11.11 percent and majority 11.64 percent floors, simple-statistics shortcut check, then the small Keras convnet official baseline">
+        <rect x="14" y="122" width="392" height="40" rx="7" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.3"/>
+        <text x="210" y="147" text-anchor="middle" font-weight="600" font-size="12" fill="#4a5568">Reference floors: Random 11.11% · Majority (g) 11.64%</text>
+
+        <rect x="14" y="70" width="392" height="42" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.3"/>
+        <text x="210" y="95" text-anchor="middle" font-weight="600" font-size="12" fill="#a85400">Shortcut check (planned): Simple-stats logistic regression</text>
+
+        <rect x="14" y="16" width="392" height="44" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.8"/>
+        <text x="210" y="42" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Official Baseline (planned): Small Keras Convnet</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>1. Small Keras convnet as the official baseline</h3>
+      <p>Per the student's 25 Nov note, the baseline that later architectures compete against must be a deep learning model—specifically a compact Keras convnet with embedded <code>Normalization(axis=None)</code>. The majority floor, random floor, and logistic regression on per-image brightness/contrast/border stats serve strictly as reference points and a shortcut verification.</p>
+      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="glossary.html#concept-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and setting the Pareto tolerance margin <i>X</i> after seeing baseline accuracy.</div>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 155" role="img" aria-label="Planned log_run harness writing Tiers 1, 2, and 3 automatically to artifacts/experiments.csv">
+        <rect x="14" y="16" width="392" height="124" rx="8" fill="#f8fafc" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="210" y="40" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">Planned log_run() → artifacts/experiments.csv</text>
+        <text x="28" y="66" font-size="11.5" fill="#1b202b">• Tier 1: Val acc, trainable params, CPU/GPU predict_fn &amp; batch-1</text>
+        <text x="28" y="88" font-size="11.5" fill="#1b202b">• Tier 2: TF profiler FLOPs, total params, .keras size, train time</text>
+        <text x="28" y="110" font-size="11.5" fill="#1b202b">• Tier 3: Seed, epochs, train–val gap, per-band diagnostics</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>2. Automated measurement harness</h3>
+      <p>Hand-copying scores across dozens of runs invites errors. Step 3 builds <code>log_run()</code> inside <code>notebooks/project1_utils.py</code> so every run automatically records all Tier 1–3 numbers in the exact same way—including a sanity check that streak-band validation accuracy stays near <code>11.1%</code>.</p>
+    </div>
+  </article>
+
+  <h2 class="section-head">Why Not the Alternatives? (Planned Rationale)</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>What counts as "the baseline"</h3>
+      <div class="compare-chosen"><b>Planned:</b> Small Keras convnet (stats logistic regression kept as a shortcut check).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Treating majority guessing or logistic regression as the sole baseline.</div>
+      <p class="compare-why">Matches course W3 ("baseline convnet") and the spec ("design a deep learning classifier") while still proving simple pixel statistics cannot solve the task.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Logging runs</h3>
+      <div class="compare-chosen"><b>Planned:</b> Automatic <code>log_run()</code> appending CSV rows with warm-up timing.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Copying numbers manually from notebook stdout.</div>
+      <p class="compare-why">Guarantees verifiable parameter counts, hardware notes, and consistent timing across every future ablation.</p>
+    </article>
+  </div>
+
+  <section class="mistakes-box">
+    <h3>Mistakes to Guard Against in Step 3</h3>
+    <ul>
+      <li><b>Skipping warm-up before timing inference:</b> First TensorFlow calls include graph tracing, which wildly inflates latency.</li>
+      <li><b>Evaluating on <span class="tag tag-test">🔒 Test</span> during baseline building:</b> Test stays locked until Step 6.</li>
+    </ul>
+  </section>
+
+  <h2 class="section-head">Preview Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> If Step 5 wants to test <code>label_smoothing = 0.1</code> in Keras 3.15.1, why can't we keep <code>sparse_categorical_crossentropy</code>?</p>
+    <p><b>Reasoning:</b> In Keras 3.15.1 (verified in source), only <code>CategoricalCrossentropy</code> (which expects one-hot vectors) exposes the <code>label_smoothing</code> argument—so we use integer labels for simplicity at baseline and switch to one-hot only when testing label smoothing.</p>
+  </div>
+
+  <div class="repo-strip">
+    <b>Where Step 3 will live (planned):</b> <code>notebooks/03_baseline.ipynb</code> · <code>notebooks/project1_utils.py</code> (<code>log_run</code>) · <code>artifacts/experiments.csv</code> · <code>report/report.ipynb</code> (Baseline part of Experiments and Results).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-2.html">← Previous: Step 2 · Data &amp; Evaluation</a>
+    <a href="step-4.html">Next: Step 4 · Scale Up →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

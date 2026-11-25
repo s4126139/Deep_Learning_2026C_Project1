@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts Glossary — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html" aria-current="page">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-kicker"><span>Plain-English Reference · 22 Concepts</span></div>
+    <h1>Concepts Glossary</h1>
+    <p class="prose">Every machine learning, statistics, and signal-processing term used across Steps 0–7, structured into <b>Definition</b>, <b>Intuition</b>, <b>Tiny example</b>, and <b>Pitfall</b>. Type below to filter live.</p>
+    <div class="glossary-search-bar">
+      <label for="glossary-search" class="skip-link">Filter concepts</label>
+      <input id="glossary-search" class="search-input" type="search" placeholder="Filter concepts (e.g., Fourier, McNemar, seed, leakage, Pareto)…" autocomplete="off">
+      <button type="button" id="glossary-clear" class="btn-reset">Clear</button>
+      <span id="glossary-count" style="font-size:.88rem;color:var(--muted)" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <div class="glossary-grid">
+
+    <aside class="concept" id="concept-splits">
+      <h2>Train / validation / test sets</h2>
+      <dl>
+        <dt>Definition</dt><dd>Three non-overlapping slices of the dataset: <span class="tag tag-train">Train</span> fits the model's weights, <span class="tag tag-val">Val</span> guides design and hyperparameter choices, and <span class="tag tag-test">🔒 Test</span> gives one final unbiased score.</dd>
+        <dt>Intuition</dt><dd>Textbook exercises (train), mock exams (val), and one sealed past exam (test).</dd>
+        <dt>Tiny example</dt><dd>Our 30,000 images split into 20,996 train (70%), 4,502 val (15%), and 4,502 locked test (15%).</dd>
+        <dt>Pitfall</dt><dd>Evaluating on test repeatedly turns it into a second validation set, making your final score overly optimistic.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-leakage">
+      <h2>Data leakage</h2>
+      <dl>
+        <dt>Definition</dt><dd>Any information from validation or test images sneaking into training or preprocessing decisions.</dd>
+        <dt>Intuition</dt><dd>Accidentally seeing the answer key before taking a mock exam—your score looks brilliant, then collapses on the real exam.</dd>
+        <dt>Tiny example</dt><dd>Computing mean brightness or choosing <code>line_ratio = 2.6</code> using all 30,000 images before splitting.</dd>
+        <dt>Pitfall</dt><dd>Leakage can be tiny and invisible (like adapting a scaler on all data), yet still ruin scientific validity.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-overfitting">
+      <h2>Overfitting and underfitting</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Underfitting</b> means a model is too simple to learn real patterns (both train and val stay poor). <b>Overfitting</b> means it memorises quirks of the training images (train improves while val worsens).</dd>
+        <dt>Intuition</dt><dd>Underfitting = didn't study enough; overfitting = memorised exact textbook numbers without learning the formula.</dd>
+        <dt>Tiny example</dt><dd>Illustrative: train accuracy hits 99% while validation accuracy stalls at 84% and validation loss climbs.</dd>
+        <dt>Pitfall</dt><dd>Adding dropout to an underfitting model makes it worse—first prove enough capacity (Step 4), then regularise (Step 5).</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-early-stopping">
+      <h2>Early stopping</h2>
+      <dl>
+        <dt>Definition</dt><dd>Stopping training once validation performance stops improving for a set patience window and restoring the best epoch's weights.</dd>
+        <dt>Intuition</dt><dd>Putting the pen down right when you peak, before you start memorising noisy training examples.</dd>
+        <dt>Tiny example</dt><dd>Illustrative: validation accuracy peaks at epoch 28 and drifts down through epoch 38, so we keep epoch 28's weights.</dd>
+        <dt>Pitfall</dt><dd>Stopping too impatiently (e.g., patience = 1) quits during a temporary plateau before learning finishes.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-cnn">
+      <h2>Convolutional neural network (CNN)</h2>
+      <dl>
+        <dt>Definition</dt><dd>A neural network built from small sliding pattern filters (<b>convolution</b>), spatial shrinkers (<b>pooling</b>), and learned weights (<b>parameters</b>).</dd>
+        <dt>Intuition</dt><dd>Early filters act like tiny magnifying glasses spotting stripes and rings; deeper layers combine them into class signatures while pooling zooms out.</dd>
+        <dt>Tiny example</dt><dd>A 3 × 3 filter with 16 channels slides across a 32 × 32 image using only <code>3×3×1×16 + 16 = 160</code> parameters.</dd>
+        <dt>Pitfall</dt><dd>Stacking huge dense layers after flattening explodes parameter counts—<code>GlobalAveragePooling2D</code> keeps models compact.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-normalisation">
+      <h2>Normalisation</h2>
+      <dl>
+        <dt>Definition</dt><dd>Rescaling input values—typically subtracting training mean and dividing by training standard deviation—so inputs centre near 0 with spread ~1.</dd>
+        <dt>Intuition</dt><dd>Putting all numbers on a clean shared scale so gradient descent steps smoothly instead of zig-zagging.</dd>
+        <dt>Tiny example</dt><dd><code>keras.layers.Normalization(axis=None)</code> learns one mean and variance on our 20,996 training images and saves them inside <code>.keras</code>.</dd>
+        <dt>Pitfall</dt><dd>Calling <code>adapt()</code> on validation or instructor data leaks information and breaks the assignment rules.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-augmentation">
+      <h2>Data augmentation</h2>
+      <dl>
+        <dt>Definition</dt><dd>Creating modified copies of training images on the fly (e.g., slight rotations or noise) to teach invariance and reduce overfitting.</dd>
+        <dt>Intuition</dt><dd>Practising reading handwriting on slightly tilted pages so you recognise the letters under mild variation.</dd>
+        <dt>Tiny example</dt><dd>Testing a tiny ±5° rotation about <code>(16, 16)</code> in Step 5—kept only if validation accuracy improves.</dd>
+        <dt>Pitfall</dt><dd>Applying label-breaking transforms (like horizontal flips on our spectra) feeds the network corrupted training examples.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-fourier">
+      <h2>Fourier spectrum</h2>
+      <dl>
+        <dt>Definition</dt><dd>A representation showing the strength (magnitude) of every 2-D spatial frequency (stripe width and direction), with zero frequency shifted to the centre.</dd>
+        <dt>Intuition</dt><dd>A 2-D audio equaliser for images: centre = broad shading, outer ring = fine ripples, bright streak = strong directional stripes.</dd>
+        <dt>Tiny example</dt><dd>In our 32 × 32 spectra, pixel <code>(16, 16)</code> is always <code>1.0</code> and every pixel equals its partner through <code>(16, 16)</code> to 15 decimal places.</dd>
+        <dt>Pitfall</dt><dd>Treating a spectrum like a normal photo—forgetting shifts move the zero-frequency peak and 180° reflection is a no-op.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-corr-nn">
+      <h2>Correlation &amp; nearest neighbour (1-NN)</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Pearson correlation (r)</b> measures linear similarity of two pixel grids from <code>−1</code> to <code>+1</code>. <b>1-NN</b> finds the single closest other image.</dd>
+        <dt>Intuition</dt><dd>Asking: "Out of all other images, which one looks most like this one, and does it carry the same letter?"</dd>
+        <dt>Tiny example</dt><dd>Clean train images match their 1-NN's label <code>71.5%</code> of the time; Bin 19 streak images drop to <code>12.1%</code> (near random <code>11.1%</code>).</dd>
+        <dt>Pitfall</dt><dd>Raw-pixel 1-NN can miss subtle textures that a CNN catches, so 1-NN is model-free evidence, not final proof.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-pca-tsne">
+      <h2>PCA and t-SNE</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>PCA</b> finds straight-line axes capturing the most variance. <b>t-SNE</b> flattens high-dimensional points into 2-D so close neighbours stay close.</dd>
+        <dt>Intuition</dt><dd>PCA chooses the sharpest flat shadow of a 3-D shape; t-SNE lays a tangled ball of yarn flat to reveal separated islands.</dd>
+        <dt>Tiny example</dt><dd>PCA needed 377 axes for 95% variance; t-SNE revealed the detached 10.0% crescent island of streak images.</dd>
+        <dt>Pitfall</dt><dd>Cluster sizes and gaps <i>between</i> t-SNE islands are not literal distances—always verify visual clues with statistics.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-eta2">
+      <h2>Eta-squared (η²)</h2>
+      <dl>
+        <dt>Definition</dt><dd>The fraction of a numerical feature's total variance explained by class label, from <code>0</code> (no link) to <code>1</code> (exact predictor).</dd>
+        <dt>Intuition</dt><dd>Asking: "If I only know an image's average brightness, how much of its variation is explained by which class it belongs to?"</dd>
+        <dt>Tiny example</dt><dd>Across our five simple image statistics, <code>η²</code> sits between <code>0.013</code> (border) and <code>0.116</code> (8×8 centre)—too weak for a shortcut.</dd>
+        <dt>Pitfall</dt><dd>Low η² rules out single-variable shortcuts, not multi-feature combinations (which Step 3 checks via logistic regression).</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-chi2">
+      <h2>Chi-squared (χ²) test</h2>
+      <dl>
+        <dt>Definition</dt><dd>Compares observed category counts against expected counts: <code>χ² = Σ (Observed − Expected)² / Expected</code>.</dd>
+        <dt>Intuition</dt><dd>Testing whether a 9-sided die is loaded—small χ² matches fair chance, huge χ² shows strong non-random structure.</dd>
+        <dt>Tiny example</dt><dd>With 9 classes (8 df, 5% cutoff <code>15.51</code>), clean train Bin 0 has <code>χ² = 931.7</code>, whereas streak Bin 19 drops to <code>χ² = 5.8</code>.</dd>
+        <dt>Pitfall</dt><dd>Balanced class counts alone don't prove labels are random—we pair χ² with 1-NN and streak-direction tests.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-wilson">
+      <h2>Wilson confidence interval</h2>
+      <dl>
+        <dt>Definition</dt><dd>A confidence interval for proportions that stays accurate even near 0% or 100% or at modest sample sizes.</dd>
+        <dt>Intuition</dt><dd>A safer error bar for percentages that never spills below 0% or above 100%.</dd>
+        <dt>Tiny example</dt><dd>In train Bin 19 (<code>127 / 1,050 = 12.1%</code>), the 95% Wilson CI is <code>[10.3%, 14.2%]</code>, which contains <code>11.12%</code> chance.</dd>
+        <dt>Pitfall</dt><dd>The naive <code>p ± 1.96·SE</code> formula can produce impossible negative bounds when <code>p</code> is small.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-se-ci">
+      <h2>Standard error &amp; confidence interval</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Standard error (SE)</b> measures how much an accuracy score bounces across random samples of size <code>n</code>: <code>SE = sqrt(p(1−p)/n)</code>. A <b>95% CI</b> is roughly <code>±1.96 SE</code>.</dd>
+        <dt>Intuition</dt><dd>Polling 100 people gives a wide ±10% error bar; polling 4,500 people shrinks it to about ±1%.</dd>
+        <dt>Tiny example</dt><dd>At 85% accuracy on <code>n = 4,500</code> validation images, <code>SE = 0.53 pp</code> and 95% CI half-width is <b>±1.04 pp</b>.</dd>
+        <dt>Pitfall</dt><dd>Overlapping individual CIs do not prove two models tie—when scored on the same images, use paired McNemar's test.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-mcnemar">
+      <h2>McNemar's test</h2>
+      <dl>
+        <dt>Definition</dt><dd>An exact <b>two-sided</b> paired statistical test comparing two classifiers on the <b>same</b> images using only disagreements <code>b</code> (A right, B wrong) and <code>c</code> (A wrong, B right).</dd>
+        <dt>Intuition</dt><dd>Comparing two runners head-to-head on the exact same hilly track rather than on different days.</dd>
+        <dt>Tiny example</dt><dd>Illustrative: for <code>b = 46</code> and <code>c = 68</code> (114 disagreements), exact two-sided McNemar asks how likely a fair coin lands at least that lopsided in <i>either</i> direction (≤ 46 or ≥ 68): <code>p = 0.0487</code> (<code>≈ 0.049</code>).</dd>
+        <dt>Pitfall</dt><dd>McNemar only compares two fixed checkpoints—it misses training seed variance, so close calls (&lt; ≈1 pp) still run 5 seeds.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-seed">
+      <h2>Seed and seed variance</h2>
+      <dl>
+        <dt>Definition</dt><dd>A <b>seed</b> fixes pseudo-random choices (initial weights, batch order). <b>Seed variance</b> is how much accuracy changes purely from switching the seed.</dd>
+        <dt>Intuition</dt><dd>Two hikers starting a few metres apart on a foggy mountain can end up on slightly different hilltops.</dd>
+        <dt>Tiny example</dt><dd>Picard (2021) measured a <b>1.82 pp range</b> across 10,000 seeds on CIFAR-10 (<code>90.02 ± 0.23%</code>)—so a <b>0.5 pp gap can be seed noise alone</b>.</dd>
+        <dt>Pitfall</dt><dd>Cherry-picking the luckiest single seed mistakes random noise for a real architectural win.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-sha256">
+      <h2>SHA-256 / cryptographic hashing</h2>
+      <dl>
+        <dt>Definition</dt><dd>A deterministic 64-hex-character fingerprint fixed forever by NIST FIPS 180-4; identical on every computer and library version.</dd>
+        <dt>Intuition</dt><dd>A tamper-proof wax seal: change a single pixel or index and the entire fingerprint scrambles completely.</dd>
+        <dt>Tiny example</dt><dd>Sorting each stratum by the first 8 bytes of <code>SHA-256("3007:index")</code> builds an identical split without relying on NumPy RNG streams.</dd>
+        <dt>Pitfall</dt><dd>Forgetting fixed byte order (we hash sorted <code>&lt;i8</code> little-endian arrays) could mismatch across architectures.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-label-noise">
+      <h2>Label noise (closed-set vs open-set)</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Closed-set noise:</b> a real example of one class gets another valid class's label. <b>Open-set noise:</b> an unrelated image belonging to <i>none</i> of the valid classes gets a random label.</dd>
+        <dt>Intuition</dt><dd>Closed-set = a dog photo labelled "cat"; open-set = a toaster photo labelled "cat".</dd>
+        <dt>Tiny example</dt><dd>Our ~10% streak-dominated images look like open-set noise scattered evenly across all nine classes.</dd>
+        <dt>Pitfall</dt><dd>Relabelling open-set noise forces a toaster to become either a cat or a dog—neither is right (Wang et al., 2018).</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-label-smoothing">
+      <h2>Label smoothing</h2>
+      <dl>
+        <dt>Definition</dt><dd>Softening hard target vectors (e.g., <code>[0, 0, 1, …]</code> → <code>[0.011, 0.011, 0.911, …]</code> with <code>ε = 0.1</code>) so the model avoids extreme overconfidence.</dd>
+        <dt>Intuition</dt><dd>Telling the network "be 91% sure, not 100% fanatic" so a mislabelled image yanks weights less violently.</dd>
+        <dt>Tiny example</dt><dd>Planned in Cleaning Arms D and E (<code>label_smoothing=0.1</code> in Keras <code>CategoricalCrossentropy</code>).</dd>
+        <dt>Pitfall</dt><dd>Too much smoothing blurs real boundaries; in Keras 3.15.1 it requires one-hot labels, not sparse integers.</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-acc-f1">
+      <h2>Accuracy vs macro-F1</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Accuracy</b> = share of all images predicted right. <b>Macro-F1</b> computes each class's F1 score (balancing precision &amp; recall) separately, then averages the nine equally.</dd>
+        <dt>Intuition</dt><dd>Accuracy gives every image one vote; macro-F1 gives every <i>class</i> one vote regardless of size.</dd>
+        <dt>Tiny example</dt><dd>With balanced classes (ratio 1.14), both track closely—but on 10% random noise, accuracy averages ~<code>1/9</code> regardless of prediction mix while macro-F1 shifts more.</dd>
+        <dt>Pitfall</dt><dd>Using accuracy on a 99%-to-1% imbalanced dataset hides total failure on the rare class (not our case here).</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-compute">
+      <h2>Parameters vs FLOPs vs latency vs throughput</h2>
+      <dl>
+        <dt>Definition</dt><dd><b>Parameters:</b> learned weights. <b>FLOPs:</b> arithmetic ops per image. <b>Latency:</b> time for 1 image (batch 1). <b>Throughput:</b> batch speed (inverse of whole-split ms/image).</dd>
+        <dt>Intuition</dt><dd>A cargo train moves big batches fast per ton (high throughput), while a motorbike delivers one parcel quickest (low latency).</dd>
+        <dt>Tiny example</dt><dd><code>SeparableConv2D</code> cuts parameters sharply, yet can raise GPU latency due to memory traffic.</dd>
+        <dt>Pitfall</dt><dd>Optimising only parameter count without timing <code>predict_fn</code> on real CPU and GPU hardware (Dehghani et al., 2022).</dd>
+      </dl>
+    </aside>
+
+    <aside class="concept" id="concept-pareto">
+      <h2>Pareto front</h2>
+      <dl>
+        <dt>Definition</dt><dd>The set of non-dominated models where no competitor beats you on accuracy, trainable parameters, AND inference speed simultaneously.</dd>
+        <dt>Intuition</dt><dd>Shopping for a laptop: if Model B is cheaper, lighter, and faster than Model A, cross off A; the remaining trade-offs form the Pareto front.</dd>
+        <dt>Tiny example</dt><dd>Illustrative: 90.2% accuracy @ 500k params and 90.0% @ 45k params (3× faster) both lie on the Pareto front.</dd>
+        <dt>Pitfall</dt><dd>Submitting a dominated model throws away efficiency marks for zero accuracy benefit.</dd>
+      </dl>
+    </aside>
+
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="index.html">← Project Hub</a>
+    <a href="references.html">References (30 sources) →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

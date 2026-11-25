@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 2 · Data &amp; Evaluation Protocol — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html" aria-current="page">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- 1. HERO -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 2 of 7 · 26–27 November 2026 · Book §5.2, §6.5.1, §6.5.2</span>
+      <span class="chip doing">in progress</span>
+    </div>
+    <h1>Prepare the Data &amp; Evaluation Protocol</h1>
+    <p class="hero-question">How do we split the 30,000 images, define preprocessing and noise handling without leakage, and compare models fairly?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds</p>
+      <ul>
+        <li>Froze one deterministic <b>70 / 15 / 15</b> split: <span class="tag tag-train">Train 20,996</span> · <span class="tag tag-val">Val 4,502</span> · <span class="tag tag-test">🔒 Test 4,502</span>, stratified across 18 <code>class × flag</code> strata and ordered by <code>SHA-256("3007:index")</code>.</li>
+        <li>Derived cleaning thresholds strictly on <span class="tag tag-train">Train</span> only: <code>transition_low = 2.1633</code> and <code>τ = 2.7595</code>. <span class="tag tag-val">Val</span> and <span class="tag tag-test">🔒 Test</span> are never cleaned; cleaning arms A–E remain open until Steps 3–5.</li>
+        <li>Embedded <code>Normalization(axis=None)</code> inside the model (adapted on train only) and set fair comparison rules: exact two-sided McNemar, 5 fixed seeds on close calls, and Pareto tie-breaking below <code>0.5 pp</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-splits">
+      <b>Train / Val / Test</b>
+      <span>Textbook practice (train), mock exams (val), and one sealed final exam (test).</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-se-ci">
+      <b>Standard error &amp; 95% CI</b>
+      <span>How much accuracy wobbles on a finite split (±1.04 pp at n = 4,500, p = 85%).</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-sha256">
+      <b>SHA-256 ordering</b>
+      <span>A fixed FIPS 180-4 fingerprint that shuffles identically on every version of NumPy.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-wilson">
+      <b>Wilson CI</b>
+      <span>An accurate confidence interval for proportions that never goes below 0% or above 100%.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-label-noise">
+      <b>Open-set noise</b>
+      <span>Alien images belonging to none of the nine classes—so relabelling fails.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-normalisation">
+      <b>In-model Normalisation</b>
+      <span><code>Normalization(axis=None)</code> learned on train and saved inside <code>.keras</code>.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-mcnemar">
+      <b>McNemar's test</b>
+      <span>Exact two-sided paired test comparing two models on the exact same validation images.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-seed">
+      <b>Seed variance</b>
+      <span>Accuracy drift from random init/batches alone (1.82 pp range on CIFAR-10, Picard 2021).</span>
+    </a>
+  </div>
+
+  <!-- 3. IDEA CARDS (5 SEGMENTED CARDS, VISUAL LEFT / TEXT RIGHT) -->
+  <h2 class="section-head">Key Ideas &amp; Evidence</h2>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 430 225" role="img" aria-label="70/15/15 split pipeline into Train 20,996 blue, Val 4,502 orange, and locked Test 4,502 grey with 18 strata and SHA-256 ordering">
+        <defs>
+          <marker id="s2a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
+          </marker>
+        </defs>
+        <rect x="8" y="68" width="144" height="84" rx="8" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="80" y="92" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">30,000 images</text>
+        <text x="80" y="110" text-anchor="middle" font-size="10.5" fill="#4a5263">18 strata (class × flag)</text>
+        <text x="80" y="126" text-anchor="middle" font-size="10.5" fill="#4a5263">Sort each stratum by</text>
+        <text x="80" y="141" text-anchor="middle" font-size="10.5" fill="#005ab5" font-weight="600">SHA-256("3007:i")[:8]</text>
+
+        <rect x="200" y="14" width="220" height="54" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+        <text x="310" y="37" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Train · 20,996 (70%)</text>
+        <text x="310" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Fits weights, Normalization, &amp; τ</text>
+
+        <rect x="200" y="84" width="220" height="54" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.6"/>
+        <text x="310" y="107" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">Val · 4,502 (15%)</text>
+        <text x="310" y="125" text-anchor="middle" font-size="10.5" fill="#4a5263">Early stopping, tuning, McNemar</text>
+
+        <rect x="200" y="154" width="220" height="54" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.6"/>
+        <text x="310" y="177" text-anchor="middle" font-weight="700" font-size="12.5" fill="#4a5568">🔒 Test · 4,502 (15%)</text>
+        <text x="310" y="195" text-anchor="middle" font-size="10.5" fill="#4a5263">Locked; opened once in Step 6</text>
+
+        <line x1="152" y1="95" x2="196" y2="42" stroke="#005ab5" stroke-width="1.7" marker-end="url(#s2a)"/>
+        <line x1="152" y1="110" x2="196" y2="110" stroke="#a85400" stroke-width="1.7" marker-end="url(#s2a)"/>
+        <line x1="152" y1="125" x2="196" y2="180" stroke="#4a5568" stroke-width="1.7" marker-end="url(#s2a)"/>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>1. Why 70/15/15 — and why Test opens once</h3>
+      <p>Every time you pick a winner on <span class="tag tag-val">Val</span>, decisions adapt slightly to that split (Recht et al., 2019). Locking away <span class="tag tag-test">🔒 Test</span> stands in for the unseen <code>instructor_dataset.npz</code>.</p>
+      <p>At 15% (<code>n ≈ 4,500</code>), the 95% <a class="term" href="glossary.html#concept-se-ci" data-term="concept-se-ci">confidence interval</a> around 85%–90% accuracy is <b>±1.04 pp</b> to <b>±0.88 pp</b>: tight enough to spot real gains while preserving 20,996 training images. K-fold CV is reserved only if two final models tie.</p>
+      <details>
+        <summary>Compare 80/10/10, 70/15/15, and 60/20/20 CI table</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Split</th><th class="num">Train</th><th class="num">Val / Test</th><th class="num">95% CI (85%)</th><th class="num">95% CI (90%)</th></tr>
+            <tr><td>80/10/10</td><td class="num">24,000</td><td class="num">3,000</td><td class="num">±1.28 pp</td><td class="num">±1.07 pp</td></tr>
+            <tr class="hl-row"><td>70/15/15 (chosen)</td><td class="num">21,000</td><td class="num">4,500</td><td class="num">±1.04 pp</td><td class="num">±0.88 pp</td></tr>
+            <tr><td>60/20/20</td><td class="num">18,000</td><td class="num">6,000</td><td class="num">±0.90 pp</td><td class="num">±0.76 pp</td></tr>
+          </table>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 430 205" role="img" aria-label="Comparison of float32 strict boundary dropping pixels at 90 degrees versus exact float64 with 1e-9 tolerance giving symmetric counts">
+        <rect x="10" y="10" width="410" height="86" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
+        <text x="24" y="32" font-weight="700" font-size="12.5" fill="#c8102e">Old float32 strict test (d ≤ 1.0)</text>
+        <text x="24" y="52" font-size="11.2" fill="#1b202b">cos(90°) = −4.37 × 10⁻⁸ (not exact 0!)</text>
+        <text x="24" y="70" font-size="11.2" fill="#4a5263">Drops 24 boundary pixels at 90°: 50 on-pixels vs 74 at 0°</text>
+        <text x="24" y="86" font-size="11.2" fill="#4a5263">Risk: could flip on another machine's math library (libm)</text>
+
+        <rect x="10" y="108" width="410" height="88" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.6"/>
+        <text x="24" y="130" font-weight="700" font-size="12.5" fill="#1e6b43">Step 2 exact float64 + 10⁻⁹ boundary tolerance</text>
+        <text x="24" y="150" font-size="11.2" fill="#1b202b">Integer ring 4 ≤ dx² + dy² ≤ 196 · margin ≥ 7.66 × 10⁻⁴</text>
+        <text x="24" y="168" font-size="11.2" fill="#1b202b">Symmetric counts: 0° &amp; 90° both (74, 476); 30°/60° (50, 446)</text>
+        <text x="24" y="185" font-size="11.2" fill="#4a5263">2,128 &gt; 2.6 (vs 2,124); top-3,000 cut 2.399350 (gap 2.78e-4)</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>2. Exact <code>float64</code> fix, 18 strata, and SHA-256</h3>
+      <p>Stratifying jointly on <b>18 <code>class × flag</code> strata</b> (flag = top 3,000 by label-free <code>line_ratio</code>) removes ~<b>±0.4 pp</b> of random noise-share drift (SD <code>0.41 pp</code>). Every split sits within <b>0.0095 pp</b> on class and <b>0.0044 pp</b> on flag (<code>10.002%</code> train, <code>9.996%</code> val &amp; test).</p>
+      <p>Because NumPy's RNG may change across versions (Kern, 2018, NEP 19), we order each stratum by <a class="term" href="glossary.html#concept-sha256" data-term="concept-sha256"><code>SHA-256("3007:index")[:8]</code></a> using only Python <code>hashlib</code> + <code>numpy</code>. Cell 1 rebuilds the exact split standalone in <b>0.58–0.59 s</b> and asserts all four SHA-256 hashes.</p>
+      <details>
+        <summary>Inspect the exact frozen SHA-256 hashes (<code>artifacts/split.json</code>)</summary>
+        <ul>
+          <li><code>dataset</code>: <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code></li>
+          <li><code>train</code> (20,996): <code>fe9027a67566416eb1050937cc76f02ecc934c18f51d3b957cbadcea402a5a97</code></li>
+          <li><code>val</code> (4,502): <code>b8450ce8fd83b3fe5878117d005ac73f857853ba06f3d7eb27e94e97bfa7a628</code></li>
+          <li><code>test</code> (4,502): <code>c2d03caaacaf07ed5d654819c883572e9f09c6ca4ff32f38feed48d3b1c52263</code></li>
+        </ul>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/split_tau.png" alt="Within-train 1-NN same-label rate across 20 quantile bins of line_ratio with 95 percent Wilson CIs, clean anchor 71.5 percent, transition_low 2.16, tau 2.76, and 11.1 percent chance line">
+        <figcaption>Derived strictly on <span class="tag tag-train">Train</span>: <code>transition_low = 2.1633</code> (bin 17) and <code>τ = 2.7595</code> (bin 19, 1-NN <code>12.1%</code>, 95% CI <code>[10.3%, 14.2%]</code>, <code>χ² = 5.8</code>).</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>3. Train-only <code>τ</code> &amp; per-band counts</h3>
+      <p>Reusing Step 1's <code>2.60</code> would leak validation and test labels. Instead, we bin only the 20,996 <span class="tag tag-train">Train</span> images into 20 equal-count quantile bins (<code>1,049–1,050</code> images each) and compute within-train 1-NN with <a class="term" href="glossary.html#concept-wilson" data-term="concept-wilson">95% Wilson CIs</a> against training chance <code>Σ p<sub>c</sub>² = 11.12%</code>.</p>
+      <p><code>τ = 2.7595</code> sits <code>+0.16</code> above <code>2.60</code> because 5%-wide bin 18 (<code>2.40–2.76</code>) mixes transition images (mostly <code>d, g</code>, <code>χ² = 43.1</code>) with random tail images (1-NN <code>19.0%</code>)—making <code>τ</code> safely conservative.</p>
+      <details>
+        <summary>Band totals across Train, Val, and locked Test</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Split</th><th class="num">Clean ≤ 2.16</th><th class="num">Trans. (2.16, 2.76]</th><th class="num">Streak &gt; 2.76</th></tr>
+            <tr><td><span class="tag tag-train">Train</span> (20,996)</td><td class="num">17,846 (85.0%)</td><td class="num">2,100 (10.0%)</td><td class="num">1,050 (5.0%)</td></tr>
+            <tr><td><span class="tag tag-val">Val</span> (4,502)</td><td class="num">3,799 (84.4%)</td><td class="num">465 (10.3%)</td><td class="num">238 (5.3%)</td></tr>
+            <tr><td><span class="tag tag-test">🔒 Test</span> (totals only*)</td><td class="num">3,793 (84.3%)</td><td class="num">502 (11.2%)</td><td class="num">207 (4.6%)</td></tr>
+          </table>
+        </div>
+        <p style="font-size:.84rem;color:var(--muted)">*Test labels are never read for per-class band tables before Step 6.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 430 220" role="img" aria-label="Five planned cleaning arms A through E evaluated across 5 paired seeds against a 2 SE decision gate, with Val and Test untouched">
+        <rect x="10" y="10" width="410" height="148" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="24" y="32" font-weight="700" font-size="12.5" fill="#005ab5">Planned Cleaning Arms (Steps 3–5 · 5 paired seeds)</text>
+        <text x="24" y="53" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm A:</tspan> Keep all train images + early stopping (starting point)</text>
+        <text x="24" y="72" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm B:</tspan> Drop train images with line_ratio &gt; τ (2.7595)</text>
+        <text x="24" y="91" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm C:</tspan> Arm B + weight 0.5 on transition (2.1633, 2.7595]</text>
+        <text x="24" y="110" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm D:</tspan> Keep all + label smoothing 0.1</text>
+        <text x="24" y="129" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm E:</tspan> Arm B + Arm D (drop &gt; τ + label smoothing 0.1)</text>
+        <text x="24" y="148" font-size="11" font-weight="700" fill="#1e6b43">Rule: Adopt cleaning ONLY if mean paired gain &gt; 2 SE over Arm A</text>
+
+        <rect x="10" y="168" width="410" height="42" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
+        <text x="215" y="193" text-anchor="middle" font-weight="700" font-size="11.5" fill="#c8102e">Never clean Val or Test · Never relabel open-set noise</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>4. Preprocessing, cleaning arms A–E &amp; leakage checks</h3>
+      <p><b>In-model preprocessing:</b> We embed <code>keras.layers.Normalization(axis=None)</code> inside the <code>.keras</code> model, adapted on <span class="tag tag-train">Train</span> only (LeCun et al., 2012). Per-pixel and no normalisation are Step 5 ablations.</p>
+      <p><b>Why test before dropping?</b> Networks learn clean patterns before memorising noise (Arpit et al., 2017; Li et al., 2020), and Chen et al. (2019) proved memorising random labels costs nothing on equally noisy test images—cleaning only helps if it lifts accuracy on <i>clean</i> images. Relabelling fails on <a class="term" href="glossary.html#concept-label-noise" data-term="concept-label-noise">open-set noise</a> (Wang et al., 2018; Wei et al., 2021).</p>
+      <div class="open-note"><b>Open until Steps 3–5:</b> No cleaning arm is adopted yet. Sanity check: streak-band validation accuracy should sit near <code>≈11.1%</code>.</div>
+      <details>
+        <summary>Cross-split near-duplicate audit &amp; Kapoor &amp; Narayanan checklist</summary>
+        <p>Exhaustive search: <b>34</b> images have 1-NN <code>r ≥ 0.95</code>, <b>15</b> cross splits, giving <b>9 unique cross-split 1-NN pairs</b> (<b>13</b> across all 28 unordered pairs ≥ 0.95)—with <b>0 same-label pairs</b>, so no grouping is needed.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Control (Kapoor &amp; Narayanan, 2023)</th><th>Status</th><th>Verification</th></tr>
+            <tr><td>Fitted steps (<code>Normalization</code>, <code>τ</code>, stopping, tuning)</td><td>Enforced / Step 3 rule</td><td><code>τ</code> &amp; <code>Normalization</code> on train; stopping &amp; tuning on val.</td></tr>
+            <tr><td>No index/order features</td><td>Rule</td><td>Inputs are raw 32×32 pixels; indices enter SHA-256 only.</td></tr>
+            <tr><td><code>val</code> &amp; <code>test</code> keep noise</td><td>Enforced</td><td>All 4,502 val &amp; 4,502 test kept unmodified (9.996% flag).</td></tr>
+            <tr><td><code>test</code> untouched until Step 6</td><td>Enforced</td><td>Test labels unused by thresholds, band tables, or models.</td></tr>
+          </table>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <div class="table-wrap">
+        <table>
+          <tr><th>Illustrative 2 × 2 McNemar (n = 4,502)</th><th class="num">Model 2 Right</th><th class="num">Model 2 Wrong</th></tr>
+          <tr><td><b>Model 1 Right</b></td><td class="num">3,880 (tie)</td><td class="num" style="background:#fdf1f3"><b>b = 46</b></td></tr>
+          <tr><td><b>Model 1 Wrong</b></td><td class="num" style="background:#eef5fc"><b>c = 68</b></td><td class="num">508 (tie)</td></tr>
+        </table>
+      </div>
+      <p style="font-size:.84rem;color:var(--muted);margin-top:6px">Exact two-sided binomial p-value for <code>(b = 46, c = 68)</code>: <b><code>p = 0.0487</code> (≈ 0.049)</b>. Only the <code>b + c = 114</code> disagreements matter.</p>
+    </div>
+    <div class="idea-body">
+      <h3>5. Fair model comparison: McNemar, 5 seeds, Pareto ties</h3>
+      <p>Individual 95% CIs are ~±1 pp wide, so comparing them separately misses real gains on the <i>same</i> 4,502 validation images. <a class="term" href="glossary.html#concept-mcnemar" data-term="concept-mcnemar">Exact two-sided McNemar's test</a> (Dietterich, 1998) cancels shared image difficulty by checking if the split between <code>b</code> and <code>c</code> is too lopsided in <i>either</i> direction for a fair coin.</p>
+      <p><b>Seed variance matters too:</b> <a href="references.html#ref-picard2021">Picard (2021)</a> found a <b>1.82 pp range</b> over 10,000 seeds on CIFAR-10 (<code>90.02 ± 0.23%</code>), so a <b>0.5 pp gap can be seed noise alone</b> (Bouthillier et al., 2021). Therefore: close calls (<code>&lt; ≈1 pp</code>) run <b>5 fixed seeds</b> (<code>mean ± SD</code>), and any mean gap <b>&lt; 0.5 pp</b> is a tie settled by the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto rule</a> (smaller &amp; faster wins).</p>
+    </div>
+  </article>
+
+  <!-- 4. TRY IT: 5 INTERACTIVE WIDGETS (5, 6, 7, 8a, 8b) -->
+  <h2 class="section-head">Try It: Five Interactive Labs</h2>
+
+  <!-- Widget 5: Split Simulator -->
+  <section class="widget-card" data-widget="split-sim">
+    <div class="widget-head">
+      <h3>Lab 1 · Split Simulator: Random vs 18-Stratum Stratified</h3>
+      <div>
+        <button type="button" class="btn" data-action="run100">Split 100 more times</button>
+        <button type="button" class="btn-reset">Reset</button>
+      </div>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> When you split our real 30,000 images 100 times randomly, how wide does the <span class="tag tag-test">🔒 Test</span> noise share wobble—compared with our stratified split?</p>
+    <canvas class="widget-canvas" width="820" height="245" role="img" aria-label="Histogram of test noise share over 100 random splits in orange versus the exact 9.996 percent stratified spike in blue"></canvas>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> Unstratified splitting lets test noise drift by ~±0.4 pp by luck alone; stratifying on <code>class × flag</code> locks the noise share at exactly <b>9.996%</b> (<code>450 / 4,502</code>) every single time.</p>
+  </section>
+
+  <!-- Widget 6: CI Calculator -->
+  <section class="widget-card" data-widget="ci-calc">
+    <div class="widget-head">
+      <h3>Lab 2 · Confidence Interval Calculator</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> At 85% accuracy, how much narrower does the 95% CI get when you grow validation from <code>4,500</code> to <code>6,000</code> images—is it worth losing 3,000 training images?</p>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="ci-n"><span>Split size <code>n</code>:</span> <span data-ci-out="n">4,500</span></label>
+        <input id="ci-n" type="range" min="500" max="10000" step="100" value="4500" data-ci="n">
+      </div>
+      <div class="control-group">
+        <label for="ci-p"><span>True accuracy <code>p</code>:</span> <span data-ci-out="p">85%</span></label>
+        <input id="ci-p" type="range" min="50" max="99" step="1" value="85" data-ci="p">
+      </div>
+    </div>
+    <div class="widget-controls">
+      <button type="button" class="btn" data-ci-preset="3000,85">80/10/10 (n = 3,000)</button>
+      <button type="button" class="btn" data-ci-preset="4500,85">70/15/15 chosen (n = 4,500)</button>
+      <button type="button" class="btn" data-ci-preset="6000,85">60/20/20 (n = 6,000)</button>
+      <button type="button" class="btn" data-ci-preset="4500,90">At p = 90% (n = 4,500)</button>
+    </div>
+    <canvas class="widget-canvas" width="820" height="245" role="img" aria-label="Curve of 95 percent confidence interval half-width versus validation size n with 3,000, 4,500, and 6,000 pinned"></canvas>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> Because error shrinks only as <code>1 / sqrt(n)</code>, moving from 4,500 to 6,000 saves just <code>0.14 pp</code> while sacrificing 3,000 training images (both val and test grow)—making 70/15/15 the sweet spot.</p>
+  </section>
+
+  <!-- Widget 7: SHA-256 Ordering -->
+  <section class="widget-card" data-widget="sha256-order">
+    <div class="widget-head">
+      <h3>Lab 3 · SHA-256 Deterministic Ordering</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> If you change image index <code>0</code> to <code>1</code>, do their SHA-256 sort keys stay close together, or scatter completely unpredictably?</p>
+    <div class="widget-controls">
+      <label for="sha-idx"><b>Image index (0–29,999):</b></label>
+      <input id="sha-idx" type="number" min="0" max="29999" value="0" style="width:110px">
+      <button type="button" class="btn" data-sha-idx="0">Try 0</button>
+      <button type="button" class="btn" data-sha-idx="1">Try 1</button>
+      <button type="button" class="btn" data-sha-idx="29999">Try 29999</button>
+    </div>
+    <div class="widget-readout sha-single" aria-live="polite"></div>
+    <p style="font-size:.86rem;color:var(--muted);margin:10px 0 4px"><b>Live 8-index mini-stratum sorted by first 8 bytes (exact Python <code>int.from_bytes(digest[:8], "big")</code>):</b></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">Rank</th><th>Input</th><th>First 8 bytes (hex)</th><th class="num">Sort key (uint64)</th><th>Slice (m = 8)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="takeaway"><b>Takeaway:</b> SHA-256 scrambles adjacent indices like a fair shuffle—yet unlike NumPy RNGs (NEP 19), it outputs the exact same bits on every Python and NumPy version forever.</p>
+  </section>
+
+  <!-- Widget 8a: Train-Only Tau Explorer -->
+  <section class="widget-card" data-widget="tau-explorer">
+    <div class="widget-head">
+      <h3>Lab 4 · Train-Only <code>τ</code> Explorer (20 Real Bins)</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> Hover or Tab across Bins 16, 17, 18, and 19. Which exact bin is the <i>first</i> whose 95% Wilson CI touches the <code>11.12%</code> chance line?</p>
+    <svg class="tau-svg" viewBox="0 0 820 265" role="img" aria-label="Interactive chart of 20 training quantile bins showing within-train 1-NN same-label rates and 95 percent Wilson confidence intervals"></svg>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> Bin 17 drops below the <code>71.5%</code> clean anchor (defining <code>transition_low = 2.1633</code>), Bin 18 still sits above chance at <code>19.0%</code>, and only Bin 19's CI includes <code>11.12%</code> chance—giving conservative <code>τ = 2.7595</code>.</p>
+  </section>
+
+  <!-- Widget 8b: McNemar Coin Demo -->
+  <section class="widget-card" data-widget="mcnemar-demo">
+    <div class="widget-head">
+      <h3>Lab 5 · Exact Two-Sided McNemar Coin Demo</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> Starting at illustrative <code>b = 46, c = 68</code> (<code>p = 0.0487</code>), what happens to the two-sided p-value if you nudge <code>c</code> down by just 2 images to <code>66</code>?</p>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="mc-b"><span><code>b</code> (only Model 1 right):</span> <span data-mc-out="b">46</span></label>
+        <input id="mc-b" type="range" min="0" max="150" step="1" value="46" data-mc="b">
+      </div>
+      <div class="control-group">
+        <label for="mc-c"><span><code>c</code> (only Model 2 right):</span> <span data-mc-out="c">68</span></label>
+        <input id="mc-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
+      </div>
+    </div>
+    <canvas class="widget-canvas" width="820" height="225" role="img" aria-label="Exact binomial distribution for b plus c fair coin flips with both extreme tails shaded red"></canvas>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> McNemar is <b>two-sided</b>—it sums both tails (at least as lopsided as <code>b</code> vs <code>c</code> in <i>either</i> direction). Even when <code>p &lt; 0.05</code> on one seed, we still run 5 seeds for gaps under ~1 pp.</p>
+  </section>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Ordering inside strata</h3>
+      <div class="compare-chosen"><b>Chosen:</b> <code>SHA-256("3007:index")[:8]</code> (<code>hashlib</code> + <code>numpy</code> only).</div>
+      <div class="compare-rejected"><b>Rejected:</b> <code>np.random.default_rng</code> or <code>sklearn.train_test_split</code>.</div>
+      <p class="compare-why">NumPy's NEP 19 explicitly allows RNG streams to change across releases, whereas SHA-256 is frozen forever by FIPS 180-4.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Handling the ~10% noisy tail</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Start with keep-all + early stopping; test arms A–E with a 2-SE gate.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Blindly dropping <code>&gt; 2.6</code>, cleaning val/test, or relabelling streaks.</div>
+      <p class="compare-why">Relabelling fails on open-set noise (Wang et al., 2018), cleaning val/test fakes scores, and Chen et al. (2019) showed cleaning must be proven on clean accuracy.</p>
+    </article>
+  </div>
+
+  <!-- 6. COMMON MISTAKES -->
+  <section class="mistakes-box">
+    <h3>Common Mistakes to Avoid</h3>
+    <ul>
+      <li><b>Cleaning <span class="tag tag-val">Val</span> or <span class="tag tag-test">🔒 Test</span>:</b> Inflates accuracy artificially and destroys comparability with <code>instructor_dataset.npz</code>.</li>
+      <li><b>Calling <code>Normalization.adapt()</code> on all 30,000 images:</b> Classic preprocessing <a class="term" href="glossary.html#concept-leakage" data-term="concept-leakage">data leakage</a>.</li>
+      <li><b>Trusting a single-seed 0.4 pp improvement:</b> Picard (2021) measured a 1.82 pp range over 10,000 seeds on CIFAR-10, so small single-seed gains are often pure luck.</li>
+    </ul>
+  </section>
+
+  <!-- 7. QUIZ (WORKED EXAMPLE FIRST) -->
+  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> Model A scores 88.1% and Model B scores 88.4% (+0.3 pp) on one seed, while Model A has half the parameters and runs twice as fast. Which model wins under our Step 2 protocol?</p>
+    <p><b>Reasoning:</b> A 0.3 pp gap is below our <code>0.5 pp</code> tie threshold (well within single-seed variance; Picard, 2021). Under our protocol, gaps under 0.5 pp are treated as ties and settled by the Pareto rule—so smaller, faster <b>Model A</b> wins (or we run 5 seeds if it's a pivotal decision).</p>
+  </div>
+
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Without stratifying on the top-10% line_ratio flag, random splits let the test noise share drift by ~±0.4 pp (SD 0.41 pp). Stratifying across 18 class × flag strata locks every split to within 0.0044 pp of 10%.">
+      <p class="quiz-q">1. Why did we stratify across 18 <code>class × flag</code> strata instead of just 9 class strata?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">To remove noisy images from the test split.</button>
+        <button type="button" class="quiz-opt" data-correct="true">To eliminate ~±0.4 pp of random noise-share drift between validation and test.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because SHA-256 only works on 18 strata.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="With 20 equal-count training bins (5% width each), Bin 18 (2.40–2.76) mixes informative transition images with random tail images, keeping its 1-NN at 19.0%. Only Bin 19 (> 2.7595) drops into the 11.12% chance CI.">
+      <p class="quiz-q">2. Why is train-only <code>τ = 2.7595</code> slightly higher (+0.16) than Step 1's descriptive <code>2.60</code>?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">Because 5%-wide Bin 18 mixes transition and tail images (1-NN 19.0%), so only Bin 19's CI reaches 11.12% chance.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because we accidentally used float32 in Step 2.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because the validation set had no streak images.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="The exact McNemar test is two-sided: for b = 46 and c = 68 (n = 114 disagreements), it sums the probability of observing a split at least as lopsided as 46–68 in either direction (≤ 46 or ≥ 68), giving p = 0.0487 (≈ 0.049).">
+      <p class="quiz-q">3. For <code>b = 46</code> and <code>c = 68</code> disagreements on validation, what does exact McNemar's <code>p = 0.0487</code> measure?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">The chance of getting strictly 68 or more heads in one direction only.</button>
+        <button type="button" class="quiz-opt" data-correct="true">The two-sided probability of a fair coin landing at least as lopsided as 46–68 in either direction (≤ 46 or ≥ 68 out of 114).</button>
+        <button type="button" class="quiz-opt" data-correct="false">The difference in trainable parameters between the two models.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
+  <div class="repo-strip">
+    <b>Where Step 2 lives in the repo:</b> <code>notebooks/02_split.ipynb</code> · <code>notebooks/project1_utils.py</code> (<code>load_split()</code>) · <code>artifacts/split.json</code> · <code>artifacts/figures/split_tau.png</code> · <code>report/report.ipynb</code> (Section 3: Validation and Preprocessing — awaiting student approval).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-1.html">← Previous: Step 1 · Define the Task</a>
+    <a href="step-3.html">Next: Step 3 · Beat a Baseline →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

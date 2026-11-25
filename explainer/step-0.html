@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 0 · Setup — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html" aria-current="page">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- 1. HERO -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 0 of 7 · 24–25 November 2026</span>
+      <span class="chip done">done</span>
+    </div>
+    <h1>Setup: Building a Reproducible Lab</h1>
+    <p class="hero-question">How do we set up a locked Python, GPU, report, and agent workspace so every experiment can be trusted and reproduced?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds</p>
+      <ul>
+        <li>Pinned Python <code>3.12.13</code>, TensorFlow <code>2.21.0</code>, and Keras <code>3.15.1</code> inside <code>.venv</code> via <code>uv.lock</code>.</li>
+        <li>Fixed the Linux <code>libcusolver.so.11</code> GPU bug inside the <code>dl-project1</code> kernel config and <code>.env</code>—never inside notebook code.</li>
+        <li>Built a local <code>tectonic</code> PDF report pipeline from <code>report/report.ipynb</code> (Overleaf is a read-only mirror because its free plan times out at 10 s).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-compute">
+      <b>GPU vs CPU</b>
+      <span>A CPU has dozens of fast generalist cores; a GPU has thousands of parallel math cores ideal for image matrices.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-sha256">
+      <b>Reproducibility &amp; pinning</b>
+      <span>Locking exact software versions in <code>uv.lock</code> so runs stay comparable from day 1 to submission.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-seed">
+      <b>Seed &amp; deterministic runs</b>
+      <span>Fixing starting numbers for randomness so another person gets comparable, auditable results.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-leakage">
+      <b>Build of record</b>
+      <span>One authoritative pipeline (notebook → LaTeX → local PDF) so report text and code outputs never drift apart.</span>
+    </a>
+  </div>
+
+  <!-- 3. IDEA CARDS (VISUAL LEFT, SHORT TEXT RIGHT) -->
+  <h2 class="section-head">Key Ideas</h2>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 205" role="img" aria-label="Pinned environment box inside project folder showing uv.lock locking Python 3.12.13, TensorFlow 2.21.0, and Keras 3.15.1">
+        <rect x="10" y="10" width="400" height="185" rx="10" fill="#f8fafc" stroke="#d6dce6" stroke-width="1.5"/>
+        <text x="210" y="34" text-anchor="middle" font-weight="700" font-size="13.5" fill="#1b202b">Private Repo Folder (tracked in Git)</text>
+        <rect x="26" y="48" width="174" height="58" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="113" y="72" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">uv.lock + pyproject.toml</text>
+        <text x="113" y="92" text-anchor="middle" font-size="11" fill="#4a5263">Exact package versions pinned</text>
+
+        <rect x="220" y="48" width="174" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+        <text x="307" y="72" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">.venv &amp; .uv-cache</text>
+        <text x="307" y="92" text-anchor="middle" font-size="11" fill="#4a5263">Local &amp; git-ignored (clean)</text>
+
+        <rect x="26" y="122" width="368" height="56" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="210" y="145" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">Python 3.12.13 · TF 2.21.0 · Keras 3.15.1 · NumPy 2.5.5</text>
+        <text x="210" y="164" text-anchor="middle" font-size="11" fill="#4a5263">Private data &amp; models stay git-ignored (never leaked)</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>1. Why pin every package version?</h3>
+      <p>If a library quietly upgrades halfway through the project, your Friday run can no longer be compared fairly with Monday's run. Using <code>uv</code>, every package is pinned in <code>uv.lock</code> and installed locally inside <code>.venv</code>.</p>
+      <p>We pinned Python <code>3.12.13</code> (constrained <code>&lt;3.13</code>) because TensorFlow <code>2.21.0</code> ships wheels for Python 3.10–3.13, not the system's newer 3.14.</p>
+      <details>
+        <summary>See the full pinned environment table</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Tool</th><th>Version</th></tr>
+            <tr><td>Python</td><td><code>3.12.13</code></td></tr>
+            <tr><td>TensorFlow / Keras</td><td><code>2.21.0</code> (CUDA <code>12.5.1</code>, cuDNN <code>9</code>) / <code>3.15.1</code></td></tr>
+            <tr><td>NumPy / scikit-learn / pandas</td><td><code>2.5.5</code> / <code>1.9.1</code> / <code>3.1.1</code></td></tr>
+            <tr><td>Matplotlib / seaborn</td><td><code>3.11.2</code> / <code>0.13.2</code></td></tr>
+            <tr><td>JupyterLab / nbconvert / pandoc</td><td><code>4.6.6</code> / <code>7.17.2</code> / <code>3.9</code></td></tr>
+            <tr><td>Local PDF engine</td><td>tectonic <code>0.17.0</code> + biber <code>2.17</code></td></tr>
+          </table>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 205" role="img" aria-label="CPU vs GPU comparison and how kernel.json sets LD_LIBRARY_PATH to find libcusolver.so.11">
+        <rect x="10" y="10" width="186" height="92" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="103" y="34" text-anchor="middle" font-weight="700" font-size="13" fill="#1b202b">CPU (32 threads)</text>
+        <text x="103" y="56" text-anchor="middle" font-size="11.5" fill="#4a5263">32 sharp professors</text>
+        <text x="103" y="74" text-anchor="middle" font-size="11.5" fill="#4a5263">Great at logic; slow</text>
+        <text x="103" y="90" text-anchor="middle" font-size="11.5" fill="#4a5263">for 30,000 image grids</text>
+
+        <rect x="224" y="10" width="186" height="92" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+        <text x="317" y="34" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">RTX 4070 GPU (8 GB)</text>
+        <text x="317" y="56" text-anchor="middle" font-size="11.5" fill="#4a5263">Thousands of math cores</text>
+        <text x="317" y="74" text-anchor="middle" font-size="11.5" fill="#4a5263">Multiplies big matrices</text>
+        <text x="317" y="90" text-anchor="middle" font-size="11.5" fill="#4a5263">in parallel (seconds!)</text>
+
+        <rect x="10" y="118" width="400" height="76" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+        <text x="210" y="141" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">The LD_LIBRARY_PATH Fix (outside notebook code)</text>
+        <text x="210" y="161" text-anchor="middle" font-size="11" fill="#1b202b">TF 2.21.0 wheel misses nvidia/cusolver/lib (libcusolver.so.11)</text>
+        <text x="210" y="179" text-anchor="middle" font-size="11" fill="#4a5263">Set in dl-project1 kernel.json &amp; .env → TF sees GPU:0 cleanly</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>2. What a GPU does — and the <code>LD_LIBRARY_PATH</code> fix</h3>
+      <p>Imagine grading 30,000 multiple-choice sheets: a CPU is 32 fast professors checking one sheet at a time, while a GPU is a hall of thousands of helpers stamping boxes simultaneously. Neural network training is mostly parallel grid math, so our NVIDIA RTX 4070 Laptop GPU (8 GB, driver <code>615.78</code>) speeds up experiments dramatically (the machine's Intel UHD iGPU is unused by TensorFlow).</p>
+      <p><b>The bug we fixed:</b> TensorFlow <code>2.21.0</code>'s wheel forgets to list <code>nvidia/cusolver/lib</code> in its search path, causing a silent fallback to CPU. Setting <code>LD_LIBRARY_PATH</code> inside the Jupyter kernel config (<code>dl-project1</code>) and <code>.env</code> solves it without touching a single line of notebook code.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 190" role="img" aria-label="Notebook report.ipynb compiled by build_overleaf.py and local tectonic to PDF, with Overleaf as a read-only mirror due to 10-second free limit">
+        <defs>
+          <marker id="s0arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
+          </marker>
+        </defs>
+        <rect x="14" y="16" width="174" height="52" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.5"/>
+        <text x="101" y="38" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">report/report.ipynb</text>
+        <text x="101" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Single source (code + text)</text>
+
+        <rect x="232" y="16" width="174" height="52" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+        <text x="319" y="38" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Local tectonic + biber</text>
+        <text x="319" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Build of record (8.9 s @ 11 p)</text>
+
+        <line x1="188" y1="42" x2="228" y2="42" stroke="#4a5263" stroke-width="1.8" marker-end="url(#s0arr)"/>
+
+        <rect x="14" y="114" width="174" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-dasharray="4,3" stroke-width="1.4"/>
+        <text x="101" y="138" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Overleaf Mirror</text>
+        <text x="101" y="155" text-anchor="middle" font-size="10.5" fill="#4a5263">Read-only (10 s free timeout)</text>
+
+        <rect x="232" y="114" width="174" height="58" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.6"/>
+        <text x="319" y="138" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Report PDF (≤ 30 A4 p)</text>
+        <text x="319" y="155" text-anchor="middle" font-size="10.5" fill="#4a5263">0 errors, 0 overfull boxes</text>
+
+        <line x1="319" y1="68" x2="319" y2="110" stroke="#4a5263" stroke-width="1.8" marker-end="url(#s0arr)"/>
+        <line x1="232" y1="143" x2="192" y2="143" stroke="#a85400" stroke-dasharray="4,3" stroke-width="1.5" marker-end="url(#s0arr)"/>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>3. How the report PDF is built</h3>
+      <p>The spec asks for a PDF <i>exported from your full experimental notebook</i>. So <code>report/report.ipynb</code> stays our single source: <code>build_overleaf.py</code> exports it to LaTeX via <code>nbconvert</code> + <code>pandoc 3.9</code>, wraps it in our RMIT cover and APA 7 bibliography, and local <code>tectonic</code> compiles the official PDF.</p>
+      <p>At 11 pages after Step 1 it already took <b>8.9 seconds</b> locally (14 pages after Step 2). Because Overleaf's free plan kills builds after <b>10 seconds</b>, Overleaf serves only as a mirror for reading.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 155" role="img" aria-label="Four-phase workflow: Plan with omp and student, Build by Neon, Review by omp, Report by Neon and omp">
+        <defs>
+          <marker id="s0arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
+          </marker>
+        </defs>
+        <rect x="10" y="18" width="182" height="50" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+        <text x="101" y="39" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. Plan (omp + student)</text>
+        <text x="101" y="56" text-anchor="middle" font-size="10.5" fill="#4a5263">Research first, approve items</text>
+
+        <rect x="228" y="18" width="182" height="50" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.5"/>
+        <text x="319" y="39" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">2. Build (Neon)</text>
+        <text x="319" y="56" text-anchor="middle" font-size="10.5" fill="#4a5263">Code, runs, figures, push</text>
+
+        <rect x="228" y="92" width="182" height="50" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+        <text x="319" y="113" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">3. Review (omp)</text>
+        <text x="319" y="130" text-anchor="middle" font-size="10.5" fill="#4a5263">Independently verify &amp; audit</text>
+
+        <rect x="10" y="92" width="182" height="50" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
+        <text x="101" y="113" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">4. Report (Neon → omp)</text>
+        <text x="101" y="130" text-anchor="middle" font-size="10.5" fill="#4a5263">Draft report + study site</text>
+
+        <line x1="192" y1="43" x2="224" y2="43" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
+        <line x1="319" y1="68" x2="319" y2="88" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
+        <line x1="228" y1="117" x2="196" y2="117" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>4. The two-agent, four-phase workflow</h3>
+      <p>Two AI agents split duties so no error goes unreviewed: <b>omp</b> researches real practice, agrees the plan item by item with the student, and audits results; <b>Neon</b> executes the briefs, runs notebooks, and drafts the report and explainer.</p>
+      <p>This separation already caught real bugs—including Step 1 figure caption layout and Step 2's <code>float32</code> boundary rounding—before they reached the student's submission.</p>
+    </div>
+  </article>
+
+  <!-- 4. TRY IT (WIDGET 1) -->
+  <h2 class="section-head">Try It: Clickable Build &amp; Workflow Pipeline</h2>
+  <section class="widget-card" data-widget="pipeline">
+    <div class="widget-head">
+      <h3>Interactive Pipeline Explorer</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage below to check.</p>
+
+    <p style="font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:4px">Report build pipeline</p>
+    <div class="pipeline-track" role="group" aria-label="Report build stages">
+      <button type="button" class="stage-btn" data-stage="rep-nb" aria-pressed="true"><strong>1. report.ipynb</strong><span>Notebook source</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="rep-py" aria-pressed="false"><strong>2. build_overleaf.py</strong><span>nbconvert → LaTeX</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="rep-pdf" aria-pressed="false"><strong>3. Local tectonic</strong><span>Official PDF</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="rep-ovl" aria-pressed="false"><strong>4. Overleaf mirror</strong><span>Read-only copy</span></button>
+    </div>
+
+    <p style="font-size:.86rem;font-weight:700;color:var(--muted);margin:12px 0 4px">Two-agent 4-phase workflow</p>
+    <div class="pipeline-track" role="group" aria-label="Agent workflow phases">
+      <button type="button" class="stage-btn" data-stage="wf-plan" aria-pressed="false"><strong>1. Plan</strong><span>omp + student</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="wf-build" aria-pressed="false"><strong>2. Build</strong><span>Neon executes</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="wf-review" aria-pressed="false"><strong>3. Review</strong><span>omp reproduces</span></button>
+      <span class="stage-arrow" aria-hidden="true">→</span>
+      <button type="button" class="stage-btn" data-stage="wf-report" aria-pressed="false"><strong>4. Report</strong><span>Draft &amp; close</span></button>
+    </div>
+
+    <div class="widget-readout pipeline-panel" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> Keeping one source notebook, compiling the PDF locally, and reviewing every step with a second agent prevents drift between code, numbers, and prose.</p>
+  </section>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Fixing the GPU</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Set <code>LD_LIBRARY_PATH</code> in kernel <code>kernel.json</code> &amp; <code>.env</code>.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Preloading via <code>ctypes</code> inside notebook code, or CPU-only.</div>
+      <p class="compare-why">Putting local Linux paths inside submitted code breaks on the grader's machine; CPU-only slows multi-seed experiments dramatically.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Building the report</h3>
+      <div class="compare-chosen"><b>Chosen:</b> <code>report.ipynb</code> → LaTeX → local <code>tectonic</code> PDF (Overleaf mirrors).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Hand-typed Overleaf report, or compiling on Overleaf free plan.</div>
+      <p class="compare-why">Spec requires a PDF exported from the notebook, and Overleaf's free plan times out at 10 s while our report already takes ~9 s at 11 pages.</p>
+    </article>
+  </div>
+
+  <!-- 6. COMMON MISTAKES -->
+  <section class="mistakes-box">
+    <h3>Common Mistakes to Avoid</h3>
+    <ul>
+      <li><b>Hardcoding local GPU paths in notebook cells:</b> Breaks portability on the grader's computer.</li>
+      <li><b>Editing files directly inside Overleaf:</b> Re-uploading from Git wipes Overleaf-only edits immediately.</li>
+      <li><b>Committing <code>student_dataset.npz</code> or giant experiment models:</b> Violates data-handling rules and bloats repository history.</li>
+    </ul>
+  </section>
+
+  <!-- 7. QUIZ (WORKED EXAMPLE FIRST) -->
+  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> A teammate rebuilds <code>.venv</code> after pulling the repo, opens JupyterLab, and TensorFlow suddenly runs on CPU instead of the RTX 4070. What single step fixes it?</p>
+    <p><b>Reasoning:</b> The <code>dl-project1</code> kernel config lives inside <code>.venv/share/jupyter/kernels/</code> (which is git-ignored). Rebuilding <code>.venv</code> deletes that kernel config, so TensorFlow loses the <code>LD_LIBRARY_PATH</code> pointing at <code>nvidia/cusolver/lib</code>. Re-running the <code>ipykernel install</code> command from <code>AGENTS.md</code> restores GPU support with zero code edits.</p>
+  </div>
+
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Overleaf's free tier stops compilation at 10 seconds, whereas our report already took 8.9 s locally at 11 pages (and is now 14 pages). Local tectonic produces the exact PDF cleanly with 0 errors.">
+      <p class="quiz-q">1. Why is local <code>tectonic</code> our report build of record instead of compiling on Overleaf?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Overleaf does not support APA citations.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Overleaf's free plan times out at 10 seconds, which our multi-figure report exceeds.</button>
+        <button type="button" class="quiz-opt" data-correct="false">The assignment forbids using LaTeX.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Putting machine-specific .venv paths in notebook Python code would fail or misbehave on the grader's computer, which has a different OS and directory layout.">
+      <p class="quiz-q">2. Where should our <code>libcusolver.so.11</code> GPU workaround live?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">In the local Jupyter kernel config (<code>kernel.json</code>) and <code>.env</code>, outside notebook code.</button>
+        <button type="button" class="quiz-opt" data-correct="false">At the top of Cell 1 of the reduced submission notebook.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Inside <code>notebooks/project1_utils.py</code> using <code>ctypes</code>.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
+  <div class="repo-strip">
+    <b>Where Step 0 lives in the repo:</b> <code>AGENTS.md</code> · <code>PROGRESS.md</code> · <code>pyproject.toml</code> &amp; <code>uv.lock</code> · <code>.env</code> · <code>report/build_overleaf.py</code> &amp; <code>report/overleaf/</code> · <code>report/report.ipynb</code> (Section 8 environment cell).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="index.html">← Project Hub</a>
+    <a href="step-1.html">Next: Step 1 · Define the Task →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

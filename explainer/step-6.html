@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 6 · Final Evaluation (Planned) — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html" aria-current="page">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 6 of 7 · Planned 3–5 December 2026 · End of Book §6.7</span>
+      <span class="chip todo">not started</span>
+    </div>
+    <h1>Final Evaluation (Planned Preview)</h1>
+    <p class="hero-question">How well does our frozen final model perform on the untouched 4,502-image test split, where does it fail, and how fast is it on CPU and GPU?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds (planned — test split remains locked)</p>
+      <ul>
+        <li>Freeze the winning Step 5 configuration (and decide whether to retrain on <span class="tag tag-train">Train</span> + <span class="tag tag-val">Val</span>).</li>
+        <li>Unlock <span class="tag tag-test">🔒 Test (4,502 images)</span> and score it <b>exactly once</b>, followed by confusion-matrix and per-band error analysis.</li>
+        <li>Benchmark <code>predict_fn</code> inference on CPU &amp; GPU, time Cell 1 training on CPU, and save <code>s4126139_project1_model.keras</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-splits">
+      <b>One-shot test run</b>
+      <span>Evaluating on the locked test split strictly once so the score stays an honest forecast of grading.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-compute">
+      <b>Throughput vs latency</b>
+      <span>Tuning <code>predict_fn</code> batch size for fast whole-split timing while also logging batch-1 p50/p90.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-acc-f1">
+      <b>Diagnostics</b>
+      <span>Confusion matrix, per-class recall, macro-F1, and non-streak accuracy to inspect real errors.</span>
+    </a>
+  </div>
+
+  <h2 class="section-head">What Is Planned</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Error analysis &amp; robustness (planned)</h3>
+      <p>After the single evaluation on <span class="tag tag-test">🔒 Test</span>, inspect the 9×9 confusion matrix, per-band accuracy (clean / transition / streak), and misclassified images. Optionally probe mild robustness (small noise or brightness jitter) on our test split—with zero external data.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Speed, CPU training, &amp; backup (planned)</h3>
+      <p>Measure trainable/total params, FLOPs, <code>.keras</code> size, and <code>predict_fn</code> speed on both CPU and GPU; time Cell 1 training from scratch on CPU (in case the grader has no GPU); commit <code>s4126139_project1_model.keras</code> via a targeted <code>.gitignore</code> exception.</p>
+    </article>
+  </div>
+
+  <div class="open-note"><b>Open decision saved for Step 6:</b> Whether to retrain the frozen configuration on <code>train + val</code> or keep the <code>train</code>-only checkpoint.</div>
+
+  <div class="repo-strip">
+    <b>Where Step 6 will live (planned):</b> <code>notebooks/06_final_eval.ipynb</code> · <code>s4126139_project1_model.keras</code> · <code>report/report.ipynb</code> (Section 7: Evaluation and Error Analysis).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-5.html">← Previous: Step 5 · Regularise, Tune &amp; Shrink</a>
+    <a href="step-7.html">Next: Step 7 · Submission →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

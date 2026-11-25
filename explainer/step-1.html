@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 1 · Define the Task (EDA) — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html" aria-current="page">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- 1. HERO -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 1 of 7 · 24–25 November 2026 · Book §6.1, §6.3, §6.4</span>
+      <span class="chip done">done</span>
+    </div>
+    <h1>Define the Task &amp; Inspect the Data (EDA)</h1>
+    <p class="hero-question">What actually are these 30,000 images, are any broken or misleading, and how should we measure success?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds</p>
+      <ul>
+        <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max diff <code>2.38e-15</code>)—matching centred <a class="term" href="glossary.html#concept-fourier" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels.</li>
+        <li>Classes are balanced (ratio <code>1.14</code>) and shuffled, with no global shortcut (<code>η² ≤ 0.116</code>) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> look consistent with random labels (conditional ceiling <code>~91%</code>).</li>
+        <li>We chose <b>accuracy</b> as our primary metric, backed by three tiers of performance, efficiency, and reliability measures.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-fourier">
+      <b>Fourier spectrum</b>
+      <span>A 2-D equaliser chart showing how strong every stripe thickness and tilt angle is.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-augmentation">
+      <b>Data augmentation</b>
+      <span>Label-preserving tweaks to training copies—unsafe transforms break accuracy here.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-eta2">
+      <b>Eta-squared (η²)</b>
+      <span>Share (0 to 1) of a simple summary statistic's spread explained by class label.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-corr-nn">
+      <b>Correlation &amp; 1-NN</b>
+      <span>Finding the single closest other image by Pearson r and checking if labels match.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-chi2">
+      <b>Chi-squared (χ²)</b>
+      <span>Tests if class counts in a group look uniform/random (cutoff 15.5 for 8 df).</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-acc-f1">
+      <b>Accuracy vs macro-F1</b>
+      <span>Accuracy votes per image; macro-F1 averages each class's F1 score equally.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-compute">
+      <b>Params, FLOPs, latency</b>
+      <span>Three distinct cost lenses that can disagree (Dehghani et al., 2022).</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-pareto">
+      <b>Pareto front</b>
+      <span>Models where no other candidate beats you on accuracy, params, AND speed.</span>
+    </a>
+  </div>
+
+  <!-- 3. IDEA CARDS (5 SEGMENTED CARDS, VISUAL LEFT / TEXT RIGHT) -->
+  <h2 class="section-head">Key Ideas &amp; Evidence</h2>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/eda_samples.png" alt="Twelve random 32 by 32 greyscale Fourier spectrum images for each of the nine classes a through k">
+        <figcaption>Twelve random images per class (<code>a</code>–<code>k</code>). Every single image has minimum <code>0.0</code>, maximum <code>1.0</code>, and pixel <code>(16, 16) = 1.0</code>.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>1. The images match 2-D Fourier magnitude spectra</h3>
+      <p>Think of a musical chord split by an equaliser into bass and treble bars. A 2-D <a class="term" href="glossary.html#concept-fourier" data-term="concept-fourier">Fourier spectrum</a> does the same for images: centre = broad average brightness, outer ring = fine stripes, and a bright streak points perpendicular to strong stripes.</p>
+      <p><b>Exact proof:</b> Every real image's magnitude spectrum obeys <code>|F(u, v)| = |F(−u, −v)|</code> (Gonzalez &amp; Woods, 2018). Testing all 30,000 images about <code>(16, 16)</code>—pairing <code>(i, j)</code> with <code>((32−i) mod 32, (32−j) mod 32)</code>—gave correlation <b>1.0000</b> and max pixel difference <b>2.38 × 10<sup>−15</sup></b>! Only <b>514 of 1,024 pixels</b> are independent.</p>
+      <details>
+        <summary>Integrity, class counts, and common-sense baselines</summary>
+        <p>Dataset SHA-256: <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code>. 0 NaN, 0 Inf, 0 constant images, <b>11,755,392</b> distinct float32 values (not 8-bit). Already shuffled: <b>26,577</b> label changes vs <b>26,662</b> expected. Ratio largest/smallest = <b>1.14</b>. Baselines: majority class <b>11.64%</b> (<code>g</code>), random guessing <b>11.11%</b>.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Class</th><th class="num">a</th><th class="num">b</th><th class="num">c</th><th class="num">d</th><th class="num">e</th><th class="num">f</th><th class="num">g</th><th class="num">h</th><th class="num">k</th></tr>
+            <tr><td>Images</td><td class="num">3,334</td><td class="num">3,366</td><td class="num">3,446</td><td class="num">3,309</td><td class="num">3,066</td><td class="num">3,331</td><td class="num">3,492</td><td class="num">3,293</td><td class="num">3,363</td></tr>
+          </table>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/eda_orientation.png" alt="Histograms of dominant streak orientation angles from 0 to 180 degrees for each of the nine classes showing three groups and an empty 15 to 75 degree quadrant">
+        <figcaption>Streak angles form 3 groups: near-vertical (<code>e, c</code>), intermediate (<code>b, g</code>), diagonal (<code>h, k, f, a, d</code>). Only <code>1.4%–7.0%</code> fall in <code>15°–75°</code>.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>2. Angle groups explain why flips are unsafe</h3>
+      <p>Class mean images correlate at <b>0.958–0.996</b>. Inside the diagonal group, adjacent class medians sit just <b>0.7°–4.6°</b> apart (<code>0.7°–12.5°</code> across all nine), so texture must decide the class.</p>
+      <p>Because <a class="term" href="glossary.html#concept-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard camera-photo flips fail: mirroring sends <code>113°–142°</code> into the almost empty <code>38°–67°</code> zone!</p>
+      <details>
+        <summary>Full augmentation-safety table (input to Step 5)</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Transform</th><th>Evidence</th><th>Verdict</th></tr>
+            <tr><td>180° reflect <code>(16, 16)</code></td><td>Already exact (<code>r = 1.0000</code>)</td><td><b>No-op; skip</b></td></tr>
+            <tr><td>L–R / U–D flip</td><td>Sends classes into sparse <code>15°–75°</code></td><td><b>Unsafe</b></td></tr>
+            <tr><td>90° rotation</td><td>Turns <code>e, c</code> into unseen horizontal angles</td><td><b>Unsafe</b></td></tr>
+            <tr><td>Translation / shift</td><td>Moves constant peak off <code>(16, 16)</code></td><td><b>Unsafe</b></td></tr>
+            <tr><td>Brightness / contrast</td><td>Breaks exact <code>[0, 1]</code> scaling</td><td><b>Unsafe as-is</b></td></tr>
+            <tr><td>Small rotation <code>(16, 16)</code></td><td>Diagonal medians 0.7°–4.6° apart; Keras pivots <code>(15.5, 15.5)</code></td><td><b>Test carefully (±5°)</b></td></tr>
+            <tr><td>Zoom / mild noise</td><td>Rescales texture / breaks symmetry unless symmetrised</td><td><b>Test in Step 5</b></td></tr>
+          </table>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/eda_class_statistics.png" alt="Box plots of five summary statistics across all nine classes showing heavy overlap and eta-squared at most 0.116">
+        <figcaption>Shortcut screen: five global/spatial stats overlap heavily across classes (max <code>η² = 0.116</code>).</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>3. No trivial shortcut, no near-duplicates</h3>
+      <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="glossary.html#concept-eta2" data-term="concept-eta2"><code>η² ≤ 0.116</code></a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
+      <p><b>Structure &amp; duplicates:</b> <a class="term" href="glossary.html#concept-pca-tsne" data-term="concept-pca-tsne">PCA</a> needs <b>377 components</b> for 95% variance, while the central <b>16×16</b> holds <b>67%</b> (<b>20×20</b> holds <b>80%</b>) of between-class variance. All-pairs Pearson search finds <b>zero near-duplicates</b> (Barz &amp; Denzler, 2020): <code>r<sub>max</sub> = 0.972</code>, <b>0</b> images ≥ 0.98, <b>34</b> ≥ 0.95 (<b>32</b> conflicting labels). Overall 1-NN same-label rate: <b>67.0%</b>.</p>
+      <details>
+        <summary>View class means, PCA energy map, and 1-NN histogram</summary>
+        <figure><img src="../artifacts/figures/eda_class_means.png" alt="Average image of each of the nine classes"><figcaption>Class mean images (correlations 0.958–0.996).</figcaption></figure>
+        <figure><img src="../artifacts/figures/eda_structure.png" alt="PCA explained variance curve and spatial variance maps"><figcaption>377 PCA components for 95% variance; class differences concentrate centrally.</figcaption></figure>
+        <figure><img src="../artifacts/figures/eda_nn_similarity.png" alt="Histogram of nearest-neighbour Pearson correlations"><figcaption>1-NN similarity histogram: 0 pairs ≥ 0.98; right shoulder 0.89–0.94 is streak noise.</figcaption></figure>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images showing a main overlapping cloud and a detached 10 percent crescent island mixing all nine classes">
+        <figcaption><a class="term" href="glossary.html#concept-pca-tsne" data-term="concept-pca-tsne">t-SNE</a> of 5,000 images: the detached <span class="tag tag-noise">500-image crescent (10.0%)</span> mixes all nine colours (1-NN <code>12.6%</code> vs <code>73.1%</code> main cloud, <code>χ² = 4.3</code>, <code>ROC-AUC = 0.9927</code>).</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>4. Roughly 10% are streak-dominated noise</h3>
+      <p>To detect single-streak artefacts <i>without labels</i>, we scan angles <code>φ ∈ {0°, 2°, …, 178°}</code> in ring <code>2 ≤ r ≤ 14</code>:</p>
+      <div class="formula">line_ratio = max_φ ( mean_on(d ≤ 1) / mean_off(d ≥ 3) )</div>
+      <p>Three model-free tests—class-share <a class="term" href="glossary.html#concept-chi2" data-term="concept-chi2"><code>χ²</code></a>, 45° sector <i>p</i>-value, and raw-pixel <a class="term" href="glossary.html#concept-corr-nn" data-term="concept-corr-nn">1-NN</a>—all look random above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code>/class, 1-NN <b>12.1%</b>). A mixture model above <code>2.2</code> estimates <b>≈2,981 (9.9%)</b>, matching the <b>10.0%</b> t-SNE island.</p>
+      <p><b>Caveats:</b> Steps 3 &amp; 5 must check if a CNN finds hidden signal in them; if truly unpredictable in the instructor set, accuracy caps near <b>~91%</b> (<code>0.90 + 0.10 × 1/9</code>); and Step 2 must re-derive any drop cutoff on <span class="tag tag-train">Train</span> only.</p>
+      <details>
+        <summary>Full Step 1 band table &amp; visual streak gallery</summary>
+        <figure><img src="../artifacts/figures/eda_line_images.png" alt="Streak-dominated images ordered by line_ratio with assigned labels"><figcaption>Top <code>line_ratio</code> images: single bright streaks spread across all nine labels.</figcaption></figure>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Band (Step 1 float32)</th><th class="num">n</th><th class="num">1-NN</th><th class="num">χ²</th><th class="num">p (dir)</th></tr>
+            <tr><td><code>(0.0, 2.0]</code></td><td class="num">22,598</td><td class="num">72.8%</td><td class="num">1,153.0</td><td class="num">&lt;1e-300</td></tr>
+            <tr><td><code>(2.0, 2.2]</code></td><td class="num">3,192</td><td class="num">75.7%</td><td class="num">3,864.3</td><td class="num">1.8e-282</td></tr>
+            <tr><td><code>(2.2, 2.3]</code></td><td class="num">729</td><td class="num">68.6%</td><td class="num">1,189.3</td><td class="num">1.1e-14</td></tr>
+            <tr><td><code>(2.3, 2.4]</code></td><td class="num">487</td><td class="num">51.5%</td><td class="num">414.9</td><td class="num">6.1e-06</td></tr>
+            <tr><td><code>(2.4, 2.5]</code></td><td class="num">422</td><td class="num">34.1%</td><td class="num">118.1</td><td class="num">0.00045</td></tr>
+            <tr><td><code>(2.5, 2.6]</code></td><td class="num">448</td><td class="num">17.6%</td><td class="num">16.5</td><td class="num">0.82</td></tr>
+            <tr class="hl-row"><td><code>(2.6, 2.8]</code></td><td class="num">786</td><td class="num">13.7%</td><td class="num">3.2</td><td class="num">0.33</td></tr>
+            <tr class="hl-row"><td><code>(2.8, 10.0]</code></td><td class="num">1,338</td><td class="num">11.1%</td><td class="num">7.4</td><td class="num">0.51</td></tr>
+          </table>
+        </div>
+        <p>Borderline <code>(2.3, 2.6]</code> (1,357 images, 4.5%) has excess <code>d</code> (238) and <code>g</code> (361). Other outliers: 122 stat, 0 PCA, 300 lowest-1% fit (87% &gt; 2.6). Total in <code>artifacts/suspects.csv</code>: <b>3,601 (12.0%)</b>.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <svg viewBox="0 0 420 215" role="img" aria-label="Three tiers of measures: Tier 1 ranked accuracy, trainable params, and dual inference time; Tier 2 cost indicators; Tier 3 reliability">
+        <rect x="10" y="10" width="400" height="60" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+        <text x="24" y="33" font-weight="700" font-size="13" fill="#005ab5">Tier 1 · Ranked by rubric (80% of marks)</text>
+        <text x="24" y="54" font-size="11.5" fill="#1b202b">Accuracy · Trainable params · Dual inference time (a &amp; b)</text>
+
+        <rect x="10" y="80" width="400" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
+        <text x="24" y="102" font-weight="700" font-size="13" fill="#a85400">Tier 2 · Cost indicators (Dehghani et al., 2022)</text>
+        <text x="24" y="122" font-size="11.5" fill="#1b202b">FLOPs/img (TF profiler) · Total params · .keras size · Train time</text>
+
+        <rect x="10" y="148" width="400" height="58" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
+        <text x="24" y="170" font-weight="700" font-size="13" fill="#1e6b43">Tier 3 · Reliability &amp; diagnostics</text>
+        <text x="24" y="190" font-size="11.5" fill="#1b202b">Multi-seed mean ± SD · Train–val gap · Macro-F1 · Non-streak acc</text>
+      </svg>
+    </div>
+    <div class="idea-body">
+      <h3>5. Metric choice &amp; three tiers of measures</h3>
+      <p>The student chose <a class="term" href="glossary.html#concept-acc-f1" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are balanced (<code>1.14</code>), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise accuracy averages ~<code>1/9</code> (<code>10.2%–11.6%</code>) regardless of prediction mix.</p>
+      <p>Because the grader's timing script is unpublished, we time inference two ways after a warm-up (hardware, batch size, TF version stated): <b>(a)</b> whole-split <code>predict_fn</code> in ms/image on CPU &amp; GPU (primary); <b>(b)</b> batch-1 median &amp; p90 latency over ≥ 1,000 calls (Reddi et al., 2020).</p>
+      <div class="open-note"><b>Open proposal:</b> Pick the smallest, fastest model on the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto front</a> within <b><i>X</i> pp</b> of the best validation accuracy. Margin <i>X</i> is set after Step 3's baseline.</div>
+    </div>
+  </article>
+
+  <!-- 4. TRY IT: 3 INTERACTIVE WIDGETS -->
+  <h2 class="section-head">Try It: Three Interactive Labs</h2>
+
+  <!-- Widget 2: Fourier Wave Mixer -->
+  <section class="widget-card" data-widget="fourier-mixer">
+    <div class="widget-head">
+      <h3>Lab 1 · Fourier Wave Mixer (1-D Analogy)</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> What happens to the squiggly wave—and how many spectrum bars move—if you slide only <i>Fast (7×)</i> up to <code>1.00</code>?</p>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="f1">Slow wave (1×) <span data-val="1">0.80</span></label>
+        <input id="f1" type="range" min="0" max="1" step="0.05" value="0.80" data-freq="1">
+      </div>
+      <div class="control-group">
+        <label for="f2">Medium wave (3×) <span data-val="2">0.45</span></label>
+        <input id="f2" type="range" min="0" max="1" step="0.05" value="0.45" data-freq="2">
+      </div>
+      <div class="control-group">
+        <label for="f3">Fast wave (7×) <span data-val="3">0.25</span></label>
+        <input id="f3" type="range" min="0" max="1" step="0.05" value="0.25" data-freq="3">
+      </div>
+    </div>
+    <div class="widget-controls">
+      <button type="button" class="btn" data-preset="1,0,0">Preset: Slow only</button>
+      <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Chord mix</button>
+      <button type="button" class="btn" data-preset="0.2,0.1,1">Preset: Fine ripple</button>
+    </div>
+    <canvas class="widget-canvas" width="840" height="230" role="img" aria-label="Live 1-D summed wave on the left and 3-bar magnitude spectrum on the right"></canvas>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present—in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
+  </section>
+
+  <!-- Widget 3: Symmetry Pixel Picker -->
+  <section class="widget-card" data-widget="symmetry-picker">
+    <div class="widget-head">
+      <h3>Lab 2 · 32 × 32 Point-Symmetry Pixel Picker</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land—and why is a plain 180° turn wrong?</p>
+    <div class="widget-controls">
+      <label>Row <code>i</code>: <input type="number" min="0" max="31" value="6" data-coord="row" style="width:68px"></label>
+      <label>Col <code>j</code>: <input type="number" min="0" max="31" value="10" data-coord="col" style="width:68px"></label>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem">
+        <input type="checkbox" checked data-toggle="half"> Shade 514 independent pixels
+      </label>
+    </div>
+    <div class="sym-wrap">
+      <canvas class="widget-canvas" width="340" height="340" tabindex="0" role="img" aria-label="Interactive 32 by 32 pixel grid; click or use arrow keys to inspect a pixel, its Fourier partner, and the wrong 180 degree rotation"></canvas>
+      <div>
+        <div class="widget-readout" aria-live="polite"></div>
+        <p style="font-size:.86rem;color:var(--muted);margin-top:8px">Tip: click any square on the grid, type row/col numbers, or focus the grid and press Arrow keys. Try fixed points <code>(0, 0)</code>, <code>(0, 16)</code>, <code>(16, 0)</code>, and <code>(16, 16)</code>!</p>
+      </div>
+    </div>
+    <p class="takeaway"><b>Takeaway:</b> Exact Fourier reflection wraps modulo 32 around <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 fixed + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
+  </section>
+
+  <!-- Widget 4: Flip / Rotate Angle Demo -->
+  <section class="widget-card" data-widget="angle-demo">
+    <div class="widget-head">
+      <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>135.8°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the empty <code>15°–75°</code> quadrant?</p>
+    <div class="widget-controls">
+      <label for="angle-cls"><b>Class:</b></label>
+      <select id="angle-cls">
+        <option value="e">e · 98.0° (near-vertical)</option>
+        <option value="c">c · 100.9° (near-vertical)</option>
+        <option value="b">b · 112.6° (intermediate)</option>
+        <option value="g">g · 125.1° (intermediate)</option>
+        <option value="h">h · 130.6° (diagonal)</option>
+        <option value="k">k · 135.1° (diagonal)</option>
+        <option value="f" selected>f · 135.8° (diagonal)</option>
+        <option value="a">a · 140.4° (diagonal)</option>
+        <option value="d">d · 141.8° (diagonal)</option>
+      </select>
+      <button type="button" class="btn" data-transform="lr">Left–Right Flip</button>
+      <button type="button" class="btn" data-transform="ud">Up–Down Flip</button>
+      <button type="button" class="btn" data-transform="rot90">Rotate 90°</button>
+      <button type="button" class="btn" data-transform="rot180">180° Reflect</button>
+    </div>
+    <canvas class="widget-canvas" width="640" height="270" role="img" aria-label="Semicircle angle chart from 0 to 180 degrees showing all nine class medians, the red sparse 15 to 75 degree quadrant, and original versus transformed streak rays"></canvas>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push real classes into angles that barely exist in the dataset—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
+  </section>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Primary grading metric</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Accuracy (macro-F1 &amp; non-streak accuracy as Tier 3 diagnostics).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Ranking on macro-F1.</div>
+      <p class="compare-why">Classes are balanced (1.14), Cell 3 prints accuracy, and on ~10% random noise accuracy averages ~1/9 regardless of prediction mix whereas macro-F1 varies more (Chollet &amp; Watson, §6.4).</p>
+    </article>
+    <article class="compare-card">
+      <h3>Measuring efficiency</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Params + dual inference time (whole-split &amp; batch-1) + FLOPs.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Judging size by parameter count alone.</div>
+      <p class="compare-why">Dehghani et al. (2022) proved parameter count, FLOPs, and latency often disagree—and the rubric ranks both parameters and speed.</p>
+    </article>
+  </div>
+
+  <!-- 6. COMMON MISTAKES -->
+  <section class="mistakes-box">
+    <h3>Common Mistakes to Avoid</h3>
+    <ul>
+      <li><b>Treating spectra like camera photos:</b> Random flips and shifts corrupt the physics of the data.</li>
+      <li><b>Reusing Step 1's <code>line_ratio = 2.6</code> to drop training data:</b> That cutoff inspected all 30,000 labels, which causes <a class="term" href="glossary.html#concept-leakage" data-term="concept-leakage">data leakage</a> (Kapoor &amp; Narayanan, 2023).</li>
+      <li><b>Chasing 99% accuracy on noisy data:</b> If ~10% of images carry random labels, pushing past the ~91% ceiling means memorising noise.</li>
+    </ul>
+  </section>
+
+  <!-- 7. QUIZ (WORKED EXAMPLE FIRST) -->
+  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> If a classifier achieves 100% accuracy on the 90% clean images and guesses uniformly across nine balanced classes on the 10% truly random-label streak images, what overall accuracy does it get?</p>
+    <p><b>Reasoning:</b> On 90% of images it scores <code>1.0</code>; on 10% it scores <code>1/9 ≈ 0.111</code> by luck. Total expected accuracy = <code>0.90 × 1 + 0.10 × (1/9) = 0.9111 ≈ 91%</code>.</p>
+  </div>
+
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="In a 32×32 spectrum, (16, 16) is zero frequency, so the exact reflection maps (i, j) to ((32−i)%32, (32−j)%32). A plain 180° turn pivots around (15.5, 15.5), shifting the centre by 1 pixel and dropping median correlation to 0.7497.">
+      <p class="quiz-q">1. Why did plain 180° image rotation fail the Fourier symmetry check (median r = 0.7497) while point reflection gave r = 1.0000?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because 180° rotation flips colours from white to black.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because plain 180° rotation pivots around <code>(15.5, 15.5)</code> instead of the zero-frequency centre <code>(16, 16)</code>.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because the images are 8-bit integers.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Flipping maps angle θ to 180° − θ, sending intermediate and diagonal streaks (113°–142°) into the almost empty 15°–75° quadrant (38°–67°), which breaks the dataset's true class distribution.">
+      <p class="quiz-q">2. Why did our EDA mark left–right flips as <i>unsafe</i> for data augmentation?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because left–right flips leave every image identical (a no-op).</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because flipping sends most classes into the nearly empty <code>15°–75°</code> mirror quadrant.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because Keras cannot flip greyscale images.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="All five global/regional summary statistics had η² ≤ 0.116 (at most 11.6% of variance explained by class), showing no simple global brightness or border shortcut gives away the label.">
+      <p class="quiz-q">3. What did <code>η² ≤ 0.116</code> across our five image statistics prove?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">No simple global cue like brightness or border intensity acts as an easy shortcut.</button>
+        <button type="button" class="quiz-opt" data-correct="false">The dataset has 11.6% duplicate images.</button>
+        <button type="button" class="quiz-opt" data-correct="false">A CNN can reach at most 11.6% accuracy.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
+  <div class="repo-strip">
+    <b>Where Step 1 lives in the repo:</b> <code>notebooks/01_eda.ipynb</code> · <code>notebooks/project1_utils.py</code> · <code>artifacts/suspects.csv</code> (3,601 rows) · <code>artifacts/figures/eda_*.png</code> (11 figures) · <code>report/report.ipynb</code> (Sections 1 &amp; 2).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-0.html">← Previous: Step 0 · Setup</a>
+    <a href="step-2.html">Next: Step 2 · Data &amp; Evaluation →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 5 · Regularise, Tune, and Shrink (Planned) — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html" aria-current="page">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Step 5 of 7 · Planned 30 Nov – 3 Dec 2026 · Book §6.7 + cited methods</span>
+      <span class="chip todo">not started</span>
+    </div>
+    <h1>Regularise, Tune, and Shrink (Planned Preview)</h1>
+    <p class="hero-question">Which single-change improvements boost validation accuracy, and what is the smallest, fastest model that sits best on the Pareto front?</p>
+    <div class="tldr">
+      <p class="tldr-title">In 30 seconds (all items planned — decisions open)</p>
+      <ul>
+        <li>Run controlled <b>ablations</b> (BatchNorm, residuals, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, half-plane/central-crop ideas) using built-in Keras layers only.</li>
+        <li>Test regularisation (dropout, weight decay, safe Step 1 augmentations), hyperparameters, and the <b>5-seed cleaning arms A–E</b> plus model-based label-error review.</li>
+        <li>Compare a scratch CNN against an ImageNet-pretrained backbone on the same split, sweep model size, and pick one configuration by the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto rule</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2 class="section-head">Words You'll Meet</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="glossary.html#concept-pareto">
+      <b>Pareto front</b>
+      <span>Non-dominated models trading off validation accuracy, trainable params, and inference speed.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-label-smoothing">
+      <b>Label smoothing</b>
+      <span>Softening 1/0 targets (e.g., 0.1) tested in cleaning Arms D and E.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-augmentation">
+      <b>Safe augmentations</b>
+      <span>Only Step 1's candidates (small rotation about (16, 16), zoom, mild noise)—measured, never assumed.</span>
+    </a>
+    <a class="term-chip" href="glossary.html#concept-seed">
+      <b>5-seed repeats</b>
+      <span>Close calls (&lt; ≈1 pp) run across 5 fixed seeds so seed variance never fools us.</span>
+    </a>
+  </div>
+
+  <h2 class="section-head">Planned Experiment Tracks</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Architecture &amp; efficiency ablations (planned)</h3>
+      <p>Test one change at a time: BatchNorm, residual shortcuts, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, and domain ideas from Step 1 (514-pixel independent half-plane or 16×16 / 20×20 central crop). Avoid <code>Lambda</code> layers because Keras 3 <code>safe_mode</code> blocks them on load.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Regularisation, cleaning &amp; tuning (planned)</h3>
+      <p>Test dropout, weight decay, safe augmentations, AdamW, cosine LR schedule, batch size, and run the 5-seed paired cleaning arms A–E (adopt cleaning only if mean gain &gt; 2 SE) plus out-of-fold confident-learning review (Northcutt et al., 2021).</p>
+    </article>
+    <article class="compare-card">
+      <h3>Alternative approach (planned)</h3>
+      <p>Compare CNN-from-scratch vs an ImageNet-pretrained backbone (feature extraction and fine-tuning, cited and timed on the exact same split, keeping <code>preprocess_input</code> inside the model).</p>
+    </article>
+    <article class="compare-card">
+      <h3>Shrinking for the efficiency rank (planned)</h3>
+      <p>Sweep width/depth to plot accuracy vs trainable parameters and inference time, and optionally test knowledge distillation (large teacher → tiny student) or in-model <code>keras.ops.fft2</code> features.</p>
+    </article>
+  </div>
+
+  <div class="open-note"><b>Open decisions settled by Step 5 evidence:</b> cleaning arm A–E winner, final architecture, training schedule, and Pareto selection margin <i>X</i>.</div>
+
+  <div class="repo-strip">
+    <b>Where Step 5 will live (planned):</b> <code>notebooks/05*.ipynb</code> · <code>artifacts/experiments.csv</code> · <code>artifacts/figures/</code> · <code>report/report.ipynb</code> (Model Architecture, Training Methodology, Experiments &amp; Results).
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-4.html">← Previous: Step 4 · Scale Up</a>
+    <a href="step-6.html">Next: Step 6 · Final Evaluation →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>
