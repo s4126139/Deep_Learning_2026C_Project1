@@ -15,6 +15,31 @@ and their subagents; `CLAUDE.md` imports it).
 3. If the next task starts a new major step, discuss the order of that step's
    tasks with the student before doing any of them.
 
+## Roles and workflow
+
+Two agents share this repository (decided by the student, 25/11):
+
+- **omp** plans and reviews: it agrees each step's plan with the student,
+  writes the briefs, reviews and fixes the work, and checks the report.
+- **Neon**, the Antigravity agent, builds: it carries out omp's briefs
+  (notebooks, experiments, logged runs, figures) and drafts the report.
+
+Each major step runs in four phases:
+
+1. **Plan.** The student and omp agree the step's task order and decisions.
+2. **Build.** omp sends Neon a self-contained brief by Orca mail; Neon does
+   the work, commits, pushes, and replies with a summary.
+3. **Review.** omp reproduces and checks Neon's work and fixes what is wrong.
+4. **Report.** Once the step's work is final, omp briefs Neon to draft the
+   step's report sections and update `explainer/index.html`. omp checks the
+   draft and returns review notes until it passes.
+
+Neon raises open decisions with omp or the student instead of deciding them.
+While one agent works on a brief, the other does not edit the files it names.
+Orca mail: `orca orchestration send --to orca_session_id:<chat id> --type
+dispatch --subject "<task>" --body-file <brief> --json`; find the chat IDs
+with `orca agent list --json` (Neon: agent `antigravity` in this repository).
+
 ## Working rules
 
 - Discuss before doing. Record something as decided, or tick `[x]`, only once
@@ -23,8 +48,8 @@ and their subagents; `CLAUDE.md` imports it).
 - Never let two sessions edit the same file or train on the GPU at once.
 - At the end of a chat: update the Log, Decisions, and "Where we are" in
   `PROGRESS.md`, then commit and push.
-- At the end of each major step: draft its report section in
-  `report/report.ipynb` and update `explainer/index.html`.
+- At the end of each major step: the report phase above drafts its sections
+  in `report/report.ipynb` and updates `explainer/index.html`.
 - Reply to the student in Vietnamese. Write every file in English.
 
 ## Autonomy
