@@ -171,13 +171,15 @@
   <ul>
     <li><b>Pointless (no-op):</b> a 180° point reflection about pixel (16, 16) leaves every image unchanged because
     the images are already symmetric through their centre.</li>
-    <li><b>Unsafe:</b> left–right and up–down flips send streaks into the almost empty 15°–75° quadrant; 90° rotations
+    <li><b>Unsafe:</b> left–right and up–down flips send the intermediate and diagonal groups into the almost empty
+    15°–75° quadrant (38°–67°, while near-vertical <code>e</code> and <code>c</code> flip to 79°–82°); 90° rotations
     turn near-vertical classes (<code>e</code>, <code>c</code>) into unseen horizontal streaks; shifts move the constant
     peak off (16, 16); and brightness or contrast shifts break the exact 0–1 scaling unless re-normalised.</li>
     <li><b>Worth testing in step 5:</b> small rotations about (16, 16) (e.g., ±5°, range set in step 5; diagonal
     medians sit only 0.7°–4.6° apart, and Keras's built-in <code>RandomRotation</code> turns about (15.5, 15.5) rather
     than (16, 16)), zoom about (16, 16) (which also rescales radial frequency / texture scale, so it must be tested),
-    and mild noise.</li>
+    and mild additive noise (which breaks exact (16, 16) symmetry and [0, 1] peak-1 scaling unless point-symmetrised
+    and clipped).</li>
   </ul>
 </section>
 
