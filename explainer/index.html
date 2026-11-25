@@ -292,8 +292,9 @@
 <section class="card">
   <h3>Leakage checks</h3>
   <ul>
-    <li><b>Near-duplicate audit:</b> only 9 unique 1-NN pairs at Pearson <i>r</i> ≥ 0.95 cross split boundaries
-    (13 across all pairs), and <b>0 of them share a label</b> — so no duplicate grouping is needed.</li>
+    <li><b>Near-duplicate audit:</b> an exhaustive nearest-neighbour search finds 9 cross-split nearest-neighbour pairs
+    with Pearson <i>r</i> ≥ 0.95 (13 counting every pair above 0.95), none with the same label — so no duplicate
+    grouping is needed.</li>
     <li><b>Fit on train (or tune on val) only:</b> <code>τ</code> and <code>transition_low</code> use training data
     only; <code>Normalization.adapt</code> fits on training pixels only from step 3; early stopping and tuning use
     validation only.</li>
