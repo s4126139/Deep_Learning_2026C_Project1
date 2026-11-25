@@ -3,390 +3,1402 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COSC3007 Project 1 — How the work fits together</title>
+<title>COSC3007 Project 1 — Step-by-Step Beginner's Guide</title>
 <style>
   :root {
-    --ink: #1f2430; --muted: #5d6475; --line: #d9dde5; --paper: #ffffff;
-    --bg: #f5f6f8; --accent: #c8102e; --done: #2e7d4f; --doing: #b26a00; --todo: #8a8f9c;
+    --ink: #1f2430;
+    --muted: #4b5263;
+    --line: #d9dde5;
+    --paper: #ffffff;
+    --bg: #f5f6f8;
+    --accent: #c8102e;
+    --accent-soft: #fdf2f4;
+    --blue: #183a6d;
+    --blue-soft: #f0f5fc;
+    --done: #236b42;
+    --doing: #9a5b00;
+    --todo: #5d6475;
+    --warn-bg: #fff8ee;
+    --warn-line: #d9822b;
+    --code-bg: #eef0f4;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
-  header { border-left: 6px solid var(--accent); padding: 4px 0 4px 16px; margin-bottom: 28px; }
-  header h1 { margin: 0; font-size: 1.7rem; }
-  header p { margin: 4px 0 0; color: var(--muted); }
-  h2 { margin: 40px 0 12px; font-size: 1.3rem; }
-  h3 { margin: 0 0 6px; font-size: 1.1rem; }
-  section.card, aside.concept { background: var(--paper); border: 1px solid var(--line);
-         border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
-  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
-  .chip { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .02em;
-          padding: 2px 8px; border-radius: 999px; color: #fff; vertical-align: middle; margin-left: 6px; }
-  .chip.done { background: var(--done); } .chip.doing { background: var(--doing); } .chip.todo { background: var(--todo); }
-  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  code { background: #eef0f4; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
-  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .roadmap div { background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
-                 padding: 10px 12px; font-size: .9rem; border-top: 4px solid var(--todo); }
-  .roadmap div.done { border-top-color: var(--done); } .roadmap div.doing { border-top-color: var(--doing); }
-  .roadmap b { display: block; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* Header */
+  header {
+    border-left: 6px solid var(--accent);
+    padding: 6px 0 6px 18px;
+    margin-bottom: 24px;
+  }
+  header h1 { margin: 0; font-size: 1.8rem; line-height: 1.25; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
+
+  /* Headings */
+  h2 {
+    margin: 46px 0 14px;
+    font-size: 1.38rem;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+  h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--ink); scroll-margin-top: 16px; }
+  h4 { margin: 16px 0 6px; font-size: .98rem; color: var(--blue); }
+
+  /* Cards and callouts */
+  section.card, aside.concept, nav.toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+  .meta { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+
+  .question-box {
+    background: var(--blue-soft);
+    border: 1px solid #c9daf2;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .question-box b { color: var(--blue); }
+
+  .analogy-box {
+    background: #f7faf8;
+    border: 1px solid #cbe3d3;
+    border-left: 4px solid var(--done);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .analogy-box b { color: var(--done); }
+
+  .warn-box {
+    background: var(--warn-bg);
+    border: 1px solid #f0d5b0;
+    border-left: 4px solid var(--warn-line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .warn-box b { color: #7a4400; }
+
+  .open-box {
+    background: var(--accent-soft);
+    border: 1px solid #f2c6ce;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+
+  .repo-bar {
+    background: #f2f4f8;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 16px;
+    margin: 14px 0 4px;
+    font-size: .93rem;
+  }
+
+  /* Status chips */
+  .chip {
+    display: inline-block;
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: #fff;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+  .chip.done { background: var(--done); }
+  .chip.doing { background: var(--doing); }
+  .chip.todo { background: var(--todo); }
+
+  /* Links */
+  a { color: var(--blue); }
+  a:hover { color: var(--accent); }
+  a.term {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+    font-weight: 500;
+  }
+  a.term:hover { color: var(--accent); text-decoration-style: solid; }
+  .back-top { font-size: .85rem; float: right; font-weight: 400; margin-top: 4px; }
+
+  /* Table of contents */
+  nav.toc h2 { margin: 0 0 10px; font-size: 1.08rem; border: 0; padding: 0; }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 24px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: .94rem;
+  }
+  .toc-grid li { padding: 3px 0; }
+  .toc-grid a { text-decoration: none; }
+  .toc-grid a:hover { text-decoration: underline; }
+
+  /* Roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+  .roadmap a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: .88rem;
+    border-top: 4px solid var(--todo);
+    transition: border-color .15s, transform .1s;
+  }
+  .roadmap a:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .roadmap a.done { border-top-color: var(--done); }
+  .roadmap a.doing { border-top-color: var(--doing); }
+  .roadmap b { display: block; color: var(--ink); }
   .roadmap span { color: var(--muted); }
-  .concepts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
-  aside.concept { border-left: 4px solid var(--accent); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 440px; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: #fafbfc; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl-row { background: var(--blue-soft); font-weight: 600; }
+
+  /* Code & formulas */
+  code {
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: .88em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .formula {
+    background: #f8f9fb;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .93rem;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  /* Details / disclosures */
+  details {
+    background: #fafbfc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin: 9px 0;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  details summary:hover { color: var(--accent); }
+  details[open] summary { margin-bottom: 8px; }
+  details p:last-child, details ul:last-child { margin-bottom: 2px; }
+
+  /* Figures and SVG */
+  figure { margin: 16px 0; }
+  figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  figcaption { color: var(--muted); font-size: .89rem; margin-top: 6px; text-align: center; }
+  svg { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+  svg text { font: 12.5px system-ui, -apple-system, sans-serif; fill: var(--ink); }
+  svg .sub { font-size: 11px; fill: var(--muted); }
+  svg .box { fill: #fff; stroke: #8c95a6; stroke-width: 1.4; }
+  svg .hl { fill: #fdeef0; stroke: var(--accent); stroke-width: 1.6; }
+  svg .bluebox { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.5; }
+  svg .greenbox { fill: #edf7f0; stroke: var(--done); stroke-width: 1.5; }
+  svg .warnbox { fill: var(--warn-bg); stroke: var(--warn-line); stroke-width: 1.5; }
+
+  /* Concepts glossary */
+  .concepts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  aside.concept {
+    margin: 0;
+    border-left: 4px solid var(--accent);
+    padding: 15px 18px;
+    scroll-margin-top: 16px;
+  }
+  aside.concept h3 { font-size: 1.03rem; margin-bottom: 8px; }
   aside.concept h3::before { content: "Concept · "; color: var(--accent); font-weight: 600; }
-  svg { max-width: 100%; height: auto; display: block; margin: 8px auto; }
-  svg text { font: 13px system-ui, sans-serif; fill: var(--ink); }
-  svg .box { fill: #fff; stroke: #9aa1b0; }
-  svg .hl { fill: #fdeef0; stroke: var(--accent); }
-  figure { margin: 14px 0; }
-  figure img { max-width: 100%; display: block; margin: 0 auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  figcaption { color: var(--muted); font-size: .9rem; margin-top: 6px; text-align: center; }
-  ul { padding-left: 1.2em; }
-  @media (max-width: 720px) { .roadmap { grid-template-columns: repeat(2, 1fr); } .concepts { grid-template-columns: 1fr; } }
-  @media print { body { background: #fff; } section.card, aside.concept { break-inside: avoid; } }
+  aside.concept dl { margin: 0; font-size: .92rem; }
+  aside.concept dt { font-weight: 700; color: var(--blue); margin-top: 7px; }
+  aside.concept dt:first-child { margin-top: 0; }
+  aside.concept dd { margin: 2px 0 0 0; }
+
+  /* Reference list */
+  ol.refs { padding-left: 1.4em; font-size: .92rem; }
+  ol.refs li { margin: 7px 0; overflow-wrap: anywhere; }
+  section.card, aside.concept, nav.toc, .table-wrap { min-width: 0; max-width: 100%; }
+
+  ul, ol { padding-left: 1.3em; }
+  li { margin: 4px 0; }
+
+  @media (max-width: 740px) {
+    .roadmap { grid-template-columns: repeat(2, 1fr); }
+    .concepts, .toc-grid { grid-template-columns: 1fr; }
+    main { padding: 20px 14px 60px; }
+    section.card, aside.concept, nav.toc { padding: 15px 16px; }
+  }
+  @media print {
+    body { background: #fff; }
+    section.card, aside.concept, nav.toc { break-inside: avoid; }
+    .back-top { display: none; }
+  }
 </style>
 </head>
 <body>
-<main>
+<main id="top">
 
 <header>
-  <h1>COSC3007 Project 1 — How the work fits together</h1>
-  <p>Kai Nguyen (s4126139) · Due 11:59 PM, 9 December 2026 (Vietnam time) · Last updated 24 November 2026</p>
+  <h1>COSC3007 Project 1 — Step-by-Step Beginner's Guide</h1>
+  <p>Kai Nguyen (<code>s4126139</code>) · Dr. Thao Nguyen · RMIT Saigon South · Due 11:59 PM, Wednesday 9 December 2026 (Vietnam time) · Updated 25 November 2026</p>
 </header>
 
-<h2>The task</h2>
+<p class="meta">This page is a study guide for understanding and defending every decision in Project 1. It is <b>not</b> one of the three submission files. Every technical term is linked to the <a href="#glossary">Concepts Glossary</a> at the bottom (dotted red underline).</p>
+
+<!-- ===================== TOP: PROJECT OVERVIEW ===================== -->
+<h2 id="overview">1. What This Project Is</h2>
 <section class="card">
-  <p>Teach a model to sort 30,000 small greyscale images (32×32 pixels, values from 0 to 1) into nine classes named
-  <code>a b c d e f g h k</code>, using Keras with TensorFlow. The lecturer then runs the saved model on a private set of
-  images we never see, and compares its answers with the true labels.</p>
-  <table>
-    <tr><th>Marks</th><th>What earns them</th></tr>
-    <tr><td>50</td><td><b>Predictive performance</b> on the private set, ranked against the class (top 20% for HD). Each student chooses the metric; we chose accuracy (step 1).</td></tr>
-    <tr><td>30</td><td><b>Efficiency and design</b>: fewer trainable parameters and faster inference, also ranked, plus a justified architecture.</td></tr>
-    <tr><td>20</td><td><b>Scientific reasoning</b>: a baseline, ablations, alternatives, hyperparameter experiments, reproducibility.</td></tr>
-  </table>
-  <p>Because size and speed are ranked too, the goal is not just the most accurate model but a small, fast model that
-  stays close to the best accuracy.</p>
+  <h3>The task and the data</h3>
+  <p>We are given a file called <code>student_dataset.npz</code> holding <b>30,000 small greyscale images</b>. Each image is a grid of <b>32 × 32 pixels</b> stored as decimal numbers (<code>float32</code>) between <code>0</code> (black) and <code>1</code> (white). Every image comes with a single-letter label from nine classes: <code>a, b, c, d, e, f, g, h, k</code> (notice there is no <code>i</code> or <code>j</code>).</p>
+  <p>Our job is to build a deep learning classifier in <b>Keras on the TensorFlow backend</b> (PyTorch and JAX are banned by the rules) that looks at a 32 × 32 image and predicts its letter. No outside datasets may be used for training or validation. At grading time, the lecturer runs our code on a hidden file, <code>instructor_dataset.npz</code>, that has the same image format and the same nine labels (its total number of images may differ). The assignment warns that the data may contain irrelevant or mislabelled images, so we must check the data carefully before deciding how to handle them.</p>
+
+  <h3>The three files we submit</h3>
+  <p>We must upload <b>exactly three files</b> to Canvas before the deadline (late penalty: 15% per day; more than 3 days late is not accepted):</p>
+  <ol>
+    <li><code>s4126139_project1_model.keras</code> — our final trained neural network, with any learned <a class="term" href="#concept-normalisation">normalisation</a> statistics stored <i>inside</i> the file so it works on its own.</li>
+    <li><code>s4126139_project1_reduced_notebook.ipynb</code> — a minimal notebook with <b>exactly three code cells</b>: Cell 1 loads <code>student_dataset.npz</code>, trains the model from scratch, and defines <code>predict_fn(X32x32)</code>; Cell 2 loads the saved <code>.keras</code> file and defines the exact same <code>predict_fn</code> without touching the dataset; Cell 3 loads <code>instructor_dataset.npz</code>, calls <code>predict_fn</code>, and prints accuracy. Both paths (<code>Cell 2 → Cell 3</code> and <code>Cell 1 → Cell 3</code>) must run cleanly from a fresh kernel.</li>
+    <li><code>s4126139_project1_report.pdf</code> — a PDF exported from our full experimental notebook (<code>report/report.ipynb</code>), at most <b>30 A4 pages total</b> (cover and table of contents included), with an academic honesty statement and APA citations.</li>
+  </ol>
+
+  <h3>How marks are awarded (30% of the course)</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Component</th><th class="num">Weight</th><th>What earns top marks (HD / DI)</th></tr>
+      <tr>
+        <td><b>Model Performance</b></td>
+        <td class="num">50%</td>
+        <td>Ranked against the whole class on the private <code>instructor_dataset.npz</code> using the student's chosen metric (we chose <a class="term" href="#concept-acc-f1">accuracy</a> in Step 1). Top 20% of valid submissions earns HD; top 40% earns DI.</td>
+      </tr>
+      <tr>
+        <td><b>Model Efficiency and Design</b></td>
+        <td class="num">30%</td>
+        <td>Ranked <i>primarily</i> on fewer <a class="term" href="#concept-compute">trainable parameters</a> and faster <a class="term" href="#concept-compute">inference time</a>, plus a justified, systematically refined architecture. Unnecessarily complex or expensive models drop to PA; unverifiable counts or times fail (NN).</td>
+      </tr>
+      <tr>
+        <td><b>Scientific Reasoning and Communication</b></td>
+        <td class="num">20%</td>
+        <td>A clear baseline, controlled ablations (changing one thing at a time), alternative approaches, hyperparameter experiments, error analysis, and full reproducibility.</td>
+      </tr>
+    </table>
+  </div>
+  <p><b>The core trade-off:</b> Because accuracy (50%) and efficiency (30%) are <i>both</i> ranked, winning is not about building the biggest model possible. We want a small, fast model whose accuracy sits right near the top—on the <a class="term" href="#concept-pareto">Pareto front</a>.</p>
 </section>
 
-<h2>Roadmap</h2>
-<p class="meta">The steps follow chapter 6 of <i>Deep Learning with Python</i> (the "universal workflow").</p>
+<!-- ===================== TABLE OF CONTENTS ===================== -->
+<nav class="toc" aria-label="Table of contents">
+  <h2>Table of Contents</h2>
+  <ul class="toc-grid">
+    <li><a href="#overview">1. What This Project Is</a></li>
+    <li><a href="#roadmap">2. Roadmap &amp; Current Status</a></li>
+    <li><a href="#step-0">Step 0 · Setup (done)</a></li>
+    <li><a href="#step-1">Step 1 · Define the Task / EDA (done)</a></li>
+    <li><a href="#step-2">Step 2 · Data &amp; Evaluation Protocol (in progress)</a></li>
+    <li><a href="#step-3">Step 3 · Beat a Baseline (preview)</a></li>
+    <li><a href="#step-4">Step 4 · Scale Up Until It Overfits (preview)</a></li>
+    <li><a href="#step-5">Step 5 · Regularise, Tune, and Shrink (preview)</a></li>
+    <li><a href="#step-6">Step 6 · Final Evaluation (preview)</a></li>
+    <li><a href="#step-7">Step 7 · Submission (preview)</a></li>
+    <li><a href="#glossary">Concepts Glossary (22 Plain-English Entries)</a></li>
+    <li><a href="#references">References &amp; Sources</a></li>
+  </ul>
+</nav>
+
+<!-- ===================== ROADMAP ===================== -->
+<h2 id="roadmap">2. Roadmap &amp; Current Status <a class="back-top" href="#top">↑ Top</a></h2>
+<p class="meta">Our workflow follows chapter 6 of <i>Deep Learning with Python</i> (3rd ed., Chollet &amp; Watson, 2025)—known as the "universal workflow of machine learning". Click any box to jump straight to that step.</p>
 <div class="roadmap">
-  <div class="done"><b>0 · Setup</b><span>24–25 Nov · done</span></div>
-  <div class="done"><b>1 · Define the task</b><span>24–25 Nov · done</span></div>
-  <div class="doing"><b>2 · Data and evaluation</b><span>26–27 Nov · clean, split, prevent leakage</span></div>
-  <div><b>3 · Baseline</b><span>28 Nov · a small model that beats guessing</span></div>
-  <div><b>4 · Scale up</b><span>29 Nov · grow until it overfits</span></div>
-  <div><b>5 · Regularise, tune, shrink</b><span>30 Nov–3 Dec</span></div>
-  <div><b>6 · Final evaluation</b><span>3–5 Dec · test set, exactly once</span></div>
-  <div><b>7 · Submission</b><span>5–7 Dec · buffer to 9 Dec</span></div>
+  <a class="done" href="#step-0"><b>0 · Setup</b><span>24–25 Nov · done</span></a>
+  <a class="done" href="#step-1"><b>1 · Define the task</b><span>24–25 Nov · done</span></a>
+  <a class="doing" href="#step-2"><b>2 · Data &amp; evaluation</b><span>26–27 Nov · in progress</span></a>
+  <a href="#step-3"><b>3 · Beat a baseline</b><span>28 Nov · not started</span></a>
+  <a href="#step-4"><b>4 · Scale up</b><span>29 Nov · not started</span></a>
+  <a href="#step-5"><b>5 · Tune &amp; shrink</b><span>30 Nov–3 Dec · not started</span></a>
+  <a href="#step-6"><b>6 · Final evaluation</b><span>3–5 Dec · not started</span></a>
+  <a href="#step-7"><b>7 · Submission</b><span>5–7 Dec · buffer to 9 Dec</span></a>
+</div>
+<p class="meta"><b>Why Step 2 is still "in progress":</b> the split code, verification notebook, report Section 3 draft, and this explainer rewrite are built, and Step 2 closes once omp finishes review and the student approves Section 3.</p>
+
+<!-- =================================================================== -->
+<!-- STEP 0                                                              -->
+<!-- =================================================================== -->
+<h2 id="step-0">Step 0 · Setup <span class="chip done">done</span> <a class="back-top" href="#top">↑ Top</a></h2>
+
+<div class="question-box">
+  <b>(a) The question this step answers:</b> How do we set up a repeatable Python, GPU, report, and agent workspace so that every future experiment can be trusted and reproduced?
 </div>
 
-<h2>Step 0 · Setup <span class="chip done">done</span></h2>
 <section class="card">
-  <h3>A private, reproducible workspace</h3>
-  <p>Everything lives in one folder tracked by Git and a private GitHub repository. Python 3.12 and every package
-  version are pinned by <code>uv</code> in <code>uv.lock</code>, so the same environment can be rebuilt later; the
-  report must list these versions.</p>
-  <table>
-    <tr><th>Piece</th><th>Version</th><th>Why</th></tr>
-    <tr><td>Python</td><td>3.12.13</td><td>TensorFlow 2.21 has no build for the newer Python 3.14 on this machine.</td></tr>
-    <tr><td>TensorFlow / Keras</td><td>2.21.0 / 3.15.1</td><td>The spec requires Keras on the TensorFlow backend.</td></tr>
-    <tr><td>GPU</td><td>RTX 4070 Laptop, 8 GB</td><td>Training many small experiments is much faster than on the CPU.</td></tr>
-  </table>
-</section>
-
-<section class="card">
-  <h3>Why the GPU needed a fix</h3>
-  <p>TensorFlow uses NVIDIA math libraries that pip installs inside <code>.venv</code>. The TensorFlow package tells
-  the system where most of them are, but forgets one (<code>libcusolver</code>). Without it TensorFlow silently
-  falls back to the CPU. The fix points the notebook kernel at that folder through the
-  <code>LD_LIBRARY_PATH</code> setting. It lives in the kernel's settings, not in our code, because the lecturer's
-  machine is different.</p>
-</section>
-
-<section class="card">
-  <h3>How the report is produced</h3>
-  <p>The spec says the report must be a PDF <i>exported from the experimental notebook</i>, and the rubric marks that
-  notebook's code and explanations. So the notebook stays the source, and Overleaf only typesets it:</p>
-  <svg viewBox="0 0 860 120" role="img" aria-label="report.ipynb to LaTeX to Overleaf to PDF">
-    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5d6475"/></marker></defs>
-    <rect class="hl" x="10" y="30" width="170" height="60" rx="8"/>
-    <text x="95" y="56" text-anchor="middle">report/report.ipynb</text>
-    <text x="95" y="74" text-anchor="middle">text, code, outputs</text>
-    <rect class="box" x="230" y="30" width="170" height="60" rx="8"/>
-    <text x="315" y="56" text-anchor="middle">build_overleaf.py</text>
-    <text x="315" y="74" text-anchor="middle">notebook → LaTeX</text>
-    <rect class="box" x="450" y="30" width="170" height="60" rx="8"/>
-    <text x="535" y="56" text-anchor="middle">Overleaf project</text>
-    <text x="535" y="74" text-anchor="middle">cover, contents, APA</text>
-    <rect class="hl" x="670" y="30" width="170" height="60" rx="8"/>
-    <text x="755" y="56" text-anchor="middle">s4126139_project1_</text>
-    <text x="755" y="74" text-anchor="middle">report.pdf (≤ 30 pages)</text>
-    <line x1="180" y1="60" x2="226" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="400" y1="60" x2="446" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
-    <line x1="620" y1="60" x2="666" y2="60" stroke="#5d6475" stroke-width="2" marker-end="url(#arrow)"/>
-  </svg>
-  <p>The cover follows the group report template: RMIT logo, course details, and the academic honesty statement the
-  spec requires. The 30-page limit counts every page, cover and contents included.</p>
-</section>
-
-<h2>Step 1 · Define the task <span class="chip done">done</span></h2>
-<section class="card">
-  <h3>What we checked</h3>
-  <p>Before training anything, we looked at all 30,000 images without fitting any model (book §6.3): what the
-  images are, how the labels are spread, whether a trivial cue gives the label away, and which images look wrong.
-  The full analysis is in <code>notebooks/01_eda.ipynb</code>; the list of suspect images is
-  <code>artifacts/suspects.csv</code>.</p>
-</section>
-
-<section class="card">
-  <h3>The images match Fourier spectra</h3>
-  <figure><img src="../artifacts/figures/eda_samples.png" alt="Twelve random images for each of the nine classes">
-    <figcaption>Twelve random images per class (rows a to k).</figcaption></figure>
-  <p>Every image is exactly symmetric through its centre pixel (16, 16): turn it half a circle around that pixel and
-  nothing changes. How the dataset was generated is not documented, but exact centre symmetry plus a constant peak of
-  1 at (16, 16) is strongly consistent with a centred Fourier magnitude spectrum (see the concept box). Two practical
-  consequences follow directly from that symmetry: only 514 of the 1,024 pixels carry independent information, and the
-  centre pixel is always 1.</p>
-</section>
-
-<section class="card">
-  <h3>Classes differ by streak direction and texture</h3>
-  <figure><img src="../artifacts/figures/eda_class_means.png" alt="Average image of each class">
-    <figcaption>Average image of each class.</figcaption></figure>
-  <figure><img src="../artifacts/figures/eda_orientation.png" alt="Direction of the main streak per class">
-    <figcaption>Direction of the main streak in each class (0° horizontal, 90° vertical).</figcaption></figure>
-  <p>Streak direction splits the classes into three groups: <b>near-vertical</b> (<code>e</code>, <code>c</code>),
-  <b>intermediate</b> (<code>b</code>, <code>g</code>), and <b>diagonal</b> (<code>h</code>, <code>k</code>,
-  <code>f</code>, <code>a</code>, <code>d</code>). Inside the diagonal group adjacent class medians differ by only
-  0.7°–4.6° (0.7°–12.5° across all nine classes), so the model has to read texture, not just direction. Overall
-  brightness says almost nothing about the class (η² ≤ 0.116), so there is no easy shortcut.</p>
-  <p><b>What this means for augmentation</b> (making extra training images by transforming existing ones):
-  most standard image augmentations are unsafe or pointless here:</p>
+  <h3>(b) The idea in plain words</h3>
+  <p>Before cooking a complicated meal, a chef cleans the kitchen, checks that the stove heats up, and writes down the exact measuring cups they will use. In deep learning, "setting up the kitchen" means locking down four things before touching the data:</p>
   <ul>
-    <li><b>Pointless (no-op):</b> a 180° point reflection about pixel (16, 16) leaves every image unchanged because
-    the images are already symmetric through their centre.</li>
-    <li><b>Unsafe:</b> left–right and up–down flips send the intermediate and diagonal groups into the almost empty
-    15°–75° quadrant (38°–67°, while near-vertical <code>e</code> and <code>c</code> flip to 79°–82°); 90° rotations
-    turn near-vertical classes (<code>e</code>, <code>c</code>) into unseen horizontal streaks; shifts move the constant
-    peak off (16, 16); and brightness or contrast shifts break the exact 0–1 scaling unless re-normalised.</li>
-    <li><b>Worth testing in step 5:</b> small rotations about (16, 16) (e.g., ±5°, range set in step 5; diagonal
-    medians sit only 0.7°–4.6° apart, and Keras's built-in <code>RandomRotation</code> turns about (15.5, 15.5) rather
-    than (16, 16)), zoom about (16, 16) (which also rescales radial frequency / texture scale, so it must be tested),
-    and mild additive noise (which breaks exact (16, 16) symmetry and [0, 1] peak-1 scaling unless point-symmetrised
-    and clipped).</li>
+    <li><b>A pinned software environment:</b> Python libraries change every few months. If a bug fix or library upgrade changes how a calculation runs halfway through the project, your Monday results can no longer be compared fairly with your Friday results. Pinning exact package versions locks the whole toolbox in place.</li>
+    <li><b>A working GPU (Graphics Processing Unit):</b> A normal CPU has a few dozen fast "generalist" cores good at sequential logic. A GPU has thousands of tiny arithmetic cores built to do the same multiply-and-add operation across huge grids of numbers at once—which is exactly what training neural networks on 30,000 images requires.</li>
+    <li><b>An automated report pipeline:</b> The assignment asks for a PDF exported directly from our experimental notebook. Building the pipeline on day 1 ensures we never panic about broken formatting two hours before the deadline.</li>
+    <li><b>A disciplined workflow:</b> Splitting planning/reviewing from building reduces blind spots, just like having an architect review a builder's work before pouring concrete.</li>
+  </ul>
+  <div class="analogy-box">
+    <b>Everyday analogy (CPU vs GPU):</b> Imagine grading 30,000 multiple-choice sheets. A <b>CPU</b> is like 32 sharp professors who can each solve hard essays quickly, but still check sheets one by one. A <b>GPU</b> is like a hall of 3,000 students with answer stencils who can check thousands of simple boxes simultaneously. Training a neural network is mostly stencil-style arithmetic, so the GPU finishes in seconds what a CPU takes minutes or hours to do.
+  </div>
+</section>
+
+<section class="card">
+  <h3>(c) What we did, concretely, with our real numbers</h3>
+  <ul>
+    <li><b>Version control:</b> Created private GitHub repo <code>s4126139/Deep_Learning_2026C_Project1</code>. Large or private files (<code>student_dataset.npz</code>, experiment models in <code>models/</code>, local build cache) are git-ignored so they are never leaked or bloated in Git history.</li>
+    <li><b>Pinned environment with <code>uv</code>:</b> All packages live inside the project folder (<code>.venv</code> and <code>.uv-cache</code>) and are pinned in <code>uv.lock</code>. Exact versions recorded for the report's Reproducibility section:</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Component</th><th>Exact Version / Spec</th><th>Role</th></tr>
+      <tr><td>Python</td><td><code>3.12.13</code> (constrained <code>&lt;3.13</code>)</td><td>TensorFlow 2.21.0 has wheels for Python 3.10–3.13, not the system's newer 3.14.</td></tr>
+      <tr><td>TensorFlow &amp; Keras</td><td><code>2.21.0</code> (CUDA <code>12.5.1</code>, cuDNN <code>9</code>) / <code>3.15.1</code></td><td>Required framework and backend by assignment specification.</td></tr>
+      <tr><td>Scientific stack</td><td>NumPy <code>2.5.5</code>, scikit-learn <code>1.9.1</code>, pandas <code>3.1.1</code>, Matplotlib <code>3.11.2</code>, seaborn <code>0.13.2</code></td><td>Data inspection, statistics, splitting, and plotting.</td></tr>
+      <tr><td>Notebook &amp; export</td><td>JupyterLab <code>4.6.6</code>, nbconvert <code>7.17.2</code>, pandoc <code>3.9</code> (<code>pypandoc-binary 1.17</code>)</td><td>Running notebooks and converting <code>report.ipynb</code> to LaTeX.</td></tr>
+      <tr><td>Local PDF engine</td><td>tectonic <code>0.17.0</code> (XeLaTeX) + biber <code>2.17</code> in <code>.tools/</code></td><td>Compiles the LaTeX report locally into a publication-grade A4 PDF with APA 7 citations.</td></tr>
+      <tr><td>Hardware</td><td>Linux, <code>32</code> CPU threads, NVIDIA RTX 4070 Laptop GPU (<code>8 GB</code>, driver <code>615.78</code>)</td><td>Only the NVIDIA GPU is used by TensorFlow (the machine's Intel UHD iGPU is not usable by TF).</td></tr>
+    </table>
+  </div>
+  <ul>
+    <li><b>The <code>LD_LIBRARY_PATH</code> GPU fix:</b> At first, TensorFlow printed <code>Cannot dlopen some GPU libraries</code> and silently fell back to CPU. Why? The TensorFlow 2.21.0 Linux wheel installs NVIDIA's math libraries inside <code>.venv/lib/python3.12/site-packages/nvidia/</code>, and its internal search path (RPATH) lists every subfolder <i>except</i> <code>nvidia/cusolver/lib</code> (which holds <code>libcusolver.so.11</code>). We fixed this cleanly outside our code in two places: inside the Jupyter kernel <code>dl-project1</code> (<code>kernel.json</code>) for notebooks, and in <code>.env</code> (invoked via <code>env -u LD_LIBRARY_PATH uv run --env-file .env python …</code>) for scripts.</li>
+    <li><b>Report build pipeline:</b> We built a reproducible pipeline from <code>report/report.ipynb</code> to an RMIT-branded A4 PDF (STIX Two fonts, TeX Gyre Heros headings, Source Code Pro code, cover art generated by <code>report/make_cover_art.py</code>, APA 7 bibliography via biblatex + biber). Local <code>tectonic</code> compilation is our <b>build of record</b> (0 errors, 0 missing characters, 0 overfull boxes). At 11 pages after Step 1 it already took <b>8.9 seconds</b> locally (and is now 14 pages after Step 2); Overleaf's free plan kills compiles after <b>10 seconds</b> (since September 2025; paid plans allow 240 s), so Overleaf project <code>COSC3007_Project1_Report</code> serves only as a mirror where the student can read the uploaded sources and compiled PDF.</li>
+    <li><b>Two-agent workflow:</b> Two AI agents share the repo under strict rules in <code>AGENTS.md</code>: <b>omp</b> researches, plans with the student, writes briefs, and independently reviews/verifies every build; <b>Neon</b> (Antigravity) executes the briefs, runs notebooks, and drafts report sections and this explainer. Nothing starts until the student approves the step's plan.</li>
   </ul>
 </section>
 
 <section class="card">
-  <h3>About one image in ten looks like noise</h3>
-  <figure><img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images coloured by class">
-    <figcaption>t-SNE map of 5,000 images: similar images land close together. The crescent on the right is
-    detached and mixes all nine colours.</figcaption></figure>
-  <figure><img src="../artifacts/figures/eda_line_images.png" alt="Streak-dominated images with their labels">
-    <figcaption>Streak-dominated images, strongest at the top, with their labels.</figcaption></figure>
-  <p>About 10% of the images are dominated by one bright streak. Under three model-free checks their labels behave
-  as if random: every class appears about equally often, the label does not follow the streak direction, and the most
-  similar other image shares the label only 11%–13% of the time, close to guessing. This matches the spec's warning
-  about irrelevant or mislabelled images.</p>
-  <p>Why it matters: if the lecturer's private set has the same 10% and they really are unpredictable, no model can
-  beat guessing on them, so accuracy tops out near 91% (90% right plus 10% × 1/9). These checks used no model;
-  steps 3 and 5 test whether a trained network finds any signal in them. Step 2 will decide whether to remove them
-  from training (re-deriving any threshold on the training split only), and is proposed to keep them in the test set
-  so that it mirrors the lecturer's set.</p>
-  <p>No near-duplicates exist: the most similar pair of images correlates at 0.97, and there is no group of
-  copies.</p>
+  <h3>(d) Why these choices and not the alternatives?</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Decision</th><th>Why we chose it</th><th>Alternatives rejected &amp; why</th></tr>
+      <tr>
+        <td><b>Fix GPU via kernel <code>kernel.json</code> &amp; <code>.env</code></b></td>
+        <td>Zero machine-specific hacks in notebook code; works seamlessly in both interactive JupyterLab and headless <code>nbconvert</code>.</td>
+        <td><i>Preloading with <code>ctypes</code> in Python</i> pollutes the submitted code with a Linux-only hack; <i>symlinks</i> vanish when <code>.venv</code> is rebuilt; <i>CPU-only</i> makes multi-seed experiments too slow.</td>
+      </tr>
+      <tr>
+        <td><b>Notebook → LaTeX → local tectonic PDF</b></td>
+        <td>Honours the spec ("PDF export of your full experimental notebook") while producing crisp typography, numbered captions, and APA 7 citations with zero 10 s timeout risk.</td>
+        <td><i>Hand-written Overleaf report</i> violates the "exported from notebook" rule; <i>raw Jupyter print-to-PDF</i> gives ugly page breaks and lacks APA bibliography; <i>compiling on Overleaf free plan</i> hits the 10 s compile timeout.</td>
+      </tr>
+      <tr>
+        <td><b>Four-phase workflow (Plan → Build → Review → Report)</b></td>
+        <td>Independent review catches subtle bugs (like the <code>float32</code> boundary issue in Step 2 or figure captions in Step 1) before they reach the report.</td>
+        <td><i>Single-pass unreviewed coding</i> lets silent errors accumulate into final submission.</td>
+      </tr>
+    </table>
+  </div>
 </section>
 
 <section class="card">
-  <h3>Measures of success: accuracy, size, and speed</h3>
-  <p>The grading rubric ranks submissions on two axes: <b>Model Performance (50%)</b> on the student's chosen metric,
-  and <b>Model Efficiency and Design (30%)</b>, ranked primarily on trainable parameter count and inference time
-  (while penalising unnecessarily complex, computationally expensive models). Every experiment logs three tiers of
-  measures:</p>
+  <h3>(e) Pictures: how the report and workflow fit together</h3>
+  <figure>
+    <svg viewBox="0 0 880 185" role="img" aria-label="Diagram showing report.ipynb converted by build_overleaf.py into LaTeX, compiled locally by tectonic and biber into the build-of-record PDF, and mirrored to Overleaf for reading">
+      <defs>
+        <marker id="arr0" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#4b5263"/>
+        </marker>
+      </defs>
+      <rect class="hl" x="12" y="24" width="175" height="64" rx="8"/>
+      <text x="99" y="50" text-anchor="middle" font-weight="600">report/report.ipynb</text>
+      <text class="sub" x="99" y="70" text-anchor="middle">Markdown + runnable code</text>
+
+      <rect class="box" x="232" y="24" width="185" height="64" rx="8"/>
+      <text x="324" y="50" text-anchor="middle" font-weight="600">build_overleaf.py</text>
+      <text class="sub" x="324" y="70" text-anchor="middle">nbconvert + pandoc → LaTeX</text>
+
+      <rect class="bluebox" x="462" y="24" width="185" height="64" rx="8"/>
+      <text x="554" y="50" text-anchor="middle" font-weight="600">Local tectonic + biber</text>
+      <text class="sub" x="554" y="70" text-anchor="middle">XeLaTeX, APA 7, 0 errors</text>
+
+      <rect class="greenbox" x="692" y="24" width="176" height="64" rx="8"/>
+      <text x="780" y="50" text-anchor="middle" font-weight="600">Report PDF (record)</text>
+      <text class="sub" x="780" y="70" text-anchor="middle">≤ 30 A4 pages total</text>
+
+      <line x1="187" y1="56" x2="228" y2="56" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0)"/>
+      <line x1="417" y1="56" x2="458" y2="56" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0)"/>
+      <line x1="647" y1="56" x2="688" y2="56" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0)"/>
+
+      <!-- Overleaf mirror branch -->
+      <rect class="warnbox" x="462" y="118" width="406" height="52" rx="8" stroke-dasharray="5,3"/>
+      <text x="665" y="140" text-anchor="middle" font-weight="600">Overleaf Mirror (COSC3007_Project1_Report)</text>
+      <text class="sub" x="665" y="158" text-anchor="middle">Read-only mirror of sources + PDF (free plan stops compiles at 10 s)</text>
+      <line x1="324" y1="88" x2="324" y2="144" stroke="#4b5263" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="324" y1="144" x2="458" y2="144" stroke="#4b5263" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr0)"/>
+    </svg>
+    <figcaption>Figure 0.1 — How our notebook becomes the submission PDF, and why Overleaf is only a mirror.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 880 105" role="img" aria-label="Four-phase agent workflow: Plan with omp and student, Build by Neon, Review by omp, Report drafted by Neon and reviewed by omp">
+      <defs>
+        <marker id="arr0b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#4b5263"/>
+        </marker>
+      </defs>
+      <rect class="bluebox" x="12" y="18" width="190" height="68" rx="8"/>
+      <text x="107" y="42" text-anchor="middle" font-weight="600">1. Plan (omp + student)</text>
+      <text class="sub" x="107" y="60" text-anchor="middle">Research practice first,</text>
+      <text class="sub" x="107" y="75" text-anchor="middle">approve item by item</text>
+
+      <rect class="hl" x="234" y="18" width="190" height="68" rx="8"/>
+      <text x="329" y="42" text-anchor="middle" font-weight="600">2. Build (Neon)</text>
+      <text class="sub" x="329" y="60" text-anchor="middle">Notebooks, artifacts,</text>
+      <text class="sub" x="329" y="75" text-anchor="middle">logged runs, figures</text>
+
+      <rect class="bluebox" x="456" y="18" width="190" height="68" rx="8"/>
+      <text x="551" y="42" text-anchor="middle" font-weight="600">3. Review (omp)</text>
+      <text class="sub" x="551" y="60" text-anchor="middle">Reproduce from scratch,</text>
+      <text class="sub" x="551" y="75" text-anchor="middle">verify math &amp; fix bugs</text>
+
+      <rect class="greenbox" x="678" y="18" width="190" height="68" rx="8"/>
+      <text x="773" y="42" text-anchor="middle" font-weight="600">4. Report (Neon → omp)</text>
+      <text class="sub" x="773" y="60" text-anchor="middle">Draft report + explainer,</text>
+      <text class="sub" x="773" y="75" text-anchor="middle">review until approved</text>
+
+      <line x1="202" y1="52" x2="230" y2="52" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0b)"/>
+      <line x1="424" y1="52" x2="452" y2="52" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0b)"/>
+      <line x1="646" y1="52" x2="674" y2="52" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr0b)"/>
+    </svg>
+    <figcaption>Figure 0.2 — The four-phase workflow used for every major step of Project 1.</figcaption>
+  </figure>
+</section>
+
+<div class="warn-box">
+  <b>(f) What would go wrong otherwise:</b>
   <ul>
-    <li><b>Tier 1 (ranked):</b> <b>accuracy</b> (the share of images labelled correctly), <b>trainable parameters</b>,
-    and <b>inference time</b>. We chose accuracy because the nine classes are near-balanced (3,066–3,492) and stay
-    balanced after cleaning, Cell 3 must print accuracy anyway, and on label-independent images accuracy averages
-    roughly 1/9 (between 10.2% and 11.6%, the smallest and largest class shares, depending on prediction mix), whereas
-    macro-F1 depends on that mix far more.</li>
-    <li><b>Tier 2 (cost indicators):</b> FLOPs per image (from TensorFlow's profiler), total parameters including
-    non-trainable ones, saved <code>.keras</code> file size, and training wall time and epochs. Parameter count, FLOPs,
-    and real speed can disagree, so relying on a single cost number can mislead.</li>
-    <li><b>Tier 3 (reliability):</b> mean ± std across several seeds for close comparisons, the train–validation gap,
-    and diagnostics (macro-F1, per-class recall, confusion matrix, and accuracy outside the noise group) to see where
-    errors happen.</li>
+    <li><b>Putting <code>LD_LIBRARY_PATH</code> inside notebook Python code:</b> The grader's computer has a different folder structure and OS; hardcoding our local <code>.venv</code> path could crash or confuse the grader's environment.</li>
+    <li><b>Not pinning <code>uv.lock</code>:</b> A quiet upgrade to NumPy or Keras mid-project could change default settings or break saved <code>.keras</code> model loading.</li>
+    <li><b>Editing files directly in Overleaf:</b> Re-uploading our local bundle overwrites Overleaf edits; all edits must live in Git.</li>
   </ul>
-  <p><b>Why inference time is measured two ways:</b> the grader's timing procedure is not published, so we assume it
-  times <code>predict_fn</code> over the whole private dataset (as Cell 3 calls it). After a warm-up (with hardware,
-  batch size, and TensorFlow version recorded), we report (a) whole-split <code>predict_fn</code> time in ms per image
-  on both CPU and GPU as the primary speed figure, and (b) single-image (batch-1) median and 90th-percentile latency
-  over at least 1,000 calls. Reference baselines: always guessing the largest class (<code>g</code>) scores 11.64%,
-  random guessing 11.11%. Proposed model selection (margin <i>X</i> set after the baseline): pick the smallest and
-  fastest model on the Pareto front within <i>X</i> percentage points of the best validation accuracy, using tiers 2
-  and 3 to break ties and justify the choice.</p>
-</section>
-
-<h2>Step 2 · Data and evaluation protocol <span class="chip doing">in progress</span></h2>
-<section class="card">
-  <h3>Why three sets — and why the test set is opened only once</h3>
-  <p>We split the 30,000 images once into <b>training (70%, 20,996)</b>, <b>validation (15%, 4,502)</b>, and
-  <b>test (15%, 4,502)</b> sets (full details in <code>notebooks/02_split.ipynb</code>, frozen in
-  <code>artifacts/split.json</code>). Every model trains only on the training set and is compared on the validation
-  set. Because repeatedly picking winners on validation slowly tunes decisions to that split, we lock away a separate
-  test set to stand in for the lecturer's private <code>instructor_dataset.npz</code> and score on it <b>exactly
-  once</b> in step 6.</p>
-  <p>With 4,502 validation images, a 95% confidence interval around 85%–90% accuracy is roughly ±1 percentage point
-  (±1.04 pp at 85%, ±0.88 pp at 90%), tight enough to spot real gains without giving up too much training data.
-  Smaller 10% splits (3,000) widen the margin to ±1.28 pp; larger 20% splits (6,000) buy only ~0.14 pp while losing
-  3,000 training images. K-fold cross-validation is kept as a fallback only if two final candidates tie.</p>
-</section>
+</div>
 
 <section class="card">
-  <h3>Stratification: balancing both class and noise</h3>
-  <p>A plain random split lets the share of streak-dominated noise images drift by roughly ±0.4 percentage points
-  between validation and test, which would shift accuracy by noise rather than model skill. Instead, we compute the
-  label-free <code>line_ratio</code> in exact <code>float64</code> (fixing a <code>float32</code> boundary quirk from
-  step 1: 2,128 vs 2,124 images above 2.6), flag the top 3,000 images (10%), and stratify across all <b>18
-  <code>class × flag</code> strata</b>. Every split ends up within <b>0.0095 pp</b> of the overall class shares and
-  <b>0.0044 pp</b> of the 10% flag share.</p>
+  <h3>(g) Check yourself</h3>
+  <details>
+    <summary>1. Why did TensorFlow ignore our RTX 4070 GPU at first, and why didn't we fix it inside the notebook code?</summary>
+    <p>TensorFlow 2.21.0's Linux wheel forgot to list <code>nvidia/cusolver/lib</code> in its library search path, so it couldn't open <code>libcusolver.so.11</code> and fell back to CPU. We fixed it in the Jupyter kernel config (<code>kernel.json</code>) and <code>.env</code> instead of Python code because the grader's machine does not share our local <code>.venv</code> paths.</p>
+  </details>
+  <details>
+    <summary>2. If Overleaf already exists, why do we compile the PDF locally with <code>tectonic</code>?</summary>
+    <p>Overleaf's free plan cuts off compilation after 10 seconds. Our report already took 8.9 seconds locally at 11 pages (and is now 14 pages), so Overleaf times out. Local <code>tectonic</code> gives us an error-free build of record, and Overleaf acts only as a mirror for reading.</p>
+  </details>
+  <details>
+    <summary>3. Why do we keep <code>student_dataset.npz</code> and experiment <code>.keras</code> models out of Git?</summary>
+    <p>Course datasets must not be published or redistributed, and binary model files from dozens of experiments bloat Git history. Only the final submitted model will get a targeted exception later in Step 6 as a backup.</p>
+  </details>
 </section>
 
-<section class="card">
-  <h3>Why SHA-256 instead of a random number generator</h3>
-  <p>NumPy's random generators (<code>default_rng</code>) are allowed to change their output stream between versions
-  (NEP 19), which could silently produce a different split on the grader's machine. Instead, within each stratum we
-  sort image indices by the cryptographic hash <code>SHA-256("3007:&lt;index&gt;")</code> using only standard Python
-  and NumPy, and split by integer counts. Because SHA-256 is a fixed standard, Cell 1 of the reduced notebook can
-  rebuild the exact split from <code>student_dataset.npz</code> in ~0.6 s and assert the SHA-256 hash of the dataset
-  and of all three index lists.</p>
-</section>
+<div class="repo-bar">
+  <b>(h) Where Step 0 lives in the repo:</b> <code>AGENTS.md</code> (rules &amp; commands) · <code>PROGRESS.md</code> (plan, environment, decisions) · <code>pyproject.toml</code> &amp; <code>uv.lock</code> (pinned packages) · <code>.env</code> (CLI GPU fix) · <code>report/build_overleaf.py</code> &amp; <code>report/overleaf/</code> (LaTeX pipeline) · <code>report/report.ipynb</code> (Section 8 environment print cell).
+</div>
+
+<!-- =================================================================== -->
+<!-- STEP 1                                                              -->
+<!-- =================================================================== -->
+<h2 id="step-1">Step 1 · Define the Task &amp; Inspect the Data (EDA) <span class="chip done">done</span> <a class="back-top" href="#top">↑ Top</a></h2>
+
+<div class="question-box">
+  <b>(a) The question this step answers:</b> What actually are these 30,000 images, are any of them broken or misleading, and how should we measure success?
+</div>
 
 <section class="card">
-  <h3>Train-only cleaning thresholds (τ) and preprocessing</h3>
-  <figure><img src="../artifacts/figures/split_tau.png" alt="Within-train 1-NN same-label rate across 20 quantile bins of line_ratio">
-    <figcaption>Within-train 1-NN same-label rate across 20 equal-count quantile bins of <code>line_ratio</code>
-    (95% Wilson CIs), marking the clean anchor (71.5%), chance (11.1%), <code>transition_low = 2.16</code>, and
-    <code>τ = 2.76</code>.</figcaption></figure>
-  <p>Step 1's descriptive cut at 2.60 looked at all 30,000 labels, so reusing it would leak validation and test
-  information. Step 2 re-derives the cut strictly on the <b>training split alone</b>: splitting training
-  <code>line_ratio</code> into 20 equal-count bins (~1,050 images, 5% width) gives <b><code>transition_low = 2.16</code></b>
-  (where 1-NN agreement drops below the 71.5% clean anchor) and <b><code>τ = 2.76</code></b> (bin 19, where 1-NN
-  reaches 12.1% and its 95% CI includes 11.1% chance, χ² = 5.8). Because bin 18 (2.40–2.76) mixes transition and
-  random images, τ = 2.76 is conservative (+0.16 above 2.60).</p>
-  <p><b>Validation and test are never cleaned:</b> both keep all 4,502 images so scores stay comparable to the private
-  grading set. Relabelling streak images is ruled out because they are open-set noise (unrelated patterns with no true
-  class). Training starts with all training images plus early stopping (deep networks learn clean patterns before
-  memorising noise); steps 3–5 then test five cleaning arms (A–E: keep all, drop &gt; τ, downweight transition,
-  label smoothing, drop + smoothing) across 5 paired seeds and adopt cleaning only if the gain beats 2 standard
-  errors. Preprocessing places Keras's <code>Normalization(axis=None)</code> <i>inside</i> the saved model, adapted on
-  training pixels only, and model comparisons use exact McNemar tests, 5-seed repeats for close calls, and a 0.5 pp
-  tie threshold settled by model size and speed.</p>
+  <h3>(b) The idea in plain words — what is a Fourier spectrum?</h3>
+  <p>Before building any neural network, good data scientists look closely at the raw data without training anything (Chollet &amp; Watson, 2025, §6.3; Gebru et al., 2021). Why? Because if you treat images like ordinary photos of cats and dogs when they are actually something very different, you will pick the wrong transformations, the wrong metric, and miss hidden garbage images.</p>
+  <p>When we plotted sample images from <code>student_dataset.npz</code>, they did <i>not</i> look like photos. Every image had a glowing dot dead-centre surrounded by symmetric streaks and rings—the classic signature of a <a class="term" href="#concept-fourier">2-D Fourier magnitude spectrum</a>.</p>
+
+  <div class="analogy-box">
+    <b>Everyday analogy (1-D Fourier transform):</b> Think of a musical chord played on a piano. If you record the sound wave over time, you see one complicated squiggly line. A <b>Fourier transform</b> is like a music graphic equaliser: it splits that squiggle into individual notes (frequencies) and shows a bar for how loud each note is. A tall bar on the left means a strong low bass note; a tall bar on the right means a high treble note.<br><br>
+    <b>Now jump to 2-D images:</b> Any flat picture can be rebuilt by adding together striped patterns of different widths (frequencies) and tilt angles. A <b>2-D Fourier magnitude spectrum</b> is the 2-D equaliser chart of a picture:
+    <ul>
+      <li>The <b>centre pixel</b> <code>(16, 16)</code> is "zero frequency"—the average brightness of the hidden source picture.</li>
+      <li>Points <b>near the centre</b> represent broad, slow changes (thick stripes).</li>
+      <li>Points <b>near the outer edges</b> represent fine, rapid detail (thin stripes).</li>
+      <li>A <b>bright streak running through the centre at some angle</b> means the source picture contained strong edges or stripes perpendicular to that streak.</li>
+    </ul>
+  </div>
+
+  <h4>Why the point-symmetry test proves it</h4>
+  <p>A mathematical theorem (Gonzalez &amp; Woods, 2018, ch. 4) says that for any real-valued image, its 2-D Fourier magnitude spectrum is <b>always symmetric through its zero-frequency centre</b>: <code>|F(u, v)| = |F(−u, −v)|</code>. In plain words, if you walk <code>Δr</code> rows down and <code>Δc</code> columns right from the centre, you see the <i>exact same brightness</i> as walking <code>Δr</code> rows up and <code>Δc</code> columns left.</p>
+  <p>Watch out for an off-by-one trap on an even-sized 32 × 32 grid! After Python's <code>fftshift</code> puts zero frequency at pixel <code>(16, 16)</code> (using 0-based indexing 0…31), the partner of pixel <code>(i, j)</code> is:</p>
+  <div class="formula">partner(i, j) = ( (32 − i) mod 32,  (32 − j) mod 32 )</div>
+  <p>Here <code>i</code> is the row (0–31), <code>j</code> is the column (0–31), and <code>mod 32</code> wraps <code>32</code> back to <code>0</code> (so row 0 pairs with row 0, and row 16 pairs with row 16). A naive 180° image rotation flips around the geometric midpoint <code>(15.5, 15.5)</code> instead—<code>(31 − i, 31 − j)</code>—which misses the true centre by half a pixel!</p>
 </section>
 
 <section class="card">
-  <h3>Leakage checks</h3>
+  <h3>(c) What we did, concretely, with our real numbers</h3>
+
+  <h4>1. Integrity &amp; Fourier symmetry check</h4>
   <ul>
-    <li><b>Near-duplicate audit:</b> an exhaustive nearest-neighbour search finds 9 cross-split nearest-neighbour pairs
-    with Pearson <i>r</i> ≥ 0.95 (13 counting every pair above 0.95), none with the same label — so no duplicate
-    grouping is needed.</li>
-    <li><b>Fit on train (or tune on val) only:</b> <code>τ</code> and <code>transition_low</code> use training data
-    only; <code>Normalization.adapt</code> fits on training pixels only from step 3; early stopping and tuning use
-    validation only.</li>
-    <li><b>No index features:</b> models see only 32×32 pixel grids; indices are used solely for SHA-256 splitting.</li>
-    <li><b>Untouched test split:</b> test labels entered only the fixed-by-construction stratification check and the
-    near-duplicate audit; even the band table prints test band totals only (3,793 clean, 502 transition, 207 streak),
-    keeping test untouched until step 6.</li>
+    <li><b>File fingerprint:</b> Dataset <a class="term" href="#concept-sha256">SHA-256</a> is <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code>. Shape <code>(30000, 32, 32)</code>, <code>float32</code>, <b>0 NaN</b>, <b>0 Inf</b>, <b>0 constant images</b>.</li>
+    <li><b>Continuous values, exact [0, 1] scaling:</b> There are <b>11,755,392</b> distinct pixel values (not 8-bit <code>k/255</code>). Every single one of the 30,000 images has minimum <code>0.0</code> and maximum <code>1.0</code>, and pixel <code>(16, 16)</code> equals <code>1.0</code> in <b>all 30,000 images</b> (zero variance, so that one pixel carries no class information).</li>
+    <li><b>Exact point symmetry:</b> Comparing every image against its <code>(16, 16)</code> point reflection gives <a class="term" href="#concept-corr-nn">Pearson correlation</a> <b>1.0000</b> across all 30,000 images, with maximum pixel difference <b>2.38 × 10<sup>−15</sup></b> (machine rounding noise). By contrast, a plain 180° rotation about <code>(15.5, 15.5)</code> gives median correlation only <b>0.7497</b> (range <code>0.3939–0.9663</code>), and left–right / up–down mirrors about col/row 16 give median <b>0.7364</b> (<code>0.1529–1.0000</code>).</li>
+    <li><b>Practical consequence:</b> Although the generating code is undocumented, exact <code>(16, 16)</code> symmetry plus a constant peak of <code>1.0</code> at <code>(16, 16)</code> is strongly consistent with centred Fourier magnitude spectra. Only <b>514 of the 1,024 pixels</b> are independent (the other 510 are exact duplicates of their partners!).</li>
+  </ul>
+
+  <h4>2. Class balance, shuffling, and common-sense baselines</h4>
+  <p>The file contains only the nine expected labels and is <b>already shuffled</b>: consecutive labels change <b>26,577</b> times across 29,999 steps, matching the <b>26,662</b> changes expected by random order. The largest-to-smallest class ratio is only <b>1.14</b>:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Class</th><th class="num">a</th><th class="num">b</th><th class="num">c</th><th class="num">d</th><th class="num">e</th><th class="num">f</th><th class="num">g</th><th class="num">h</th><th class="num">k</th></tr>
+      <tr><td><b>Images</b></td><td class="num">3,334</td><td class="num">3,366</td><td class="num">3,446</td><td class="num">3,309</td><td class="num">3,066</td><td class="num">3,331</td><td class="num">3,492</td><td class="num">3,293</td><td class="num">3,363</td></tr>
+      <tr><td><b>Share</b></td><td class="num">11.11%</td><td class="num">11.22%</td><td class="num">11.49%</td><td class="num">11.03%</td><td class="num">10.22%</td><td class="num">11.10%</td><td class="num">11.64%</td><td class="num">10.98%</td><td class="num">11.21%</td></tr>
+    </table>
+  </div>
+  <p><b>Common-sense floors:</b> Always guessing the largest class (<code>g</code>) scores <b>11.64%</b>; uniform random guessing scores <b>11.11%</b> (<code>1/9</code>). Any real model must crush these numbers.</p>
+
+  <h4>3. Streak direction &amp; augmentation safety</h4>
+  <p>Average images of different classes look remarkably similar (pairwise correlation <b>0.958–0.996</b>). Measuring the dominant streak angle <code>θ</code> (0° horizontal, 90° vertical) on directional images splits the nine classes into <b>three broad angle groups</b>:</p>
+  <ul>
+    <li><b>Near-vertical:</b> <code>e</code> (median <b>98.0°</b>), <code>c</code> (<b>100.9°</b>)</li>
+    <li><b>Intermediate:</b> <code>b</code> (<b>112.6°</b>), <code>g</code> (<b>125.1°</b>)</li>
+    <li><b>Diagonal:</b> <code>h</code> (<b>130.6°</b>), <code>k</code> (<b>135.1°</b>), <code>f</code> (<b>135.8°</b>), <code>a</code> (<b>140.4°</b>), <code>d</code> (<b>141.8°</b>)</li>
+  </ul>
+  <p>Adjacent class medians sit only <b>0.7°–12.5°</b> apart—and inside the diagonal group only <b>0.7°–4.6°</b> apart (<code>k</code> vs <code>f</code> is 0.7°; <code>a</code> vs <code>d</code> is 1.4°)—so the classifier must learn fine ring/stripe <i>texture</i>, not just angle. Almost no streaks fall in the mirror quadrant <code>[15°, 75°]</code> (only <b>1.4%–7.0%</b> per class). Because <a class="term" href="#concept-augmentation">data augmentation</a> must preserve the true label (Shorten &amp; Khoshgoftaar, 2019), standard image transforms mostly fail here:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Transformation</th><th>Evidence from EDA</th><th>Verdict</th></tr>
+      <tr><td>180° point reflection about <code>(16, 16)</code></td><td>Every image is already point-symmetric (<code>r = 1.0000</code>).</td><td><b>No-op; skip</b></td></tr>
+      <tr><td>Left–right / up–down flip</td><td>Maps <code>θ → 180° − θ</code>: pushes intermediate &amp; diagonal classes into the almost empty <code>[15°, 75°]</code> quadrant (<code>38°–67°</code>) and flips <code>e, c</code> to <code>79°–82°</code>.</td><td><b>Unsafe</b></td></tr>
+      <tr><td>90° rotation</td><td>Turns near-vertical classes (<code>e, c</code>) into unseen horizontal streaks.</td><td><b>Unsafe</b></td></tr>
+      <tr><td>Translation / shift</td><td>Moves the constant peak off pixel <code>(16, 16)</code>.</td><td><b>Unsafe</b></td></tr>
+      <tr><td>Brightness / contrast shift</td><td>Breaks exact <code>[0, 1]</code> scaling unless re-normalised.</td><td><b>Unsafe as-is</b></td></tr>
+      <tr><td>Small rotation about <code>(16, 16)</code></td><td>Adjacent diagonal medians are only <code>0.7°–4.6°</code> apart; Keras's built-in <code>RandomRotation</code> pivots around <code>(15.5, 15.5)</code>, not <code>(16, 16)</code>.</td><td><b>Test carefully in Step 5</b> (e.g., ±5°)</td></tr>
+      <tr><td>Zoom about <code>(16, 16)</code></td><td>Rescales radial frequency (texture scale), so label preservation is uncertain.</td><td><b>Test in Step 5</b></td></tr>
+      <tr><td>Mild additive noise</td><td>Breaks exact <code>(16, 16)</code> symmetry and <code>[0, 1]</code> peak-1 scaling unless point-symmetrised and clipped.</td><td><b>Test in Step 5</b></td></tr>
+    </table>
+  </div>
+
+  <h4>4. Shortcut screen (<a class="term" href="#concept-eta2">η²</a>), PCA structure, and near-duplicates</h4>
+  <p>Could a model "cheat" by reading just overall brightness or a border artefact (Geirhos et al., 2020)? We computed <a class="term" href="#concept-eta2">eta-squared (<code>η²</code>)</a>—the fraction of a statistic's total spread explained by knowing the class label (0 = useless, 1 = perfect shortcut):</p>
+  <div class="formula">η² = (variance of class means) / (total variance across all 30,000 images)</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Summary statistic</th><th class="num">Overall mean</th><th class="num">Overall std</th><th class="num">2-px border</th><th class="num">8×8 centre</th><th class="num">Outer ring (r &gt; 12)</th></tr>
+      <tr><td><b>η² (share explained by class)</b></td><td class="num">0.037</td><td class="num">0.083</td><td class="num">0.013</td><td class="num">0.116</td><td class="num">0.022</td></tr>
+    </table>
+  </div>
+  <p>Every statistic has <b>η² ≤ 0.116</b> (at most 11.6% explained), so there is no trivial global shortcut (Step 3 will double-check this with a simple logistic regression). On structure (<a class="term" href="#concept-pca-tsne">PCA</a>), capturing 95% of total pixel variance takes <b>377 components</b> (<code>208</code> for 80%, <code>306</code> for 90%, <code>468</code> for 99%), meaning textures are rich and high-dimensional—yet between-class differences cluster near the centre: the central <b>16×16</b> box holds <b>67%</b> of between-class variance, and <b>20×20</b> holds <b>80%</b> (a candidate for a smaller cropped model in Step 5).</p>
+  <p><b>Near-duplicate check (Barz &amp; Denzler, 2020):</b> Searching every image against all 29,999 others by Pearson correlation found <b>zero near-duplicates</b>: maximum correlation is <b>0.972</b>, <b>0</b> images reach <code>≥ 0.98</code>, and only <b>34</b> reach <code>≥ 0.95</code> (<b>32</b> of those 34 have <i>conflicting</i> labels, not copies!). A right shoulder at <code>r = 0.89–0.94</code> (1,711 images ≥ 0.90, 86% conflicting labels) turned out to be the streak-dominated group analysed next. Across all 30,000 images, raw-pixel <a class="term" href="#concept-corr-nn">1-NN</a> shares its label <b>67.0%</b> of the time.</p>
+
+  <h4>5. The ~10% streak-dominated images &amp; three model-free tests</h4>
+  <p>Both the detached crescent island in our <a class="term" href="#concept-pca-tsne">t-SNE</a> map and the conflicting-label pairs at <code>r ≥ 0.95</code> pointed to the same weird group: images dominated by one bright streak through the centre. To measure "streakiness" <i>without looking at labels</i>, we scanned angles <code>φ ∈ {0°, 2°, …, 178°}</code> inside the ring <code>2 ≤ r ≤ 14</code> around <code>(16, 16)</code> and defined:</p>
+  <div class="formula">line_ratio = max over φ of [ mean pixel value on the line (d ≤ 1) / mean pixel value off the line (d ≥ 3) ]</div>
+  <p>Here <code>φ</code> is the candidate line angle, <code>d</code> is each ring pixel's perpendicular distance from that line, and dividing by off-line pixels separates a single lone streak (high ratio) from genuine crosses like class <code>g</code> or bright ring textures (which stay bright off the line). Next, we ran <b>three model-free tests</b> in each band of <code>line_ratio</code> to see whether the labels look real or randomly assigned:</p>
+  <ol>
+    <li><b>Class-share <a class="term" href="#concept-chi2">χ² goodness-of-fit test</a></b> (8 degrees of freedom, 5% cutoff = <code>15.5</code>): do all nine classes appear in the same proportions as the full dataset? If random, χ² stays small (below 15.5).</li>
+    <li><b>Label vs 45° streak-sector contingency test (Cramér's <i>V</i> and <i>p</i>-value):</b> does the streak's angle predict the label? If random, <i>p</i> is large (well above 0.05).</li>
+    <li><b>Raw-pixel <a class="term" href="#concept-corr-nn">1-NN</a> same-label rate:</b> does the visually closest image share the same label? If labels are random, agreement drops to the chance rate <code>Σ p<sub>c</sub>² = 11.1%</code>.</li>
+  </ol>
+  <div class="table-wrap">
+    <table>
+      <tr><th><code>line_ratio</code> band (Step 1, float32)</th><th class="num">Images</th><th class="num">Share</th><th class="num">1-NN same label</th><th class="num">χ² vs shares</th><th class="num">Cramér's V</th><th class="num">p (label × sector)</th></tr>
+      <tr><td><code>(0.0, 2.0]</code> (clean)</td><td class="num">22,598</td><td class="num">75.3%</td><td class="num">72.8%</td><td class="num">1,153.0</td><td class="num">0.416</td><td class="num">&lt; 1e-300</td></tr>
+      <tr><td><code>(2.0, 2.2]</code> (clean)</td><td class="num">3,192</td><td class="num">10.6%</td><td class="num">75.7%</td><td class="num">3,864.3</td><td class="num">0.383</td><td class="num">1.8e-282</td></tr>
+      <tr><td><code>(2.2, 2.3]</code> (clean)</td><td class="num">729</td><td class="num">2.4%</td><td class="num">68.6%</td><td class="num">1,189.3</td><td class="num">0.234</td><td class="num">1.1e-14</td></tr>
+      <tr><td><code>(2.3, 2.4]</code> (borderline)</td><td class="num">487</td><td class="num">1.6%</td><td class="num">51.5%</td><td class="num">414.9</td><td class="num">0.214</td><td class="num">6.1e-06</td></tr>
+      <tr><td><code>(2.4, 2.5]</code> (borderline)</td><td class="num">422</td><td class="num">1.4%</td><td class="num">34.1%</td><td class="num">118.1</td><td class="num">0.222</td><td class="num">0.00045</td></tr>
+      <tr><td><code>(2.5, 2.6]</code> (borderline)</td><td class="num">448</td><td class="num">1.5%</td><td class="num">17.6%</td><td class="num">16.5</td><td class="num">0.110</td><td class="num">0.82</td></tr>
+      <tr class="hl-row"><td><code>(2.6, 2.8]</code> (random-like)</td><td class="num">786</td><td class="num">2.6%</td><td class="num">13.7%</td><td class="num">3.2</td><td class="num">0.106</td><td class="num">0.33</td></tr>
+      <tr class="hl-row"><td><code>(2.8, 10.0]</code> (random-like)</td><td class="num">1,338</td><td class="num">4.5%</td><td class="num">11.1%</td><td class="num">7.4</td><td class="num">0.075</td><td class="num">0.51</td></tr>
+    </table>
+  </div>
+  <ul>
+    <li><b>Above 2.6 (2,124 images, 7.1%):</b> Every class has <code>222–250</code> images; combined 1-NN is <b>12.1%</b> (χ² = <code>3.8</code>), and all three tests match random labels.</li>
+    <li><b>Borderline (2.3, 2.6] (1,357 images, 4.5%):</b> Still contains real signal—all three sub-bands reject uniformity (even <code>(2.5, 2.6]</code> gives χ² = <code>16.5 &gt; 15.5</code>, 1-NN <code>17.6%</code>), with excess <code>d</code> (238) and <code>g</code> (361 vs 93–134 for other classes).</li>
+    <li><b>Two cross-checks converge on ≈10%:</b> Treating bands above <code>2.2</code> as a mixture of clean images (73.2% 1-NN for <code>≤ 2.2</code>) and chance images (11.12%) estimates <b>≈2,981 images (9.9%)</b>. Independently, the detached t-SNE island holds <b>500 of 5,000 images (10.0%)</b> with 1-NN <code>12.6%</code> (vs <code>73.1%</code> in the main cloud), χ² = <code>4.3</code>, and <code>line_ratio</code> separates it with <code>ROC-AUC = 0.9927</code>.</li>
+    <li><b>Other outliers:</b> <code>122</code> statistic outliers (<code>|z| &gt; 4</code>) and <code>0</code> PCA outliers look like legitimate rich textures; of the <code>300</code> images least like their own class mean (lowest 1%), <b>87%</b> have <code>line_ratio &gt; 2.6</code> (91% above 2.3). Total flagged in <code>artifacts/suspects.csv</code>: <b>3,601 (12.0%)</b>.</li>
+    <li><b>Important caveats:</b> (1) These checks used no neural network, so Steps 3 &amp; 5 must verify whether a CNN extracts hidden signal from streak images; (2) if the hidden instructor set has the same ~10% truly unpredictable images, accuracy has a natural ceiling near <b>~91%</b> (<code>0.90 × 100% + 0.10 × 11.1%</code>); (3) because <code>2.6</code> and <code>2.3</code> used all 30,000 labels, Step 2 re-derives any cleaning cut on training data only.</li>
+  </ul>
+
+  <h4>6. Metric choice and three tiers of measures</h4>
+  <p>From the EDA above, the student chose <a class="term" href="#concept-acc-f1">accuracy</a> as our primary metric (24 Nov). Because the rubric ranks both performance and efficiency, every training run from Step 3 onward logs <b>three tiers of measures</b> into <code>artifacts/experiments.csv</code>:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Tier</th><th>Measures logged</th><th>Why &amp; how measured</th></tr>
+      <tr>
+        <td><b>Tier 1 (Ranked by rubric)</b></td>
+        <td><b>Accuracy</b>; <b>trainable parameters</b>; <b>inference time (a &amp; b)</b></td>
+        <td>Performance (50%) ranks accuracy. Efficiency (30%) ranks primarily trainable params and inference time. Because the grader's timing method is unpublished, we report after a warm-up (stating hardware, batch size, TF version): <b>(a)</b> whole-split <code>predict_fn</code> time in ms/image (median of repeats, CPU &amp; GPU—primary); <b>(b)</b> batch-1 median and p90 latency over ≥ 1,000 calls (MLPerf single-stream style, Reddi et al., 2020).</td>
+      </tr>
+      <tr>
+        <td><b>Tier 2 (Cost indicators)</b></td>
+        <td><b>FLOPs/image</b>, total params, <code>.keras</code> file size, training wall time &amp; epochs</td>
+        <td>Addresses "unnecessarily complex, computationally expensive". Params, FLOPs, and real latency can disagree (Dehghani et al., 2022; Canziani et al., 2016). TF profiler FLOPs checked within 2% of 2 × MACs.</td>
+      </tr>
+      <tr>
+        <td><b>Tier 3 (Reliability &amp; diagnostics)</b></td>
+        <td>Multi-seed <b>mean ± SD</b>, train–val accuracy gap, macro-F1, per-class recall, confusion matrix, non-streak accuracy</td>
+        <td>Verifies reproducibility and separates true model skill (non-streak accuracy) from the ~10% noise ceiling.</td>
+      </tr>
+    </table>
+  </div>
+  <div class="open-box">
+    <b>Still a proposal (open until Step 3):</b> Our model selection rule proposes taking all models on the <a class="term" href="#concept-pareto">Pareto front</a> of (validation accuracy, trainable parameters, inference time (a)) within <b><i>X</i> percentage points</b> of the best validation accuracy, and picking the smallest and fastest (using Tiers 2–3 for ties). The exact tolerance <b><i>X</i></b> will be set after we see the Step 3 baseline.
+  </div>
+</section>
+
+<section class="card">
+  <h3>(d) Why accuracy and not macro-F1?</h3>
+  <ul>
+    <li><b>Decision:</b> Primary metric = <b>accuracy</b>; macro-F1 is kept as a Tier 3 diagnostic.</li>
+    <li><b>Evidence:</b> Classes are nearly balanced (ratio <code>1.14</code>) and stay balanced after cleaning (<code>222–250</code> images/class above 2.6). Cell 3 of the reduced notebook is required by the spec to print accuracy anyway. Moreover, on ~10% label-independent images, expected accuracy stays near <code>1/9</code> (<code>10.2%–11.6%</code>, between the smallest and largest class shares) regardless of how a model distributes its guesses, whereas macro-F1 depends much more strongly on that prediction mix (by definition).</li>
+    <li><b>Source:</b> Chollet &amp; Watson (2025, §6.4) recommend accuracy for balanced classification; Dehghani et al. (2022), Canziani et al. (2016), and Reddi et al. (2020) motivate our multi-metric efficiency tiers.</li>
   </ul>
 </section>
 
-<h2>Step 3 · Beat a baseline <span class="chip todo">not started</span></h2>
 <section class="card">
-  <p>Train a small convolutional network and show it clearly beats guessing. Every run records accuracy, parameter
-  count, and inference time together.</p>
+  <h3>(e) Pictures from Step 1</h3>
+  <figure>
+    <svg viewBox="0 0 880 215" role="img" aria-label="Left: 1-D Fourier analogy splitting a complex wave into slow and fast ripples as bars. Right: 32 by 32 grid showing exact point symmetry about pixel (16, 16) leaving 514 independent pixels.">
+      <!-- Left panel: 1-D analogy -->
+      <rect class="box" x="10" y="10" width="420" height="195" rx="8"/>
+      <text x="220" y="32" text-anchor="middle" font-weight="600">1-D Analogy: Signal → Frequency Bars</text>
+      <!-- Squiggly wave -->
+      <path d="M 30 85 Q 50 45, 70 80 T 110 72 T 150 96 T 190 60 T 230 92" fill="none" stroke="#183a6d" stroke-width="2.2"/>
+      <text class="sub" x="130" y="122" text-anchor="middle">Combined wave (raw image)</text>
+      <!-- Arrow -->
+      <line x1="242" y1="82" x2="274" y2="82" stroke="#c8102e" stroke-width="2"/>
+      <polygon points="274,77 284,82 274,87" fill="#c8102e"/>
+      <text class="sub" x="260" y="72" text-anchor="middle">FFT</text>
+      <!-- Equalizer bars -->
+      <line x1="295" y1="115" x2="412" y2="115" stroke="#4b5263" stroke-width="1.3"/>
+      <rect x="305" y="55" width="16" height="60" fill="#c8102e" rx="2"/>
+      <rect x="330" y="88" width="16" height="27" fill="#183a6d" rx="2"/>
+      <rect x="355" y="70" width="16" height="45" fill="#183a6d" rx="2"/>
+      <rect x="380" y="100" width="16" height="15" fill="#8c95a6" rx="2"/>
+      <text class="sub" x="354" y="132" text-anchor="middle">How strong each frequency is</text>
+      <text class="sub" x="220" y="162" text-anchor="middle">In 2-D: centre = slow broad brightness,</text>
+      <text class="sub" x="220" y="179" text-anchor="middle">edges = fine stripes, bright streak = dominant angle</text>
+
+      <!-- Right panel: 2-D point symmetry -->
+      <rect class="box" x="450" y="10" width="420" height="195" rx="8"/>
+      <text x="660" y="32" text-anchor="middle" font-weight="600">2-D Point Symmetry about Centre (16, 16)</text>
+      <!-- Grid box -->
+      <rect x="478" y="48" width="136" height="136" fill="#f7f9fc" stroke="#4b5263" stroke-width="1.4"/>
+      <!-- Shaded independent half -->
+      <rect x="478" y="48" width="136" height="68" fill="#e6effc"/>
+      <!-- Centre crosshair at (16,16) -->
+      <line x1="478" y1="116" x2="614" y2="116" stroke="#8c95a6" stroke-dasharray="3,2"/>
+      <line x1="546" y1="48" x2="546" y2="184" stroke="#8c95a6" stroke-dasharray="3,2"/>
+      <circle cx="546" cy="116" r="5" fill="#c8102e"/>
+      <!-- Symmetric pair -->
+      <circle cx="512" cy="82" r="4.5" fill="#236b42"/>
+      <circle cx="580" cy="150" r="4.5" fill="#236b42"/>
+      <line x1="512" y1="82" x2="580" y2="150" stroke="#236b42" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text class="sub" x="506" y="73" text-anchor="end">(i, j)</text>
+      <text class="sub" x="586" y="164">partner</text>
+
+      <!-- Annotations right of grid -->
+      <text x="632" y="70" font-weight="600">Centre (16, 16):</text>
+      <text class="sub" x="632" y="87">Always 1.0 in all 30,000 images</text>
+      <text x="632" y="114" font-weight="600">Exact mirror pair:</text>
+      <text class="sub" x="632" y="131">((32 − i) % 32, (32 − j) % 32)</text>
+      <text class="sub" x="632" y="147">max pixel diff = 2.38 × 10⁻¹⁵</text>
+      <text x="632" y="174" font-weight="600">514 of 1,024 pixels independent</text>
+    </svg>
+    <figcaption>Figure 1.1 — The 1-D Fourier analogy (left) and exact <code>(16, 16)</code> point symmetry of our 32 × 32 spectra (right).</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/eda_samples.png" alt="Twelve random 32 by 32 greyscale Fourier spectrum images for each of the nine classes a through k">
+    <figcaption>Figure 1.2 — Twelve random images per class (rows <code>a</code> to <code>k</code>). Notice the glowing centre dot and subtle streak/ring textures.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/eda_class_means.png" alt="Average 32 by 32 spectrum image for each of the nine classes a through k">
+    <figcaption>Figure 1.3 — Average image of each class. Pairwise correlations sit at <code>0.958–0.996</code>, showing how subtle the class differences are.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/eda_orientation.png" alt="Histograms of dominant streak orientation angles from 0 to 180 degrees for each of the nine classes">
+    <figcaption>Figure 1.4 — Streak orientation per class (0° horizontal, 90° vertical). Notice how empty the mirror quadrant <code>15°–75°</code> is (only <code>1.4%–7.0%</code>).</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/eda_tsne.png" alt="Two-dimensional t-SNE scatter plot of 5,000 images coloured by class, showing a main overlapping cloud and a detached crescent island on the right containing all nine colours">
+    <figcaption>Figure 1.5 — <a class="term" href="#concept-pca-tsne">t-SNE</a> map of 5,000 images. The detached crescent on the right (500 images, 10.0%) mixes all nine colours randomly.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/eda_line_images.png" alt="Grid of high line_ratio streak-dominated images with their assigned class labels showing thin bright lines across all nine labels">
+    <figcaption>Figure 1.6 — Streak-dominated images (strongest <code>line_ratio</code> at the top) with their assigned labels: thin bright lines scattered across all nine classes.</figcaption>
+  </figure>
+
+  <details>
+    <summary>Show extra Step 1 diagnostic plots (shortcut stats, PCA/variance map, nearest-neighbour histogram)</summary>
+    <figure>
+      <img src="../artifacts/figures/eda_class_statistics.png" alt="Per-class box plots of global brightness, standard deviation, border, centre, and outer ring statistics showing heavy overlap and eta-squared at most 0.116">
+      <figcaption>Shortcut screen: per-class distributions of five summary statistics (all <code>η² ≤ 0.116</code>).</figcaption>
+    </figure>
+    <figure>
+      <img src="../artifacts/figures/eda_structure.png" alt="PCA cumulative explained variance curve reaching 95 percent at 377 components alongside spatial maps of total and between-class pixel variance">
+      <figcaption>PCA explained variance (377 components for 95%) and where between-class variance concentrates (67% in central 16×16, 80% in 20×20).</figcaption>
+    </figure>
+    <figure>
+      <img src="../artifacts/figures/eda_nn_similarity.png" alt="Histogram of nearest-neighbour Pearson correlations peaking around 0.7 to 0.85 with a right shoulder near 0.90 to 0.94 and zero pairs at or above 0.98">
+      <figcaption>Nearest-neighbour Pearson correlation histogram: zero pairs ≥ 0.98; the <code>0.89–0.94</code> shoulder is the streak-dominated group.</figcaption>
+    </figure>
+  </details>
 </section>
 
-<h2>Step 4 · Scale up until it overfits <span class="chip todo">not started</span></h2>
+<div class="warn-box">
+  <b>(f) What would go wrong otherwise:</b>
+  <ul>
+    <li><b>Applying standard photo augmentations (flips, 90° rotations, random shifts):</b> Flipping a diagonal spectrum sends its streak into the empty <code>15°–75°</code> quadrant, creating impossible images that hurt accuracy instead of helping; shifting moves the constant centre peak off <code>(16, 16)</code>.</li>
+    <li><b>Reusing Step 1's <code>line_ratio = 2.6</code> directly to drop training images:</b> Because we chose <code>2.6</code> after looking at all 30,000 labels, using it directly causes <a class="term" href="#concept-leakage">data leakage</a> from validation and test into our training pipeline (Kapoor &amp; Narayanan, 2023).</li>
+    <li><b>Ignoring the ~10% streak group:</b> You might panic when validation accuracy plateaus near 90% and over-complexify your model trying to memorise random noise, ruining both generalisation and efficiency marks.</li>
+  </ul>
+</div>
+
 <section class="card">
-  <p>Make the model bigger until validation results start getting worse. That point shows how much capacity the
-  problem needs.</p>
+  <h3>(g) Check yourself</h3>
+  <details>
+    <summary>1. Why did a plain 180° rotation give only 0.75 correlation while point reflection about (16, 16) gave 1.0000?</summary>
+    <p>On an even-sized 32 × 32 grid (indices 0–31), a plain 180° rotation pivots around the geometric midpoint <code>(15.5, 15.5)</code>, shifting the zero-frequency centre at <code>(16, 16)</code> by one pixel to <code>(15, 15)</code>. Fourier symmetry wraps modulo 32 about <code>(16, 16)</code>, pairing <code>(i, j)</code> with <code>((32 − i) % 32, (32 − j) % 32)</code>.</p>
+  </details>
+  <details>
+    <summary>2. Why can't we use horizontal flips as data augmentation on this dataset?</summary>
+    <p>A horizontal flip reflects streak angle <code>θ</code> to <code>180° − θ</code>. Our intermediate and diagonal classes sit around <code>113°–142°</code>, so flipping pushes them into <code>38°–67°</code>—a quadrant where almost no real images exist (only <code>1.4%–7.0%</code>)—breaking the dataset's true distribution and class semantics.</p>
+  </details>
+  <details>
+    <summary>3. If ~10% of the instructor set are truly unpredictable streak images, why is the accuracy ceiling roughly 91% rather than 90%?</summary>
+    <p>Even if a model gets 100% of the 90% clean images right (90.0%) and guesses randomly on the remaining 10% across nine near-balanced classes, it still gets roughly <code>1/9</code> of those guesses right by luck: <code>90% + 10% × (1/9) ≈ 91.1%</code>.</p>
+  </details>
+  <details>
+    <summary>4. Why do we log FLOPs and inference time alongside parameter count instead of just minimising parameters?</summary>
+    <p>Dehghani et al. (2022) showed that parameter count, FLOPs, and wall-clock latency can disagree (for instance, depthwise separable layers have fewer parameters but can be slower on some hardware due to memory overhead). The rubric ranks both parameters and inference time.</p>
+  </details>
 </section>
 
-<h2>Step 5 · Regularise, tune, and shrink <span class="chip todo">not started</span></h2>
+<div class="repo-bar">
+  <b>(h) Where Step 1 lives in the repo:</b> <code>notebooks/01_eda.ipynb</code> · <code>notebooks/project1_utils.py</code> · <code>artifacts/suspects.csv</code> (3,601 rows) · <code>artifacts/figures/eda_*.png</code> (11 figures) · <code>report/report.ipynb</code> (Section 1: Objective and Approach; Section 2: Dataset Inspection).
+</div>
+
+<!-- =================================================================== -->
+<!-- STEP 2                                                              -->
+<!-- =================================================================== -->
+<h2 id="step-2">Step 2 · Prepare the Data &amp; Evaluation Protocol <span class="chip doing">in progress</span> <a class="back-top" href="#top">↑ Top</a></h2>
+
+<div class="question-box">
+  <b>(a) The question this step answers:</b> How do we split the 30,000 images, define preprocessing and noise handling without cheating, and design fair rules for comparing models?
+</div>
+
 <section class="card">
-  <p>Try one change at a time (ablations), tune settings, compare alternatives such as pretrained networks, and find
-  the smallest, fastest model that keeps its accuracy.</p>
+  <h3>(b) The idea in plain words — why three sets, and why open test once?</h3>
+  <p>Imagine you want to know how well a student understands maths—not just whether they memorised one practice sheet. You need <b>three separate pools of questions</b> (<a class="term" href="#concept-splits">train / validation / test</a>):</p>
+  <div class="analogy-box">
+    <b>Everyday analogy (Studying for a national exam):</b>
+    <ul>
+      <li><b>Training set (70%):</b> The textbook exercises with full solutions. The model studies these over and over to adjust its weights.</li>
+      <li><b>Validation set (15%):</b> Mock exams you take every week to decide which study strategy works best. Because you keep adjusting your strategy based on mock-exam scores, your choices slowly adapt to those specific mock questions.</li>
+      <li><b>Test set (15%):</b> A sealed past exam paper locked in a safe. You open it <b>exactly once</b> at the very end (Step 6) to get an honest forecast of your score on the lecturer's unseen <code>instructor_dataset.npz</code>.</li>
+    </ul>
+  </div>
+  <p>Every time you peek at a score and change a hyperparameter to make it higher, tiny bits of information leak from that split into your design choices (Recht et al., 2019). Keeping <b>test locked until Step 6</b> protects our final estimate from that subtle overfitting.</p>
 </section>
 
-<h2>Step 6 · Final evaluation <span class="chip todo">not started</span></h2>
 <section class="card">
-  <p>Freeze the chosen model, evaluate it once on the untouched test set, study its mistakes, and measure its speed on
-  CPU and GPU.</p>
+  <h3>(c) What we did, concretely, with our real numbers</h3>
+
+  <h4>1. Split ratio (70/15/15) &amp; confidence intervals explained</h4>
+  <p>How big should validation and test be? Every accuracy score on a finite split of <code>n</code> images has sampling wobble, measured by the <a class="term" href="#concept-se-ci">standard error (SE)</a> and <b>95% confidence interval (CI)</b>:</p>
+  <div class="formula">SE = sqrt( p × (1 − p) / n ),      95% CI half-width ≈ ± 1.96 × SE</div>
+  <p>Here <code>p</code> is the true accuracy (e.g., <code>0.85</code> or <code>0.90</code>, below our ~91% cap) and <code>n</code> is the number of images in the split. A larger <code>n</code> shrinks the error bar, but steals images away from training:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Candidate split</th><th class="num">Train n</th><th class="num">Val / Test n</th><th class="num">95% CI (p = 0.85)</th><th class="num">95% CI (p = 0.90)</th></tr>
+      <tr><td>80 / 10 / 10</td><td class="num">24,000</td><td class="num">3,000</td><td class="num">±1.28 pp</td><td class="num">±1.07 pp</td></tr>
+      <tr class="hl-row"><td>70 / 15 / 15 (chosen)</td><td class="num">21,000</td><td class="num">4,500</td><td class="num">±1.04 pp</td><td class="num">±0.88 pp</td></tr>
+      <tr><td>60 / 20 / 20</td><td class="num">18,000</td><td class="num">6,000</td><td class="num">±0.90 pp</td><td class="num">±0.76 pp</td></tr>
+    </table>
+  </div>
+  <p>Going from 10% to 15% tightens the uncertainty to about <b>±1 percentage point (pp)</b> while keeping 21,000 training images. Going further to 20% buys only ~0.14 pp while sacrificing 3,000 training images. With 30,000 images ("plenty of data", Chollet &amp; Watson, 2025, ch. 5–6; Raschka, 2018), a single hold-out split is fast and clean; K-fold cross-validation is reserved only if two final candidates tie.</p>
+
+  <h4>2. Exact <code>float64</code> <code>line_ratio</code> fix (why floating-point boundaries matter)</h4>
+  <p>To stratify on the ~10% streak-dominated tail without touching labels, we compute <code>line_ratio</code> for every image and flag the top <b>3,000</b> (10%). During Step 2's build, we caught a subtle computer-arithmetic trap in Step 1's <code>float32</code> code:</p>
+  <ul>
+    <li>In IEEE floating-point maths, <code>cos(radians(90°))</code> is <i>not</i> exact zero: it is <code>−4.37 × 10<sup>−8</sup></code> in <code>float32</code> and <code>+6.12 × 10<sup>−17</sup></code> in <code>float64</code>.</li>
+    <li>With strict inequalities (<code>d ≤ 1.0</code>, <code>d ≥ 3.0</code>), pixels lying <i>right on</i> the boundary at 90° got tiny errors like <code>1.00000004</code> and were silently dropped—giving only <b>50</b> on-line pixels at 90° instead of <b>74</b> as at 0°, and treating 30°, 60°, 120°, 150° asymmetrically! Worse, another machine's math library (<code>libm</code>) could round the other way and break split reproducibility.</li>
+    <li><b>The exact fix:</b> Use integer ring geometry <code>4 ≤ dx² + dy² ≤ 196</code> (<code>dx = col − 16</code>, <code>dy = 16 − row</code>), compute distances in <b><code>float64</code></b>, and add a tiny boundary tolerance <code>10<sup>−9</sup></code> (<code>d ≤ 1 + 10<sup>−9</sup></code>, <code>d ≥ 3 − 10<sup>−9</sup></code>). We assert that every non-boundary ring pixel lies at least <code>10<sup>−6</sup></code> away from 1.0 and 3.0 (actual minimum margin: <b>7.66 × 10<sup>−4</sup></b>; max boundary error: <b>1.33 × 10<sup>−15</sup></b>).</li>
+    <li><b>Result:</b> Every cardinal and 30° angle is now perfectly symmetric (<code>0° &amp; 90°: 74 on, 476 off</code>; <code>30°/60°/120°/150°: 50 on, 446 off</code>). Compared with Step 1's <code>float32</code>, exact <code>float64</code> gives <b>2,128</b> images above 2.6 instead of <code>2,124</code> (max difference <code>0.0521</code>), and <b>2 images swap</b> across the top-3,000 cut. The 3,000th value is <code>2.399350</code> vs 3,001st <code>2.399073</code>—a clean gap of <b>2.78 × 10<sup>−4</sup></b> (&gt; 10<sup>−6</sup>), so no tie is possible.</li>
+  </ul>
+
+  <h4>3. Joint stratification (18 strata) &amp; SHA-256 ordering</h4>
+  <p>Why stratify on <code>class × flag</code> (9 classes × 2 flag states = <b>18 strata</b>) instead of just class? If you ignore the 10% noise flag, pure chance lets the noise share in a 4,500-image split wobble by roughly <b>±0.4 pp</b> (finite-population SD <code>0.41 pp</code>), making validation and test look slightly easier or harder by luck alone.</p>
+  <p>Inside each of the 18 strata (size <code>m</code>), we do <b>not</b> shuffle with NumPy's random generator—because NumPy's <a href="#ref-kern2018">NEP 19</a> policy allows <code>default_rng</code> streams to change across NumPy versions, which could silently give the grader a different split! Instead, we compute the cryptographic hash <a class="term" href="#concept-sha256">SHA-256</a> of the text <code>"3007:&lt;index&gt;"</code> (fixed forever by the FIPS 180-4 standard, using only built-in Python <code>hashlib</code> + <code>numpy</code>), sort each stratum by the first 8 bytes, and assign exact integer counts <code>n_test = n_val = (m × 15 + 50) // 100</code>:</p>
+  <ul>
+    <li><b>Exact split sizes:</b> <b>train = 20,996</b> (69.99%), <b>val = 4,502</b> (15.01%), <b>test = 4,502</b> (15.01%) — disjoint, complete, union = 30,000.</li>
+    <li><b>Balance precision:</b> Largest class-share deviation from overall is <b>0.0095 pp</b>; largest flag-share deviation is <b>0.0044 pp</b> (<code>10.002%</code> train, <code>9.996%</code> val, <code>9.996%</code> test).</li>
+    <li><b>Self-contained Cell 1 proof:</b> A standalone Cell 1 prototype rebuilds the exact split from <code>student_dataset.npz</code> in <b>0.58–0.59 s</b> and verifies four SHA-256 hashes (the dataset plus all three sorted index arrays).</li>
+  </ul>
+  <details>
+    <summary>Show the exact SHA-256 hashes frozen in <code>artifacts/split.json</code></summary>
+    <ul>
+      <li><code>dataset_sha256</code>: <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code></li>
+      <li><code>train</code> (20,996 indices): <code>fe9027a67566416eb1050937cc76f02ecc934c18f51d3b957cbadcea402a5a97</code></li>
+      <li><code>val</code> (4,502 indices): <code>b8450ce8fd83b3fe5878117d005ac73f857853ba06f3d7eb27e94e97bfa7a628</code></li>
+      <li><code>test</code> (4,502 indices): <code>c2d03caaacaf07ed5d654819c883572e9f09c6ca4ff32f38feed48d3b1c52263</code></li>
+    </ul>
+  </details>
+
+  <h4>4. Train-only cleaning thresholds (<code>transition_low</code> and <code>τ</code>)</h4>
+  <p>Because Step 1's <code>2.60</code> cutoff looked at all 30,000 labels, Step 2 re-derives thresholds <b>strictly inside the 20,996 training images</b>:</p>
+  <ol>
+    <li>Sort training <code>line_ratio</code> into <b>20 equal-count quantile bins</b> (<code>1,049–1,050</code> images per bin, each 5% of train).</li>
+    <li>In each bin, find every image's raw-pixel Pearson 1-NN <i>inside train only</i> (excluding itself) and compute the same-label rate with a <a class="term" href="#concept-wilson">95% Wilson confidence interval</a>, plus a <a class="term" href="#concept-chi2">χ² test</a> against the training class shares (8 df, 5% critical value <code>15.51</code>).</li>
+    <li>Compute the training chance baseline: <code>chance = Σ p<sub>c,train</sub>² = 11.12%</code> (<code>0.111237</code>), and the <b>clean anchor</b> across bins 0–9 (at or below the training median <code>line_ratio = 1.7897</code>, <code>n = 10,498</code>): <b>71.48%</b> (<code>71.5%</code>).</li>
+    <li>Define <b><code>transition_low</code></b> as the lowest bin edge where every bin above it has its 95% Wilson CI upper bound strictly below the 71.48% clean anchor → <b><code>2.1633</code></b> (bin 17 lower edge, where 1-NN drops from <code>74.9%</code> in bin 16 to <code>63.5%</code>, CI <code>[60.6%, 66.4%]</code>).</li>
+    <li>Define <b><code>τ</code></b> as the lowest bin edge where every bin above it has a 95% Wilson CI containing <code>11.12%</code> chance → <b><code>2.7595</code></b> (bin 19 lower edge: 1-NN = <b>12.1%</b>, 95% Wilson CI <code>[10.3%, 14.2%]</code>, χ² = <b>5.8</b> &lt; 15.51).</li>
+  </ol>
+  <p><b>Why is <code>τ = 2.76</code> slightly higher (+0.16) than Step 1's <code>2.60</code>?</b> With 5%-wide bins (~1,050 images), bin 18 (<code>2.3989–2.7595</code>) mixes genuine transition images (especially <code>d</code> and <code>g</code>, χ² = <code>43.1</code>) with random-tail images, keeping bin 18's 1-NN at <code>19.0%</code> (CI <code>[16.7%, 21.4%]</code>, above chance). That makes <code>τ = 2.7595</code> safely conservative: Arm B drops only the purest noise tail, while Arm C tests downweighting the transition band <code>(2.1633, 2.7595]</code>.</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Split</th><th class="num">Total n</th><th class="num">Flag (top 10%)</th><th class="num">Clean (≤ 2.1633)</th><th class="num">Transition (2.1633–2.7595]</th><th class="num">Streak (&gt; 2.7595)</th></tr>
+      <tr><td><b>train</b></td><td class="num">20,996</td><td class="num">10.002%</td><td class="num">17,846 (85.0%)</td><td class="num">2,100 (10.0%)</td><td class="num">1,050 (5.0%)</td></tr>
+      <tr><td><b>val</b></td><td class="num">4,502</td><td class="num">9.996%</td><td class="num">3,799 (84.4%)</td><td class="num">465 (10.3%)</td><td class="num">238 (5.3%)</td></tr>
+      <tr><td><b>test</b> (totals only*)</td><td class="num">4,502</td><td class="num">9.996%</td><td class="num">3,793 (84.3%)</td><td class="num">502 (11.2%)</td><td class="num">207 (4.6%)</td></tr>
+    </table>
+  </div>
+  <p class="meta">*We intentionally printed <b>totals only</b> for test (never per-class band counts) so test labels stay untouched until Step 6.</p>
+
+  <h4>5. Preprocessing &amp; cleaning arms A–E (undecided — tested in Steps 3–5)</h4>
+  <ul>
+    <li><b>Normalisation inside the model:</b> We embed <code>keras.layers.Normalization(axis=None)</code> (a single scalar mean and variance across training pixels) <i>inside</i> the saved <code>.keras</code> model, adapted on <code>train</code> only (LeCun et al., 2012). Per-pixel normalisation and no normalisation are saved as Step 5 ablations.</li>
+    <li><b>Never clean val or test:</b> Both keep all 4,502 images unmodified so validation reflects the private grading set.</li>
+    <li><b>No relabelling:</b> Our streak images are <a class="term" href="#concept-label-noise">open-set noise</a> (alien patterns that belong to <i>none</i> of the nine classes), so relabelling them into another class makes no sense (Wang et al., 2018).</li>
+    <li><b>Start with keep-all + <a class="term" href="#concept-early-stopping">early stopping</a>:</b> Deep networks learn simple, clean patterns first and memorise random labels only later (Arpit et al., 2017; Li et al., 2020). Furthermore, Chen et al. (2019) proved that memorising random labels does not hurt accuracy on equally noisy test images—cleaning only helps if it improves accuracy on the <i>clean</i> images.</li>
+  </ul>
+  <div class="open-box">
+    <b>Planned experiment (Arms A–E — no cleaning rule adopted yet):</b> In Steps 3–5 we will run five arms across <b>5 paired <a class="term" href="#concept-seed">seeds</a></b>:
+    <ul>
+      <li><b>Arm A (baseline handling):</b> Keep all 20,996 training images + early stopping on validation accuracy.</li>
+      <li><b>Arm B:</b> Drop training images with <code>line_ratio &gt; τ</code> (<code>2.7595</code>).</li>
+      <li><b>Arm C:</b> Arm B + assign sample weight <code>0.5</code> to the transition band <code>(2.1633, 2.7595]</code>.</li>
+      <li><b>Arm D:</b> Keep all + <a class="term" href="#concept-label-smoothing">label smoothing</a> <code>0.1</code>.</li>
+      <li><b>Arm E:</b> Arm B + Arm D (drop <code>&gt; τ</code> + label smoothing <code>0.1</code>).</li>
+    </ul>
+    <b>Decision rule:</b> Adopt cleaning only if its mean paired validation gain over Arm A exceeds <b>2 SE</b> (two standard errors of the 5 paired differences). <b>Sanity check:</b> validation accuracy on the streak band (238 images) should stay near <code>≈11.1%</code>.
+  </div>
+
+  <h4>6. Leakage audit &amp; checklist (Kapoor &amp; Narayanan, 2023)</h4>
+  <p>An exhaustive nearest-neighbour check across all 30,000 images found <b>34</b> images with 1-NN <code>r ≥ 0.95</code>, of which <b>15</b> have their nearest neighbour in another split, forming <b>9 unique cross-split 1-NN pairs</b> (and <b>13</b> cross-split pairs out of 28 unordered pairs overall above 0.95)—with <b>0 same-label pairs</b>. Thus no duplicate grouping is needed.</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Anti-leakage control</th><th>Status</th><th>How it is verified</th></tr>
+      <tr><td>Everything fitted uses <code>train</code> or <code>val</code> only</td><td>Enforced; rule from Step 3</td><td><code>τ</code>, <code>transition_low</code>, and <code>Normalization.adapt</code> fit on <code>train</code>; early stopping and tuning use <code>val</code>.</td></tr>
+      <tr><td>No index or file-order features</td><td>Rule</td><td>Models see only 32 × 32 pixel grids; indices enter SHA-256 splitting only.</td></tr>
+      <tr><td><code>val</code> and <code>test</code> keep the noise</td><td>Enforced</td><td>All 4,502 <code>val</code> and 4,502 <code>test</code> images retained unmodified (<code>9.996%</code> flag share).</td></tr>
+      <tr><td><code>test</code> untouched until Step 6</td><td>Enforced</td><td>Test labels used only in stratification check (fixed by construction) and near-duplicate audit; unused by thresholds, band tables, or models.</td></tr>
+    </table>
+  </div>
+
+  <h4>7. Model comparison protocol (McNemar's test, 5 seeds, and ties)</h4>
+  <p>Suppose Model 1 scores <code>87.2%</code> and Model 2 scores <code>87.7%</code> on our 4,502 validation images. Is that <code>+0.5 pp</code> gain real, or just luck? Individual 95% CIs are ~<code>±1 pp</code> wide, so they overlap—yet both models were tested on the <b>exact same 4,502 images</b>! <a class="term" href="#concept-mcnemar">Exact McNemar's test</a> (Dietterich, 1998) cancels out shared image difficulty by counting only the images where the two models <b>disagree</b>:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Illustrative 2 × 2 McNemar example (n = 4,502)</th><th class="num">Model 2 Right</th><th class="num">Model 2 Wrong</th></tr>
+      <tr><td><b>Model 1 Right</b></td><td class="num">3,880 (both right — ignored)</td><td class="num"><b>b = 46</b> (only M1 right)</td></tr>
+      <tr><td><b>Model 1 Wrong</b></td><td class="num"><b>c = 68</b> (only M2 right)</td><td class="num">508 (both wrong — ignored)</td></tr>
+    </table>
+  </div>
+  <p>Here the test simply asks: if the two models were equally good, how unlikely is it to flip a fair coin <code>b + c = 114</code> times and see 68 or more heads? Because <code>b</code> and <code>c</code> are much smaller than 4,502, McNemar detects real differences much more sensitively than comparing two separate CIs.</p>
+  <p>However, McNemar compares only two <i>specific trained weight sets</i>. Simply changing the random <a class="term" href="#concept-seed">seed</a> (weight initialisation + mini-batch order) can move a CNN's accuracy by up to <b>0.5 pp</b> (Picard, 2021; Bouthillier et al., 2021). Therefore our protocol has three layers:</p>
+  <ol>
+    <li>Run <b>exact McNemar's test</b> on validation predictions for pairwise checks.</li>
+    <li>For any close call (gap <code>&lt; ≈1 pp</code>), re-run both configurations on <b>5 fixed seeds</b> and compare <code>mean ± SD</code>.</li>
+    <li>Treat any mean gap <b>under 0.5 pp</b> as a <b>tie</b>, settled by Section 1.2's <a class="term" href="#concept-pareto">Pareto rule</a> (preferring fewer trainable parameters and faster inference).</li>
+  </ol>
 </section>
 
-<h2>Step 7 · Submission <span class="chip todo">not started</span></h2>
 <section class="card">
-  <p>Write the three-cell reduced notebook, check that it runs both ways from a fresh kernel, finish the report, and
-  upload exactly three files to Canvas.</p>
+  <h3>(d) Why these choices and not the alternatives?</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Choice</th><th>Alternative rejected &amp; why</th><th>Source</th></tr>
+      <tr>
+        <td><b>70/15/15 hold-out</b></td>
+        <td><i>5-fold CV for every run</i> multiplies GPU time by 5× with little gain at n = 30,000; <i>80/10/10</i> widens val CI to ±1.28 pp.</td>
+        <td>Chollet &amp; Watson (2025, ch. 5–6); Raschka (2018)</td>
+      </tr>
+      <tr>
+        <td><b>18-stratum (<code>class × flag</code>)</b></td>
+        <td><i>Class-only stratification</i> leaves ~±0.4 pp noise-share drift between val and test.</td>
+        <td>Step 1 EDA &amp; finite-population sampling</td>
+      </tr>
+      <tr>
+        <td><b>SHA-256 ordering</b></td>
+        <td><i><code>sklearn.train_test_split</code> or NumPy <code>default_rng</code></i> can change stream across versions (NEP 19) and add dependencies to Cell 1.</td>
+        <td>Kern (2018, NEP 19); NIST FIPS 180-4</td>
+      </tr>
+      <tr>
+        <td><b>Exact <code>float64</code> + <code>1e-9</code> tol</b></td>
+        <td><i><code>float32</code> strict inequalities</i> drop boundary pixels at 90° and can flip across CPU/<code>libm</code> builds.</td>
+        <td>Verified in <code>02_split.ipynb</code></td>
+      </tr>
+      <tr>
+        <td><b>Test cleaning arms A–E with 2-SE gate</b></td>
+        <td><i>Blindly dropping &gt; 2.6 or relabelling</i> risks throwing away useful boundary images, leaking val/test labels, or assigning false classes to open-set noise.</td>
+        <td>Wang et al. (2018); Chen et al. (2019); Arpit et al. (2017); Li et al. (2020)</td>
+      </tr>
+      <tr>
+        <td><b><code>Normalization</code> inside model</b></td>
+        <td><i>Normalising outside the model</i> forces external mean/std files or risks fitting on instructor data in Cell 3 (forbidden by spec).</td>
+        <td>Spec §3A; LeCun et al. (2012); Keras docs</td>
+      </tr>
+    </table>
+  </div>
 </section>
 
-<h2>Concepts</h2>
+<section class="card">
+  <h3>(e) Pictures from Step 2</h3>
+  <figure>
+    <svg viewBox="0 0 880 205" role="img" aria-label="Pipeline diagram of the 18-stratum SHA-256 split: 30,000 images compute float64 line_ratio, flag top 3,000, form 18 class by flag strata, sort by SHA-256 of 3007:index, and slice into 20,996 train, 4,502 val, and 4,502 locked test images">
+      <defs>
+        <marker id="arr2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#4b5263"/>
+        </marker>
+      </defs>
+      <rect class="box" x="10" y="64" width="142" height="72" rx="8"/>
+      <text x="81" y="92" text-anchor="middle" font-weight="600">30,000 images</text>
+      <text class="sub" x="81" y="110" text-anchor="middle">float64 line_ratio</text>
+      <text class="sub" x="81" y="125" text-anchor="middle">(label-free)</text>
+
+      <rect class="bluebox" x="186" y="64" width="166" height="72" rx="8"/>
+      <text x="269" y="90" text-anchor="middle" font-weight="600">18 Strata</text>
+      <text class="sub" x="269" y="108" text-anchor="middle">9 classes × top-3,000</text>
+      <text class="sub" x="269" y="123" text-anchor="middle">flag (cut = 2.3994)</text>
+
+      <rect class="hl" x="386" y="64" width="186" height="72" rx="8"/>
+      <text x="479" y="90" text-anchor="middle" font-weight="600">SHA-256 Ordering</text>
+      <text class="sub" x="479" y="108" text-anchor="middle">Sort each stratum by</text>
+      <text class="sub" x="479" y="123" text-anchor="middle">SHA-256("3007:index")[:8]</text>
+
+      <!-- Three splits on right -->
+      <rect class="greenbox" x="620" y="12" width="248" height="52" rx="8"/>
+      <text x="744" y="34" text-anchor="middle" font-weight="600">Train: 20,996 (70%)</text>
+      <text class="sub" x="744" y="51" text-anchor="middle">Fits model, Normalization, &amp; τ</text>
+
+      <rect class="bluebox" x="620" y="76" width="248" height="52" rx="8"/>
+      <text x="744" y="98" text-anchor="middle" font-weight="600">Validation: 4,502 (15%)</text>
+      <text class="sub" x="744" y="115" text-anchor="middle">Model selection, tuning, McNemar</text>
+
+      <rect class="warnbox" x="620" y="140" width="248" height="52" rx="8"/>
+      <text x="744" y="162" text-anchor="middle" font-weight="600">Test: 4,502 (15%) — LOCKED</text>
+      <text class="sub" x="744" y="179" text-anchor="middle">Untouched until Step 6 (used once)</text>
+
+      <line x1="152" y1="100" x2="182" y2="100" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr2)"/>
+      <line x1="352" y1="100" x2="382" y2="100" stroke="#4b5263" stroke-width="1.8" marker-end="url(#arr2)"/>
+      <line x1="572" y1="86" x2="616" y2="38" stroke="#4b5263" stroke-width="1.6" marker-end="url(#arr2)"/>
+      <line x1="572" y1="100" x2="616" y2="102" stroke="#4b5263" stroke-width="1.6" marker-end="url(#arr2)"/>
+      <line x1="572" y1="114" x2="616" y2="166" stroke="#4b5263" stroke-width="1.6" marker-end="url(#arr2)"/>
+    </svg>
+    <figcaption>Figure 2.1 — How our deterministic 18-stratum SHA-256 split guarantees exact balance and cross-platform reproducibility.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../artifacts/figures/split_tau.png" alt="Within-train 1-NN same-label rate with 95 percent Wilson confidence intervals across 20 quantile bins of line_ratio, showing clean anchor 71.5 percent, transition_low 2.16, tau 2.76, and 11.1 percent chance line">
+    <figcaption>Figure 2.2 — Deriving <code>transition_low = 2.1633</code> and <code>τ = 2.7595</code> strictly on the 20,996 training images using 20 equal-count bins and 95% Wilson CIs.</figcaption>
+  </figure>
+</section>
+
+<div class="warn-box">
+  <b>(f) What would go wrong otherwise:</b>
+  <ul>
+    <li><b>Cleaning validation or test sets:</b> Dropping noisy images from validation makes your validation accuracy jump artificially to ~98%—lying to you about your real grade on the private instructor set, which keeps its noise.</li>
+    <li><b>Adapting <code>Normalization</code> on all 30,000 images:</b> Validation and test pixel statistics leak into training (classic preprocessing leakage).</li>
+    <li><b>Tuning hyperparameters on the test set:</b> Every peek turns test into a second validation set, destroying your only honest estimate of final performance.</li>
+    <li><b>Declaring victory on a 0.3 pp single-seed gain:</b> Random weight initialisation alone fluctuates by up to 0.5 pp, so you would be chasing noise and possibly picking a slower, heavier model for nothing.</li>
+  </ul>
+</div>
+
+<section class="card">
+  <h3>(g) Check yourself</h3>
+  <details>
+    <summary>1. Why did we stratify by <code>class × flag</code> (18 strata) instead of just <code>class</code> (9 strata)?</summary>
+    <p>Without stratifying on the top-10% <code>line_ratio</code> flag, random chance lets the share of streak-dominated noise images drift by ~±0.4 pp between splits. Stratifying on both keeps class shares within <code>0.0095 pp</code> and flag shares within <code>0.0044 pp</code>.</p>
+  </details>
+  <details>
+    <summary>2. Why did we sort strata using <code>SHA-256("3007:index")</code> instead of <code>np.random.default_rng(3007)</code>?</summary>
+    <p>Under NumPy's NEP 19 policy, <code>default_rng</code> is allowed to change its random stream across NumPy versions. SHA-256 is fixed forever by FIPS 180-4, so Cell 1 reproduces the exact same 3 splits byte-for-byte on any machine.</p>
+  </details>
+  <details>
+    <summary>3. Why is train-only <code>τ = 2.76</code> higher than Step 1's descriptive mark <code>2.60</code>?</summary>
+    <p>Step 2 divides training images into 20 equal-count bins (5% width, ~1,050 images each). Bin 18 (<code>2.40–2.76</code>) mixes transition images (mostly <code>d</code> and <code>g</code>) with random-tail images, keeping its 1-NN rate at <code>19.0%</code> (above chance). Only bin 19 (<code>&gt; 2.76</code>) drops into the <code>11.1%</code> chance CI.</p>
+  </details>
+  <details>
+    <summary>4. Why do we refuse to relabel the streak-dominated images?</summary>
+    <p>Because they are <i>open-set</i> noise: unrelated line patterns that do not truly belong to any of the nine classes <code>a–k</code>. Relabelling only makes sense when a real image of class <code>c</code> was accidentally typed as <code>e</code> (closed-set noise).</p>
+  </details>
+</section>
+
+<div class="repo-bar">
+  <b>(h) Where Step 2 lives in the repo:</b> <code>notebooks/02_split.ipynb</code> · <code>notebooks/project1_utils.py</code> (<code>load_split()</code>) · <code>artifacts/split.json</code> · <code>artifacts/figures/split_tau.png</code> · <code>report/report.ipynb</code> (Section 3: Validation and Preprocessing — awaiting student approval).
+</div>
+
+<!-- =================================================================== -->
+<!-- STEPS 3–7 PREVIEWS                                                  -->
+<!-- =================================================================== -->
+<h2 id="step-3">Step 3 · Beat a Baseline <span class="chip todo">not started</span> <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p><b>Goal (planned):</b> Prove our end-to-end training and logging pipeline works and establish a clear starting score that every later experiment must beat (book §6.5.3).</p>
+  <ul>
+    <li><b>Deep learning baseline (student requirement, 25 Nov):</b> The report's official baseline will be a <b>small Keras <a class="term" href="#concept-cnn">convolutional neural network (CNN)</a></b> (following the course's "baseline convnet" in W3 / book listings 8.7–8.8), matching the spec's requirement to design a deep learning classifier.</li>
+    <li><b>Reference floors &amp; shortcut check (planned):</b> Majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), and a simple-statistics logistic regression (trained on brightness/contrast/centre/border stats on train, scored on val) will serve as sanity reference points—<i>not</i> as the baseline itself.</li>
+    <li><b>Measurement harness (planned):</b> Build <code>log_run()</code> so every single training run appends all Tier 1–3 measures (validation accuracy, trainable &amp; total params, whole-split CPU/GPU <code>predict_fn</code> ms/image, batch-1 p50/p90 latency, FLOPs, <code>.keras</code> size, training wall time, epochs, seed, train–val gap) to <code>artifacts/experiments.csv</code> with deterministic ops.</li>
+    <li><b>Proposed loss (open until Step 3 plan approval):</b> <code>sparse_categorical_crossentropy</code> for integer labels (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tests <a class="term" href="#concept-label-smoothing">label smoothing</a>, since only that loss supports <code>label_smoothing</code> in Keras 3.15.1). Also set selection margin <i>X</i> after seeing baseline accuracy.</li>
+  </ul>
+</section>
+
+<h2 id="step-4">Step 4 · Scale Up Until It Overfits <span class="chip todo">not started</span> <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p><b>Goal (planned):</b> Discover how much model capacity this 9-class spectrum problem actually needs (book §6.6).</p>
+  <ul>
+    <li><b>What will happen:</b> Starting from the Step 3 baseline convnet, systematically increase depth (layers), width (filters), and training epochs until validation loss stops improving and begins rising—proving the model has crossed from <a class="term" href="#concept-overfitting">underfitting into overfitting</a>.</li>
+    <li><b>Why:</b> You cannot regularise a model that is too weak to learn the problem in the first place. Plotting train vs validation learning curves reveals the sweet-spot capacity ceiling before Step 5 trims and regularises.</li>
+  </ul>
+</section>
+
+<h2 id="step-5">Step 5 · Regularise, Tune, and Shrink <span class="chip todo">not started</span> <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p><b>Goal (planned):</b> Maximise generalisation on validation, then shrink the model to the smallest, fastest architecture on the <a class="term" href="#concept-pareto">Pareto front</a> (book §6.7 plus cited methods outside the course).</p>
+  <ul>
+    <li><b>Architecture &amp; efficiency ablations (planned):</b> Test one change at a time—BatchNorm, residual connections, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, and domain-specific efficiency ideas from Step 1 (reading only the 514-pixel independent half-plane, or central 16×16 / 20×20 cropping). Stick to built-in Keras layers (no <code>Lambda</code> layers, which Keras 3 <code>safe_mode</code> blocks by default).</li>
+    <li><b>Regularisation, cleaning arms, &amp; hyperparameters (planned):</b> Test dropout, weight decay, safe augmentations from Step 1's table, learning-rate schedules (e.g., cosine decay), AdamW, batch size, and run the 5-seed cleaning comparison (Arms A–E) plus model-based label-error review (e.g., out-of-fold loss / confident learning, Northcutt et al., 2021).</li>
+    <li><b>Alternative approaches &amp; shrinking (planned):</b> Compare scratch CNNs against an ImageNet-pretrained backbone (feature extraction and fine-tuning, cited and timed on the same split), run a model-size sweep (accuracy vs parameters), and optionally test knowledge distillation (large teacher → tiny fast student) or in-model Fourier features.</li>
+  </ul>
+</section>
+
+<h2 id="step-6">Step 6 · Final Evaluation <span class="chip todo">not started</span> <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p><b>Goal (planned):</b> Freeze one final configuration and get an honest, unbiased performance and speed report (end of book §6.7).</p>
+  <ul>
+    <li><b>Open decision saved for Step 6:</b> Decide whether to retrain the frozen configuration on <code>train + val</code> or keep the <code>train</code>-only weights.</li>
+    <li><b>One-shot test run (planned):</b> Unlock the untouched 4,502-image test split and evaluate <b>exactly once</b>. Run full error analysis (confusion matrix, per-band accuracy, misclassified examples).</li>
+    <li><b>Speed &amp; backup (planned):</b> Measure and tune <code>predict_fn</code> (e.g., batch size) on both CPU and GPU, time Cell 1 training from scratch on CPU (in case the grader has no GPU), optionally run a mild robustness check on our test split, and save/back up <code>s4126139_project1_model.keras</code>.</li>
+  </ul>
+</section>
+
+<h2 id="step-7">Step 7 · Submission <span class="chip todo">not started</span> <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p><b>Goal (planned):</b> Package, double-check every spec contract, and submit safely before the 7–9 December buffer (book §6.8).</p>
+  <ul>
+    <li><b>Reduced notebook verification (planned):</b> Build <code>s4126139_project1_reduced_notebook.ipynb</code> (3 code cells, zero local imports), verify both <code>Cell 2 → Cell 3</code> and <code>Cell 1 → Cell 3</code> from fresh kernels and inside a brand-new environment built from <code>uv.lock</code>, and verify <code>predict_fn</code>'s exact output shape, dtype, label mapping, and no-weight-update contract.</li>
+    <li><b>Final report &amp; consistency check (planned):</b> Assemble all drafted sections in <code>report/report.ipynb</code>, trim to <b>≤ 30 A4 pages total</b> (cover and contents included), verify academic honesty statement, AI disclosure, and APA 7 citations, check that model + reduced notebook + report agree everywhere, and upload exactly the three required files to Canvas.</li>
+  </ul>
+</section>
+
+<!-- =================================================================== -->
+<!-- CONCEPTS GLOSSARY                                                   -->
+<!-- =================================================================== -->
+<h2 id="glossary">Concepts Glossary <a class="back-top" href="#top">↑ Top</a></h2>
+<p class="meta">Plain-English definitions of every machine learning, statistics, and signal-processing term used above. Each entry gives a definition, intuition, tiny example, and common pitfall.</p>
+
 <div class="concepts">
-  <aside class="concept">
-    <h3>Training, validation, and test sets</h3>
-    <p>The model learns its weights from the <b>training</b> set. We compare models and settings on the
-    <b>validation</b> set. The <b>test</b> set is opened once at the very end; it plays the role of the lecturer's
-    private set, so its score is our best guess of the final grade.</p>
+
+  <aside class="concept" id="concept-splits">
+    <h3>Train / validation / test sets</h3>
+    <dl>
+      <dt>Definition</dt><dd>Three non-overlapping slices of the dataset: <b>train</b> fits the model's weights, <b>validation</b> guides model and setting choices, and <b>test</b> gives one final unbiased score.</dd>
+      <dt>Intuition</dt><dd>Textbook exercises (train), mock exams (validation), and one sealed past exam (test).</dd>
+      <dt>Tiny example</dt><dd>Our 30,000 images split into 20,996 train (70%), 4,502 val (15%), and 4,502 locked test (15%).</dd>
+      <dt>Pitfall</dt><dd>Evaluating on test repeatedly turns it into a second validation set, making your final score overly optimistic.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
+
+  <aside class="concept" id="concept-leakage">
     <h3>Data leakage</h3>
-    <p>Information from the validation or test images sneaking into training, for example a near-copy of a test image
-    in the training set, or normalisation statistics computed on all images. It makes scores look better than they
-    will be on new data.</p>
+    <dl>
+      <dt>Definition</dt><dd>Any information from validation or test images sneaking into training or preprocessing decisions.</dd>
+      <dt>Intuition</dt><dd>Accidentally seeing the answer key before taking a mock exam—your score looks brilliant, then collapses on the real exam.</dd>
+      <dt>Tiny example</dt><dd>Computing mean brightness or choosing <code>line_ratio = 2.6</code> using all 30,000 images before splitting.</dd>
+      <dt>Pitfall</dt><dd>Leakage can be tiny and invisible (like adapting a scaler on all data), yet still ruin scientific validity.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
-    <h3>Overfitting</h3>
-    <p>The model starts memorising the training images instead of learning patterns that generalise: training loss
-    keeps falling while validation loss rises. Regularisation (dropout, weight decay, augmentation) pushes back.</p>
+
+  <aside class="concept" id="concept-overfitting">
+    <h3>Overfitting and underfitting</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Underfitting</b> means a model is too simple to learn the real patterns (both train and val scores stay poor). <b>Overfitting</b> means it memorises quirks of the training images (train keeps improving while val gets worse).</dd>
+      <dt>Intuition</dt><dd>Underfitting = didn't study enough; overfitting = memorised exact textbook numbers without learning the formula.</dd>
+      <dt>Tiny example</dt><dd>Train accuracy hits 99% while validation accuracy stalls at 84% and validation loss climbs.</dd>
+      <dt>Pitfall</dt><dd>Trying to fix an underfitting model with dropout makes it worse; you must first verify enough capacity (Step 4), then regularise (Step 5).</dd>
+    </dl>
   </aside>
-  <aside class="concept">
-    <h3>Convolutional neural network</h3>
-    <p>Small filters slide over the image and respond to local patterns such as edges and stripes. Stacked layers
-    combine them into larger shapes. Because each filter is reused across the whole image, a CNN needs far fewer
-    parameters than a network that connects every pixel to every unit.</p>
+
+  <aside class="concept" id="concept-early-stopping">
+    <h3>Early stopping</h3>
+    <dl>
+      <dt>Definition</dt><dd>Stopping training once validation performance stops improving for a set number of epochs, and restoring the best weights.</dd>
+      <dt>Intuition</dt><dd>Putting the pen down right when you peak, before you start memorising noisy training examples.</dd>
+      <dt>Tiny example</dt><dd>Validation accuracy peaks at epoch 28 (88.4%) and drifts down through epoch 38, so we keep epoch 28's weights.</dd>
+      <dt>Pitfall</dt><dd>Stopping too impatiently (e.g., patience = 1) quits during a temporary plateau before the model finishes learning.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
+
+  <aside class="concept" id="concept-cnn">
+    <h3>Convolutional neural network (CNN)</h3>
+    <dl>
+      <dt>Definition</dt><dd>A neural network built from small sliding pattern filters (<b>convolution</b> layers), spatial shrinkers (<b>pooling</b> layers), and learned weights (<b>parameters</b>).</dd>
+      <dt>Intuition</dt><dd>Early filters act like tiny magnifying glasses spotting short stripes and rings; deeper layers combine those clues into class signatures, while pooling zooms out to summarise larger regions.</dd>
+      <dt>Tiny example</dt><dd>A 3 × 3 filter with 16 channels slides across a 32 × 32 image using only <code>3×3×1×16 + 16 = 160</code> parameters instead of connecting every pixel to every neuron.</dd>
+      <dt>Pitfall</dt><dd>Stacking huge dense layers after flattening explodes parameter counts—<code>GlobalAveragePooling2D</code> keeps models compact.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-normalisation">
+    <h3>Normalisation</h3>
+    <dl>
+      <dt>Definition</dt><dd>Rescaling input numbers—typically subtracting the training mean and dividing by the training standard deviation—so values centre near 0 with spread ~1.</dd>
+      <dt>Intuition</dt><dd>Putting all ingredients on the same scale so gradient descent steps smoothly instead of zig-zagging.</dd>
+      <dt>Tiny example</dt><dd><code>keras.layers.Normalization(axis=None)</code> learns one mean and variance from our 20,996 training images and saves them inside the <code>.keras</code> file.</dd>
+      <dt>Pitfall</dt><dd>Calling <code>adapt()</code> on validation or instructor data leaks information and breaks the assignment rules.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-augmentation">
+    <h3>Data augmentation</h3>
+    <dl>
+      <dt>Definition</dt><dd>Creating modified copies of training images on the fly (e.g., slight rotations or noise) to teach the model invariance and reduce overfitting.</dd>
+      <dt>Intuition</dt><dd>Practising handwriting recognition with slightly tilted pages so you still recognise the letters.</dd>
+      <dt>Tiny example</dt><dd>Testing a tiny ±5° rotation about <code>(16, 16)</code> in Step 5—only if validation accuracy actually improves.</dd>
+      <dt>Pitfall</dt><dd>Applying label-breaking transforms (like horizontal flips on our spectra) feeds the network corrupted training examples.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-fourier">
     <h3>Fourier spectrum</h3>
-    <p>Any image can be described as a sum of stripe patterns, each with its own thickness and direction. A
-    spectrum shows how strong each stripe pattern is: the centre holds slow, large-scale changes, points further out
-    hold fine detail, and a bright streak at an angle means many stripes running across it. A spectrum is always
-    symmetric through its centre, and step 1 found that every one of our images is: they are spectra.</p>
+    <dl>
+      <dt>Definition</dt><dd>A representation of an image showing the strength (magnitude) of every 2-D spatial frequency (stripe thickness and direction), with zero frequency shifted to the centre.</dd>
+      <dt>Intuition</dt><dd>A 2-D audio equaliser for images: centre = broad shading, outer ring = fine ripples, bright streak = strong directional stripes.</dd>
+      <dt>Tiny example</dt><dd>In our 32 × 32 spectra, pixel <code>(16, 16)</code> is always <code>1.0</code> and every pixel matches its partner through <code>(16, 16)</code> to 15 decimal places.</dd>
+      <dt>Pitfall</dt><dd>Treating a spectrum like an ordinary camera photo—forgetting that shifts move the zero-frequency peak and 180° point reflection is a no-op.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
-    <h3>Parameters and inference time</h3>
-    <p><b>Trainable parameters</b> are the numbers the model learns; fewer means a smaller model.
-    <b>Inference time</b> is how long the trained model takes to label images. Both are ranked, so every experiment
-    measures them the same way: same batch size, a warm-up run, the median of repeated runs, hardware stated.</p>
+
+  <aside class="concept" id="concept-corr-nn">
+    <h3>Correlation &amp; nearest neighbour (1-NN)</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Pearson correlation (r)</b> measures how linearly similar two images' pixel patterns are, from <code>−1</code> (opposite) to <code>+1</code> (identical up to brightness/contrast). <b>1-NN</b> finds the single most similar other image.</dd>
+      <dt>Intuition</dt><dd>Asking: "Out of all other images, which one looks most like this one, and does it carry the same letter?"</dd>
+      <dt>Tiny example</dt><dd>Clean images match their 1-NN's label ~<code>71.5%</code> of the time in train; top-bin streak images drop to <code>12.1%</code> (near random <code>11.1%</code>).</dd>
+      <dt>Pitfall</dt><dd>1-NN on raw pixels can miss subtle textures that a CNN catches, so 1-NN checks are model-free evidence—not final proof.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
-    <h3>Accuracy and macro-F1</h3>
-    <p><b>Accuracy</b> is the share of all images labelled correctly. <b>Macro-F1</b> first scores each class
-    separately, balancing precision (when the model says "c", how often it is right) against recall (of all real
-    "c" images, how many it finds), then averages the nine class scores with equal weight. With classes of equal
-    size the two numbers are usually close.</p>
+
+  <aside class="concept" id="concept-pca-tsne">
+    <h3>PCA and t-SNE</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>PCA</b> finds straight-line directions capturing the most variance in high-dimensional data. <b>t-SNE</b> maps high-dimensional points onto a 2-D scatter plot so close neighbours stay close.</dd>
+      <dt>Intuition</dt><dd>PCA is like choosing the best flat shadow of a 3-D object; t-SNE is like flattening a tangled ball of yarn onto a table to spot separated islands.</dd>
+      <dt>Tiny example</dt><dd>PCA needed 377 directions for 95% variance; t-SNE revealed the detached 10% crescent island of streak images.</dd>
+      <dt>Pitfall</dt><dd>In t-SNE, cluster sizes and distances <i>between</i> islands are not literal measurements—always verify visual clues with hard numbers.</dd>
+    </dl>
   </aside>
-  <aside class="concept">
-    <h3>Reading a t-SNE map</h3>
-    <p>t-SNE squeezes each image's 1,024 numbers into two coordinates so that images that are similar stay close.
-    Islands and gaps are useful hints that a group is different; distances between groups and the sizes of groups
-    are not reliable measurements, so every hint is checked with numbers.</p>
+
+  <aside class="concept" id="concept-eta2">
+    <h3>Eta-squared (η²)</h3>
+    <dl>
+      <dt>Definition</dt><dd>The fraction of a numerical feature's total variance that is explained by group membership (class label), ranging from <code>0</code> (no link) to <code>1</code> (exact predictor).</dd>
+      <dt>Intuition</dt><dd>Asking: "If I only tell you an image's average brightness, how much of its variation across the dataset is just which class it belongs to?"</dd>
+      <dt>Tiny example</dt><dd>Across our five simple image statistics, <code>η²</code> ranges from <code>0.013</code> (border) to <code>0.116</code> (8×8 centre)—too weak for a shortcut.</dd>
+      <dt>Pitfall</dt><dd>A low η² rules out simple single-variable shortcuts, not clever multi-feature combinations (which Step 3 checks with logistic regression).</dd>
+    </dl>
   </aside>
+
+  <aside class="concept" id="concept-chi2">
+    <h3>Chi-squared (χ²) test</h3>
+    <dl>
+      <dt>Definition</dt><dd>A statistical test comparing observed counts in categories against expected counts: <code>χ² = Σ (Observed − Expected)² / Expected</code>.</dd>
+      <dt>Intuition</dt><dd>Checking whether a 9-sided die is loaded—small χ² means the counts look like fair chance, huge χ² means some classes appear far more than expected.</dd>
+      <dt>Tiny example</dt><dd>With 9 classes (8 df, 5% cutoff <code>15.51</code>), clean bin 0 has <code>χ² = 931.7</code> (strongly structured), while streak bin 19 has <code>χ² = 5.8</code> (matches random).</dd>
+      <dt>Pitfall</dt><dd>Passing χ² (looking balanced across classes) does not by itself prove labels are random—we pair it with 1-NN and angle tests.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-wilson">
+    <h3>Wilson confidence interval</h3>
+    <dl>
+      <dt>Definition</dt><dd>A formula for the confidence interval of a proportion (like a 1-NN match rate) that stays accurate even when the rate is close to 0% or 100% or sample size is modest.</dd>
+      <dt>Intuition</dt><dd>A smarter error bar for percentages that never spills below 0% or above 100%.</dd>
+      <dt>Tiny example</dt><dd>In train bin 19 (<code>127 / 1,050 = 12.1%</code>), the 95% Wilson CI is <code>[10.3%, 14.2%]</code>, which includes the <code>11.12%</code> chance rate.</dd>
+      <dt>Pitfall</dt><dd>The textbook <code>p ± 1.96·SE</code> shortcut can give impossible negative lower bounds or undercover when <code>p</code> is small.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-se-ci">
+    <h3>Standard error &amp; confidence interval</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Standard error (SE)</b> measures how much an estimate (like validation accuracy) would bounce across fresh random samples of size <code>n</code>. A <b>95% CI</b> (about <code>±1.96 SE</code>) gives a plausible range for the true score.</dd>
+      <dt>Intuition</dt><dd>Polling 100 people gives a fuzzy ±10% margin; polling 4,500 people narrows the margin to about ±1%.</dd>
+      <dt>Tiny example</dt><dd>At 85% accuracy on 4,502 validation images, <code>SE = sqrt(0.85×0.15/4502) = 0.53 pp</code>, giving a 95% CI of <code>±1.04 pp</code>.</dd>
+      <dt>Pitfall</dt><dd>Two overlapping individual CIs do <i>not</i> automatically mean two models tie—when evaluated on the same images, use McNemar's test.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-mcnemar">
+    <h3>McNemar's test</h3>
+    <dl>
+      <dt>Definition</dt><dd>A paired statistical test comparing two classifiers on the <b>same</b> test/validation items using only the counts <code>b</code> (A right, B wrong) and <code>c</code> (A wrong, B right).</dd>
+      <dt>Intuition</dt><dd>If two runners race on the same hilly track, you compare who beat whom head-to-head rather than comparing them on different days.</dd>
+      <dt>Tiny example</dt><dd>If Model A beats B on 46 images and B beats A on 68 images (ignoring 4,388 ties), exact McNemar checks how likely 68/114 is by coin flip.</dd>
+      <dt>Pitfall</dt><dd>McNemar only tests two fixed trained checkpoints—it does not capture run-to-run training seed noise, so we also run 5 seeds for close calls.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-seed">
+    <h3>Seed and seed variance</h3>
+    <dl>
+      <dt>Definition</dt><dd>A <b>seed</b> is a starting integer that fixes pseudo-random choices (initial weights, batch shuffling). <b>Seed variance</b> is how much accuracy changes purely from picking a different seed.</dd>
+      <dt>Intuition</dt><dd>Starting two hikers at slightly different spots on a foggy mountain can lead them to slightly different hilltops.</dd>
+      <dt>Tiny example</dt><dd>Picard (2021) showed seed choice alone can swing vision CNN accuracy by ~<code>0.5 pp</code>—so we treat gaps &lt; 0.5 pp as ties and run 5 seeds on close calls.</dd>
+      <dt>Pitfall</dt><dd>Cherry-picking the luckiest seed makes a change look helpful when it actually does nothing.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-sha256">
+    <h3>SHA-256 / cryptographic hashing</h3>
+    <dl>
+      <dt>Definition</dt><dd>A deterministic mathematical fingerprint (64 hex characters) that maps any file or string to a seemingly random fixed-length output—identical on every computer forever (FIPS 180-4).</dd>
+      <dt>Intuition</dt><dd>A tamper-proof wax seal: change a single pixel or one index and the entire fingerprint scrambles completely.</dd>
+      <dt>Tiny example</dt><dd>Sorting each stratum by <code>SHA-256("3007:index")[:8]</code> gives an exact, library-independent shuffle; hashing the dataset proves Cell 1 loaded the right file.</dd>
+      <dt>Pitfall</dt><dd>Forgetting to fix byte order (we cast indices to little-endian <code>&lt;i8</code> before hashing) could cause mismatches across architectures.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-label-noise">
+    <h3>Label noise (closed-set vs open-set)</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Closed-set noise:</b> a real example of one class is accidentally given another class's label. <b>Open-set noise:</b> an irrelevant image that belongs to <i>none</i> of the valid classes is assigned a random label.</dd>
+      <dt>Intuition</dt><dd>Closed-set = a photo of a dog labelled "cat"; open-set = a photo of a toaster labelled "cat".</dd>
+      <dt>Tiny example</dt><dd>Our ~10% streak-dominated images look like open-set noise: bright lone lines distributed evenly across all nine letters.</dd>
+      <dt>Pitfall</dt><dd>Trying to "fix" open-set noise by relabelling it forces a toaster to become either a cat or a dog—neither is true.</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-label-smoothing">
+    <h3>Label smoothing</h3>
+    <dl>
+      <dt>Definition</dt><dd>Softening hard target labels (e.g., changing <code>[0, 0, 1, 0, …]</code> to <code>[0.011, 0.011, 0.911, …]</code> with smoothing <code>ε = 0.1</code>) so the model isn't rewarded for extreme overconfidence.</dd>
+      <dt>Intuition</dt><dd>Telling the network "be 91% confident, not 100% fanatic" so a mislabelled training image doesn't yank its weights violently.</dd>
+      <dt>Tiny example</dt><dd>Tested in Cleaning Arms D and E (<code>label_smoothing=0.1</code> in Keras <code>CategoricalCrossentropy</code>).</dd>
+      <dt>Pitfall</dt><dd>Too much smoothing blurs real class boundaries; in Keras 3.15.1 it requires one-hot labels (not sparse integer labels).</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-acc-f1">
+    <h3>Accuracy vs macro-F1</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Accuracy</b> = fraction of all images predicted right. <b>Macro-F1</b> computes each class's F1 score (harmonic mean of precision and recall) separately, then averages the nine scores equally.</dd>
+      <dt>Intuition</dt><dd>Accuracy gives every image one vote; macro-F1 gives every <i>class</i> one vote regardless of class size.</dd>
+      <dt>Tiny example</dt><dd>With our balanced classes (ratio 1.14), both track closely—but on 10% random noise, accuracy averages ~<code>1/9</code> regardless of prediction mix while macro-F1 shifts more.</dd>
+      <dt>Pitfall</dt><dd>Using accuracy on a 99%-to-1% imbalanced dataset hides total failure on the rare class (not our case here, since ratio is 1.14).</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-compute">
+    <h3>Parameters vs FLOPs vs latency vs throughput</h3>
+    <dl>
+      <dt>Definition</dt><dd><b>Parameters:</b> count of learned numbers (memory size). <b>FLOPs:</b> arithmetic operations per image. <b>Latency:</b> time for one single image (batch 1). <b>Throughput:</b> images per second in a full batch (inverse of ms/image over a split).</dd>
+      <dt>Intuition</dt><dd>A cargo train carries huge batches fast per ton (high throughput), while a motorbike delivers one parcel quickest (low latency); engine size (params) doesn't tell the whole story.</dd>
+      <dt>Tiny example</dt><dd>A model with <code>SeparableConv2D</code> cuts parameters sharply, yet can have higher GPU latency than a standard conv because of extra memory reads.</dd>
+      <dt>Pitfall</dt><dd>Optimising only parameter count without actually timing <code>predict_fn</code> on CPU and GPU (Dehghani et al., 2022).</dd>
+    </dl>
+  </aside>
+
+  <aside class="concept" id="concept-pareto">
+    <h3>Pareto front</h3>
+    <dl>
+      <dt>Definition</dt><dd>The set of "non-dominated" models where no other model beats you on <i>every</i> objective (accuracy, parameter count, and speed) at the same time.</dd>
+      <dt>Intuition</dt><dd>Shopping for a laptop: if Laptop B is cheaper, lighter, <i>and</i> faster than Laptop A, you immediately cross off A; the remaining trade-offs form the Pareto front.</dd>
+      <dt>Tiny example</dt><dd>If Model A has 90.2% accuracy with 500k params and Model B has 90.0% with 45k params (3× faster), both sit on the Pareto front—our selection rule picks the best trade-off.</dd>
+      <dt>Pitfall</dt><dd>Picking a dominated model (slower, heavier, and no more accurate) throws away efficiency marks for zero gain.</dd>
+    </dl>
+  </aside>
+
 </div>
+
+<!-- =================================================================== -->
+<!-- REFERENCES                                                          -->
+<!-- =================================================================== -->
+<h2 id="references">References &amp; Sources <a class="back-top" href="#top">↑ Top</a></h2>
+<section class="card">
+  <p class="meta">All sources cited in <code>report/overleaf/references.bib</code> and <code>PROGRESS.md</code> across Steps 0–2.</p>
+  <ol class="refs">
+    <li>Arpit, D., Jastrzębski, S., Ballas, N., et al. (2017). A Closer Look at Memorization in Deep Networks. <i>ICML (PMLR 70)</i>, 233–242. <a href="https://proceedings.mlr.press/v70/arpit17a.html" target="_blank" rel="noopener">proceedings.mlr.press/v70/arpit17a.html</a></li>
+    <li>Barz, B., &amp; Denzler, J. (2020). Do We Train on Test Data? Purging CIFAR of Near-Duplicates. <i>Journal of Imaging</i>, 6(6), 41. <a href="https://doi.org/10.3390/jimaging6060041" target="_blank" rel="noopener">doi:10.3390/jimaging6060041</a></li>
+    <li>Bouthillier, X., Delaunay, P., Bronzi, M., et al. (2021). Accounting for Variance in Machine Learning Benchmarks. <i>MLSys</i>, 3. <a href="https://arxiv.org/abs/2103.03098" target="_blank" rel="noopener">arxiv.org/abs/2103.03098</a></li>
+    <li>Canziani, A., Paszke, A., &amp; Culurciello, E. (2016). An Analysis of Deep Neural Network Models for Practical Applications. <i>arXiv</i>. <a href="https://arxiv.org/abs/1605.07678" target="_blank" rel="noopener">arxiv.org/abs/1605.07678</a></li>
+    <li>Chen, P., Liao, B. B., Chen, G., &amp; Zhang, S. (2019). Understanding and Utilizing Deep Neural Networks Trained with Noisy Labels. <i>ICML (PMLR 97)</i>, 1062–1070. <a href="https://proceedings.mlr.press/v97/chen19g.html" target="_blank" rel="noopener">proceedings.mlr.press/v97/chen19g.html</a></li>
+    <li>Chollet, F., &amp; Watson, M. (2025). <i>Deep Learning with Python</i> (3rd ed., MEAP v3). Manning Publications. <a href="https://www.manning.com/books/deep-learning-with-python-third-edition" target="_blank" rel="noopener">manning.com</a></li>
+    <li>Dehghani, M., Arnab, A., Beyer, L., Vaswani, A., &amp; Tay, Y. (2022). The Efficiency Misnomer. <i>ICLR</i>. <a href="https://openreview.net/forum?id=iulEMLYh1uR" target="_blank" rel="noopener">openreview.net/forum?id=iulEMLYh1uR</a></li>
+    <li>Dietterich, T. G. (1998). Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms. <i>Neural Computation</i>, 10(7), 1895–1923. <a href="https://doi.org/10.1162/089976698300017197" target="_blank" rel="noopener">doi:10.1162/089976698300017197</a></li>
+    <li>Gebru, T., Morgenstern, J., Vecchione, B., et al. (2021). Datasheets for Datasets. <i>Communications of the ACM</i>, 64(12), 86–92. <a href="https://doi.org/10.1145/3458723" target="_blank" rel="noopener">doi:10.1145/3458723</a></li>
+    <li>Geirhos, R., Jacobsen, J.-H., Michaelis, C., et al. (2020). Shortcut Learning in Deep Neural Networks. <i>Nature Machine Intelligence</i>, 2(11), 665–673. <a href="https://doi.org/10.1038/s42256-020-00257-z" target="_blank" rel="noopener">doi:10.1038/s42256-020-00257-z</a></li>
+    <li>Gonzalez, R. C., &amp; Woods, R. E. (2018). <i>Digital Image Processing</i> (4th ed.). Pearson.</li>
+    <li>Kapoor, S., &amp; Narayanan, A. (2023). Leakage and the Reproducibility Crisis in Machine-Learning-Based Science. <i>Patterns</i>, 4(9), 100804. <a href="https://doi.org/10.1016/j.patter.2023.100804" target="_blank" rel="noopener">doi:10.1016/j.patter.2023.100804</a></li>
+    <li>Keras Documentation. <code>Normalization</code> preprocessing layer. <a href="https://keras.io/api/layers/preprocessing_layers/numerical/normalization/" target="_blank" rel="noopener">keras.io/api/layers/preprocessing_layers/numerical/normalization/</a></li>
+    <li id="ref-kern2018">Kern, R. (2018). NEP 19 — Random Number Generator Policy. <i>NumPy Enhancement Proposals</i>. <a href="https://numpy.org/neps/nep-0019-rng-policy.html" target="_blank" rel="noopener">numpy.org/neps/nep-0019-rng-policy.html</a></li>
+    <li>LeCun, Y. A., Bottou, L., Orr, G. B., &amp; Müller, K.-R. (2012). Efficient BackProp. In <i>Neural Networks: Tricks of the Trade</i> (2nd ed., pp. 9–48). Springer. <a href="https://doi.org/10.1007/978-3-642-35289-8_3" target="_blank" rel="noopener">doi:10.1007/978-3-642-35289-8_3</a></li>
+    <li>Li, M., Soltanolkotabi, M., &amp; Oymak, S. (2020). Gradient Descent with Early Stopping Is Provably Robust to Label Noise for Overparameterized Neural Networks. <i>AISTATS (PMLR 108)</i>, 4313–4324. <a href="https://proceedings.mlr.press/v108/li20j.html" target="_blank" rel="noopener">proceedings.mlr.press/v108/li20j.html</a></li>
+    <li>Lukasik, M., Bhojanapalli, S., Menon, A. K., &amp; Kumar, S. (2020). Does Label Smoothing Mitigate Label Noise? <i>ICML</i>. <a href="https://arxiv.org/abs/2003.02819" target="_blank" rel="noopener">arxiv.org/abs/2003.02819</a></li>
+    <li>NIST (2015). <i>FIPS PUB 180-4: Secure Hash Standard (SHS)</i>. <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final" target="_blank" rel="noopener">csrc.nist.gov/pubs/fips/180-4/upd1/final</a></li>
+    <li>Northcutt, C. G., Athalye, A., &amp; Mueller, J. (2021). Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. <i>NeurIPS Datasets &amp; Benchmarks</i>. <a href="https://arxiv.org/abs/2103.14749" target="_blank" rel="noopener">arxiv.org/abs/2103.14749</a></li>
+    <li>Northcutt, C. G., Jiang, L., &amp; Chuang, I. L. (2021). Confident Learning: Estimating Uncertainty in Dataset Labels. <i>JAIR</i>, 70, 1373–1411. <a href="https://doi.org/10.1613/jair.1.12125" target="_blank" rel="noopener">doi:10.1613/jair.1.12125</a></li>
+    <li>Picard, D. (2021). Torch.manual_seed(3407) Is All You Need: On the Influence of Random Seeds in Deep Learning Architectures for Computer Vision. <i>arXiv</i>. <a href="https://arxiv.org/abs/2109.08203" target="_blank" rel="noopener">arxiv.org/abs/2109.08203</a></li>
+    <li>Pope, P., Zhu, C., Abdelkader, A., Goldblum, M., &amp; Goldstein, T. (2021). The Intrinsic Dimension of Images and Its Impact on Learning. <i>ICLR</i>. <a href="https://arxiv.org/abs/2104.08894" target="_blank" rel="noopener">arxiv.org/abs/2104.08894</a></li>
+    <li>Raschka, S. (2018). Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning. <i>arXiv</i>. <a href="https://doi.org/10.48550/arXiv.1811.12808" target="_blank" rel="noopener">doi:10.48550/arXiv.1811.12808</a></li>
+    <li>Recht, B., Roelofs, R., Schmidt, L., &amp; Shankar, V. (2019). Do ImageNet Classifiers Generalize to ImageNet? <i>ICML</i>. <a href="https://arxiv.org/abs/1902.10811" target="_blank" rel="noopener">arxiv.org/abs/1902.10811</a></li>
+    <li>Reddi, V. J., Cheng, C., Kanter, D., et al. (2020). MLPerf Inference Benchmark. <i>ISCA</i>, 446–459. <a href="https://doi.org/10.1109/ISCA45697.2020.00045" target="_blank" rel="noopener">doi:10.1109/ISCA45697.2020.00045</a></li>
+    <li>Shorten, C., &amp; Khoshgoftaar, T. M. (2019). A Survey on Image Data Augmentation for Deep Learning. <i>Journal of Big Data</i>, 6, 60. <a href="https://doi.org/10.1186/s40537-019-0197-0" target="_blank" rel="noopener">doi:10.1186/s40537-019-0197-0</a></li>
+    <li>Song, H., Kim, M., Park, D., Shin, Y., &amp; Lee, J.-G. (2023). Learning from Noisy Labels with Deep Neural Networks: A Survey. <i>IEEE TNNLS</i>. <a href="https://arxiv.org/abs/2007.08199" target="_blank" rel="noopener">arxiv.org/abs/2007.08199</a></li>
+    <li>Wang, Y., Liu, W., Ma, X., et al. (2018). Iterative Learning with Open-Set Noisy Labels. <i>CVPR</i>, 8688–8696. <a href="https://openaccess.thecvf.com/content_cvpr_2018/html/Wang_Iterative_Learning_With_CVPR_2018_paper.html" target="_blank" rel="noopener">openaccess.thecvf.com</a></li>
+    <li>Wei, J., Liu, H., Liu, T., Niu, G., Sugiyama, M., &amp; Liu, Y. (2021). To Smooth or Not? When Label Smoothing Meets Noisy Labels. <i>arXiv / ICML 2022</i>. <a href="https://arxiv.org/abs/2106.04149" target="_blank" rel="noopener">arxiv.org/abs/2106.04149</a></li>
+    <li>Zhang, C., Bengio, S., Hardt, M., Recht, B., &amp; Vinyals, O. (2017). Understanding Deep Learning Requires Rethinking Generalization. <i>ICLR</i>. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arxiv.org/abs/1611.03530</a></li>
+  </ol>
+</section>
 
 </main>
 </body>
