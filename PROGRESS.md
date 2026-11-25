@@ -9,7 +9,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 ## Where we are
 
 - **Current step:** 1 — Define the task (step 0 done 24/11; step 1 tasks 1–7 done 24/11).
-- **Next:** task 8 — draft the step 1 report sections and update the explainer page; open question on how the report notebook shows code (see Open questions).
+- **Next:** task 8. The student assigned the report writing to Neon (25/11); omp reviews Neon's draft of Objective and Dataset Inspection. The explainer update and this file's step 1 close-out follow the review.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
@@ -24,7 +24,6 @@ Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS
 ## Open questions
 
 - Asked the lecturer by email on 24/11, reply pending: which Python/TensorFlow/Keras versions and CPU or GPU the grader uses; whether `instructor_dataset.npz` has the same distribution as ours, noisy images included.
-- How `report/report.ipynb` shows the work: runnable compact code per section, or figures only (to be decided before task 8's report draft).
 - Language: the report must be in English.
 
 ## Plan
@@ -287,3 +286,4 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - The student chose report format A (24/11): `report/report.ipynb` holds compact, runnable code per section that recomputes its key numbers and figures (training sections load logged results instead of retraining); the step notebooks stay the full working record. Code in the PDF is set at `\small` (10 pt); `\footnotesize` is the fallback if the report nears 30 pages. Next: the student asked for a cover design and a report font, researched and previewed before choosing.
 - Cover and fonts (24–25/11). Research: RMIT's brand typefaces are Museo (headlines) and Helvetica Neue LT Pro (body), both commercial; RMIT Red is #E60028, RMIT Blue #000054. Compared four font sets in the real report pipeline (STIX Two, Source Serif Pro, Libertinus, the current Latin Modern) on text width at 11 pt (941, 996, 912, 986 pt for the same paragraph), x-height, and glyph coverage; found that Latin Modern lacks Greek letters and STIX Two Text lacks arrows and relation symbols (now mapped to the maths font). The student chose STIX Two + Heros + Source Code Pro. Cover: previewed three layouts, then three report-style colour variants; the student chose the full-colour one, made more artistic (gradient, spectra wallpaper with a screen blend, larger white-wordmark logo after "the RMIT text looks blurry" in an 80 dpi preview; at 150–400 dpi it is sharp). Assets come from the new `report/make_cover_art.py` (class tiles = the image most correlated with each class mean; wallpaper; recoloured logo) into `report/overleaf/cover/`. Also fixed nbconvert's wrap marker glyph (U+2423, missing in Source Code Pro). Local compile: 0 errors, 0 missing characters.
 - Uploaded the new cover, fonts, and the `cover/` folder to the Overleaf project (`COSC3007_Project1_Report`), recompiled with XeLaTeX on TeX Live 2026: 0 errors (4 expected warnings while nothing is cited); the Overleaf project files match the local build; the Overleaf PDF embeds STIX Two Text/Math, TeX Gyre Heros, and Source Code Pro, and its cover matches the local preview. This also uploads the markdown-table fix.
+- Task 8 handover (25/11): omp had drafted Objective and Dataset Inspection (compact recomputing code, datasheet table, augmentation table, summary; every number matched `01_eda.ipynb`; ≈6.7 PDF pages, 0 compile errors). The student then assigned the report writing to Neon, with omp as reviewer. The draft is parked on branch `omp/step1-report-draft` (`75b5ee0`) for reference; `report/report.ipynb` on `main` stays the skeleton. Committed the reusable report infrastructure to `main`: `\notebookfigure{label}{caption}` in `preamble.tex` (captions for figures drawn by notebook cells; cite with `\figref`), centred pandas LaTeX tables in `notebook-latex.tex.j2` (use `pd.set_option("styler.render.repr", "latex")` and `pd.set_option("styler.format.escape", "latex")`, otherwise `%` in a cell breaks the compile), and APA BibTeX entries for the nine step 1 sources in `references.bib`.

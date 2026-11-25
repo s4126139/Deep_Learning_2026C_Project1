@@ -7,3 +7,9 @@
 ((* block author *))((* endblock author *))
 ((* block margins *))((* endblock margins *))
 ((* block maketitle *))((* endblock maketitle *))
+((#- Tables printed by pandas (text/latex): centred and set off from the text. -#))
+((* block data_latex -*))
+\begin{center}
+    ((( output.data['text/latex'] | strip_files_prefix )))
+\end{center}
+((* endblock data_latex *))
