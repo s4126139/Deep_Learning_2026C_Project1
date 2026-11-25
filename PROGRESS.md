@@ -95,19 +95,19 @@ Plan approved 25/11, item by item, after research.
 
 Decisions are in the Decisions table, row "Step 2 protocol". Neon builds `notebooks/02_split.ipynb`:
 
-1. [ ] `line_ratio` for every image, in float64; it is label-free. Flag = the 3,000 highest; assert a clear gap between the 3,000th and 3,001st values.
-2. [ ] 70/15/15 split (21,000 / 4,500 / 4,500), stratified by class × flag (18 strata). Within each stratum, order by SHA-256 of `f"{3007}:{index}"`; per-stratum counts use integer arithmetic.
-3. [ ] Checks: sizes; class and flag shares per split; disjoint; the union is all 30,000.
-4. [ ] `artifacts/split.json`: seed, method, flag rule, index arrays, SHA-256 of each index array and of the dataset file. Add `load_split()` to `notebooks/project1_utils.py`.
-5. [ ] Leakage audit: count the near-duplicate pairs (r ≥ 0.95) that cross splits; no grouping. Add a Kapoor & Narayanan checklist table.
-6. [ ] Train-only cleaning threshold:
+1. [x] `line_ratio` for every image, in float64; it is label-free. Flag = the 3,000 highest; assert a clear gap between the 3,000th and 3,001st values.
+2. [x] 70/15/15 split (21,000 / 4,500 / 4,500), stratified by class × flag (18 strata). Within each stratum, order by SHA-256 of `f"{3007}:{index}"`; per-stratum counts use integer arithmetic.
+3. [x] Checks: sizes; class and flag shares per split; disjoint; the union is all 30,000.
+4. [x] `artifacts/split.json`: seed, method, flag rule, index arrays, SHA-256 of each index array and of the dataset file. Add `load_split()` to `notebooks/project1_utils.py`.
+5. [x] Leakage audit: count the near-duplicate pairs (r ≥ 0.95) that cross splits; no grouping. Add a Kapoor & Narayanan checklist table.
+6. [x] Train-only cleaning threshold:
    - put train `line_ratio` into ≈20 quantile bins;
    - per bin, the within-train 1-NN same-label rate with a Wilson 95% CI, and χ² against the train class shares;
    - τ = the lowest bin edge above which every bin's CI contains chance (Σp² ≈ 11.1%), plus the lower edge of the transition zone;
    - compare with the all-data 2.6; save the figure and record the thresholds in `split.json`.
-7. [ ] Band counts (clean / transition / streak) in val and test, for later per-band accuracy.
-8. [ ] Self-contained Cell 1 prototype that recreates the split from `student_dataset.npz` with the SHA-256 asserts, tested against `split.json`.
-9. [ ] Update this file, commit, push. omp reviews.
+7. [x] Band counts (clean / transition / streak) in val and test, for later per-band accuracy.
+8. [x] Self-contained Cell 1 prototype that recreates the split from `student_dataset.npz` with the SHA-256 asserts, tested against `split.json`.
+9. [x] Update this file, commit, push. omp reviews.
 10. [ ] Report phase: Neon drafts "Validation and Preprocessing" and updates the explainer; omp reviews until it passes.
 
 Used from step 3 on:
@@ -355,3 +355,4 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
   - Two research subagents surveyed the evaluation protocol and the label-noise literature (sources listed in step 2), and omp read the book's ch. 5.2 and 6.5.
   - omp proposed an 8-item plan; the student approved each item in turn (Decisions, "Step 2 protocol").
   - The student noted that the report's baseline must be a deep learning model; recorded for the step 3 plan.
+- Step 2 build (25/11): Neon built and executed `notebooks/02_split.ipynb` (tasks 1–9), added `load_split()` to `notebooks/project1_utils.py`, saved `artifacts/split.json` and `artifacts/figures/split_tau.png`, and verified byte-identical outputs across two fresh-kernel runs. Exact float64 `line_ratio` (integer ring `4 <= dx² + dy² <= 196`, `1e-9` boundary tolerance, min non-boundary margin `7.66e-4 > 1e-6`, `2,128` > 2.6 vs `2,124` in float32 `01_eda`) gives `v[2999] = 2.399350` (gap `2.78e-4 > 1e-6`), 18-stratum SHA-256 split `20,996 / 4,502 / 4,502` (max class dev `0.0095 pp`, flag dev `0.0044 pp`), `9` cross-split 1-NN pairs (`r >= 0.95`, 0 same-label; `13` all-pairs, 0 same-label), train-only `transition_low = 2.1633` and `τ = 2.7595` (anchor `71.48%`, chance `11.12%`, conservative +0.16 above all-data `2.60` due to 5% bin width), and a pure `numpy`+`hashlib` Cell 1 prototype running in `0.59 s` with verified SHA-256 asserts. Ready for omp review.

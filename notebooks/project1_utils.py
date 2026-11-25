@@ -5,6 +5,7 @@ the notebooks so that the report (a PDF of a notebook) shows it.
 """
 
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -48,3 +49,22 @@ def save_figure(fig, name: str) -> Path:
     path = FIGURES / f"{name}.png"
     fig.savefig(path, dpi=150, bbox_inches="tight")
     return path
+
+
+def load_split(
+    path: Path = ARTIFACTS / "split.json",
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+    """Load (train_idx, val_idx, test_idx, thresholds) and verify split SHA-256 hashes."""
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    arrays = {}
+    for name in ("train", "val", "test"):
+        arr = np.asarray(data[name], dtype=np.int64)
+        if not np.all(arr[:-1] < arr[1:]):
+            raise ValueError(f"{name} indices in {path} are not strictly ascending")
+        got = hashlib.sha256(arr.astype("<i8").tobytes()).hexdigest()
+        expected = data["sha256"][name]
+        if got != expected:
+            raise ValueError(f"{name} SHA-256 mismatch: {got} != {expected}")
+        arrays[name] = arr
+    return arrays["train"], arrays["val"], arrays["test"], data["thresholds"]
