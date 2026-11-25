@@ -41,7 +41,7 @@
       <p class="tldr-title">In 30 seconds</p>
       <ul>
         <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max diff <code>2.38e-15</code>)—matching centred <a class="term" href="glossary.html#concept-fourier" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels.</li>
-        <li>Classes are balanced (ratio <code>1.14</code>) and shuffled, with no global shortcut (<code>η² ≤ 0.116</code>) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> look consistent with random labels (conditional ceiling <code>~91%</code>).</li>
+        <li>Classes are balanced (ratio <code>1.14</code>) and shuffled, with no global shortcut (η² ≤ 0.116) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> look consistent with random labels (conditional ceiling <code>~91%</code>).</li>
         <li>We chose <b>accuracy</b> as our primary metric, backed by three tiers of performance, efficiency, and reliability measures.</li>
       </ul>
     </div>
@@ -144,12 +144,12 @@
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_class_statistics.png" alt="Box plots of five summary statistics across all nine classes showing heavy overlap and eta-squared at most 0.116">
-        <figcaption>Shortcut screen: five global/spatial stats overlap heavily across classes (max <code>η² = 0.116</code>).</figcaption>
+        <figcaption>Shortcut screen: five global/spatial stats overlap heavily across classes (max η² = 0.116).</figcaption>
       </figure>
     </div>
     <div class="idea-body">
       <h3>3. No trivial shortcut, no near-duplicates</h3>
-      <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="glossary.html#concept-eta2" data-term="concept-eta2"><code>η² ≤ 0.116</code></a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
+      <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="glossary.html#concept-eta2" data-term="concept-eta2">η² ≤ 0.116</a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
       <p><b>Structure &amp; duplicates:</b> <a class="term" href="glossary.html#concept-pca-tsne" data-term="concept-pca-tsne">PCA</a> needs <b>377 components</b> for 95% variance, while the central <b>16×16</b> holds <b>67%</b> (<b>20×20</b> holds <b>80%</b>) of between-class variance. All-pairs Pearson search finds <b>zero near-duplicates</b> (Barz &amp; Denzler, 2020): <code>r<sub>max</sub> = 0.972</code>, <b>0</b> images ≥ 0.98, <b>34</b> ≥ 0.95 (<b>32</b> conflicting labels). Overall 1-NN same-label rate: <b>67.0%</b>.</p>
       <details>
         <summary>View class means, PCA energy map, and 1-NN histogram</summary>
@@ -363,7 +363,7 @@
     </div>
 
     <div class="quiz-item" data-explain="All five global/regional summary statistics had η² ≤ 0.116 (at most 11.6% of variance explained by class), showing no simple global brightness or border shortcut gives away the label.">
-      <p class="quiz-q">3. What did <code>η² ≤ 0.116</code> across our five image statistics prove?</p>
+      <p class="quiz-q">3. What did η² ≤ 0.116 across our five image statistics prove?</p>
       <div class="quiz-options">
         <button type="button" class="quiz-opt" data-correct="true">No simple global cue like brightness or border intensity acts as an easy shortcut.</button>
         <button type="button" class="quiz-opt" data-correct="false">The dataset has 11.6% duplicate images.</button>
