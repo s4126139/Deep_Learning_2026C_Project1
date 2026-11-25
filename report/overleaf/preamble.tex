@@ -109,6 +109,8 @@
 \newcommand{\figref}[1]{\hyperref[fig:#1]{Fig.~\ref*{fig:#1}}}
 \newcommand{\secref}[1]{\hyperref[sec:#1]{Section~\ref*{sec:#1}}}
 
+% nbconvert's notebook-preamble.tex sets format=nocaption for every caption; undo it.
+\captionsetup{format=plain,aboveskip=4pt,belowskip=6pt}
 \captionsetup[figure]{name=Fig.,labelsep=period}
 \captionsetup[table]{name=TABLE,labelsep=quad,justification=centering,font=small,skip=2pt,position=top}
 \setlength{\LTcapwidth}{\textwidth}
