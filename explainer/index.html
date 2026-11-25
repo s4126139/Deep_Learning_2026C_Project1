@@ -234,8 +234,74 @@
 
 <h2>Step 2 · Data and evaluation protocol <span class="chip doing">in progress</span></h2>
 <section class="card">
-  <p>Decide what to do with suspicious images, then split the data once, with a recorded seed, into training,
-  validation, and test sets, keeping near-copies on the same side of every split.</p>
+  <h3>Why three sets — and why the test set is opened only once</h3>
+  <p>We split the 30,000 images once into <b>training (70%, 20,996)</b>, <b>validation (15%, 4,502)</b>, and
+  <b>test (15%, 4,502)</b> sets (full details in <code>notebooks/02_split.ipynb</code>, frozen in
+  <code>artifacts/split.json</code>). Every model trains only on the training set and is compared on the validation
+  set. Because repeatedly picking winners on validation slowly tunes decisions to that split, we lock away a separate
+  test set to stand in for the lecturer's private <code>instructor_dataset.npz</code> and score on it <b>exactly
+  once</b> in step 6.</p>
+  <p>With 4,502 validation images, a 95% confidence interval around 85%–90% accuracy is roughly ±1 percentage point
+  (±1.04 pp at 85%, ±0.88 pp at 90%), tight enough to spot real gains without giving up too much training data.
+  Smaller 10% splits (3,000) widen the margin to ±1.28 pp; larger 20% splits (6,000) buy only ~0.14 pp while losing
+  3,000 training images. K-fold cross-validation is kept as a fallback only if two final candidates tie.</p>
+</section>
+
+<section class="card">
+  <h3>Stratification: balancing both class and noise</h3>
+  <p>A plain random split lets the share of streak-dominated noise images drift by roughly ±0.4 percentage points
+  between validation and test, which would shift accuracy by noise rather than model skill. Instead, we compute the
+  label-free <code>line_ratio</code> in exact <code>float64</code> (fixing a <code>float32</code> boundary quirk from
+  step 1: 2,128 vs 2,124 images above 2.6), flag the top 3,000 images (10%), and stratify across all <b>18
+  <code>class × flag</code> strata</b>. Every split ends up within <b>0.0095 pp</b> of the overall class shares and
+  <b>0.0044 pp</b> of the 10% flag share.</p>
+</section>
+
+<section class="card">
+  <h3>Why SHA-256 instead of a random number generator</h3>
+  <p>NumPy's random generators (<code>default_rng</code>) are allowed to change their output stream between versions
+  (NEP 19), which could silently produce a different split on the grader's machine. Instead, within each stratum we
+  sort image indices by the cryptographic hash <code>SHA-256("3007:&lt;index&gt;")</code> using only standard Python
+  and NumPy, and split by integer counts. Because SHA-256 is a fixed standard, Cell 1 of the reduced notebook can
+  rebuild the exact split from <code>student_dataset.npz</code> in ~0.6 s and assert the SHA-256 hash of the dataset
+  and of all three index lists.</p>
+</section>
+
+<section class="card">
+  <h3>Train-only cleaning thresholds (τ) and preprocessing</h3>
+  <figure><img src="../artifacts/figures/split_tau.png" alt="Within-train 1-NN same-label rate across 20 quantile bins of line_ratio">
+    <figcaption>Within-train 1-NN same-label rate across 20 equal-count quantile bins of <code>line_ratio</code>
+    (95% Wilson CIs), marking the clean anchor (71.5%), chance (11.1%), <code>transition_low = 2.16</code>, and
+    <code>τ = 2.76</code>.</figcaption></figure>
+  <p>Step 1's descriptive cut at 2.60 looked at all 30,000 labels, so reusing it would leak validation and test
+  information. Step 2 re-derives the cut strictly on the <b>training split alone</b>: splitting training
+  <code>line_ratio</code> into 20 equal-count bins (~1,050 images, 5% width) gives <b><code>transition_low = 2.16</code></b>
+  (where 1-NN agreement drops below the 71.5% clean anchor) and <b><code>τ = 2.76</code></b> (bin 19, where 1-NN
+  reaches 12.1% and its 95% CI includes 11.1% chance, χ² = 5.8). Because bin 18 (2.40–2.76) mixes transition and
+  random images, τ = 2.76 is conservative (+0.16 above 2.60).</p>
+  <p><b>Validation and test are never cleaned:</b> both keep all 4,502 images so scores stay comparable to the private
+  grading set. Relabelling streak images is ruled out because they are open-set noise (unrelated patterns with no true
+  class). Training starts with all training images plus early stopping (deep networks learn clean patterns before
+  memorising noise); steps 3–5 then test five cleaning arms (A–E: keep all, drop &gt; τ, downweight transition,
+  label smoothing, drop + smoothing) across 5 paired seeds and adopt cleaning only if the gain beats 2 standard
+  errors. Preprocessing places Keras's <code>Normalization(axis=None)</code> <i>inside</i> the saved model, adapted on
+  training pixels only, and model comparisons use exact McNemar tests, 5-seed repeats for close calls, and a 0.5 pp
+  tie threshold settled by model size and speed.</p>
+</section>
+
+<section class="card">
+  <h3>Leakage checks</h3>
+  <ul>
+    <li><b>Near-duplicate audit:</b> only 9 unique 1-NN pairs at Pearson <i>r</i> ≥ 0.95 cross split boundaries
+    (13 across all pairs), and <b>0 of them share a label</b> — so no duplicate grouping is needed.</li>
+    <li><b>Fit on train (or tune on val) only:</b> <code>τ</code> and <code>transition_low</code> use training data
+    only; <code>Normalization.adapt</code> fits on training pixels only from step 3; early stopping and tuning use
+    validation only.</li>
+    <li><b>No index features:</b> models see only 32×32 pixel grids; indices are used solely for SHA-256 splitting.</li>
+    <li><b>Untouched test split:</b> test labels entered only the fixed-by-construction stratification check and the
+    near-duplicate audit; even the band table prints test band totals only (3,793 clean, 502 transition, 207 streak),
+    keeping test untouched until step 6.</li>
+  </ul>
 </section>
 
 <h2>Step 3 · Beat a baseline <span class="chip todo">not started</span></h2>
