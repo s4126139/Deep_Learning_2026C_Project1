@@ -21,41 +21,74 @@ In [Step 2](../step-2.html), we set two multi-seed rules for all upcoming Steps 
 
 Train the exact same CNN architecture on the exact same $20{,}996$ training images twice — changing *only* the random seed (which sets initial weights and mini-batch shuffle order). [Picard (2021)](../references.html#ref-picard2021) trained a CIFAR-10 vision network across $10{,}000$ seeds and measured a mean of **$90.02 \pm 0.23\%$** with an overall range of **$1.82\text{ pp}$** from worst seed to best seed (this CIFAR-10 SD gives the order of magnitude only; our own dataset's seed SD is measured directly in Steps 3–5). Thus a single-seed jump of $0.5\text{ pp}$ can easily be pure seed luck.
 
-<figure>
-<svg viewBox="0 0 600 135" role="img" aria-label="Number line showing Picard 2021 CIFAR-10 seed spread 90.02 plus/minus 0.23 percent and full 1.82 pp range across 10,000 seeds">
-  <line x1="40" y1="74" x2="560" y2="74" stroke="#8a94a6" stroke-width="1.4"/>
-  <!-- 1.82 pp full range -->
-  <line x1="118" y1="74" x2="482" y2="74" stroke="#c8102e" stroke-width="6" stroke-linecap="round"/>
-  <!-- +/- 1 SD (0.23 pp) -->
-  <line x1="254" y1="74" x2="346" y2="74" stroke="#005ab5" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="300" cy="74" r="5.5" fill="#1b202b"/>
-  <text x="300" y="34" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Mean = 90.02% (Picard, 2021 · 10,000 seeds on CIFAR-10)</text>
-  <text x="300" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">±1 SD = ±0.23 pp</text>
-  <text x="300" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Full observed range = 1.82 pp → a 0.5 pp gap can be seed noise alone!</text>
+<figure class="stf">
+<svg viewBox="0 0 600 214" font-size="11.5" fill="#4a5263" role="img" aria-label="Picard (2021), 10,000 seeds of one CIFAR-10 network: mean 90.02% with SD 0.23 pp, shown as bands of plus or minus 1 and 2 SD on an axis from 89% to 91%. Below, three lengths on the same scale: 1 SD is 0.23 pp, a 0.5 pp single-run gap is 2.2 SD, and the best-minus-worst range of 1.82 pp is 7.9 SD.">
+<text x="300" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">Picard (2021): one CIFAR-10 network, 10,000 seeds</text>
+<rect x="194.4" y="40" width="220.8" height="30" fill="#dbe8f6"/>
+<rect x="249.6" y="40" width="110.4" height="30" fill="#9bc0e6"/>
+<line x1="304.8" y1="34" x2="304.8" y2="76" stroke="#1b202b" stroke-width="1.6"/>
+<circle cx="304.8" cy="55" r="4.5" fill="#1b202b"/>
+<text x="300" y="34" text-anchor="end" font-weight="700" fill="#1b202b">mean 90.02%</text>
+<text x="277" y="59" text-anchor="middle" font-weight="700" fill="#1b202b">±1 SD</text>
+<text x="222" y="59" text-anchor="middle" fill="#005ab5">±2 SD</text>
+<line x1="40" y1="76" x2="560" y2="76" stroke="#8a94a6"/>
+<path d="M60,76 v4 M180,76 v4 M300,76 v4 M420,76 v4 M540,76 v4" stroke="#8a94a6"/>
+<g text-anchor="middle"><text x="60" y="92">89.0%</text><text x="180" y="92">89.5%</text><text x="300" y="92">90.0%</text><text x="420" y="92">90.5%</text><text x="540" y="92">91.0%</text></g>
+<rect x="40" y="104" width="540" height="102" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
+<text x="52" y="120" font-weight="700" fill="#1b202b">Lengths on the same scale</text>
+<path d="M60,136 H115.2 M60,131 v10 M115.2,131 v10" stroke="#005ab5" stroke-width="2.5" fill="none"/>
+<text x="125" y="140" fill="#005ab5" font-weight="700">1 SD = 0.23 pp</text>
+<path d="M60,162 H180 M60,157 v10 M180,157 v10" stroke="#a85400" stroke-width="2.5" fill="none"/>
+<text x="190" y="166" fill="#a85400" font-weight="700">a 0.5 pp single-run gap = 2.2 SD</text>
+<path d="M60,188 H496.8 M60,183 v10 M496.8,183 v10" stroke="#c8102e" stroke-width="2.5" fill="none"/>
+<text x="278" y="182" text-anchor="middle" fill="#c8102e" font-weight="700">best seed − worst seed = 1.82 pp = 7.9 SD</text>
 </svg>
-<figcaption>Single-run validation scores include irreducible training-seed noise ([Picard, 2021](../references.html#ref-picard2021); [Bouthillier et al., 2021](../references.html#ref-bouthillier2021)).</figcaption>
+<figcaption>Single-run validation scores include training-seed noise ([Picard, 2021](../references.html#ref-picard2021); [Bouthillier et al., 2021](../references.html#ref-bouthillier2021)). On Picard's scale, a $0.5\text{ pp}$ gap between two single runs is about two seed SDs, and the luckiest and unluckiest of $10{,}000$ seeds sit $1.82\text{ pp}$ apart.</figcaption>
 </figure>
 
 ## 4. Schematic
 
 Every observed validation score $A_s$ on seed $s$ is the true expected performance $\mu$ plus a seed perturbation $\varepsilon_s$. Running $M = 5$ **paired** seeds (same 5 seeds for Arm A and Arm B) helps to the extent the runs share initialisation and shrinks the mean difference's error by $\sqrt{M}$.
 
-<figure>
-<svg viewBox="0 0 600 106" role="img" aria-label="Schematic showing paired differences d_s equals Acc_B(s) minus Acc_A(s) across 5 seeds averaged and checked against 2 SE">
-  <rect x="10" y="18" width="166" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="93" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">5 paired seeds s = 1..5</text>
-  <text x="93" y="66" text-anchor="middle" font-size="11" fill="#1b202b">dₛ = Acc_B(s) − Acc_A(s)</text>
-
-  <line x1="176" y1="52" x2="212" y2="52" stroke="#4a5263" stroke-width="1.8"/>
-  <rect x="216" y="18" width="176" height="68" rx="8" fill="#fff6eb" stroke="#a85400"/>
-  <text x="304" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Mean &amp; Paired SE</text>
-  <text x="304" y="66" text-anchor="middle" font-size="11" fill="#1b202b">d̄,  SE = s_d / √5</text>
-
-  <line x1="392" y1="52" x2="424" y2="52" stroke="#1e6b43" stroke-width="1.8"/>
-  <rect x="428" y="18" width="162" height="68" rx="8" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="509" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">2-SE Decision Gate</text>
-  <text x="509" y="66" text-anchor="middle" font-size="11" fill="#1b202b">Adopt only if d̄ &gt; 2·SE</text>
+<figure class="stf">
+<svg viewBox="0 0 600 214" font-size="11.5" fill="#4a5263" role="img" aria-label="Left: the variance of a paired difference is Var(A) plus Var(B) minus twice their covariance; the covariance part is drawn with a dashed outline because it is typically positive but not guaranteed and is checked empirically. Right: five illustrative paired gains 0.10, 0.25, 0.40, 0.45 and 0.55 pp have mean 0.35 pp and SD 0.177 pp; the standard error of the mean is 0.079 pp, so the gate 2 SE = 0.158 pp is cleared and the arm passes.">
+<rect x="6" y="28" width="284" height="180" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
+<rect x="300" y="28" width="294" height="180" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
+<text x="148" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">Spread of one paired difference</text>
+<text x="447" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">5 paired gains in pp (illustrative)</text>
+<text x="18" y="50" fill="#1b202b">unpaired seeds:</text>
+<rect x="18" y="58" width="110" height="20" fill="#005ab5"/>
+<rect x="128" y="58" width="110" height="20" fill="#e69f00"/>
+<text x="73" y="72" text-anchor="middle" font-weight="700" fill="#fff">Var(<tspan class="m">A</tspan>)</text>
+<text x="183" y="72" text-anchor="middle" font-weight="700" fill="#1b202b">Var(<tspan class="m">B</tspan>)</text>
+<text x="18" y="98" fill="#1b202b">paired seeds: subtract 2 Cov(<tspan class="m">A</tspan><tspan baseline-shift="sub" font-size="11" class="m">s</tspan>, <tspan class="m">B</tspan><tspan baseline-shift="sub" font-size="11" class="m">s</tspan>)</text>
+<defs><pattern id="sv-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b8c1ce" stroke-width="1.4"/></pattern></defs>
+<rect x="18" y="106" width="110" height="20" fill="#005ab5"/>
+<rect x="128" y="106" width="40" height="20" fill="#e69f00"/>
+<rect x="168" y="106" width="70" height="20" fill="url(#sv-hatch)" stroke="#4a5568" stroke-dasharray="4,3"/>
+<text x="203" y="141" text-anchor="middle" fill="#1b202b">size unknown</text>
+<text x="18" y="164" fill="#1b202b">Cov &gt; 0 is typical, not guaranteed:</text>
+<text x="18" y="180" fill="#1b202b">Arm B drops images, so its batches</text>
+<text x="18" y="196" fill="#1b202b">differ; the gain is checked empirically.</text>
+<line x1="316" y1="184" x2="580" y2="184" stroke="#8a94a6"/>
+<path d="M316,184 v4 M360,184 v4 M404,184 v4 M448,184 v4 M492,184 v4 M536,184 v4 M580,184 v4" stroke="#8a94a6"/>
+<g text-anchor="middle"><text x="316" y="200">0</text><text x="360" y="200">0.1</text><text x="404" y="200">0.2</text><text x="448" y="200">0.3</text><text x="492" y="200">0.4</text><text x="536" y="200">0.5</text><text x="580" y="200">0.6</text></g>
+<line x1="316" y1="40" x2="316" y2="184" stroke="#1b202b" stroke-width="1.2"/>
+<line x1="470" y1="40" x2="470" y2="184" stroke="#1b202b" stroke-width="1.2" stroke-dasharray="4,3"/>
+<g fill="#1e6b43"><circle cx="360" cy="58" r="5"/><circle cx="426" cy="58" r="5"/><circle cx="492" cy="58" r="5"/><circle cx="514" cy="58" r="5"/><circle cx="558" cy="58" r="5"/></g>
+<g text-anchor="middle" fill="#1e6b43"><text x="360" y="48">0.10</text><text x="426" y="48">0.25</text><text x="492" y="48">0.40</text><text x="514" y="76">0.45</text><text x="558" y="48">0.55</text></g>
+<text x="324" y="62" fill="#1b202b"><tspan class="m">d</tspan><tspan baseline-shift="sub" font-size="11" class="m">s</tspan></text>
+<path d="M392.2,100 H547.8 M392.2,95 v10 M547.8,95 v10" stroke="#1e6b43" stroke-width="2" fill="none"/>
+<text x="400" y="92" fill="#1e6b43">± <tspan class="m">s</tspan><tspan baseline-shift="sub" font-size="11" class="m">d</tspan> = 0.177</text>
+<path d="M435.2,126 H504.8 M435.2,121 v10 M504.8,121 v10" stroke="#1b202b" stroke-width="2.5" fill="none"/>
+<text x="430" y="130" text-anchor="end" fill="#1b202b">SE = <tspan class="m">s</tspan><tspan baseline-shift="sub" font-size="11" class="m">d</tspan>/√5 = 0.079</text>
+<text x="476" y="146" font-weight="700" fill="#1b202b"><tspan class="m">d̄</tspan> = 0.35</text>
+<rect x="316" y="158" width="69.6" height="14" fill="#b8c1ce"/>
+<text x="322" y="154" fill="#1b202b">gate 2 SE = 0.158</text>
+<circle cx="470" cy="165" r="5" fill="#1b202b"/>
+<text x="480" y="169" font-weight="700" fill="#1e6b43"><tspan class="m">d̄</tspan> &gt; 2 SE: pass</text>
 </svg>
+<figcaption>Left: pairing shrinks the spread of $d_s = A_s - B_s$ only by the covariance term, typically positive but checked empirically, not guaranteed. Right: the Section 7 example; averaging $M = 5$ pairs divides $s_d$ by $\sqrt{5}$, and the mean gain $\bar{d} = 0.35\text{ pp}$ clears the $2\,\text{SE}$ gate of $0.158\text{ pp}$.</figcaption>
 </figure>
 
 ## 5. Formal definition

@@ -83,38 +83,71 @@ per class). The actual counts in Bin 19 are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
 up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,528.4</mn></mrow><annotation encoding="application/x-tex">1{,}528.4</annotation></semantics></math>.</p>
-<figure>
+<figure class="stf">
 <div>
-<svg viewBox="0 0 600 165" role="img" aria-label="Bar chart of Bin 19 observed class counts hovering close to the dashed expected line, giving a small chi-squared of 5.8">
-  <rect x="44" y="20" width="536" height="108" fill="#f8fafc" stroke="#d6dce6"/>
-  <line x1="44" y1="54" x2="580" y2="54" stroke="#c8102e" stroke-dasharray="5,3" stroke-width="1.6"/>
-  <text x="54" y="45" font-size="11" font-weight="700" fill="#c8102e">Expected E<tspan baseline-shift="sub" font-size="75%">c</tspan> ≈ 107–122 per class (random shares)</text>
-  <!-- 9 bars for a..k: 106,122,117,115,112,122,106,130,120 scaled by 0.62 px/count from y=128 -->
-  <rect x="62"  y="62" width="38" height="66" fill="#005ab5"/>
-  <rect x="118" y="52" width="38" height="76" fill="#005ab5"/>
-  <rect x="174" y="55" width="38" height="73" fill="#005ab5"/>
-  <rect x="230" y="57" width="38" height="71" fill="#005ab5"/>
-  <rect x="286" y="59" width="38" height="69" fill="#005ab5"/>
-  <rect x="342" y="52" width="38" height="76" fill="#005ab5"/>
-  <rect x="398" y="62" width="38" height="66" fill="#005ab5"/>
-  <rect x="454" y="47" width="38" height="81" fill="#005ab5"/>
-  <rect x="510" y="54" width="38" height="74" fill="#005ab5"/>
-  <text x="81"  y="144" text-anchor="middle" font-size="11.5" font-weight="600">a</text>
-  <text x="137" y="144" text-anchor="middle" font-size="11.5" font-weight="600">b</text>
-  <text x="193" y="144" text-anchor="middle" font-size="11.5" font-weight="600">c</text>
-  <text x="249" y="144" text-anchor="middle" font-size="11.5" font-weight="600">d</text>
-  <text x="305" y="144" text-anchor="middle" font-size="11.5" font-weight="600">e</text>
-  <text x="361" y="144" text-anchor="middle" font-size="11.5" font-weight="600">f</text>
-  <text x="417" y="144" text-anchor="middle" font-size="11.5" font-weight="600">g</text>
-  <text x="473" y="144" text-anchor="middle" font-size="11.5" font-weight="600">h</text>
-  <text x="529" y="144" text-anchor="middle" font-size="11.5" font-weight="600">k</text>
-  <text x="312" y="160" text-anchor="middle" font-size="11.5" fill="#4a5263">Train Bin 19 (n = 1,050): χ² = 5.8 (&lt; 15.51 cutoff, p = 0.67)</text>
+<svg viewBox="0 0 600 282" font-size="11.5" fill="#4a5263" role="img" aria-label="Train Bin 19, 1,050 images. For each class a to k, a bar shows the observed count and a black marker the expected count, 1,050 times the class's training share: a 106 vs 116.7, b 122 vs 117.8, c 117 vs 120.6, d 115 vs 115.8, e 112 vs 107.3, f 122 vs 116.6, g 106 vs 122.2, h 130 vs 115.3, k 120 vs 117.7. Below, each class's contribution (O − E) squared over E; they add to chi-squared 5.79, below the 15.51 cutoff.">
+<rect x="96" y="10" width="14" height="12" fill="#005ab5"/>
+<text x="116" y="20">observed <tspan class="m">O</tspan><tspan baseline-shift="sub" font-size="11" class="m">c</tspan> (Train Bin 19, <tspan class="m">n</tspan> = 1,050)</text>
+<line x1="356" y1="16" x2="378" y2="16" stroke="#1b202b" stroke-width="3"/>
+<text x="384" y="20">expected <tspan class="m">E</tspan><tspan baseline-shift="sub" font-size="11" class="m">c</tspan> = 1,050 × training share</text>
+<path d="M84,78 H576 M84,123 H576" stroke="#e6eaf0"/>
+<text x="80" y="82" text-anchor="end">100</text>
+<text x="80" y="127" text-anchor="end">50</text>
+<text x="80" y="172" text-anchor="end">0</text>
+<g fill="#005ab5">
+<rect x="88" y="72.6" width="32" height="95.4"/><rect x="144" y="58.2" width="32" height="109.8"/><rect x="200" y="62.7" width="32" height="105.3"/>
+<rect x="256" y="64.5" width="32" height="103.5"/><rect x="312" y="67.2" width="32" height="100.8"/><rect x="368" y="58.2" width="32" height="109.8"/>
+<rect x="424" y="72.6" width="32" height="95.4"/><rect x="480" y="51" width="32" height="117"/><rect x="536" y="60" width="32" height="108"/>
+</g>
+<g font-size="11" font-weight="700" fill="#fff" text-anchor="middle">
+<text x="104" y="160">106</text><text x="160" y="160">122</text><text x="216" y="160">117</text><text x="272" y="160">115</text><text x="328" y="160">112</text>
+<text x="384" y="160">122</text><text x="440" y="160">106</text><text x="496" y="160">130</text><text x="552" y="160">120</text>
+</g>
+<g stroke="#1b202b" stroke-width="3">
+<path d="M81,62.9 h46 M137,62 h46 M193,59.4 h46 M249,63.8 h46 M305,71.4 h46 M361,63.1 h46 M417,58 h46 M473,64.3 h46 M529,62.1 h46"/>
+</g>
+<line x1="84" y1="168" x2="576" y2="168" stroke="#8a94a6"/>
+<g font-size="12.5" font-weight="700" fill="#1b202b" text-anchor="middle">
+<text x="104" y="185">a</text><text x="160" y="185">b</text><text x="216" y="185">c</text><text x="272" y="185">d</text><text x="328" y="185">e</text>
+<text x="384" y="185">f</text><text x="440" y="185">g</text><text x="496" y="185">h</text><text x="552" y="185">k</text>
+</g>
+<text x="80" y="185" text-anchor="end">class</text>
+<text x="80" y="203" text-anchor="end" font-size="13" fill="#1b202b"><tspan class="m">E</tspan><tspan baseline-shift="sub" font-size="11" class="m">c</tspan></text>
+<g text-anchor="middle" fill="#1b202b">
+<text x="104" y="203">116.7</text><text x="160" y="203">117.8</text><text x="216" y="203">120.6</text><text x="272" y="203">115.8</text><text x="328" y="203">107.3</text>
+<text x="384" y="203">116.6</text><text x="440" y="203">122.2</text><text x="496" y="203">115.3</text><text x="552" y="203">117.7</text>
+</g>
+<g fill="#4a5568">
+<rect x="94" y="226.2" width="20" height="9.8"/><rect x="150" y="234.5" width="20" height="1.5"/><rect x="206" y="234.9" width="20" height="1.1"/>
+<rect x="262" y="235.5" width="20" height="0.5"/><rect x="318" y="234" width="20" height="2"/><rect x="374" y="233.5" width="20" height="2.5"/>
+<rect x="430" y="214.5" width="20" height="21.5"/><rect x="486" y="217.2" width="20" height="18.8"/><rect x="542" y="235.5" width="20" height="0.5"/>
+</g>
+<line x1="84" y1="236" x2="576" y2="236" stroke="#8a94a6"/>
+<text x="80" y="232" text-anchor="end" font-size="12.5" fill="#1b202b">(<tspan class="m">O</tspan> − <tspan class="m">E</tspan>)²</text>
+<text x="80" y="248" text-anchor="end" font-size="12.5" fill="#1b202b">÷ <tspan class="m">E</tspan></text>
+<g text-anchor="middle" fill="#1b202b">
+<text x="104" y="250">0.985</text><text x="160" y="250">0.148</text><text x="216" y="250">0.109</text><text x="272" y="250">0.005</text><text x="328" y="250">0.204</text>
+<text x="384" y="250">0.253</text><text x="440" y="250" font-weight="700">2.153</text><text x="496" y="250" font-weight="700">1.882</text><text x="552" y="250">0.046</text>
+</g>
+<text x="330" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">χ</tspan>² = 0.985 + 0.148 + … + 0.046 = 5.79 &lt; 15.51 (df = 8), <tspan class="m">p</tspan> = 0.67</text>
 </svg>
 </div>
 <figcaption>
-In Train Bin 19, observed counts hug the expected class shares,
-producing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>5.8</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 5.8</annotation></semantics></math>.
+Train Bin 19: each class has its own expected count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mn>1,050</mn><mo>×</mo><msub><mi>p</mi><mrow><mi>c</mi><mo>,</mo><mtext mathvariant="normal">train</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">E_c = 1{,}050 \times p_{c,\text{train}}</annotation></semantics></math>,
+from about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>107</mn><annotation encoding="application/x-tex">107</annotation></semantics></math>
+(class <code>e</code>) to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>122</mn><annotation encoding="application/x-tex">122</annotation></semantics></math>
+(class <code>g</code>). Bars stay close to their markers; only
+<code>g</code> (short by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>)
+and <code>h</code> (over by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>)
+contribute more than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>5.79</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 5.79</annotation></semantics></math>.
 </figcaption>
 </figure>
 <h2 id="schematic">4. Schematic</h2>
@@ -125,24 +158,59 @@ categories gives one non-negative score whose expected value under
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
 equals the degrees of freedom
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K - 1</annotation></semantics></math>.</p>
-<figure>
+<figure class="stf">
 <div>
-<svg viewBox="0 0 580 96" role="img" aria-label="Schematic: Observed O_c minus Expected E_c, squared and divided by E_c, summed to chi-squared compared with df equals K minus 1">
-  <rect x="10" y="18" width="166" height="60" rx="7" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="93" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Per-class surprise</text>
-  <text x="93" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">(O<tspan baseline-shift="sub" font-size="75%">c</tspan> − E<tspan baseline-shift="sub" font-size="75%">c</tspan>)² / E<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
-
-  <line x1="176" y1="48" x2="212" y2="48" stroke="#4a5263" stroke-width="1.8"/>
-  <rect x="216" y="18" width="150" height="60" rx="7" fill="#fff6eb" stroke="#a85400"/>
-  <text x="291" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Sum c = 1..K</text>
-  <text x="291" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">χ² ~ χ²(df = K−1)</text>
-
-  <line x1="366" y1="48" x2="402" y2="48" stroke="#4a5263" stroke-width="1.8"/>
-  <rect x="406" y="18" width="164" height="60" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="488" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Check against 15.51</text>
-  <text x="488" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">df = 8, α = 0.05</text>
+<svg viewBox="0 0 600 234" font-size="11.5" fill="#4a5263" role="img" aria-label="The chi-squared distribution with 8 degrees of freedom, mean 8. Bin 19's nine contributions laid end to end reach 5.79; the area to the right of 5.79 is p = 0.67. The 5% cutoff 15.51 leaves a red tail of 0.05. Step 1 bands sit at 3.2, 7.4 and 16.5; Bin 17's 1,528.4 is far off the scale.">
+<text x="50" y="18" font-size="12.5" font-weight="700" fill="#1b202b">If labels ignore the image: <tspan class="m">χ</tspan>² follows <tspan class="m">χ</tspan>²(8)</text>
+<path d="M200.4,150 L200.4,40.4 L213.6,40.6 L226.8,42.9 L240.0,46.9 L253.2,52.1 L266.4,58.3 L279.6,65.0 L292.8,72.0 L306.0,79.1 L319.2,86.0 L332.4,92.7 L345.6,99.0 L358.8,104.9 L372.0,110.3 L385.2,115.3 L398.4,119.8 L411.6,123.8 L424.8,127.3 L438.0,130.5 L451.2,133.3 L464.4,135.7 L477.6,137.8 L490.8,139.6 L504.0,141.2 L517.2,142.6 L530.4,143.7 L543.6,144.7 L556.8,145.6 L570.0,146.3 L570,150 Z" fill="#dbe8f6"/>
+<path d="M453.2,150 L453.2,133.7 L467.8,136.3 L482.4,138.5 L497.0,140.4 L511.6,142.0 L526.2,143.4 L540.8,144.5 L555.4,145.5 L570.0,146.3 L570,150 Z" fill="#c8102e"/>
+<path d="M50.0,150.0 L63.0,149.0 L76.0,143.8 L89.0,133.7 L102.0,120.0 L115.0,104.3 L128.0,88.5 L141.0,73.9 L154.0,61.6 L167.0,52.0 L180.0,45.3 L193.0,41.4 L206.0,40.2 L219.0,41.3 L232.0,44.3 L245.0,48.7 L258.0,54.3 L271.0,60.6 L284.0,67.3 L297.0,74.3 L310.0,81.2 L323.0,88.0 L336.0,94.5 L349.0,100.6 L362.0,106.3 L375.0,111.5 L388.0,116.3 L401.0,120.6 L414.0,124.5 L427.0,127.9 L440.0,130.9 L453.0,133.6 L466.0,136.0 L479.0,138.0 L492.0,139.8 L505.0,141.3 L518.0,142.7 L531.0,143.8 L544.0,144.8 L557.0,145.6 L570.0,146.3" fill="none" stroke="#005ab5" stroke-width="2"/>
+<line x1="258" y1="58" x2="258" y2="150" stroke="#005ab5" stroke-dasharray="4,3"/>
+<text x="266" y="74" fill="#005ab5">mean = df = 8</text>
+<text x="330" y="126" font-weight="700" fill="#005ab5"><tspan class="m">p</tspan> = 0.67</text>
+<text x="330" y="140" fill="#005ab5">(area right of 5.79)</text>
+<line x1="200.4" y1="30" x2="200.4" y2="150" stroke="#1b202b" stroke-width="1.6"/>
+<text x="194" y="34" text-anchor="end" font-weight="700" fill="#1b202b">Bin 19: 5.79</text>
+<line x1="453.2" y1="96" x2="453.2" y2="150" stroke="#c8102e" stroke-width="1.4" stroke-dasharray="3,2"/>
+<text x="453.2" y="90" text-anchor="middle" font-weight="700" fill="#c8102e">cutoff 15.51</text>
+<text x="512" y="126" text-anchor="middle" fill="#c8102e"><tspan class="m">α</tspan> = 0.05</text>
+<line x1="40" y1="150" x2="576" y2="150" stroke="#8a94a6"/>
+<path d="M50,150 v4 M180,150 v4 M258,150 v4 M310,150 v4 M440,150 v4 M570,150 v4" stroke="#8a94a6"/>
+<text x="50" y="166" text-anchor="middle">0</text>
+<text x="180" y="166" text-anchor="middle">5</text>
+<text x="258" y="166" text-anchor="middle" font-weight="700" fill="#005ab5">8</text>
+<text x="310" y="166" text-anchor="middle">10</text>
+<text x="440" y="166" text-anchor="middle">15</text>
+<text x="570" y="166" text-anchor="middle">20</text>
+<g fill="#fff" stroke="#4a5568" stroke-width="1.4"><polygon points="133.2,152 128.7,160 137.7,160"/><polygon points="242.4,152 237.9,160 246.9,160"/><polygon points="479,152 474.5,160 483.5,160"/></g>
+<text x="128" y="182" text-anchor="middle">Step 1 (2.6, 2.8]: 3.2</text>
+<text x="248" y="182" text-anchor="middle">&gt; 2.8: 7.4</text>
+<text x="479" y="182" text-anchor="middle">(2.5, 2.6]: 16.5</text>
+<g>
+<rect x="50" y="194" width="25.6" height="14" fill="#005ab5"/><rect x="75.6" y="194" width="3.9" height="14" fill="#9bc0e6"/><rect x="79.5" y="194" width="2.8" height="14" fill="#005ab5"/>
+<rect x="82.3" y="194" width="0.4" height="14" fill="#9bc0e6"/><rect x="82.4" y="194" width="5.3" height="14" fill="#005ab5"/><rect x="87.7" y="194" width="6.6" height="14" fill="#9bc0e6"/>
+<rect x="94.3" y="194" width="56" height="14" fill="#005ab5"/><rect x="150.3" y="194" width="48.9" height="14" fill="#9bc0e6"/><rect x="199.2" y="194" width="1.2" height="14" fill="#005ab5"/>
+</g>
+<g font-weight="700" text-anchor="middle"><text x="62.8" y="205" fill="#fff">a</text><text x="122.3" y="205" fill="#fff">g</text><text x="174.8" y="205" fill="#1b202b">h</text></g>
+<text x="208" y="205" fill="#1b202b">Bin 19's nine contributions, end to end, reach 5.79</text>
+<text x="576" y="226" text-anchor="end" fill="#c8102e">Bin 17: <tspan class="m">χ</tspan>² = 1,528.4, far off this scale →</text>
 </svg>
 </div>
+<figcaption>
+The nine per-class contributions from the Bin 19 table, laid end to end
+on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+axis, land at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5.79</mn><annotation encoding="application/x-tex">5.79</annotation></semantics></math>,
+close to the typical value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+when labels carry no signal. Only scores beyond the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.51</mn><annotation encoding="application/x-tex">15.51</annotation></semantics></math>
+cutoff, the red tail holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5\%</annotation></semantics></math>
+of the distribution, reject
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>.
+</figcaption>
 </figure>
 <h2 id="formal-definition">5. Formal definition</h2>
 <p>For

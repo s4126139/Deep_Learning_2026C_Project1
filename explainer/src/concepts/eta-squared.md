@@ -28,17 +28,43 @@ Look at the boxplot of five per-image statistics across our nine classes in `01_
 
 Every image's deviation from the grand mean splits cleanly into two perpendicular pieces: its class mean's shift from the grand mean (**between-class** $SS_B$) plus its own wobble around its class mean (**within-class** $SS_W$).
 
-<figure>
-<svg viewBox="0 0 600 112" role="img" aria-label="Variance decomposition bar showing Total SS_T equals Between-class SS_B plus Within-class SS_W, with eta-squared equal to SS_B over SS_T">
-  <rect x="20" y="18" width="560" height="32" rx="6" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
-  <text x="300" y="39" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Total sum of squares SS_T = Σ (xᵢ − x̄)²</text>
-
-  <rect x="20" y="64" width="90" height="32" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-  <text x="65" y="85" text-anchor="middle" font-weight="700" font-size="11.5" fill="#005ab5">SS_B (≤11.6%)</text>
-
-  <rect x="116" y="64" width="464" height="32" rx="6" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
-  <text x="348" y="85" text-anchor="middle" font-weight="700" font-size="11.5" fill="#a85400">SS_W: within-class spread (≥88.4%)</text>
+<figure class="stf">
+<svg viewBox="0 0 600 262" font-size="11.5" fill="#4a5263" role="img" aria-label="Hand example: class A holds 1, 2, 3 with mean 2; class B holds 5, 6, 7 with mean 6; the grand mean is 4. Each value's path from the grand mean splits into a between-class step to its class mean, always 2 long, and a within-class step to the value, 0 or 1 long. Squaring and adding gives a between-class sum of squares of 24 and a within-class sum of 4, so eta-squared = 24/28 = 0.857. A second bar shows Step 1's largest screen, the 8 by 8 centre, at eta-squared 0.116.">
+<text x="140" y="18" text-anchor="middle" font-weight="700" fill="#1b202b">class A</text>
+<text x="340" y="18" text-anchor="middle" font-weight="700" fill="#1b202b">class B</text>
+<line x1="40" y1="44" x2="440" y2="44" stroke="#8a94a6"/>
+<g fill="#1b202b"><circle cx="90" cy="44" r="5"/><circle cx="140" cy="44" r="5"/><circle cx="190" cy="44" r="5"/></g>
+<g fill="#fff" stroke="#1b202b" stroke-width="2"><circle cx="290" cy="44" r="4.5"/><circle cx="340" cy="44" r="4.5"/><circle cx="390" cy="44" r="4.5"/></g>
+<g text-anchor="middle"><text x="40" y="34">0</text><text x="90" y="34">1</text><text x="140" y="34">2</text><text x="190" y="34">3</text><text x="240" y="34">4</text><text x="290" y="34">5</text><text x="340" y="34">6</text><text x="390" y="34">7</text><text x="440" y="34">8</text></g>
+<path d="M140,52 V56 M140,76 V188 M340,52 V56 M340,76 V188" stroke="#8a94a6" stroke-dasharray="2,3"/>
+<path d="M240,40 V56 M240,76 V188" stroke="#1b202b" stroke-width="1.2" stroke-dasharray="4,3"/>
+<g font-size="13" fill="#1b202b" text-anchor="middle">
+<text x="140" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="11">A</tspan> = 2</text>
+<text x="240" y="68"><tspan class="m">x̄</tspan> = 4</text>
+<text x="340" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="11">B</tspan> = 6</text>
+</g>
+<g stroke="#005ab5" stroke-width="4"><path d="M240,92 H140 M240,108 H140 M240,124 H140 M240,140 H340 M240,156 H340 M240,172 H340"/></g>
+<g stroke="#e69f00" stroke-width="4"><path d="M140,97 H90 M140,129 H190 M340,145 H290 M340,177 H390"/></g>
+<g fill="#1b202b"><circle cx="90" cy="94.5" r="3"/><circle cx="140" cy="110.5" r="3"/><circle cx="190" cy="126.5" r="3"/><circle cx="290" cy="142.5" r="3"/><circle cx="340" cy="158.5" r="3"/><circle cx="390" cy="174.5" r="3"/></g>
+<g text-anchor="end" fill="#1b202b"><text x="30" y="99">1</text><text x="30" y="115">2</text><text x="30" y="131">3</text><text x="30" y="147">5</text><text x="30" y="163">6</text><text x="30" y="179">7</text></g>
+<text x="30" y="82" text-anchor="end" font-size="13" fill="#1b202b"><tspan class="m">x</tspan><tspan baseline-shift="sub" font-size="11" class="m">i</tspan></text>
+<text x="490" y="82" text-anchor="middle" font-weight="700" fill="#005ab5">between²</text>
+<text x="560" y="82" text-anchor="middle" font-weight="700" fill="#a85400">within²</text>
+<g text-anchor="middle" fill="#005ab5"><text x="490" y="99">4</text><text x="490" y="115">4</text><text x="490" y="131">4</text><text x="490" y="147">4</text><text x="490" y="163">4</text><text x="490" y="179">4</text></g>
+<g text-anchor="middle" fill="#a85400"><text x="560" y="99">1</text><text x="560" y="115">0</text><text x="560" y="131">1</text><text x="560" y="147">1</text><text x="560" y="163">0</text><text x="560" y="179">1</text></g>
+<line x1="462" y1="186" x2="590" y2="186" stroke="#8a94a6"/>
+<text x="490" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#005ab5"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="11" class="m">B</tspan> = 24</text>
+<text x="560" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a85400"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="11" class="m">W</tspan> = 4</text>
+<rect x="40" y="210" width="342.9" height="18" fill="#005ab5"/>
+<rect x="382.9" y="210" width="57.1" height="18" fill="#e69f00"/>
+<text x="48" y="223" font-weight="700" fill="#fff">hand example: between 24 of total 28</text>
+<text x="452" y="224" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">η</tspan>² = 24/28 = 0.857</text>
+<rect x="40" y="236" width="46.4" height="18" fill="#005ab5"/>
+<rect x="86.4" y="236" width="353.6" height="18" fill="#e69f00"/>
+<text x="94" y="249" font-weight="700" fill="#1b202b">Step 1, 8 × 8 centre (largest of the five screens)</text>
+<text x="452" y="250" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">η</tspan>² = 0.116</text>
 </svg>
+<figcaption>Each value's distance from the grand mean $\bar{x}$ splits into a between-class step (blue, to its class mean) and a within-class step (orange, to the value). Squared and summed, the steps give $SS_B = 24$ and $SS_W = 4$ in the hand example of Section 7, so $\eta^2 = 0.857$; Step 1's strongest summary statistic explains only $0.116$ of its variance.</figcaption>
 </figure>
 
 ## 5. Formal definition

@@ -19,63 +19,109 @@ None — this is the starting point of the probability track.
 
 Pick one image from our validation split (`n = 4,502`) and ask: did our classifier predict the right letter? There are only two outcomes: **correct** ($X = 1$, probability $p$) or **wrong** ($X = 0$, probability $1 - p$). Repeating this check across all $n$ independent images counts the total number of correct predictions $K = X_1 + X_2 + \dots + X_n$.
 
-<figure>
-<svg viewBox="0 0 640 160" role="img" aria-label="Concrete diagram of Bernoulli outcomes 0 and 1 summing over n images to form a binomial count K">
-  <rect x="14" y="20" width="165" height="118" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
-  <text x="96" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">One image: Bernoulli(p)</text>
-  <text x="96" y="74" text-anchor="middle" font-size="12" fill="#1b202b">X = 1 (right), prob p</text>
-  <text x="96" y="98" text-anchor="middle" font-size="12" fill="#c8102e">X = 0 (wrong), prob 1 − p</text>
-  <text x="96" y="122" text-anchor="middle" font-size="11" fill="#4a5263">E[X] = p,  Var(X) = p(1−p)</text>
-
-  <line x1="184" y1="79" x2="226" y2="79" stroke="#4a5263" stroke-width="2"/>
-  <polygon points="226,74 236,79 226,84" fill="#4a5263"/>
-  <text x="208" y="68" text-anchor="middle" font-size="11" fill="#4a5263">sum n</text>
-
-  <rect x="240" y="20" width="185" height="118" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
-  <text x="332" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#a85400">n images: Binomial(n, p)</text>
-  <text x="332" y="74" text-anchor="middle" font-size="12" fill="#1b202b">K = X₁ + X₂ + … + Xₙ</text>
-  <text x="332" y="98" text-anchor="middle" font-size="12" fill="#1b202b">E[K] = np</text>
-  <text x="332" y="122" text-anchor="middle" font-size="11" fill="#4a5263">Var(K) = np(1−p)</text>
-
-  <line x1="430" y1="79" x2="466" y2="79" stroke="#4a5263" stroke-width="2"/>
-  <polygon points="466,74 476,79 466,84" fill="#4a5263"/>
-  <text x="451" y="68" text-anchor="middle" font-size="11" fill="#4a5263">÷ n</text>
-
-  <rect x="480" y="20" width="146" height="118" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
-  <text x="553" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#1e6b43">Accuracy p̂ = K / n</text>
-  <text x="553" y="74" text-anchor="middle" font-size="12" fill="#1b202b">E[p̂] = p</text>
-  <text x="553" y="98" text-anchor="middle" font-size="12" fill="#1b202b">Var(p̂) = p(1−p) / n</text>
-  <text x="553" y="122" text-anchor="middle" font-size="11" fill="#4a5263">SD(p̂) = √(p(1−p)/n)</text>
+<figure class="stf">
+<svg viewBox="0 0 600 236" font-size="11.5" fill="#4a5263" role="img" aria-label="One prediction X is 0 or 1 with P(X = 1) = p = 0.85. Adding n = 4,500 such outcomes gives a count K centred at 3,825 with SD 23.95. Dividing by n relabels the same bell as accuracy, centred at 85% with SD 0.53 percentage points.">
+<defs><path id="prv-bell" d="M-70.4,-0.4 L-66.0,-0.8 L-61.6,-1.4 L-57.2,-2.4 L-52.8,-3.9 L-48.4,-6.2 L-44.0,-9.5 L-39.6,-13.9 L-35.2,-19.5 L-30.8,-26.3 L-26.4,-34.1 L-22.0,-42.5 L-17.6,-50.8 L-13.2,-58.5 L-8.8,-64.6 L-4.4,-68.6 L0.0,-70.0 L4.4,-68.6 L8.8,-64.6 L13.2,-58.5 L17.6,-50.8 L22.0,-42.5 L26.4,-34.1 L30.8,-26.3 L35.2,-19.5 L39.6,-13.9 L44.0,-9.5 L48.4,-6.2 L52.8,-3.9 L57.2,-2.4 L61.6,-1.4 L66.0,-0.8 L70.4,-0.4"/></defs>
+<text x="90" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">One image</text>
+<text x="306" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">n</tspan> = 4,500 images</text>
+<text x="510" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">Divide by <tspan class="m">n</tspan></text>
+<text x="90" y="40" text-anchor="middle" font-size="12.5" fill="#1b202b">Bernoulli(<tspan class="m">p</tspan>)</text>
+<line x1="36" y1="150" x2="144" y2="150" stroke="#8a94a6"/>
+<rect x="50" y="135" width="26" height="15" fill="#8a94a6"/>
+<rect x="104" y="65" width="26" height="85" fill="#005ab5"/>
+<text x="63" y="129" text-anchor="middle">0.15</text>
+<text x="117" y="59" text-anchor="middle" font-weight="700" fill="#005ab5">0.85</text>
+<text x="63" y="166" text-anchor="middle" font-size="12.5" fill="#1b202b"><tspan class="m">X</tspan> = 0</text>
+<text x="117" y="166" text-anchor="middle" font-size="12.5" fill="#1b202b"><tspan class="m">X</tspan> = 1</text>
+<text x="63" y="181" text-anchor="middle">wrong</text>
+<text x="117" y="181" text-anchor="middle" fill="#005ab5">right</text>
+<text x="90" y="206" text-anchor="middle" font-size="12.5" fill="#1b202b">E[<tspan class="m">X</tspan>] = <tspan class="m">p</tspan></text>
+<text x="90" y="226" text-anchor="middle" font-size="12.5" fill="#1b202b">Var(<tspan class="m">X</tspan>) = <tspan class="m">p</tspan>(1 − <tspan class="m">p</tspan>)</text>
+<line x1="150" y1="110" x2="206" y2="110" stroke="#4a5263" stroke-width="1.6"/>
+<polygon points="206,105 215,110 206,115" fill="#4a5263"/>
+<text x="178" y="102" text-anchor="middle">add up <tspan class="m">n</tspan></text>
+<g font-size="11" font-weight="700" fill="#fff" text-anchor="middle">
+<rect x="214" y="30" width="16" height="16" fill="#005ab5"/><text x="222" y="42">1</text>
+<rect x="233" y="30" width="16" height="16" fill="#005ab5"/><text x="241" y="42">1</text>
+<rect x="252" y="30" width="16" height="16" fill="#8a94a6"/><text x="260" y="42">0</text>
+<rect x="271" y="30" width="16" height="16" fill="#005ab5"/><text x="279" y="42">1</text>
+<rect x="290" y="30" width="16" height="16" fill="#005ab5"/><text x="298" y="42">1</text>
+<rect x="309" y="30" width="16" height="16" fill="#005ab5"/><text x="317" y="42">1</text>
+<rect x="328" y="30" width="16" height="16" fill="#005ab5"/><text x="336" y="42">1</text>
+<rect x="382" y="30" width="16" height="16" fill="#005ab5"/><text x="390" y="42">1</text>
+</g>
+<text x="364" y="42" text-anchor="middle" font-size="12.5" fill="#1b202b">…</text>
+<text x="222" y="61" text-anchor="middle" font-size="13" fill="#1b202b"><tspan class="m">X</tspan><tspan baseline-shift="sub" font-size="11">1</tspan></text>
+<text x="390" y="61" text-anchor="middle" font-size="13" fill="#1b202b"><tspan class="m">X</tspan><tspan baseline-shift="sub" font-size="11" class="m">n</tspan></text>
+<path d="M214,66 v4 H398 v-4 M306,70 v4" fill="none" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="306" y="87" text-anchor="middle" font-size="13" fill="#1b202b"><tspan class="m">K</tspan> = <tspan class="m">X</tspan><tspan baseline-shift="sub" font-size="11">1</tspan> + <tspan class="m">X</tspan><tspan baseline-shift="sub" font-size="11">2</tspan> + … + <tspan class="m">X</tspan><tspan baseline-shift="sub" font-size="11" class="m">n</tspan></text>
+<use href="#prv-bell" transform="translate(300,170)" fill="#eef5fc" stroke="#005ab5" stroke-width="1.8"/>
+<line x1="300" y1="100" x2="300" y2="170" stroke="#005ab5" stroke-dasharray="3,3"/>
+<line x1="220" y1="170" x2="380" y2="170" stroke="#8a94a6"/>
+<path d="M256,170 v4 M300,170 v4 M344,170 v4" stroke="#8a94a6"/>
+<text x="256" y="186" text-anchor="middle">3,777</text>
+<text x="300" y="186" text-anchor="middle" font-weight="700" fill="#005ab5">3,825</text>
+<text x="344" y="186" text-anchor="middle">3,873</text>
+<text x="300" y="206" text-anchor="middle" font-size="12.5" fill="#1b202b">E[<tspan class="m">K</tspan>] = <tspan class="m">np</tspan> = 3,825</text>
+<text x="300" y="226" text-anchor="middle" font-size="12.5" fill="#1b202b">SD(<tspan class="m">K</tspan>) = √(<tspan class="m">np</tspan>(1 − <tspan class="m">p</tspan>)) = 23.95</text>
+<line x1="380" y1="140" x2="426" y2="140" stroke="#4a5263" stroke-width="1.6"/>
+<polygon points="426,135 435,140 426,145" fill="#4a5263"/>
+<text x="405" y="132" text-anchor="middle" font-size="12.5" fill="#1b202b">÷ <tspan class="m">n</tspan></text>
+<text x="510" y="87" text-anchor="middle" font-size="13" fill="#1b202b"><tspan class="m">p̂</tspan> = <tspan class="m">K</tspan> / <tspan class="m">n</tspan></text>
+<use href="#prv-bell" transform="translate(510,170)" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.8"/>
+<line x1="510" y1="100" x2="510" y2="170" stroke="#1e6b43" stroke-dasharray="3,3"/>
+<line x1="434" y1="170" x2="586" y2="170" stroke="#8a94a6"/>
+<path d="M466,170 v4 M510,170 v4 M554,170 v4" stroke="#8a94a6"/>
+<text x="464" y="186" text-anchor="middle">83.94%</text>
+<text x="510" y="186" text-anchor="middle" font-weight="700" fill="#1e6b43">85.00%</text>
+<text x="556" y="186" text-anchor="middle">86.06%</text>
+<text x="510" y="206" text-anchor="middle" font-size="12.5" fill="#1b202b">E[<tspan class="m">p̂</tspan>] = <tspan class="m">p</tspan> = 85%</text>
+<text x="510" y="226" text-anchor="middle" font-size="12.5" fill="#1b202b">SD(<tspan class="m">p̂</tspan>) = 0.53 pp</text>
 </svg>
-<figcaption>From a single binary prediction to validation accuracy and its sampling spread.</figcaption>
+<figcaption>Illustrative $p = 0.85$ on $n = 4{,}500$ images. Adding $n$ Bernoulli outcomes gives a binomial count $K$ centred at $np = 3{,}825$; dividing by $n$ keeps the bell's shape and relabels its axis as accuracy $\hat{p}$, centred at $p$ with standard deviation $\sqrt{p(1 - p)/n} = 0.53\text{ pp}$. Ticks sit at the centre and $\pm 2$ SD.</figcaption>
 </figure>
 
 ## 4. Schematic
 
 Strip away images and labels: a discrete random variable $X$ maps each random outcome $\omega$ in a sample space $\Omega$ to a real number $x$, weighted by probabilities $P(X = x)$ summing to $1$. Expectation is the centre of mass; variance is the average squared distance from that centre.
 
-<figure>
-<svg viewBox="0 0 600 120" role="img" aria-label="Schematic showing sample space mapping to numbers, then expectation as centre of mass and variance as spread">
-  <rect x="12" y="20" width="150" height="78" rx="8" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
-  <text x="87" y="48" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Outcome ω ∈ Ω</text>
-  <text x="87" y="72" text-anchor="middle" font-size="11" fill="#4a5263">Random event</text>
-
-  <line x1="162" y1="59" x2="210" y2="59" stroke="#005ab5" stroke-width="1.8"/>
-  <polygon points="210,54 220,59 210,64" fill="#005ab5"/>
-  <text x="188" y="49" text-anchor="middle" font-size="11" fill="#005ab5">X(ω)</text>
-
-  <rect x="224" y="20" width="160" height="78" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-  <text x="304" y="48" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Distribution P(X = x)</text>
-  <text x="304" y="72" text-anchor="middle" font-size="11" fill="#4a5263">Non-negative, sums to 1</text>
-
-  <line x1="384" y1="59" x2="424" y2="59" stroke="#1e6b43" stroke-width="1.8"/>
-  <polygon points="424,54 434,59 424,64" fill="#1e6b43"/>
-
-  <rect x="438" y="20" width="150" height="78" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
-  <text x="513" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e6b43">Summaries</text>
-  <text x="513" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Centre: E[X] = μ</text>
-  <text x="513" y="84" text-anchor="middle" font-size="11.5" fill="#1b202b">Spread: Var(X) = σ²</text>
+<figure class="stf">
+<svg viewBox="0 0 600 236" font-size="11.5" fill="#4a5263" role="img" aria-label="Twenty outcomes in a sample space, 17 right and 3 wrong, map through X to the numbers 1 and 0. The probabilities 0.85 and 0.15 sit on a number line like weights on a beam that balances at the mean 0.85; the variance 0.1275 averages the squared distances 0.85 and 0.15 from that balance point.">
+<text x="89" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">Sample space <tspan class="m">Ω</tspan></text>
+<rect x="14" y="32" width="150" height="118" rx="16" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
+<g fill="#005ab5">
+<circle cx="39" cy="52" r="5"/><circle cx="64" cy="52" r="5"/><circle cx="89" cy="52" r="5"/><circle cx="139" cy="52" r="5"/>
+<circle cx="39" cy="78" r="5"/><circle cx="64" cy="78" r="5"/><circle cx="89" cy="78" r="5"/><circle cx="114" cy="78" r="5"/><circle cx="139" cy="78" r="5"/>
+<circle cx="39" cy="104" r="5"/><circle cx="89" cy="104" r="5"/><circle cx="114" cy="104" r="5"/><circle cx="139" cy="104" r="5"/>
+<circle cx="39" cy="130" r="5"/><circle cx="64" cy="130" r="5"/><circle cx="89" cy="130" r="5"/><circle cx="114" cy="130" r="5"/>
+</g>
+<g fill="#fff" stroke="#8a94a6" stroke-width="2"><circle cx="114" cy="52" r="4.5"/><circle cx="64" cy="104" r="4.5"/><circle cx="139" cy="130" r="4.5"/></g>
+<text x="89" y="168" text-anchor="middle">each <tspan class="m">ω</tspan>: one image</text>
+<text x="89" y="184" text-anchor="middle"><tspan fill="#005ab5" font-weight="700">17 right</tspan> · 3 wrong</text>
+<line x1="170" y1="100" x2="222" y2="100" stroke="#4a5263" stroke-width="1.6"/>
+<polygon points="222,95 231,100 222,105" fill="#4a5263"/>
+<text x="198" y="91" text-anchor="middle" font-size="13" fill="#1b202b"><tspan class="m">X</tspan>(<tspan class="m">ω</tspan>)</text>
+<text x="198" y="120" text-anchor="middle">right → 1</text>
+<text x="198" y="135" text-anchor="middle">wrong → 0</text>
+<line x1="513.5" y1="108" x2="513.5" y2="170" stroke="#1b202b" stroke-dasharray="3,3"/>
+<line x1="268" y1="124" x2="507" y2="124" stroke="#4a5263" stroke-width="1.3"/>
+<polygon points="268,120 260,124 268,128" fill="#4a5263"/>
+<line x1="519" y1="124" x2="541" y2="124" stroke="#4a5263" stroke-width="1.3"/>
+<polygon points="541,120 549,124 541,128" fill="#4a5263"/>
+<text x="387" y="117" text-anchor="middle">distance 0.85</text>
+<text x="531" y="117" text-anchor="middle">0.15</text>
+<rect x="239" y="152" width="22" height="18" fill="#8a94a6"/>
+<rect x="549" y="68" width="22" height="102" fill="#005ab5"/>
+<text x="268" y="165" font-size="12.5" fill="#1b202b"><tspan class="m">P</tspan>(<tspan class="m">X</tspan> = 0) = 0.15</text>
+<text x="571" y="60" text-anchor="end" font-size="12.5" font-weight="700" fill="#005ab5"><tspan class="m">P</tspan>(<tspan class="m">X</tspan> = 1) = 0.85</text>
+<line x1="236" y1="170" x2="574" y2="170" stroke="#1b202b" stroke-width="2"/>
+<polygon points="513.5,170 504,186 523,186" fill="#1b202b"/>
+<text x="250" y="187" text-anchor="middle" font-size="13" fill="#1b202b" class="mu">0</text>
+<text x="560" y="187" text-anchor="middle" font-size="13" fill="#1b202b" class="mu">1</text>
+<text x="590" y="205" text-anchor="end" font-size="12.5" fill="#1b202b">balance point: E[<tspan class="m">X</tspan>] = <tspan class="m">μ</tspan> = 0.85</text>
+<text x="590" y="228" text-anchor="end" font-size="12.5" fill="#1b202b"><tspan class="m">σ</tspan>² = 0.15 × 0.85² + 0.85 × 0.15² = 0.1275 = <tspan class="m">p</tspan>(1 − <tspan class="m">p</tspan>)</text>
 </svg>
+<figcaption>A random variable is a map from outcomes to numbers. With $p = 0.85$ (17 of these 20 illustrative outcomes are right), the probabilities act as weights on a beam: the mean $\mu$ is the balance point, and the variance $\sigma^2$ weights each squared distance from $\mu$ by its probability.</figcaption>
 </figure>
 
 ## 5. Formal definition

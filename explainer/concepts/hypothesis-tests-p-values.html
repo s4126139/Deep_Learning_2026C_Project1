@@ -77,30 +77,48 @@ flip
 How surprising is a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mtext mathvariant="normal">–</mtext><mn>68</mn></mrow><annotation encoding="application/x-tex">46\text{–}68</annotation></semantics></math>
 split — or anything even more lopsided in <em>either</em> direction?</p>
-<figure>
+<figure class="stf">
 <div>
-<svg viewBox="0 0 600 165" role="img" aria-label="Bell-shaped null distribution centred at 57 with both extreme tails shaded red representing the two-sided p-value">
-  <rect x="20" y="14" width="560" height="114" fill="#f8fafc" stroke="#d6dce6"/>
-  <!-- Bell outline -->
-  <path d="M 45 122 Q 160 120, 215 80 Q 260 28, 300 26 Q 340 28, 385 80 Q 440 120, 555 122" fill="#eef5fc" stroke="#005ab5" stroke-width="2"/>
-  <!-- Left tail -->
-  <path d="M 45 122 Q 125 120, 175 104 L 175 122 Z" fill="rgba(200,16,46,0.68)"/>
-  <!-- Right tail -->
-  <path d="M 425 104 Q 475 120, 555 122 L 425 122 Z" fill="rgba(200,16,46,0.68)"/>
-  <line x1="300" y1="26" x2="300" y2="122" stroke="#4a5568" stroke-dasharray="4,3"/>
-  <text x="300" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4a5263">Expected under H<tspan baseline-shift="sub" font-size="75%">0</tspan> (57 / 114)</text>
-  <text x="112" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Left tail (≤ 46)</text>
-  <text x="488" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Right tail (≥ 68)</text>
-  <text x="300" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#c8102e">Two-sided p-value = sum of BOTH red tails = 0.0487</text>
+<svg viewBox="0 0 600 262" font-size="11.5" fill="#4a5263" role="img" aria-label="Exact Binomial(114, 0.5) probabilities for b, the number of the 114 disagreements that Model 1 wins, peaking at 57. Outcomes at or below the observed 46 and at or above its mirror 68 are red; each tail holds 0.0244, so the two-sided p-value is 0.0487. A strip below shows the same split of total probability: 2.44%, 95.13%, 2.44%.">
+<text x="300" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">If <tspan class="m">H</tspan><tspan baseline-shift="sub" font-size="11">0</tspan> holds, <tspan class="m">b</tspan> ~ Binomial(114, 0.5): exact probabilities</text>
+<g id="hyp-mid" fill="#9bc0e6"><path d="M175,162v-19.5h10v19.5zM187,162v-27.2h10v27.2zM199,162v-36.7h10v36.7zM211,162v-47.7h10v47.7zM223,162v-59.8h10v59.8zM235,162v-72.5h10v72.5zM247,162v-84.8h10v84.8zM259,162v-95.8h10v95.8zM271,162v-104.5h10v104.5zM283,162v-110.1h10v110.1zM295,162v-112.0h10v112.0zM307,162v-110.1h10v110.1zM319,162v-104.5h10v104.5zM331,162v-95.8h10v95.8zM343,162v-84.8h10v84.8zM355,162v-72.5h10v72.5zM367,162v-59.8h10v59.8zM379,162v-47.7h10v47.7zM391,162v-36.7h10v36.7zM403,162v-27.2h10v27.2zM415,162v-19.5h10v19.5z"/></g>
+<g id="hyp-tail" fill="#c8102e"><path d="M67,162v-0.2h10v0.2zM79,162v-0.4h10v0.4zM91,162v-0.7h10v0.7zM103,162v-1.2h10v1.2zM115,162v-2.1h10v2.1zM127,162v-3.6h10v3.6zM139,162v-5.8h10v5.8zM151,162v-9.0h10v9.0zM163,162v-13.5h10v13.5zM427,162v-13.5h10v13.5zM439,162v-9.0h10v9.0zM451,162v-5.8h10v5.8zM463,162v-3.6h10v3.6zM475,162v-2.1h10v2.1zM487,162v-1.2h10v1.2zM499,162v-0.7h10v0.7zM511,162v-0.4h10v0.4zM523,162v-0.2h10v0.2z"/></g>
+<text x="112" y="132" text-anchor="middle" font-weight="700" fill="#c8102e"><tspan class="m">P</tspan>(<tspan class="m">b</tspan> ≤ 46) = 0.0244</text>
+<text x="488" y="132" text-anchor="middle" font-weight="700" fill="#c8102e"><tspan class="m">P</tspan>(<tspan class="m">b</tspan> ≥ 68) = 0.0244</text>
+<line x1="40" y1="162" x2="560" y2="162" stroke="#8a94a6"/>
+<path d="M96,162 v4 M168,162 v4 M300,162 v4 M432,162 v4 M504,162 v4" stroke="#8a94a6"/>
+<text x="96" y="178" text-anchor="middle">40</text>
+<text x="168" y="178" text-anchor="middle" font-weight="700" fill="#c8102e">46</text>
+<text x="300" y="178" text-anchor="middle" font-weight="700" fill="#1b202b">57</text>
+<text x="432" y="178" text-anchor="middle" font-weight="700" fill="#c8102e">68</text>
+<text x="504" y="178" text-anchor="middle">74</text>
+<text x="168" y="193" text-anchor="middle" fill="#c8102e">observed</text>
+<text x="300" y="193" text-anchor="middle" fill="#1b202b">expected 114 / 2</text>
+<text x="432" y="193" text-anchor="middle" fill="#c8102e">mirror 114 − 46</text>
+<text x="566" y="178" text-anchor="end"><tspan class="m">b</tspan></text>
+<rect x="42" y="206" width="12.6" height="16" fill="#c8102e"/>
+<rect x="54.6" y="206" width="490.8" height="16" fill="#9bc0e6"/>
+<rect x="545.4" y="206" width="12.6" height="16" fill="#c8102e"/>
+<text x="300" y="218" text-anchor="middle" fill="#1b202b">0.9513: less extreme than 46 or 68</text>
+<text x="48" y="238" text-anchor="middle" font-weight="700" fill="#c8102e">2.44%</text>
+<text x="552" y="238" text-anchor="middle" font-weight="700" fill="#c8102e">2.44%</text>
+<text x="300" y="255" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c8102e">two-sided <tspan class="m">p</tspan> = 0.0244 + 0.0244 = 0.0487</text>
 </svg>
 </div>
 <figcaption>
-A two-sided
+The exact null distribution of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>114</mn></mrow><annotation encoding="application/x-tex">b + c = 114</annotation></semantics></math>
+disagreements. The two-sided
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
-measures the total tail probability at least as extreme as the observed
-statistic assuming
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
-holds.
+adds every outcome at least as far from the expected
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>57</mn><annotation encoding="application/x-tex">57</annotation></semantics></math>
+as the observed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>46</mn><annotation encoding="application/x-tex">46</annotation></semantics></math>:
+the red bars in both tails,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0487</mn><annotation encoding="application/x-tex">0.0487</annotation></semantics></math>
+of the total probability (strip below).
 </figcaption>
 </figure>
 <h2 id="schematic">4. Schematic</h2>
@@ -118,30 +136,67 @@ falls below a pre-chosen significance level
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 (commonly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>).</p>
-<figure>
+<figure class="stf">
 <div>
-<svg viewBox="0 0 600 104" role="img" aria-label="Four-stage schematic: State H0, compute statistic T, calculate p-value under H0, compare p against alpha">
-  <rect x="8" y="20" width="128" height="64" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-  <text x="72" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. State H<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
-  <text x="72" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">No effect / chance</text>
-
-  <rect x="160" y="20" width="128" height="64" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
-  <text x="224" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">2. Compute T</text>
-  <text x="224" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">e.g. χ² or min(b, c)</text>
-
-  <rect x="312" y="20" width="132" height="64" rx="7" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
-  <text x="378" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">3. Tail prob p</text>
-  <text x="378" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">P(|T| ≥ |t<tspan baseline-shift="sub" font-size="75%">obs</tspan>| | H<tspan baseline-shift="sub" font-size="75%">0</tspan>)</text>
-
-  <rect x="468" y="20" width="124" height="64" rx="7" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
-  <text x="530" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">4. Decision</text>
-  <text x="530" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">p &lt; α → reject H<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
-
-  <line x1="136" y1="52" x2="156" y2="52" stroke="#4a5263" stroke-width="1.6"/>
-  <line x1="288" y1="52" x2="308" y2="52" stroke="#4a5263" stroke-width="1.6"/>
-  <line x1="444" y1="52" x2="464" y2="52" stroke="#4a5263" stroke-width="1.6"/>
+<svg viewBox="0 0 600 196" font-size="11.5" fill="#4a5263" role="img" aria-label="Four stages on the 46 versus 68 example. One: under H0 each disagreement is a fair coin, so b follows Binomial(114, 0.5). Two: the statistic is b = 46 of 114. Three: the tails at least as extreme hold p = 0.0487. Four: on a p axis from 0 to 0.10, p = 0.0487 sits just left of alpha = 0.05, so H0 is rejected, only just.">
+<g fill="#f8fafc" stroke="#d6dce6"><rect x="6" y="28" width="135" height="160" rx="8"/><rect x="156" y="28" width="135" height="160" rx="8"/><rect x="306" y="28" width="135" height="160" rx="8"/><rect x="456" y="28" width="135" height="160" rx="8"/></g>
+<g font-size="12.5" font-weight="700" fill="#1b202b" text-anchor="middle">
+<text x="73.5" y="20">1. State <tspan class="m">H</tspan><tspan baseline-shift="sub" font-size="11">0</tspan></text>
+<text x="223.5" y="20">2. Compute <tspan class="m">T</tspan></text>
+<text x="373.5" y="20">3. Tail probability</text>
+<text x="523.5" y="20">4. Decide</text>
+</g>
+<text x="73.5" y="50" text-anchor="middle">each disagreement:</text>
+<text x="73.5" y="64" text-anchor="middle">a fair coin</text>
+<rect x="26" y="86" width="24" height="40" fill="#005ab5"/>
+<rect x="97" y="86" width="24" height="40" fill="#8a94a6"/>
+<line x1="16" y1="126" x2="131" y2="126" stroke="#8a94a6"/>
+<text x="38" y="81" text-anchor="middle" fill="#005ab5">0.5</text>
+<text x="109" y="81" text-anchor="middle">0.5</text>
+<text x="38" y="141" text-anchor="middle" fill="#005ab5">Model 1</text>
+<text x="109" y="141" text-anchor="middle">Model 2</text>
+<text x="73.5" y="172" text-anchor="middle" font-size="12.5" fill="#1b202b"><tspan class="m">b</tspan> ~ Bin(114, 0.5)</text>
+<text x="223.5" y="56" text-anchor="middle">114 disagreements</text>
+<rect x="163" y="72" width="48.8" height="20" fill="#005ab5"/>
+<rect x="211.8" y="72" width="72.2" height="20" fill="#8a94a6"/>
+<text x="187.4" y="86" text-anchor="middle" font-weight="700" fill="#fff">46</text>
+<text x="247.9" y="86" text-anchor="middle" font-weight="700" fill="#fff">68</text>
+<text x="187.4" y="108" text-anchor="middle" fill="#005ab5"><tspan class="m">b</tspan></text>
+<text x="247.9" y="108" text-anchor="middle"><tspan class="m">c</tspan></text>
+<text x="223.5" y="150" text-anchor="middle" font-size="12.5" fill="#1b202b"><tspan class="m">T</tspan> = <tspan class="m">b</tspan> = 46</text>
+<text x="223.5" y="172" text-anchor="middle">expected 57 under <tspan class="m">H</tspan><tspan baseline-shift="sub" font-size="11">0</tspan></text>
+<use href="#hyp-mid" transform="translate(301.9,52) scale(0.236,0.5)"/>
+<use href="#hyp-tail" transform="translate(301.9,52) scale(0.236,0.5)"/>
+<line x1="312" y1="133" x2="435" y2="133" stroke="#8a94a6"/>
+<text x="341.5" y="148" text-anchor="middle" fill="#c8102e">≤ 46</text>
+<text x="403.6" y="148" text-anchor="middle" fill="#c8102e">≥ 68</text>
+<text x="373.5" y="172" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c8102e"><tspan class="m">p</tspan> = 0.0487</text>
+<rect x="466" y="94" width="57" height="12" fill="#fdf1f3" stroke="#ebb3bd"/>
+<line x1="466" y1="106" x2="580" y2="106" stroke="#8a94a6"/>
+<line x1="523" y1="80" x2="523" y2="112" stroke="#1b202b" stroke-width="1.4" stroke-dasharray="3,2"/>
+<text x="523" y="74" text-anchor="middle" fill="#1b202b"><tspan class="m">α</tspan> = 0.05</text>
+<text x="494.5" y="56" text-anchor="middle" fill="#c8102e">reject zone</text>
+<circle cx="521.5" cy="100" r="4.5" fill="#c8102e" stroke="#fff" stroke-width="1.5"/>
+<text x="466" y="122" text-anchor="middle">0</text>
+<text x="580" y="122" text-anchor="end">0.10</text>
+<text x="523.5" y="140" text-anchor="middle" fill="#c8102e"><tspan class="m">p</tspan> = 0.0487</text>
+<text x="523.5" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">p</tspan> ≤ <tspan class="m">α</tspan>: reject <tspan class="m">H</tspan><tspan baseline-shift="sub" font-size="11">0</tspan></text>
+<text x="523.5" y="177" text-anchor="middle">only just</text>
+<g fill="#4a5263"><polygon points="142,104 154,108 142,112"/><polygon points="292,104 304,108 292,112"/><polygon points="442,104 454,108 442,112"/></g>
 </svg>
 </div>
+<figcaption>
+The same four stages on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>46</mn><annotation encoding="application/x-tex">46</annotation></semantics></math>
+versus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>68</mn><annotation encoding="application/x-tex">68</annotation></semantics></math>
+example: the null model, the statistic, the tail probability, and the
+decision. Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0487</mn></mrow><annotation encoding="application/x-tex">p = 0.0487</annotation></semantics></math>
+lands just inside the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>
+reject zone, a close call.
+</figcaption>
 </figure>
 <h2 id="formal-definition">5. Formal definition</h2>
 <ul>
