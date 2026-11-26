@@ -1521,6 +1521,8 @@ math[display="block"] {
 .dft-panels, .pca-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; margin: 4px 0 6px; }
 .dft-sig, .pca-scatter { touch-action: none; }
 .dft-sig { cursor: ns-resize; }
+/* The three panels render at about 0.9 of their 340-unit viewBox at 1280 px; 12.5 keeps labels above 11 CSS px. */
+.w3-svg.dft-sig text, .w3-svg.dft-mag text, .w3-svg.dft-plane text { font-size: 12.5px; }
 .w3-svg .dft-title, .w3-svg .pca-title { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
 .w3-svg .dft-axis, .w3-svg .pca-axis { stroke: #8a94a6; stroke-width: 1; }
 .w3-svg .dft-guide, .w3-svg .pca-grid { stroke: #e6eaf0; stroke-width: 1; }
