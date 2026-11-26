@@ -64,17 +64,17 @@ Every PRNG has a finite state space of size $M$ (period $\le M$) and a transitio
 
 <figure class="stf">
 <svg viewBox="0 0 600 252" font-size="11.5" fill="#4a5263" role="img" aria-label="The 16 states of the toy LCG F(s) = (5s + 1) mod 16 arranged on a circle. From seed 3 the orbit visits 0, 1, 6, 15, 12, 13, 2, 11, 8, 9, 14, 7, 4, 5, 10 and returns to 3 after 16 steps, so the period equals the 16 states. The first four steps are drawn dark and their outputs 0, 0.0625, 0.375 and 0.9375 are marked on a unit interval.">
-<g stroke="#c6cfdb" stroke-width="1.1"><path d="M238.7,93.3 L150,34 L186.7,41.3 L217.9,197.9 L113.3,41.3 L54,130 L61.3,93.3 L217.9,62.1 L61.3,166.7 L150,226 L113.3,218.7 L82.1,62.1 L186.7,218.7 L246,130 L238.7,166.7 L82.1,197.9 L238.7,93.3" fill="none"/></g>
-<g stroke="#a85400" stroke-width="2"><path d="M227.1,85.5 L164.1,43.4 M189.5,55 L214.6,181.2 M210.1,186.2 L122.7,55.4"/></g>
-<g fill="#a85400"><path d="M157.5,39 L166.4,40.1 L161.9,46.8Z M216.1,189.1 L210.6,182 L218.5,180.4Z M118.3,48.8 L126,53.2 L119.4,57.7Z"/></g>
+<g stroke="#c6cfdb" stroke-width="1.1"><path d="M113.3,41.3 L54,130 L61.3,93.3 L217.9,62.1 L61.3,166.7 L150,226 L113.3,218.7 L82.1,62.1 L186.7,218.7 L246,130 L238.7,166.7 L82.1,197.9 L238.7,93.3" fill="none"/></g>
+<g stroke="#a85400" stroke-width="2" fill="none"><path d="M225.5,90.6 Q182.1,81.9 162.0,51.9 M158.0,23.1 Q176.1,-1.6 181.6,20.4 M189.3,54.5 Q202.3,119.6 213.7,176.8 M210.4,186.7 Q165.6,119.6 125.2,59.2"/></g>
+<g fill="#a85400"><path d="M157.5,45.2 L165.3,49.6 L158.6,54.1Z M183.5,28.2 L177.7,21.4 L185.4,19.5Z M215.3,184.7 L209.8,177.6 L217.6,176.0Z M120.8,52.5 L128.6,57.0 L121.9,61.4Z"/></g>
 <g fill="#fff" stroke="#8a94a6" stroke-width="1.3"><circle cx="150" cy="34" r="12"/><circle cx="186.7" cy="41.3" r="12"/><circle cx="217.9" cy="62.1" r="12"/><circle cx="246" cy="130" r="12"/><circle cx="238.7" cy="166.7" r="12"/><circle cx="217.9" cy="197.9" r="12"/><circle cx="186.7" cy="218.7" r="12"/><circle cx="150" cy="226" r="12"/><circle cx="113.3" cy="218.7" r="12"/><circle cx="82.1" cy="197.9" r="12"/><circle cx="61.3" cy="166.7" r="12"/><circle cx="54" cy="130" r="12"/><circle cx="61.3" cy="93.3" r="12"/><circle cx="82.1" cy="62.1" r="12"/><circle cx="113.3" cy="41.3" r="12"/></g>
 <circle cx="238.7" cy="93.3" r="12" fill="#a85400" stroke="#a85400"/>
 <g stroke="#a85400" stroke-width="1.8" fill="none"><circle cx="150" cy="34" r="12"/><circle cx="186.7" cy="41.3" r="12"/><circle cx="217.9" cy="197.9" r="12"/><circle cx="113.3" cy="41.3" r="12"/></g>
 <g text-anchor="middle" font-size="11.5" fill="#1b202b"><text x="150" y="38">0</text><text x="186.7" y="45.3">1</text><text x="217.9" y="66.1">2</text><text x="246" y="134">4</text><text x="238.7" y="170.7">5</text><text x="217.9" y="201.9">6</text><text x="186.7" y="222.7">7</text><text x="150" y="230">8</text><text x="113.3" y="222.7">9</text><text x="82.1" y="201.9">10</text><text x="61.3" y="170.7">11</text><text x="54" y="134">12</text><text x="61.3" y="97.3">13</text><text x="82.1" y="66.1">14</text><text x="113.3" y="45.3">15</text></g>
 <text x="238.7" y="97.3" text-anchor="middle" font-weight="700" fill="#fff">3</text>
 <text x="262" y="90" fill="#a85400" font-weight="700">seed</text>
-<g font-size="11" font-weight="700" fill="#fff"><circle cx="208.2" cy="72.9" r="7.5" fill="#a85400"/><circle cx="169" cy="16" r="7.5" fill="#a85400"/><circle cx="197" cy="92.9" r="7.5" fill="#a85400"/><circle cx="183.9" cy="147" r="7.5" fill="#a85400"/></g>
-<g font-size="11" font-weight="700" fill="#fff" text-anchor="middle"><text x="208.2" y="76.9">1</text><text x="169" y="20">2</text><text x="197" y="96.9">3</text><text x="183.9" y="151">4</text></g>
+<g font-size="11" font-weight="700" fill="#fff"><circle cx="209.1" cy="86.3" r="7.5" fill="#a85400"/><circle cx="173.0" cy="10.1" r="7.5" fill="#a85400"/><circle cx="199.5" cy="105.3" r="7.5" fill="#a85400"/><circle cx="183.1" cy="145.7" r="7.5" fill="#a85400"/></g>
+<g font-size="11" font-weight="700" fill="#fff" text-anchor="middle"><text x="209.1" y="90.3">1</text><text x="173.0" y="14.1">2</text><text x="199.5" y="109.3">3</text><text x="183.1" y="149.7">4</text></g>
 <text x="300" y="40" font-size="13" fill="#1b202b"><tspan class="m">F</tspan>(<tspan class="m">s</tspan>) = (5<tspan class="m">s</tspan> + 1) mod 16</text>
 <text x="300" y="62" font-size="13" fill="#1b202b"><tspan class="m">G</tspan>(<tspan class="m">s</tspan>) = <tspan class="m">s</tspan> / 16, an output in [0, 1)</text>
 <line x1="316" y1="128" x2="572" y2="128" stroke="#8a94a6"/>

@@ -67,7 +67,7 @@ A cryptographic hash function $H : \{0, 1\}^* \to \{0, 1\}^{256}$ pads any input
 <line x1="20" y1="282" x2="580" y2="282" stroke="#8a94a6"/>
 <path d="M20,277 v10 M580,277 v10" stroke="#8a94a6"/>
 <text x="20" y="297" text-anchor="middle">0</text>
-<text x="590" y="297" text-anchor="end">2<tspan baseline-shift="super" font-size="11">64</tspan></text>
+<text x="576.8" y="297">2<tspan baseline-shift="super" font-size="75%">64</tspan></text>
 <g fill="#005ab5"><circle cx="117.9" cy="282" r="4.5"/><circle cx="298.7" cy="282" r="4.5"/><circle cx="527.9" cy="282" r="4.5"/></g>
 <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" fill="#1b202b"><text x="117.9" y="273">3007:1 (1st)</text><text x="298.7" y="273">3007:29999 (2nd)</text><text x="527.9" y="273">3007:0 (3rd)</text></g>
 </svg>
@@ -125,6 +125,7 @@ Sorted ascending, `"3007:1"` comes first, then `"3007:29999"`, then `"3007:0"` �
   <div class="av-legend">
     <span><i class="av-sw av-sw-flip"></i>bit differs</span>
     <span><i class="av-sw av-sw-same"></i>bit equal</span>
+    <span><i class="av-sw av-sw-band"></i>128 ± 8: mean ± 1 SD</span>
     <span><i class="av-sw av-sw-bar"></i>swept pairs</span>
     <span><i class="av-sw av-sw-curve"></i>Binomial(256, 0.5)</span>
   </div>

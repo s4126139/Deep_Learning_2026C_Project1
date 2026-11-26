@@ -2219,6 +2219,8 @@
         mtext(svg, { x: x4 + 6, y: (yn + y4) / 2 + 4, class: "ss-quad-lab" }, ["4", ["n"], ": ÷ 2"]);
       }
       el("circle", { cx: xn, cy: yn, r: 5, class: "ss-now" }, svg);
+      // A Step 2 size under the current-n dot keeps its ring, drawn around the dot
+      if (CANDIDATES.includes(n)) el("circle", { cx: xn, cy: yn, r: 8, class: "ss-cand ss-cand-ring" }, svg);
       const nowRight = xn + 10 + 64 <= R;
       el("text", { x: nowRight ? xn + 9 : xn - 9, y: yn - 8, "text-anchor": nowRight ? "start" : "end", class: "ss-now-lab" }, svg, "±" + pp(hw(n)));
     }

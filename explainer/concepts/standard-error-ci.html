@@ -168,15 +168,14 @@ scales with
 </svg>
 </div>
 <figcaption>
-Area counts images; the side of each square is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math>.
+Area counts images; the side of each square is the square root of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
 Every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">4\times</annotation></semantics></math>
 more validation images doubles the side and halves the 95% interval,
-because the half-width
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">1.96\sqrt{p(1 - p)/n}</annotation></semantics></math>
-falls as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>.
+because the half-width (the formula under the bars) falls as one over
+the square root of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
 </figcaption>
 </figure>
 <h2 id="formal-definition">5. Formal definition</h2>
@@ -358,6 +357,7 @@ law)</h2>
     <span><i class="ss-sw ss-sw-in"></i>split's CI contains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span>
     <span><i class="ss-sw ss-sw-out"></i>misses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></span>
     <span><i class="ss-sw ss-sw-cand"></i>Step 2 sizes 3,000 / 4,500 / 6,000</span>
+    <span><i class="ss-sw ss-sw-now"></i>current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> on the curve; latest split's <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math></span>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the 200 splits">
     <button type="button" class="btn" data-samp-step="-1">◀ Prev</button>
