@@ -849,13 +849,20 @@ math[display="block"] {
   border-radius: 8px;
   text-align: center;
 }
-/* Phones: wide formulas scroll sideways; a smaller size keeps most of them on screen. */
+/* Phones: wide formulas scroll sideways; a smaller size keeps most of them on screen.
+   Concept diagrams keep their labels at about 10 px or more by scrolling instead of shrinking. */
 @media (max-width: 600px) {
   math[display="block"] {
     font-size: 1em;
   }
   .math-scroll {
     padding: 8px 6px;
+  }
+  .concept-article figure {
+    overflow-x: auto;
+  }
+  .concept-article figure > svg {
+    min-width: 560px;
   }
 }
 

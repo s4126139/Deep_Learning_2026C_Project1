@@ -29,12 +29,12 @@ A **confusion matrix** $C$ is a $K \times K$ table where row $i$ is the true cla
   <text x="51" y="53" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_a</text>
   <text x="107" y="87" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_b</text>
   <text x="163" y="121" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_c</text>
-  <text x="107" y="18" text-anchor="middle" font-weight="700" font-size="11.5" fill="#4a5263">Predicted class (columns → Precision)</text>
+  <text x="20" y="18" font-weight="700" font-size="11.5" fill="#4a5263">Columns: predicted class</text>
 
   <rect x="220" y="22" width="366" height="114" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
-  <text x="236" y="46" font-weight="700" font-size="12.5" fill="#005ab5">• Accuracy = sum of diagonal / total images</text>
-  <text x="236" y="70" font-size="12" fill="#1b202b">• Recall_c = TP_c / (row c sum) — "how many real c found?"</text>
-  <text x="236" y="94" font-size="12" fill="#1b202b">• Precision_c = TP_c / (col c sum) — "when saying c, how often right?"</text>
+  <text x="236" y="46" font-weight="700" font-size="12.5" fill="#005ab5">• Accuracy = diagonal sum / total images</text>
+  <text x="236" y="70" font-size="12" fill="#1b202b">• Recall_c = TP_c / row c sum (real c found)</text>
+  <text x="236" y="94" font-size="12" fill="#1b202b">• Precision_c = TP_c / column c sum (c calls right)</text>
   <text x="236" y="118" font-weight="700" font-size="12" fill="#a85400">• Macro-F1 = unweighted mean of F1_1, …, F1_K</text>
 </svg>
 <figcaption>All classification metrics read straight off the confusion matrix $C$.</figcaption>

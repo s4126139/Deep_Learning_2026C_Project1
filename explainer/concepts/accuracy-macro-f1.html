@@ -93,16 +93,16 @@ apart!).</p>
   <rect x="24" y="32" width="54" height="32" fill="#eef5fc" stroke="#005ab5"/>
   <rect x="80" y="66" width="54" height="32" fill="#eef5fc" stroke="#005ab5"/>
   <rect x="136" y="100" width="54" height="32" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="51" y="53" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_a</text>
-  <text x="107" y="87" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_b</text>
-  <text x="163" y="121" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP_c</text>
-  <text x="107" y="18" text-anchor="middle" font-weight="700" font-size="11.5" fill="#4a5263">Predicted class (columns → Precision)</text>
+  <text x="51" y="53" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP<tspan baseline-shift="sub" font-size="75%">a</tspan></text>
+  <text x="107" y="87" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP<tspan baseline-shift="sub" font-size="75%">b</tspan></text>
+  <text x="163" y="121" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">TP<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
+  <text x="20" y="18" font-weight="700" font-size="11.5" fill="#4a5263">Columns: predicted class</text>
 
   <rect x="220" y="22" width="366" height="114" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
-  <text x="236" y="46" font-weight="700" font-size="12.5" fill="#005ab5">• Accuracy = sum of diagonal / total images</text>
-  <text x="236" y="70" font-size="12" fill="#1b202b">• Recall_c = TP_c / (row c sum) — "how many real c found?"</text>
-  <text x="236" y="94" font-size="12" fill="#1b202b">• Precision_c = TP_c / (col c sum) — "when saying c, how often right?"</text>
-  <text x="236" y="118" font-weight="700" font-size="12" fill="#a85400">• Macro-F1 = unweighted mean of F1_1, …, F1_K</text>
+  <text x="236" y="46" font-weight="700" font-size="12.5" fill="#005ab5">• Accuracy = diagonal sum / total images</text>
+  <text x="236" y="70" font-size="12" fill="#1b202b">• Recall<tspan baseline-shift="sub" font-size="75%">c</tspan> = TP<tspan baseline-shift="sub" font-size="75%">c</tspan> / row c sum (real c found)</text>
+  <text x="236" y="94" font-size="12" fill="#1b202b">• Precision<tspan baseline-shift="sub" font-size="75%">c</tspan> = TP<tspan baseline-shift="sub" font-size="75%">c</tspan> / column c sum (c calls right)</text>
+  <text x="236" y="118" font-weight="700" font-size="12" fill="#a85400">• Macro-F1 = unweighted mean of F1<tspan baseline-shift="sub" font-size="75%">1</tspan>, …, F1<tspan baseline-shift="sub" font-size="75%">K</tspan></text>
 </svg>
 </div>
 <figcaption>
@@ -124,10 +124,10 @@ weights every <em>class</em> equally regardless of class count.</p>
   <line x1="154" y1="58" x2="210" y2="68" stroke="#a85400" stroke-width="1.8"/>
 
   <rect x="214" y="6" width="356" height="36" rx="6" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="392" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Accuracy = (Σ Cᵢᵢ) / N   (every image = 1 vote)</text>
+  <text x="392" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Accuracy = (Σ C<tspan baseline-shift="sub" font-size="75%">ii</tspan>) / N   (every image = 1 vote)</text>
 
   <rect x="214" y="52" width="356" height="36" rx="6" fill="#fff6eb" stroke="#a85400"/>
-  <text x="392" y="75" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Macro-F1 = (1/K) Σ F1_c   (every class = 1 vote)</text>
+  <text x="392" y="75" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Macro-F1 = (1/K) Σ F1<tspan baseline-shift="sub" font-size="75%">c</tspan>   (every class = 1 vote)</text>
 </svg>
 </div>
 </figure>

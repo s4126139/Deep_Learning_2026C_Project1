@@ -85,7 +85,8 @@ so their cosine similarity is
   <!-- v=(6,8) -> (+90, -120) -->
   <line x1="160" y1="150" x2="250" y2="30" stroke="#005ab5" stroke-width="1.8" stroke-dasharray="5,3"/>
   <circle cx="250" cy="30" r="4" fill="#005ab5"/>
-  <text x="258" y="34" font-size="12" font-weight="600" fill="#005ab5">v = (6, 8), cos(u,v) = 1</text>
+  <text x="258" y="34" font-size="12" font-weight="600" fill="#005ab5">v = (6, 8)</text>
+  <text x="258" y="50" font-size="11" fill="#005ab5">cos(u, v) = 1</text>
   <!-- w=(-4,3) -> (-60, -45) -->
   <line x1="160" y1="150" x2="100" y2="105" stroke="#c8102e" stroke-width="2.8"/>
   <circle cx="100" cy="105" r="4" fill="#c8102e"/>
@@ -94,7 +95,7 @@ so their cosine similarity is
 
   <rect x="355" y="24" width="232" height="134" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
   <text x="370" y="48" font-weight="700" font-size="12.5" fill="#1b202b">Three measurements</text>
-  <text x="370" y="74" font-size="11.5" fill="#005ab5">• Length: ‖u‖₂ = √(3² + 4²) = 5</text>
+  <text x="370" y="74" font-size="11.5" fill="#005ab5">• Length: ‖u‖<tspan baseline-shift="sub" font-size="75%">2</tspan> = √(3² + 4²) = 5</text>
   <text x="370" y="98" font-size="11.5" fill="#1b202b">• Dot product: u · v = 3·6 + 4·8 = 50</text>
   <text x="370" y="122" font-size="11.5" fill="#1e6b43">• Cosine: 50 / (5 × 10) = 1.000</text>
   <text x="370" y="144" font-size="11.5" fill="#c8102e">• Orthogonal: u · w = −12 + 12 = 0</text>
@@ -120,7 +121,7 @@ Dividing by both lengths leaves only
 <div>
 <svg viewBox="0 0 580 115" role="img" aria-label="Schematic showing raw vectors u and v normalized by their L2 norms to unit vectors whose dot product equals cosine theta">
   <rect x="12" y="18" width="150" height="74" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-  <text x="87" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Raw vectors x, y ∈ ℝᵈ</text>
+  <text x="87" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Raw vectors x, y ∈ ℝ<tspan baseline-shift="super" font-size="75%">d</tspan></text>
   <text x="87" y="67" text-anchor="middle" font-size="11" fill="#4a5263">Brightness + direction</text>
 
   <line x1="162" y1="55" x2="206" y2="55" stroke="#4a5263" stroke-width="1.8"/>
@@ -129,7 +130,7 @@ Dividing by both lengths leaves only
 
   <rect x="220" y="18" width="158" height="74" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
   <text x="299" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Unit vectors x̂, ŷ</text>
-  <text x="299" y="67" text-anchor="middle" font-size="11" fill="#4a5263">‖x̂‖₂ = ‖ŷ‖₂ = 1</text>
+  <text x="299" y="67" text-anchor="middle" font-size="11" fill="#4a5263">‖x̂‖<tspan baseline-shift="sub" font-size="75%">2</tspan> = ‖ŷ‖<tspan baseline-shift="sub" font-size="75%">2</tspan> = 1</text>
 
   <line x1="378" y1="55" x2="416" y2="55" stroke="#1e6b43" stroke-width="1.8"/>
   <polygon points="416,50 426,55 416,60" fill="#1e6b43"/>

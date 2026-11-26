@@ -518,7 +518,54 @@ def convert_markdown_to_html(md_body: str) -> str:
         flags=re.S,
     )
 
-    return tidy_mathml(html_body)
+    return tidy_svg_text(tidy_mathml(html_body))
+
+
+# Diagram labels are plain SVG text. Underscore notation (E_c) reads like code, and Unicode
+# sub/superscript letters (ᵢ ⱼ ₜ ⁻) are missing from the UI fonts, so the browser borrows
+# glyphs from other fonts at odd sizes and heights. Typeset both as shifted, smaller tspans.
+_SUB_CHARS = str.maketrans("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ", "0123456789+−=()aeoxhklmnpstijruv")
+_SUP_CHARS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵈᵏᵀ", "0123456789+−=()nidkT")
+_SUB_RUN = re.compile("[₀-₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ]+")
+_SUP_RUN = re.compile("[⁰¹²³⁴-⁹⁺⁻⁼⁽⁾ⁿⁱᵈᵏᵀ]+")
+# base_sub or base_{sub}; a base of 4+ lowercase ASCII letters is a code identifier (default_rng).
+_UNDERSCORE = re.compile(r"([^\s_(\[{|·,;:=+−×/&<>]+)_(?:\{([^}]*)\}|([A-Za-z0-9]+))")
+
+
+def _tspan(text: str, shift: str) -> str:
+    return f'<tspan baseline-shift="{shift}" font-size="75%">{text}</tspan>'
+
+
+def _typeset_label(text: str) -> str:
+    text = _UNDERSCORE.sub(
+        lambda m: m.group(0)
+        if re.fullmatch(r"[a-z]{4,}", m.group(1))
+        else m.group(1) + _tspan(m.group(2) if m.group(2) is not None else m.group(3), "sub"),
+        text,
+    )
+    text = _SUB_RUN.sub(lambda m: _tspan(m.group(0).translate(_SUB_CHARS), "sub"), text)
+    # Latin-1 ¹ ² ³ have good glyphs in every UI font; convert only runs that need others.
+    return _SUP_RUN.sub(
+        lambda m: m.group(0)
+        if set(m.group(0)) <= set("¹²³")
+        else _tspan(m.group(0).translate(_SUP_CHARS), "super"),
+        text,
+    )
+
+
+def tidy_svg_text(html: str) -> str:
+    """Typeset sub- and superscripts in the text nodes of every inline SVG <text> element."""
+
+    def fix_text(m: re.Match[str]) -> str:
+        parts = re.split(r"(<[^>]+>)", m.group(2))
+        return m.group(1) + "".join(p if p.startswith("<") else _typeset_label(p) for p in parts) + "</text>"
+
+    return re.sub(
+        r"<svg\b.*?</svg>",
+        lambda svg: re.sub(r"(<text\b[^>]*>)(.*?)</text>", fix_text, svg.group(0), flags=re.S),
+        html,
+        flags=re.S,
+    )
 
 
 def tidy_mathml(html: str) -> str:

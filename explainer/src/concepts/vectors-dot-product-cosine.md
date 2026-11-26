@@ -30,7 +30,8 @@ Take two tiny 2-pixel "images": $\mathbf{u} = (3, 4)$ and $\mathbf{v} = (6, 8)$.
   <!-- v=(6,8) -> (+90, -120) -->
   <line x1="160" y1="150" x2="250" y2="30" stroke="#005ab5" stroke-width="1.8" stroke-dasharray="5,3"/>
   <circle cx="250" cy="30" r="4" fill="#005ab5"/>
-  <text x="258" y="34" font-size="12" font-weight="600" fill="#005ab5">v = (6, 8), cos(u,v) = 1</text>
+  <text x="258" y="34" font-size="12" font-weight="600" fill="#005ab5">v = (6, 8)</text>
+  <text x="258" y="50" font-size="11" fill="#005ab5">cos(u, v) = 1</text>
   <!-- w=(-4,3) -> (-60, -45) -->
   <line x1="160" y1="150" x2="100" y2="105" stroke="#c8102e" stroke-width="2.8"/>
   <circle cx="100" cy="105" r="4" fill="#c8102e"/>

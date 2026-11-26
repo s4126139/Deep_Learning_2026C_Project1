@@ -85,20 +85,20 @@ tiny compute.</p>
 <svg viewBox="0 0 600 148" role="img" aria-label="Conv2D sliding window diagram showing a 3x3xC_in kernel applied across H_out by W_out positions for C_out filters">
   <rect x="14" y="20" width="128" height="104" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
   <text x="78" y="54" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Input Feature Map</text>
-  <text x="78" y="76" text-anchor="middle" font-size="12" fill="#1b202b">H × W × C_in</text>
+  <text x="78" y="76" text-anchor="middle" font-size="12" fill="#1b202b">H × W × C<tspan baseline-shift="sub" font-size="75%">in</tspan></text>
   <text x="78" y="98" text-anchor="middle" font-size="11" fill="#4a5263">(32 × 32 × 1)</text>
 
   <line x1="142" y1="72" x2="184" y2="72" stroke="#4a5263" stroke-width="1.8"/>
   <rect x="188" y="20" width="186" height="104" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
-  <text x="281" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">C_out filters (k_h × k_w)</text>
-  <text x="281" y="70" text-anchor="middle" font-size="11.5" fill="#1b202b">Params = (k_h·k_w·C_in + 1) C_out</text>
+  <text x="281" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">C<tspan baseline-shift="sub" font-size="75%">out</tspan> filters (k<tspan baseline-shift="sub" font-size="75%">h</tspan> × k<tspan baseline-shift="sub" font-size="75%">w</tspan>)</text>
+  <text x="281" y="70" text-anchor="middle" font-size="11.5" fill="#1b202b">Params = (k<tspan baseline-shift="sub" font-size="75%">h</tspan>·k<tspan baseline-shift="sub" font-size="75%">w</tspan>·C<tspan baseline-shift="sub" font-size="75%">in</tspan> + 1) C<tspan baseline-shift="sub" font-size="75%">out</tspan></text>
   <text x="281" y="92" text-anchor="middle" font-size="11.5" fill="#1b202b">16 filters × (9 + 1) = 160</text>
   <text x="281" y="112" text-anchor="middle" font-size="10.5" fill="#4a5263">Reused at all 1,024 positions!</text>
 
   <line x1="374" y1="72" x2="412" y2="72" stroke="#1e6b43" stroke-width="1.8"/>
   <rect x="416" y="20" width="172" height="104" rx="7" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
   <text x="502" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e6b43">Output Map</text>
-  <text x="502" y="70" text-anchor="middle" font-size="12" fill="#1b202b">H_out × W_out × C_out</text>
+  <text x="502" y="70" text-anchor="middle" font-size="12" fill="#1b202b">H<tspan baseline-shift="sub" font-size="75%">out</tspan> × W<tspan baseline-shift="sub" font-size="75%">out</tspan> × C<tspan baseline-shift="sub" font-size="75%">out</tspan></text>
   <text x="502" y="92" text-anchor="middle" font-size="11.5" fill="#1b202b">32 × 32 × 16 = 16,384</text>
   <text x="502" y="112" text-anchor="middle" font-size="10.5" fill="#1e6b43" font-weight="700">294,912 MAC-FLOPs</text>
 </svg>

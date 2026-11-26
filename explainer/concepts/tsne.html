@@ -92,18 +92,18 @@ and moves the 2-D points by gradient descent to minimise the mismatch
 <div>
 <svg viewBox="0 0 600 104" role="img" aria-label="Schematic: High-D Gaussian affinities p_ij matched to low-D Student-t affinities q_ij by minimising KL divergence">
   <rect x="10" y="18" width="166" height="66" rx="7" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="93" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">High-D Gaussian pᵢⱼ</text>
-  <text x="93" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Bandwidth σᵢ set by perplexity</text>
+  <text x="93" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">High-D Gaussian p<tspan baseline-shift="sub" font-size="75%">ij</tspan></text>
+  <text x="93" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Bandwidth σ<tspan baseline-shift="sub" font-size="75%">i</tspan> set by perplexity</text>
 
   <line x1="176" y1="51" x2="212" y2="51" stroke="#4a5263" stroke-width="1.8"/>
   <rect x="216" y="18" width="166" height="66" rx="7" fill="#fff6eb" stroke="#a85400"/>
-  <text x="299" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">2-D Student-t qᵢⱼ</text>
-  <text x="299" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">(1 + ‖yᵢ − yⱼ‖²)⁻¹</text>
+  <text x="299" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">2-D Student-t q<tspan baseline-shift="sub" font-size="75%">ij</tspan></text>
+  <text x="299" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">(1 + ‖y<tspan baseline-shift="sub" font-size="75%">i</tspan> − y<tspan baseline-shift="sub" font-size="75%">j</tspan>‖²)<tspan baseline-shift="super" font-size="75%">−1</tspan></text>
 
   <line x1="382" y1="51" x2="416" y2="51" stroke="#c8102e" stroke-width="1.8"/>
   <rect x="420" y="18" width="170" height="66" rx="7" fill="#fdf1f3" stroke="#c8102e"/>
   <text x="505" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">Minimise KL(P ‖ Q)</text>
-  <text x="505" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Move yᵢ to match neighbours</text>
+  <text x="505" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Move y<tspan baseline-shift="sub" font-size="75%">i</tspan> to match neighbours</text>
 </svg>
 </div>
 </figure>

@@ -38,7 +38,7 @@ Stack $n$ centred data points (each with $d$ features) as rows of a matrix $X_c 
   <ellipse cx="462" cy="96" rx="70" ry="22" fill="#ffffff" stroke="#1e6b43" stroke-width="1.6"/>
   <line x1="382" y1="96" x2="542" y2="96" stroke="#005ab5" stroke-width="2"/>
   <line x1="462" y1="64" x2="462" y2="128" stroke="#a85400" stroke-width="2"/>
-  <text x="515" y="88" font-size="11" font-weight="700" fill="#005ab5">var = λ₁</text>
+  <text x="535" y="88" font-size="11" font-weight="700" fill="#005ab5">var = λ₁</text>
   <text x="470" y="69" font-size="11" font-weight="700" fill="#a85400">var = λ₂</text>
 </svg>
 <figcaption>Symmetric eigen-decomposition rotates correlated features onto perpendicular axes whose variances are the eigenvalues $\lambda_1, \lambda_2$.</figcaption>

@@ -74,7 +74,7 @@ sequence every time — change the algorithm (e.g., upgrading NumPy’s
 <div>
 <svg viewBox="0 0 600 130" role="img" aria-label="State machine diagram of a PRNG advancing s0 to s1 to s2 deterministically, compared with stateless SHA-256 hashing of each index">
   <rect x="10" y="12" width="580" height="48" rx="7" fill="#fff6eb" stroke="#a85400"/>
-  <text x="24" y="33" font-weight="700" font-size="12" fill="#a85400">Stateful PRNG (e.g. default_rng):  seed s₀ → s₁ → s₂ → s₃ → …</text>
+  <text x="24" y="33" font-weight="700" font-size="12" fill="#a85400">Stateful PRNG (e.g. default_rng):  seed s<tspan baseline-shift="sub" font-size="75%">0</tspan> → s<tspan baseline-shift="sub" font-size="75%">1</tspan> → s<tspan baseline-shift="sub" font-size="75%">2</tspan> → s<tspan baseline-shift="sub" font-size="75%">3</tspan> → …</text>
   <text x="24" y="51" font-size="11" fill="#4a5263">Fast for training batches, but NEP 19 (Kern, 2018) allows stream changes across NumPy versions.</text>
 
   <rect x="10" y="72" width="580" height="48" rx="7" fill="#eef5fc" stroke="#005ab5"/>
@@ -98,15 +98,15 @@ and a transition map
 <div>
 <svg viewBox="0 0 580 90" role="img" aria-label="Schematic: Seed initializes state s_0, transition F updates state s_t to s_{t+1}, output function G emits u_t in [0, 1)">
   <rect x="12" y="18" width="120" height="54" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="72" y="49" text-anchor="middle" font-weight="700" font-size="12">Seed s₀</text>
+  <text x="72" y="49" text-anchor="middle" font-weight="700" font-size="12">Seed s<tspan baseline-shift="sub" font-size="75%">0</tspan></text>
   <line x1="132" y1="45" x2="174" y2="45" stroke="#4a5263" stroke-width="1.8"/>
   <rect x="178" y="18" width="182" height="54" rx="7" fill="#eef5fc" stroke="#005ab5"/>
   <text x="269" y="41" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">State transition</text>
-  <text x="269" y="60" text-anchor="middle" font-size="11">sₜ₊₁ = F(sₜ)</text>
+  <text x="269" y="60" text-anchor="middle" font-size="11">s<tspan baseline-shift="sub" font-size="75%">t+1</tspan> = F(s<tspan baseline-shift="sub" font-size="75%">t</tspan>)</text>
   <line x1="360" y1="45" x2="402" y2="45" stroke="#1e6b43" stroke-width="1.8"/>
   <rect x="406" y="18" width="162" height="54" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="487" y="41" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Output uₜ ∈ [0, 1)</text>
-  <text x="487" y="60" text-anchor="middle" font-size="11">uₜ = G(sₜ)</text>
+  <text x="487" y="41" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Output u<tspan baseline-shift="sub" font-size="75%">t</tspan> ∈ [0, 1)</text>
+  <text x="487" y="60" text-anchor="middle" font-size="11">u<tspan baseline-shift="sub" font-size="75%">t</tspan> = G(s<tspan baseline-shift="sub" font-size="75%">t</tspan>)</text>
 </svg>
 </div>
 </figure>

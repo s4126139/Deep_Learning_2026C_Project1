@@ -47,14 +47,14 @@ Every doubling of accuracy precision (cutting the error bar in half) requires **
   <text x="89" y="66" text-anchor="middle" font-size="11" fill="#4a5263">95% CI ≈ ±2.21 pp</text>
 
   <line x1="162" y1="50" x2="208" y2="50" stroke="#4a5263" stroke-width="1.8"/>
-  <text x="185" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">×4 images</text>
+  <text x="185" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">n × 4</text>
 
   <rect x="212" y="18" width="152" height="64" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
   <text x="288" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">n = 4,000</text>
   <text x="288" y="66" text-anchor="middle" font-size="11" fill="#4a5263">95% CI ≈ ±1.11 pp (÷2)</text>
 
   <line x1="364" y1="50" x2="410" y2="50" stroke="#4a5263" stroke-width="1.8"/>
-  <text x="387" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">×4 images</text>
+  <text x="387" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">n × 4</text>
 
   <rect x="414" y="18" width="152" height="64" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
   <text x="490" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">n = 16,000</text>
