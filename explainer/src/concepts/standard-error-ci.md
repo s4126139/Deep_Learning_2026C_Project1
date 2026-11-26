@@ -86,7 +86,7 @@ Every doubling of accuracy precision (cutting the error bar in half) requires **
 <text x="500" y="186" text-anchor="middle" font-weight="700" fill="#005ab5">±0.55 pp (÷ 2)</text>
 <text x="300" y="208" text-anchor="middle">95% CI half-width at <tspan class="m">p</tspan> = 0.85, one scale for all three bars: 1.96 √(<tspan class="m">p</tspan>(1 − <tspan class="m">p</tspan>)/<tspan class="m">n</tspan>)</text>
 </svg>
-<figcaption>Area counts images; the side of each square is $\sqrt{n}$. Every $4\times$ more validation images doubles the side and halves the 95% interval, because the half-width $1.96\sqrt{p(1 - p)/n}$ falls as $1/\sqrt{n}$.</figcaption>
+<figcaption>Area counts images; the side of each square is the square root of $n$. Every $4\times$ more validation images doubles the side and halves the 95% interval, because the half-width (the formula under the bars) falls as one over the square root of $n$.</figcaption>
 </figure>
 
 ## 5. Formal definition
@@ -161,6 +161,7 @@ Moving from 15% to 20% buys only $1.04 - 0.90 = 0.14\text{ pp}$ at a cost of $3{
     <span><i class="ss-sw ss-sw-in"></i>split's CI contains $p$</span>
     <span><i class="ss-sw ss-sw-out"></i>misses $p$</span>
     <span><i class="ss-sw ss-sw-cand"></i>Step 2 sizes 3,000 / 4,500 / 6,000</span>
+    <span><i class="ss-sw ss-sw-now"></i>current $n$ on the curve; latest split's $\hat{p}$</span>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the 200 splits">
     <button type="button" class="btn" data-samp-step="-1">◀ Prev</button>

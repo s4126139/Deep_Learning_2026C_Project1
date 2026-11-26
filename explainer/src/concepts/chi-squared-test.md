@@ -79,8 +79,8 @@ Every cell contributes its squared surprise divided by its expected size; summin
 <path d="M200.4,150 L200.4,40.4 L213.6,40.6 L226.8,42.9 L240.0,46.9 L253.2,52.1 L266.4,58.3 L279.6,65.0 L292.8,72.0 L306.0,79.1 L319.2,86.0 L332.4,92.7 L345.6,99.0 L358.8,104.9 L372.0,110.3 L385.2,115.3 L398.4,119.8 L411.6,123.8 L424.8,127.3 L438.0,130.5 L451.2,133.3 L464.4,135.7 L477.6,137.8 L490.8,139.6 L504.0,141.2 L517.2,142.6 L530.4,143.7 L543.6,144.7 L556.8,145.6 L570.0,146.3 L570,150 Z" fill="#dbe8f6"/>
 <path d="M453.2,150 L453.2,133.7 L467.8,136.3 L482.4,138.5 L497.0,140.4 L511.6,142.0 L526.2,143.4 L540.8,144.5 L555.4,145.5 L570.0,146.3 L570,150 Z" fill="#c8102e"/>
 <path d="M50.0,150.0 L63.0,149.0 L76.0,143.8 L89.0,133.7 L102.0,120.0 L115.0,104.3 L128.0,88.5 L141.0,73.9 L154.0,61.6 L167.0,52.0 L180.0,45.3 L193.0,41.4 L206.0,40.2 L219.0,41.3 L232.0,44.3 L245.0,48.7 L258.0,54.3 L271.0,60.6 L284.0,67.3 L297.0,74.3 L310.0,81.2 L323.0,88.0 L336.0,94.5 L349.0,100.6 L362.0,106.3 L375.0,111.5 L388.0,116.3 L401.0,120.6 L414.0,124.5 L427.0,127.9 L440.0,130.9 L453.0,133.6 L466.0,136.0 L479.0,138.0 L492.0,139.8 L505.0,141.3 L518.0,142.7 L531.0,143.8 L544.0,144.8 L557.0,145.6 L570.0,146.3" fill="none" stroke="#005ab5" stroke-width="2"/>
-<line x1="258" y1="58" x2="258" y2="150" stroke="#005ab5" stroke-dasharray="4,3"/>
-<text x="266" y="74" fill="#005ab5">mean = df = 8</text>
+<line x1="258" y1="50" x2="258" y2="150" stroke="#005ab5" stroke-dasharray="4,3"/>
+<text x="263" y="46" fill="#005ab5">mean = df = 8</text>
 <text x="330" y="126" font-weight="700" fill="#005ab5"><tspan class="m">p</tspan> = 0.67</text>
 <text x="330" y="140" fill="#005ab5">(area right of 5.79)</text>
 <line x1="200.4" y1="30" x2="200.4" y2="150" stroke="#1b202b" stroke-width="1.6"/>
@@ -98,8 +98,8 @@ Every cell contributes its squared surprise divided by its expected size; summin
 <text x="570" y="166" text-anchor="middle">20</text>
 <g fill="#fff" stroke="#4a5568" stroke-width="1.4"><polygon points="133.2,152 128.7,160 137.7,160"/><polygon points="242.4,152 237.9,160 246.9,160"/><polygon points="479,152 474.5,160 483.5,160"/></g>
 <text x="128" y="182" text-anchor="middle">Step 1 (2.6, 2.8]: 3.2</text>
-<text x="248" y="182" text-anchor="middle">&gt; 2.8: 7.4</text>
-<text x="479" y="182" text-anchor="middle">(2.5, 2.6]: 16.5</text>
+<text x="250" y="182" text-anchor="middle">Step 1 &gt; 2.8: 7.4</text>
+<text x="479" y="182" text-anchor="middle">Step 1 (2.5, 2.6]: 16.5</text>
 <g>
 <rect x="50" y="194" width="25.6" height="14" fill="#005ab5"/><rect x="75.6" y="194" width="3.9" height="14" fill="#9bc0e6"/><rect x="79.5" y="194" width="2.8" height="14" fill="#005ab5"/>
 <rect x="82.3" y="194" width="0.4" height="14" fill="#9bc0e6"/><rect x="82.4" y="194" width="5.3" height="14" fill="#005ab5"/><rect x="87.7" y="194" width="6.6" height="14" fill="#9bc0e6"/>

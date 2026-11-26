@@ -39,22 +39,22 @@ Every image's deviation from the grand mean splits cleanly into two perpendicula
 <path d="M140,52 V56 M140,76 V188 M340,52 V56 M340,76 V188" stroke="#8a94a6" stroke-dasharray="2,3"/>
 <path d="M240,40 V56 M240,76 V188" stroke="#1b202b" stroke-width="1.2" stroke-dasharray="4,3"/>
 <g font-size="13" fill="#1b202b" text-anchor="middle">
-<text x="140" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="11">A</tspan> = 2</text>
+<text x="140" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="75%" class="m">A</tspan> = 2</text>
 <text x="240" y="68"><tspan class="m">x̄</tspan> = 4</text>
-<text x="340" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="11">B</tspan> = 6</text>
+<text x="340" y="68"><tspan class="m">x̄</tspan><tspan baseline-shift="sub" font-size="75%" class="m">B</tspan> = 6</text>
 </g>
 <g stroke="#005ab5" stroke-width="4"><path d="M240,92 H140 M240,108 H140 M240,124 H140 M240,140 H340 M240,156 H340 M240,172 H340"/></g>
 <g stroke="#e69f00" stroke-width="4"><path d="M140,97 H90 M140,129 H190 M340,145 H290 M340,177 H390"/></g>
 <g fill="#1b202b"><circle cx="90" cy="94.5" r="3"/><circle cx="140" cy="110.5" r="3"/><circle cx="190" cy="126.5" r="3"/><circle cx="290" cy="142.5" r="3"/><circle cx="340" cy="158.5" r="3"/><circle cx="390" cy="174.5" r="3"/></g>
 <g text-anchor="end" fill="#1b202b"><text x="30" y="99">1</text><text x="30" y="115">2</text><text x="30" y="131">3</text><text x="30" y="147">5</text><text x="30" y="163">6</text><text x="30" y="179">7</text></g>
-<text x="30" y="82" text-anchor="end" font-size="13" fill="#1b202b"><tspan class="m">x</tspan><tspan baseline-shift="sub" font-size="11" class="m">i</tspan></text>
+<text x="30" y="82" text-anchor="end" font-size="13" fill="#1b202b"><tspan class="m">x</tspan><tspan baseline-shift="sub" font-size="75%" class="m">i</tspan></text>
 <text x="490" y="82" text-anchor="middle" font-weight="700" fill="#005ab5">between²</text>
 <text x="560" y="82" text-anchor="middle" font-weight="700" fill="#a85400">within²</text>
 <g text-anchor="middle" fill="#005ab5"><text x="490" y="99">4</text><text x="490" y="115">4</text><text x="490" y="131">4</text><text x="490" y="147">4</text><text x="490" y="163">4</text><text x="490" y="179">4</text></g>
 <g text-anchor="middle" fill="#a85400"><text x="560" y="99">1</text><text x="560" y="115">0</text><text x="560" y="131">1</text><text x="560" y="147">1</text><text x="560" y="163">0</text><text x="560" y="179">1</text></g>
 <line x1="462" y1="186" x2="590" y2="186" stroke="#8a94a6"/>
-<text x="490" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#005ab5"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="11" class="m">B</tspan> = 24</text>
-<text x="560" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a85400"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="11" class="m">W</tspan> = 4</text>
+<text x="490" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#005ab5"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="75%" class="m">B</tspan> = 24</text>
+<text x="560" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a85400"><tspan class="m">SS</tspan><tspan baseline-shift="sub" font-size="75%" class="m">W</tspan> = 4</text>
 <rect x="40" y="210" width="342.9" height="18" fill="#005ab5"/>
 <rect x="382.9" y="210" width="57.1" height="18" fill="#e69f00"/>
 <text x="48" y="223" font-weight="700" fill="#fff">hand example: between 24 of total 28</text>
