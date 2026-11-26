@@ -3690,25 +3690,41 @@
     // Scan order: smallest first; at equal size the more accurate model comes first
     const order = () => S.models.slice().sort((a, b) => a.params - b.params || b.acc - a.acc).map(m => m.name);
 
-    function placeLabels(items, W, bounds) {
-      const boxes = [];
-      items.forEach(it => boxes.push({ x0: it.cx - 6, x1: it.cx + 6, y0: it.cy - 6, y1: it.cy + 6 }));
+    // Labels avoid the dots, rings, earlier labels, the front staircase and the region edges
+    // (hard), and prefer to stay off the gridlines (soft); widths are measured, not estimated.
+    function placeLabels(items, bounds, hardSegs, softSegs) {
+      const segBox = (s, pad) => ({ x0: Math.min(s[0], s[2]) - pad, x1: Math.max(s[0], s[2]) + pad, y0: Math.min(s[1], s[3]) - pad, y1: Math.max(s[1], s[3]) + pad });
+      const boxes = items.map(it => ({ x0: it.cx - it.r, x1: it.cx + it.r, y0: it.cy - it.r, y1: it.cy + it.r }));
+      const hard = hardSegs.map(s => segBox(s, 2)), soft = softSegs.map(s => segBox(s, 1));
+      const hits = (b, list) => list.filter(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0).length;
+      const probe = el("text", { x: 0, y: 0, class: "pf-lab" }, svg);
       items.forEach(it => {
-        const w = it.text.length * 6.3 + 2;
-        const opts = [[9, 4, "start"], [-9, 4, "end"], [0, -11, "middle"], [0, 18, "middle"], [9, -9, "start"], [-9, -9, "end"], [9, 16, "start"], [-9, 16, "end"]];
-        let pick = opts[0];
+        probe.setAttribute("class", "pf-lab" + (it.bold ? " pf-lab-sel" : ""));
+        probe.textContent = it.text;
+        const w = probe.getComputedTextLength() + 2, d = it.r + 2;
+        const opts = [[d, 4, "start"], [-d, 4, "end"], [0, -d - 3, "middle"], [0, d + 10, "middle"],
+          [d, -d, "start"], [-d, -d, "end"], [d, d + 9, "start"], [-d, d + 9, "end"],
+          [0, d + 24, "middle"], [0, -d - 16, "middle"], [d + 6, d + 20, "start"], [-d - 6, d + 20, "end"],
+          [d + 6, -d - 12, "start"], [-d - 6, -d - 12, "end"]];
+        let best = null;
         for (const o of opts) {
           const x0 = o[2] === "start" ? it.cx + o[0] : o[2] === "end" ? it.cx + o[0] - w : it.cx - w / 2;
-          const b = { x0, x1: x0 + w, y0: it.cy + o[1] - 10, y1: it.cy + o[1] + 2 };
+          const b = { x0, x1: x0 + w, y0: it.cy + o[1] - 9, y1: it.cy + o[1] + 2 };
           const inside = b.x0 >= bounds.x0 && b.x1 <= bounds.x1 && b.y0 >= bounds.y0 && b.y1 <= bounds.y1;
-          if (inside && !boxes.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0)) { pick = o; boxes.push(b); break; }
+          const cost = (inside ? 0 : 1000) + 100 * (hits(b, boxes) + hits(b, hard)) + hits(b, soft);
+          if (!best || cost < best.cost) best = { o, b, cost };
+          if (cost === 0) break;
         }
-        it.lx = it.cx + pick[0]; it.ly = it.cy + pick[1]; it.anchor = pick[2];
+        boxes.push(best.b);
+        it.lx = it.cx + best.o[0]; it.ly = it.cy + best.o[1]; it.anchor = best.o[2];
       });
+      probe.remove();
     }
 
     function renderSvg(M) {
-      const W = Math.max(280, Math.floor(host.clientWidth)), H = 300;
+      // Below 560 px the labels of the close models collide, so the plot scrolls sideways instead
+      // (the same 560 px floor as the concept figures).
+      const W = Math.max(560, Math.floor(host.clientWidth)), H = 300;
       const L = 44, R = W - 14, T = 16, B = 256;
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       svg.setAttribute("width", W);
@@ -3726,21 +3742,28 @@
       const rx = xs(sel.params), ry = ys(sel.acc);
       el("rect", { x: L, y: T, width: rx - L, height: ry - T, class: sel.onFront ? "pf-region pf-region-empty" : "pf-region pf-region-hit" }, svg);
 
+      const gridSegs = [];
       for (let a = 840; a <= A_HI; a += 20) {
         el("line", { x1: L, x2: R, y1: ys(a), y2: ys(a), class: "pf-grid" }, svg);
+        gridSegs.push([L, ys(a), R, ys(a)]);
         el("text", { x: L - 6, y: ys(a) + 4, "text-anchor": "end" }, svg, a / 10 + "%");
       }
-      const xstep = W < 460 ? 100 : 50;
-      for (let p = 0; p <= X_MAX; p += xstep) {
+      for (let p = 0; p <= X_MAX; p += 50) {
         el("line", { x1: xs(p), x2: xs(p), y1: B, y2: B + 4, class: "pf-axis" }, svg);
         el("text", { x: xs(p), y: B + 16, "text-anchor": "middle" }, svg, p + "k");
       }
       el("line", { x1: L, x2: R, y1: B, y2: B, class: "pf-axis" }, svg);
       el("line", { x1: L, x2: L, y1: T, y2: B, class: "pf-axis" }, svg);
       el("text", { x: R, y: B + 34, "text-anchor": "end", class: "pf-axlab" }, svg, "trainable parameters → fewer is better (left)");
-      el("text", { x: 11, y: (T + B) / 2, "text-anchor": "middle", transform: "rotate(-90 11 " + (T + B) / 2 + ")", class: "pf-axlab" }, svg, "val accuracy ↑");
+      // y-axis title with a drawn arrow above it (a rotated "↑" glyph renders as a sideways fragment)
+      const yc = (T + B) / 2;
+      const ylab = el("text", { x: 11, y: yc, "text-anchor": "middle", transform: "rotate(-90 11 " + yc + ")", class: "pf-axlab" }, svg, "val accuracy");
+      const ay0 = yc - ylab.getComputedTextLength() / 2 - 5, ay1 = ay0 - 14;
+      el("line", { x1: 7, x2: 7, y1: ay0, y2: ay1 + 4, class: "pf-axarrow" }, svg);
+      el("path", { d: "M7," + ay1 + " L3.5," + (ay1 + 6) + " L10.5," + (ay1 + 6) + " Z", class: "pf-axhead" }, svg);
       // Region edges count as "no worse", so they are drawn solid
       el("polyline", { points: L + "," + ry + " " + rx + "," + ry + " " + rx + "," + T, class: "pf-edge" }, svg);
+      const hardSegs = [[L, ry, rx, ry], [rx, ry, rx, T]];
 
       // Front staircase: the boundary of everything the front dominates
       const front = M.filter(m => m.onFront && (!scanning || visited.has(m.name))).sort((a, b) => a.params - b.params || b.acc - a.acc);
@@ -3749,17 +3772,19 @@
         let best = -1;
         front.forEach(m => {
           if (m.acc <= best) return;
-          if (pts.length) pts.push(xs(m.params) + "," + ys(best));
-          pts.push(xs(m.params) + "," + ys(m.acc));
+          if (pts.length) pts.push([xs(m.params), ys(best)]);
+          pts.push([xs(m.params), ys(m.acc)]);
           best = m.acc;
         });
-        pts.push(R + "," + ys(best));
-        el("polyline", { points: pts.join(" "), class: "pf-front" }, svg);
+        pts.push([R, ys(best)]);
+        for (let i = 1; i < pts.length; i++) hardSegs.push([pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]]);
+        el("polyline", { points: pts.map(p => p.join(",")).join(" "), class: "pf-front" }, svg);
       }
 
-      const items = M.map(m => ({ m, cx: xs(m.params), cy: ys(m.acc), text: m.name }));
+      const items = M.map(m => ({ m, cx: xs(m.params), cy: ys(m.acc), text: m.name, bold: m.name === S.sel,
+        r: sel.dominatedBy.includes(m.name) ? 11.5 : m.name === S.sel ? 8.5 : 7 }));
       const selItem = items.find(it => it.m.name === S.sel);
-      placeLabels([selItem].concat(items.filter(it => it !== selItem)), W, { x0: L + 2, x1: R, y0: T - 4, y1: B - 2 });
+      placeLabels([selItem].concat(items.filter(it => it !== selItem)), { x0: L + 2, x1: R, y0: T - 4, y1: B - 2 }, hardSegs, gridSegs);
       items.forEach(it => {
         const m = it.m, isSel = m.name === S.sel, isDom = sel.dominatedBy.includes(m.name);
         const seen = !scanning || visited.has(m.name);

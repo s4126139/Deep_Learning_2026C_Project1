@@ -1282,12 +1282,14 @@ math[display="block"] {
   border: 1px solid var(--line);
   border-radius: 8px;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 [data-widget="pareto-scatter"] .pf-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-widget="pareto-scatter"] .pareto-svg { display: block; max-width: none; }
 .pareto-svg text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .pareto-svg .pf-axlab { font-weight: 600; }
+.pareto-svg .pf-axarrow { stroke: var(--muted); stroke-width: 1.4; }
+.pareto-svg .pf-axhead { fill: var(--muted); }
 .pareto-svg .pf-grid { stroke: #e6eaf0; }
 .pareto-svg .pf-axis { stroke: #8a94a6; }
 .pareto-svg .pf-tie { fill: var(--test-bg); }
@@ -1321,6 +1323,7 @@ math[display="block"] {
 .pf-sw-on { background: var(--train); }
 .pf-sw-off { background: #fff; border: 2px solid var(--test); }
 .pf-sw-front { width: 20px; height: 0; border-radius: 0; border-top: 2.5px dashed var(--train); }
+.pf-sw-ring { width: 16px; height: 16px; background: radial-gradient(circle, var(--train) 0 3.5px, transparent 4px); border: 2px solid var(--val); box-sizing: border-box; }
 .pf-sw-region { border-radius: 2px; background: rgba(230, 159, 0, 0.18); border: 2px solid var(--val); border-width: 2px 2px 0 0; }
 .pf-sw-tie { border-radius: 2px; background: var(--test-bg); border: 1px solid var(--test-bd); }
 [data-widget="pareto-scatter"] .pf-check { font-size: .9rem; margin: 4px 0 0; min-height: 1.4em; }
