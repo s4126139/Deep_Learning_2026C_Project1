@@ -133,7 +133,7 @@
 
   <article class="idea-card">
     <div class="idea-visual s2-fig">
-      <svg viewBox="0 0 430 300" role="img" aria-label="The ring of pixels used by line_ratio, with the on-line mask for three cases: at 0 degrees 74 pixels; at 90 degrees with float32 and the strict test d at most 1, only 50 pixels because 24 boundary pixels on one side of each neighbouring column are dropped; at 90 degrees with float64 and a 1e-9 tolerance, all 74 pixels, matching 0 degrees">
+      <svg viewBox="0 0 430 330" role="img" aria-label="The ring of pixels used by line_ratio, with the on-line mask for three cases: at 0 degrees 74 pixels; at 90 degrees with float32 and the strict test d at most 1, only 50 pixels because 24 boundary pixels on one side of each neighbouring column are dropped; at 90 degrees with float64 and a 1e-9 tolerance, all 74 pixels, matching 0 degrees. On-line pixels are at d at most 1 and off-line pixels at d at least 3, so ring pixels with 1 less than d less than 3 are in neither count; the ring has 604 pixels.">
         <g font-size="11" text-anchor="middle">
           <text x="72.9" y="28" font-weight="700" fill="#1b202b">0°, either test</text>
           <text x="72.9" y="43" fill="#1b202b">d ≤ 1: 74 on-pixels</text>
@@ -155,9 +155,11 @@
           <text x="12" y="211">the line sit at d = 1 ± tiny and half of them (red) fail d ≤ 1;</text>
           <text x="12" y="226" fill="#4a5263">the outcome could flip with another machine's math library (libm).</text>
           <text x="12" y="245">float64 with a 10<tspan baseline-shift="super" font-size="75%">−9</tspan> tolerance: every other ring pixel is at least</text>
-          <text x="12" y="260">7.66 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> from a boundary. (on, off) pixels: 0° and 90° (74, 476),</text>
-          <text x="12" y="275">30° and 60° (50, 446). 2,128 images exceed 2.6 (float32: 2,124);</text>
-          <text x="12" y="290">the top-3,000 cut is 2.399350, 2.78 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> above the next image.</text>
+          <text x="12" y="260">7.66 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> from a boundary. On-line means d ≤ 1 and off-line d ≥ 3,</text>
+          <text x="12" y="275">so ring pixels with 1 &lt; d &lt; 3 are in neither count. Of the 604</text>
+          <text x="12" y="290">ring pixels, (on, off) = (74, 476) at 0° and 90°, (50, 446) at 30°</text>
+          <text x="12" y="305">and 60°. 2,128 images exceed 2.6 (float32: 2,124); the top-3,000</text>
+          <text x="12" y="320">cut is 2.399350, 2.78 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> above the next image.</text>
         </g>
       </svg>
     </div>

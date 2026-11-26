@@ -41,8 +41,6 @@ Throw away the ties ($a$ and $d$). Under the null hypothesis of equal error rate
   </g>
   <rect x="60" y="38" width="90" height="58" fill="#f0f2f5" stroke="#b8c1ce"/>
   <rect x="150" y="96" width="90" height="58" fill="#f0f2f5" stroke="#b8c1ce"/>
-  <line x1="64" y1="92" x2="146" y2="42" stroke="#b8c1ce" stroke-width="1.2"/>
-  <line x1="154" y1="150" x2="236" y2="100" stroke="#b8c1ce" stroke-width="1.2"/>
   <rect x="151" y="39" width="88" height="56" fill="#fdf1f3" stroke="#c8102e" stroke-width="2"/>
   <rect x="61" y="97" width="88" height="56" fill="#fdf1f3" stroke="#c8102e" stroke-width="2"/>
   <g font-size="11" text-anchor="middle">

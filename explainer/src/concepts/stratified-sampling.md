@@ -20,8 +20,9 @@ Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail
 Imagine a jar of $30{,}000$ marbles where $3{,}000$ ($10\%$) are red (streak-flagged) and $27{,}000$ are blue (clean). If you scoop out $4{,}502$ marbles blindly (simple random sampling without replacement), you expect $450$ red marbles, but by luck you might get $420$ ($9.33\%$) or $485$ ($10.77\%$). If instead you first sort marbles into 18 separate jars (`a_flag0`, `a_flag1`, …, `k_flag1`) and take exactly $15\%$ from each jar, you get **exactly $450$ red marbles ($9.996\%$) every single time**.
 
 <figure>
-<svg viewBox="0 0 600 222" role="img" aria-label="Probability of each red-marble count in one blind scoop of 4,502 from a jar of 30,000 with 3,000 red: a hypergeometric hump centred at 450.2 with SD 18.6 marbles (0.412 pp), where 420 (9.33%) and 485 (10.77%) are both plausible; the 18-jar stratified scoop is a single spike at exactly 450">
+<svg viewBox="0 0 600 234" role="img" aria-label="Probability of each red-marble count in one blind scoop of 4,502 from a jar of 30,000 with 3,000 red: a hypergeometric hump centred at 450.2 with SD 18.6 marbles (0.412 pp), where 420 (9.33%) and 485 (10.77%) are both plausible; the 18-jar stratified scoop is a single spike at exactly 450">
   <text x="12" y="14" font-size="12" font-weight="700" fill="#1b202b">Red marbles in one scoop of 4,502 from a jar of 30,000 (3,000 red)</text>
+  <g transform="translate(0 12)">
   <rect x="233.9" y="30" width="163.9" height="130" fill="#f0f2f5"/>
   <text x="238" y="40" font-size="11" fill="#4a5263">±1 SD</text>
   <path d="M50,160 L50.0,159.5 58.8,159.2 67.7,158.9 76.5,158.5 85.3,157.9 94.2,157.1 103.0,156.2 111.8,154.9 120.7,153.3 129.5,151.3 138.3,148.9 147.2,146.0 156.0,142.5 164.8,138.5 173.7,133.8 182.5,128.5 191.3,122.6 200.2,116.1 209.0,109.1 217.8,101.7 226.7,94.1 235.5,86.3 244.3,78.6 253.2,71.1 262.0,64.1 270.8,57.8 279.7,52.3 288.5,47.9 297.3,44.6 306.2,42.6 315.0,42.0 323.8,42.7 332.7,44.8 341.5,48.1 350.3,52.6 359.2,58.1 368.0,64.4 376.8,71.3 385.7,78.7 394.5,86.2 403.3,93.9 412.2,101.4 421.0,108.6 429.8,115.4 438.7,121.8 447.5,127.6 456.3,132.8 465.2,137.5 474.0,141.5 482.8,145.0 491.7,148.0 500.5,150.4 509.3,152.5 518.2,154.2 527.0,155.5 535.8,156.6 544.7,157.4 553.5,158.1 562.3,158.6 571.2,159.0 580.0,159.3 L580,160 Z" fill="#ebb3bd" stroke="#c8102e" stroke-width="1.2"/>
@@ -40,6 +41,7 @@ Imagine a jar of $30{,}000$ marbles where $3{,}000$ ($10\%$) are red (streak-fla
   <text x="30" y="209" font-size="11" fill="#c8102e">blind scoop: hypergeometric, mean 450.2, SD 18.6 marbles = 0.412 pp</text>
   <line x1="470" y1="196" x2="470" y2="212" stroke="#1b202b" stroke-width="3"/>
   <text x="478" y="209" font-size="11" fill="#1b202b">stratified scoop</text>
+  </g>
 </svg>
 <figcaption>A blind scoop lands anywhere in the red hump: $420$ ($9.33\%$) and $485$ ($10.77\%$) both happen by luck. Sorting into the 18 jars and taking $15\%$ of each collapses the hump to one spike at $450$ ($450 / 4{,}502 = 9.996\%$).</figcaption>
 </figure>
