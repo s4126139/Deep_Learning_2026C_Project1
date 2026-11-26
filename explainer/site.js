@@ -413,24 +413,168 @@
       }
     };
 
-    const buttons = root.querySelectorAll(".stage-btn");
+    // Two tracks drawn as 2 x 2 loops (top-left → top-right → bottom-right → bottom-left);
+    // the workflow track closes the loop with "next step" back to Plan.
+    const TRACKS = [
+      { title: "Report build pipeline", ids: ["rep-nb", "rep-py", "rep-pdf", "rep-ovl"], loop: false,
+        carry: ["the notebook", "the LaTeX bundle", "sources + the compiled PDF"] },
+      { title: "Two-agent four-phase workflow", ids: ["wf-plan", "wf-build", "wf-review", "wf-report"], loop: true,
+        carry: ["the approved plan, as a brief by Orca mail", "a commit and a summary", "the reviewed, fixed work", "the closed step; the next step starts"] }
+    ];
+    const NODE = {
+      "rep-nb": ["report.ipynb", "notebook source", "pl-n-src"], "rep-py": ["build_overleaf.py", "nbconvert → LaTeX", "pl-n-src"],
+      "rep-pdf": ["local tectonic", "official PDF", "pl-n-pdf"], "rep-ovl": ["Overleaf mirror", "read-only copy", "pl-n-ovl"],
+      "wf-plan": ["1. Plan", "omp + student", "pl-n-omp"], "wf-build": ["2. Build", "Neon", "pl-n-neon"],
+      "wf-review": ["3. Review", "omp", "pl-n-omp"], "wf-report": ["4. Report", "Neon → omp", "pl-n-neon"]
+    };
+    const ORDER = TRACKS[0].ids.concat(TRACKS[1].ids);
+    const ns = "http://www.w3.org/2000/svg";
+    const host = root.querySelector(".pl-plot");
+    const svg = root.querySelector("svg.pl-svg");
     const panel = root.querySelector(".pipeline-panel");
     const resetBtn = root.querySelector(".btn-reset");
+    const playBtn = root.querySelector("[data-pl-play]");
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const S = { sel: 0, moving: null, playing: false };
+    let raf = 0, timer = 0, geo = {};
 
-    function select(id) {
-      const s = STAGES[id];
-      if (!s) return;
-      buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stage === id)));
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    // Next stage within the same track (null at the end of the report pipeline)
+    function nextInTrack(i) {
+      const t = i < 4 ? TRACKS[0] : TRACKS[1], k = i % 4;
+      if (k < 3) return { to: i + 1, label: t.carry[k] };
+      return t.loop ? { to: i - 3, label: t.carry[3] } : null;
+    }
+    function arrowEnds(a, b) {
+      const A = geo[a], B = geo[b];
+      if (Math.abs(A.cy - B.cy) < 1) {
+        const dir = B.cx > A.cx ? 1 : -1;
+        return [A.cx + dir * A.w / 2, A.cy, B.cx - dir * B.w / 2 - dir * 2, B.cy];
+      }
+      const dir = B.cy > A.cy ? 1 : -1;
+      return [A.cx, A.cy + dir * A.h / 2, B.cx, B.cy - dir * B.h / 2 - dir * 2];
+    }
+
+    function render() {
+      const W = Math.max(280, Math.floor(host.clientWidth));
+      const side = W >= 640;
+      const tw = side ? (W - 16) / 2 : W, TH = 178;
+      const H = side ? TH : 2 * TH;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+      const defs = el("defs", null, svg);
+      const mk = el("marker", { id: "pl-arrow", markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: "auto" }, defs);
+      el("path", { d: "M0,0 L8,4 L0,8 z", class: "pl-head" }, mk);
+      geo = {};
+      TRACKS.forEach((t, ti) => {
+        const ox = side ? ti * (tw + 16) : 0, oy = side ? 0 : ti * TH;
+        const m = 8, gx = 60, nw = (tw - 2 * m - gx) / 2, nh = 50, y0 = oy + 30, y1 = y0 + nh + 44;
+        el("text", { x: ox + m, y: oy + 18, class: "pl-track" }, svg, t.title);
+        const pos = [[ox + m, y0], [ox + m + nw + gx, y0], [ox + m + nw + gx, y1], [ox + m, y1]];
+        t.ids.forEach((id, k) => { geo[ti * 4 + k] = { cx: pos[k][0] + nw / 2, cy: pos[k][1] + nh / 2, w: nw, h: nh }; });
+        for (let k = 0; k < (t.loop ? 4 : 3); k++) {
+          const a = ti * 4 + k, b = ti * 4 + (k + 1) % 4, e = arrowEnds(a, b);
+          const live = S.moving && S.moving.from === a;
+          el("line", { x1: e[0], y1: e[1], x2: e[2], y2: e[3], class: "pl-arrow" + (live ? " pl-arrow-live" : "") + (t.loop && k === 3 ? " pl-arrow-back" : ""), "marker-end": "url(#pl-arrow)" }, svg);
+        }
+        if (t.loop) {
+          const e = arrowEnds(ti * 4, ti * 4 + 1);
+          el("text", { x: (e[0] + e[2]) / 2, y: e[1] - 7, "text-anchor": "middle", class: "pl-gate" }, svg, "approval");
+          const r = arrowEnds(ti * 4 + 3, ti * 4);
+          el("text", { x: r[0] + 6, y: (r[1] + r[3]) / 2 + 4, class: "pl-note" }, svg, "next step");
+        }
+        t.ids.forEach((id, k) => {
+          const i = ti * 4 + k, gm = geo[i], N = NODE[id];
+          const g = el("g", { class: "pl-node " + N[2] + (i === S.sel ? " pl-sel" : ""), tabindex: 0, role: "button", "data-i": i,
+            "aria-label": N[0] + ", " + N[1] + (i === S.sel ? " (selected)" : "") }, svg);
+          el("rect", { x: gm.cx - nw / 2, y: gm.cy - nh / 2, width: nw, height: nh, rx: 8, class: "pl-box" }, g);
+          el("text", { x: gm.cx, y: gm.cy - 3, "text-anchor": "middle", class: "pl-title" }, g, N[0]);
+          el("text", { x: gm.cx, y: gm.cy + 14, "text-anchor": "middle", class: "pl-sub" }, g, N[1]);
+          g.addEventListener("click", () => { stop(); select(i); });
+          g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); stop(); select(i); } });
+        });
+      });
+      // Travelling token: the artefact handed from one stage to the next
+      if (S.moving) {
+        const e = arrowEnds(S.moving.from, S.moving.to), u = S.moving.u;
+        const x = e[0] + (e[2] - e[0]) * u, y = e[1] + (e[3] - e[1]) * u;
+        const tok = el("g", { class: "pl-token" }, svg);
+        el("circle", { cx: x, cy: y, r: 6 }, tok);
+      }
+    }
+
+    function renderPanel() {
+      const id = ORDER[S.sel], s = STAGES[id], nx = nextInTrack(S.sel);
       panel.innerHTML =
         "<h4>" + s.title + "</h4>" +
         "<p><b>Owner:</b> " + s.who + "</p>" +
         "<p>" + s.detail + "</p>" +
-        "<p><b>Gate check:</b> " + s.check + "</p>";
+        "<p><b>Gate check:</b> " + s.check + "</p>" +
+        (nx ? "<p><b>Hands on:</b> " + nx.label + " → " + NODE[ORDER[nx.to]][0] + "</p>" : "<p><b>Hands on:</b> nothing; the mirror is the end of the report pipeline.</p>");
+    }
+    function sync() {
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function select(i) {
+      const hadFocus = svg.contains(document.activeElement);
+      S.sel = (i + ORDER.length) % ORDER.length;
+      render(); renderPanel(); sync();
+      if (hadFocus) { const g = svg.querySelector('.pl-node[data-i="' + S.sel + '"]'); if (g) g.focus(); }
+    }
+    function stop() {
+      cancelAnimationFrame(raf); clearTimeout(timer);
+      raf = 0; timer = 0;
+      S.playing = false; S.moving = null;
+      render(); sync();
+    }
+    // Play walks all eight stages in order; inside a track the token travels along the arrow
+    function advance() {
+      if (!S.playing) return;
+      if (S.sel >= ORDER.length - 1) { stop(); return; }
+      const nx = nextInTrack(S.sel);
+      if (!nx || nx.to !== S.sel + 1) { select(S.sel + 1); timer = setTimeout(advance, 1400); return; }
+      const t0 = performance.now(), dur = 900;
+      S.moving = { from: S.sel, to: nx.to, u: 0 };
+      const tick = t => {
+        if (!S.playing) return;
+        S.moving.u = Math.min(1, (t - t0) / dur);
+        render();
+        if (S.moving.u < 1) { raf = requestAnimationFrame(tick); return; }
+        S.moving = null;
+        select(nx.to);
+        timer = setTimeout(advance, 1400);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      if (reduceMQ.matches) return;
+      if (S.sel >= ORDER.length - 1) select(0);
+      S.playing = true; sync();
+      timer = setTimeout(advance, 600);
     }
 
-    buttons.forEach(b => b.addEventListener("click", () => select(b.dataset.stage)));
-    if (resetBtn) resetBtn.addEventListener("click", () => select("rep-nb"));
-    select("rep-nb");
+    root.querySelectorAll("[data-pl-step]").forEach(btn => btn.addEventListener("click", () => { stop(); select(S.sel + Number(btn.dataset.plStep)); }));
+    playBtn.addEventListener("click", () => { if (S.playing) stop(); else play(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); select(0); });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stop();
+      select(S.sel + (ev.key === "ArrowRight" ? 1 : -1));
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) stop(); sync(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => render()).observe(host);
+    select(0);
   }
 
   /* =====================================================================
@@ -2145,48 +2289,232 @@
     return { total, correct, accuracy, macroF1, perClass };
   }
 
+  // Accuracy = sum over classes of (row total / N) x recall; macro-F1 = sum of (1/K) x F1.
+  // Both scores are the filled area of a strip of class columns; only the column widths differ.
   function initCmCalc(root) {
+    const ns = "http://www.w3.org/2000/svg";
     const inputs = Array.from(root.querySelectorAll("input[data-cm]"));
+    const table = root.querySelector("table.cm-table");
+    const host = root.querySelector(".cm-plot");
+    const svg = root.querySelector("svg.cm-svg");
+    const check = root.querySelector(".cm-check");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
-    const names = ["Class a", "Class b", "Class c"];
+    const playBtn = root.querySelector("[data-cm-play]");
+    const presetBtns = Array.from(root.querySelectorAll("[data-cm-preset]"));
+    const K = 3, NAMES = ["a", "b", "c"];
+    const BASE = "88,7,5,6,86,8,5,6,89";
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // built: classes 0..built-1 are summed into both strips; sel: the class whose row and column are traced
+    const S = { mat: null, built: K, sel: 2, grow: 1, playing: false };
+    let timer = 0, raf = 0;
 
-    function draw() {
-      const mat = [[0,0,0],[0,0,0],[0,0,0]];
+    const pct = (v, d) => (v * 100).toFixed(d) + "%";
+    const F1 = "<math><msub><mi>F</mi><mn>1</mn></msub></math>";
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    function readInputs() {
+      const mat = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
       inputs.forEach(inp => {
         const [r, c] = inp.dataset.cm.split(",").map(Number);
         mat[r][c] = Math.max(0, parseInt(inp.value, 10) || 0);
       });
-      const res = cmMetrics(mat);
-      const rows = res.perClass.map((c, i) =>
-        "<tr><td><b>" + names[i] + "</b></td><td class='num'>" + c.support + "</td>" +
-        "<td class='num'>" + (c.prec * 100).toFixed(1) + "%</td>" +
-        "<td class='num'>" + (c.rec * 100).toFixed(1) + "%</td>" +
-        "<td class='num'><b>" + (c.f1 * 100).toFixed(1) + "%</b></td></tr>"
-      ).join("");
-      readout.innerHTML =
-        "<div style='margin-bottom:8px'><span class='tag tag-train'>Overall Accuracy: " + (res.accuracy * 100).toFixed(2) + "%</span> " +
-        "<span class='tag tag-val'>Macro-F1: " + (res.macroF1 * 100).toFixed(2) + "%</span> " +
-        "(gap = <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>, total <code>n = " + res.total + "</code>)</div>" +
-        "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Support</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>F1</th></tr>" + rows + "</table></div>";
+      S.mat = mat;
+    }
+    function writeInputs(csv) {
+      const vals = csv.split(",");
+      inputs.forEach((inp, idx) => { inp.value = vals[idx]; });
+      readInputs();
     }
 
-    inputs.forEach(i => i.addEventListener("input", draw));
-    root.querySelectorAll("[data-cm-preset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const vals = btn.dataset.cmPreset.split(",");
-        inputs.forEach((inp, idx) => { inp.value = vals[idx]; });
-        draw();
+    function renderTable(res) {
+      inputs.forEach(inp => {
+        const [r, c] = inp.dataset.cm.split(",").map(Number);
+        const td = inp.closest("td");
+        td.classList.toggle("cm-diag", r === c);
+        td.classList.toggle("cm-row", r === S.sel);
+        td.classList.toggle("cm-col", c === S.sel);
       });
-    });
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        const def = [88, 7, 5, 6, 86, 8, 5, 6, 89];
-        inputs.forEach((inp, idx) => { inp.value = String(def[idx]); });
-        draw();
+      table.querySelectorAll("[data-cm-row]").forEach(td => {
+        const i = Number(td.dataset.cmRow);
+        td.textContent = String(res.perClass[i].support);
+        td.classList.toggle("cm-row", i === S.sel);
+      });
+      table.querySelectorAll("[data-cm-col]").forEach(td => {
+        const j = Number(td.dataset.cmCol);
+        td.textContent = String(res.perClass[j].pred);
+        td.classList.toggle("cm-col", j === S.sel);
+      });
+      const tot = table.querySelector("[data-cm-total]");
+      if (tot) tot.textContent = String(res.total);
+    }
+
+    function renderSvg(res) {
+      const W = Math.max(280, Math.floor(host.clientWidth));
+      const L = 38, R = W - 70, H = 262, SH = 66;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+      const strips = [
+        { key: "acc", top: 46, title: "Accuracy: every image is one vote", sub: "width = row total / N, height = recall",
+          width: c => (res.total > 0 ? c.support / res.total : 0), height: c => c.rec, value: res.accuracy },
+        { key: "f1", top: 176, title: "Macro-F1: every class is one vote", sub: "width = 1 / K = 1 / 3, height = F",
+          width: () => 1 / K, height: c => c.f1, value: res.macroF1 }
+      ];
+      strips.forEach(st => {
+        const top = st.top;
+        el("text", { x: L, y: top - 24, class: "cm-title cm-" + st.key }, svg, st.title);
+        const sub = el("text", { x: L, y: top - 9, class: "cm-sub" }, svg, st.sub);
+        if (st.key === "f1") el("tspan", { "baseline-shift": "sub", "font-size": "75%" }, sub, "1");
+        el("rect", { x: L, y: top, width: R - L, height: SH, class: "cm-frame" }, svg);
+        el("text", { x: L - 5, y: top + 4, "text-anchor": "end", class: "cm-tick" }, svg, "100%");
+        el("text", { x: L - 5, y: top + SH + 4, "text-anchor": "end", class: "cm-tick" }, svg, "0%");
+        let x = L, area = 0;
+        res.perClass.forEach((c, i) => {
+          const w = st.width(c) * (R - L);
+          if (w <= 0) { x += w; return; }
+          const summed = i < S.built;
+          const grow = i === S.built - 1 ? S.grow : 1;
+          const h = st.height(c) * SH * (summed ? grow : 1);
+          if (summed) area += st.width(c) * st.height(c) * grow;
+          const g = el("g", { class: "cm-colhit" + (i === S.sel ? " cm-sel" : ""), tabindex: 0, role: "button", "data-strip": st.key,
+            "aria-label": "Class " + NAMES[i] + ": width " + pct(st.width(c), 1) + ", height " + pct(st.height(c), 1) }, svg);
+          el("rect", { x, y: top, width: w, height: SH, class: "cm-slot" }, g);
+          el("rect", { x, y: top + SH - h, width: w, height: h, class: summed ? "cm-fill cm-" + st.key : "cm-ghost" }, g);
+          if (i === S.sel) el("rect", { x: x + 1, y: top + 1, width: Math.max(0, w - 2), height: SH - 2, class: "cm-selbox" }, g);
+          const lab = w >= 62 ? NAMES[i] + " · " + pct(st.height(c), 1) : NAMES[i];
+          if (w >= 9) el("text", { x: x + w / 2, y: top + SH + 15, "text-anchor": "middle", class: "cm-lab" + (summed ? "" : " cm-lab-off") }, g, lab);
+          g.addEventListener("click", () => select(i));
+          g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(i); } });
+          x += w;
+        });
+        if (res.total === 0) {
+          el("text", { x: (L + R) / 2, y: top + SH / 2 + 4, "text-anchor": "middle", class: "cm-sub" }, svg, "no images");
+          return;
+        }
+        const done = S.built === K && S.grow === 1;
+        if (done) {
+          const y = top + SH - st.value * SH;
+          el("line", { x1: L, x2: R + 6, y1: y, y2: y, class: "cm-mean" }, svg);
+          el("text", { x: R + 10, y: y + 5, class: "cm-val cm-" + st.key }, svg, pct(st.value, 2));
+          el("text", { x: R + 10, y: y + 20, class: "cm-sub" }, svg, "area");
+        } else {
+          el("text", { x: R + 10, y: top + SH / 2, class: "cm-val cm-" + st.key }, svg, pct(area, 2));
+          el("text", { x: R + 10, y: top + SH / 2 + 15, class: "cm-sub" }, svg, "so far");
+        }
       });
     }
-    draw();
+
+    function renderText(res) {
+      const c = res.perClass[S.sel], n = NAMES[S.sel];
+      const wAcc = res.total > 0 ? c.support / res.total : 0;
+      const precTxt = c.pred > 0 ? c.tp + " / " + c.pred + " = " + pct(c.prec, 2) : "0 / 0, counted as 0% (nothing predicted " + n + ")";
+      const recTxt = c.support > 0 ? c.tp + " / " + c.support + " = " + pct(c.rec, 2) : "0 / 0, counted as 0% (no true " + n + ")";
+      const f1Den = c.support + c.pred;
+      check.innerHTML =
+        "<b>Class " + n + ":</b> recall = " + recTxt + " (row " + n + "); precision = " + precTxt + " (column " + n + "); " +
+        F1 + " = 2 × " + c.tp + " / (" + c.support + " + " + c.pred + ") = " + (f1Den > 0 ? pct(c.f1, 2) : "0%") + ". " +
+        "Its column is <b class='cm-acc'>" + pct(wAcc, 1) + "</b> wide in the accuracy strip and <b class='cm-f1'>" + pct(1 / K, 1) + "</b> wide in the macro-F1 strip.";
+      const rows = res.perClass.map((p, i) =>
+        "<tr" + (i === S.sel ? " class='cm-rowsel'" : "") + "><td><b>Class " + NAMES[i] + "</b></td><td class='num'>" + p.support + "</td>" +
+        "<td class='num'>" + pct(p.prec, 1) + "</td><td class='num'>" + pct(p.rec, 1) + "</td>" +
+        "<td class='num'><b>" + pct(p.f1, 1) + "</b></td></tr>"
+      ).join("");
+      readout.innerHTML =
+        "<div class='cm-scores'><span class='tag tag-train'>Accuracy: " + pct(res.accuracy, 2) + "</span> " +
+        "<span class='tag tag-val'>Macro-F1: " + pct(res.macroF1, 2) + "</span> " +
+        "(gap = <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>, <code>N = " + res.total + "</code>)</div>" +
+        "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Support</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>" + F1 + "</th></tr>" + rows + "</table></div>";
+    }
+
+    function syncControls() {
+      const csv = S.mat.flat().join(",");
+      presetBtns.forEach(btn => {
+        const on = btn.dataset.cmPreset === csv;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+
+    function render() {
+      const res = cmMetrics(S.mat);
+      renderTable(res); renderSvg(res); renderText(res); syncControls();
+    }
+    function renderPlot() { renderSvg(cmMetrics(S.mat)); }
+
+    function stop() {
+      clearTimeout(timer); cancelAnimationFrame(raf);
+      timer = 0; raf = 0;
+      S.playing = false; S.grow = 1;
+    }
+    // Redraws replace the SVG nodes, so focus moves to the newly selected column in the same strip
+    function select(i) {
+      const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute("data-strip") : null;
+      S.sel = Math.min(K - 1, Math.max(0, i));
+      render();
+      if (focused) { const hit = svg.querySelector('.cm-colhit.cm-sel[data-strip="' + focused + '"]'); if (hit) hit.focus(); }
+    }
+    // Prev/Next add or remove one class column from both sums; the newest class is traced
+    function stepBuild(dir) {
+      stop();
+      S.built = Math.min(K, Math.max(1, S.built + dir));
+      S.sel = S.built - 1;
+      render();
+    }
+    function grow(onDone) {
+      const t0 = performance.now(), dur = 700;
+      const tick = t => {
+        if (!S.playing) return;
+        S.grow = Math.min(1, (t - t0) / dur);
+        renderPlot();
+        if (S.grow < 1) raf = requestAnimationFrame(tick);
+        else { raf = 0; onDone(); }
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      if (reduceMQ.matches) return;
+      S.playing = true; S.built = 1; S.sel = 0; S.grow = 0;
+      render();
+      const next = () => {
+        if (!S.playing) return;
+        if (S.built >= K) { S.playing = false; S.grow = 1; render(); return; }
+        timer = setTimeout(() => {
+          if (!S.playing) return;
+          S.built += 1; S.sel = S.built - 1; S.grow = 0;
+          render();
+          grow(next);
+        }, 900);
+      };
+      grow(next);
+    }
+    function setMatrix(csv) { stop(); writeInputs(csv); S.built = K; render(); }
+
+    inputs.forEach(inp => inp.addEventListener("input", () => { stop(); readInputs(); S.built = K; render(); }));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => setMatrix(btn.dataset.cmPreset)));
+    root.querySelectorAll("[data-cm-step]").forEach(btn => btn.addEventListener("click", () => stepBuild(Number(btn.dataset.cmStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stop(); render(); } else play(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { S.sel = 2; setMatrix(BASE); });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stop();
+      select(S.sel + (ev.key === "ArrowRight" ? 1 : -1));
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) { stop(); render(); } else syncControls(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => renderPlot()).observe(host);
+
+    readInputs();
+    render();
   }
 
   // Concept Widget 6: Hash Avalanche Demo (256-bit flip grid)
@@ -2228,6 +2556,8 @@
   }
 
   // Concept Widget 7: Pareto Front Scatter (illustrative models)
+  // a dominates m when a is no worse on every axis and strictly better on at least one,
+  // so a dominator may sit on the edge of m's better region (equal accuracy or equal size).
   function paretoNonDominated(models) {
     return models.map((m, i) => {
       const domBy = [];
@@ -2242,112 +2572,247 @@
   }
 
   function initParetoScatter(root) {
+    const ns = "http://www.w3.org/2000/svg";
+    const host = root.querySelector(".pf-plot");
     const svg = root.querySelector("svg.pareto-svg");
+    const check = root.querySelector(".pf-check");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const pSlider = root.querySelector('[data-pf="params"]');
+    const aSlider = root.querySelector('[data-pf="acc"]');
+    const pOut = root.querySelector('[data-pf-out="params"]');
+    const aOut = root.querySelector('[data-pf-out="acc"]');
+    const selOut = root.querySelector('[data-pf-out="sel"]');
+    const playBtn = root.querySelector("[data-pf-play]");
+    const presetBtns = Array.from(root.querySelectorAll("[data-pf-preset]"));
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // Clearly labelled illustrative candidate models
-    const MODELS = paretoNonDominated([
-      { name: "Tiny-12k",   params: 12,  acc: 84.5 },
-      { name: "Small-28k",  params: 28,  acc: 88.2 },
-      { name: "Slim-45k",   params: 45,  acc: 89.6 },
-      { name: "Mid-85k",    params: 85,  acc: 90.2 },
-      { name: "Heavy-220k", params: 220, acc: 90.4 },
-      { name: "Bloated-A",  params: 95,  acc: 88.0 },
-      { name: "Bloated-B",  params: 160, acc: 89.3 },
-      { name: "Slow-C",     params: 60,  acc: 87.2 }
-    ]);
+    // Same 8 illustrative models as the worked example; accuracy kept in integer tenths of a pp
+    const BASE = [
+      { name: "Tiny-12k", params: 12, acc: 845 }, { name: "Small-28k", params: 28, acc: 882 },
+      { name: "Slim-45k", params: 45, acc: 896 }, { name: "Mid-85k", params: 85, acc: 902 },
+      { name: "Heavy-220k", params: 220, acc: 904 }, { name: "Bloated-A", params: 95, acc: 880 },
+      { name: "Bloated-B", params: 160, acc: 893 }, { name: "Slow-C", params: 60, acc: 872 }
+    ];
+    const PRESETS = {
+      base: { sel: "Bloated-A", moves: {} },
+      edge: { sel: "Bloated-B", moves: { "Bloated-B": [160, 902] } },
+      copy: { sel: "Bloated-A", moves: { "Bloated-A": [85, 902] } }
+    };
+    const TIE = 5; // 0.5 pp tie rule, in tenths
+    const X_MAX = 250, A_LO = 830, A_HI = 920;
+    const S = { models: [], sel: "Bloated-A", preset: "base", scan: BASE.length, playing: false };
+    let timer = 0;
 
-    let selected = "Bloated-A";
-
-    function draw() {
-      const ns = "http://www.w3.org/2000/svg";
-      const el = (tag, attrs, text) => {
-        const node = document.createElementNS(ns, tag);
-        Object.keys(attrs || {}).forEach(k => node.setAttribute(k, attrs[k]));
-        if (text !== undefined) node.textContent = text;
-        return node;
-      };
-      svg.innerHTML = "";
-      const W = 760, H = 260, padL = 58, padR = 26, padT = 26, padB = 44;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const xOf = p => padL + (p / 240) * plotW;
-      const yOf = a => padT + plotH - ((a - 83) / 8.5) * plotH;
-
-      // Grid
-      [84, 86, 88, 90].forEach(a => {
-        const y = yOf(a);
-        svg.appendChild(el("line", { x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#e4eaf2" }));
-        svg.appendChild(el("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#4a5263", "font-size": 11 }, a + "%"));
+    const accTxt = t => (t / 10).toFixed(1) + "%";
+    const ppTxt = t => (t < 0 ? "−" : "+") + (Math.abs(t) / 10).toFixed(1) + " pp";
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      S.models = BASE.map(m => {
+        const mv = p.moves[m.name];
+        return { name: m.name, params: mv ? mv[0] : m.params, acc: mv ? mv[1] : m.acc };
       });
-      [0, 50, 100, 150, 200].forEach(p => {
-        const x = xOf(p);
-        svg.appendChild(el("text", { x, y: padT + plotH + 16, "text-anchor": "middle", fill: "#4a5263", "font-size": 11 }, p + "k"));
+      S.sel = p.sel; S.preset = key;
+    }
+    const evaluated = () => paretoNonDominated(S.models);
+    // Scan order: smallest first; at equal size the more accurate model comes first
+    const order = () => S.models.slice().sort((a, b) => a.params - b.params || b.acc - a.acc).map(m => m.name);
+
+    function placeLabels(items, W, bounds) {
+      const boxes = [];
+      items.forEach(it => boxes.push({ x0: it.cx - 6, x1: it.cx + 6, y0: it.cy - 6, y1: it.cy + 6 }));
+      items.forEach(it => {
+        const w = it.text.length * 6.3 + 2;
+        const opts = [[9, 4, "start"], [-9, 4, "end"], [0, -11, "middle"], [0, 18, "middle"], [9, -9, "start"], [-9, -9, "end"], [9, 16, "start"], [-9, 16, "end"]];
+        let pick = opts[0];
+        for (const o of opts) {
+          const x0 = o[2] === "start" ? it.cx + o[0] : o[2] === "end" ? it.cx + o[0] - w : it.cx - w / 2;
+          const b = { x0, x1: x0 + w, y0: it.cy + o[1] - 10, y1: it.cy + o[1] + 2 };
+          const inside = b.x0 >= bounds.x0 && b.x1 <= bounds.x1 && b.y0 >= bounds.y0 && b.y1 <= bounds.y1;
+          if (inside && !boxes.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0)) { pick = o; boxes.push(b); break; }
+        }
+        it.lx = it.cx + pick[0]; it.ly = it.cy + pick[1]; it.anchor = pick[2];
       });
-      svg.appendChild(el("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "#8a94a6" }));
-      svg.appendChild(el("line", { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: "#8a94a6" }));
-
-      // Highlight dominance region of selected model if dominated (up-left = higher acc & fewer params)
-      const selObj = MODELS.find(m => m.name === selected) || MODELS[0];
-      svg.appendChild(el("rect", {
-        x: padL, y: padT,
-        width: Math.max(0, xOf(selObj.params) - padL),
-        height: Math.max(0, yOf(selObj.acc) - padT),
-        fill: selObj.onFront ? "rgba(30, 107, 67, 0.08)" : "rgba(200, 16, 46, 0.09)",
-        "pointer-events": "none"
-      }));
-
-      // Pareto front staircase line
-      const front = MODELS.filter(m => m.onFront).sort((a, b) => a.params - b.params);
-      const pts = front.map(m => xOf(m.params) + "," + yOf(m.acc)).join(" ");
-      svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#005ab5", "stroke-width": 2.2, "stroke-dasharray": "5,3" }));
-      svg.appendChild(el("text", { x: padL + 6, y: 16, fill: "#005ab5", "font-size": 11.5, "font-weight": 700 }, "Illustrative models · Blue dashed = Pareto front (non-dominated)"));
-
-      MODELS.forEach(m => {
-        const cx = xOf(m.params), cy = yOf(m.acc);
-        const isSel = m.name === selected;
-        const isDomOfSel = selObj.dominatedBy.includes(m.name);
-        const col = m.onFront ? "#005ab5" : "#c8102e";
-
-        const g = el("g", {
-          class: "tau-bin-hit",
-          tabindex: "0",
-          role: "button",
-          "aria-label": m.name + ": " + m.params + "k params, " + m.acc + "% accuracy, " + (m.onFront ? "Pareto front" : "Dominated")
-        });
-        g.appendChild(el("circle", { cx, cy, r: 14, fill: "transparent" }));
-        g.appendChild(el("circle", {
-          cx, cy,
-          r: isSel ? 8.5 : (isDomOfSel ? 7.5 : 6),
-          fill: col,
-          stroke: isSel ? "#1b202b" : (isDomOfSel ? "#1e6b43" : "#fff"),
-          "stroke-width": isSel || isDomOfSel ? 2.5 : 1.5
-        }));
-        const labelOffset = {
-          "Slim-45k":   { dx: -6, dy: 19 },
-          "Mid-85k":    { dx: -16, dy: 19 },
-          "Heavy-220k": { dx: -44, dy: -11 }
-        }[m.name] || { dx: 10, dy: 4 };
-        g.appendChild(el("text", { x: cx + labelOffset.dx, y: cy + labelOffset.dy, fill: "#1b202b", "font-size": 11, "font-weight": isSel ? 700 : 500 }, m.name));
-        const pick = () => { selected = m.name; draw(); };
-        g.addEventListener("click", pick);
-        g.addEventListener("focus", pick);
-        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-        svg.appendChild(g);
-      });
-
-      svg.appendChild(el("text", { x: padL + plotW / 2, y: H - 6, "text-anchor": "middle", fill: "#4a5263", "font-size": 11.5, "font-weight": 600 }, "Trainable parameters (thousands — lower is better) · Vertical axis = Val accuracy (higher is better)"));
-
-      readout.innerHTML =
-        "<b>Selected (illustrative): <code>" + selObj.name + "</code></b> — " +
-        "<code>" + selObj.params + "k</code> params, <code>" + selObj.acc.toFixed(1) + "%</code> val accuracy. " +
-        (selObj.onFront
-          ? "<span class='tag tag-train'>ON PARETO FRONT</span> No other model in the shaded up-left region beats it on both accuracy and size."
-          : "<span class='tag tag-noise'>DOMINATED</span> Strictly beaten on both accuracy AND parameter count by: <b>" + selObj.dominatedBy.join(", ") + "</b> (inside the red up-left region).");
     }
 
-    if (resetBtn) resetBtn.addEventListener("click", () => { selected = "Bloated-A"; draw(); });
-    draw();
+    function renderSvg(M) {
+      const W = Math.max(280, Math.floor(host.clientWidth)), H = 300;
+      const L = 44, R = W - 14, T = 16, B = 256;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+      const xs = p => L + p / X_MAX * (R - L);
+      const ys = a => B - (a - A_LO) / (A_HI - A_LO) * (B - T);
+      const sel = M.find(m => m.name === S.sel);
+      const seq = order(), visited = new Set(seq.slice(0, S.scan));
+      const scanning = S.scan < M.length;
+
+      // Tie band: within 0.5 pp of the selected model (a project choice, not part of dominance)
+      el("rect", { x: L, y: ys(Math.min(A_HI, sel.acc + TIE)), width: R - L, height: ys(Math.max(A_LO, sel.acc - TIE)) - ys(Math.min(A_HI, sel.acc + TIE)), class: "pf-tie" }, svg);
+      // Better region of the selected model: no more parameters AND no lower accuracy, edges included
+      const rx = xs(sel.params), ry = ys(sel.acc);
+      el("rect", { x: L, y: T, width: rx - L, height: ry - T, class: sel.onFront ? "pf-region pf-region-empty" : "pf-region pf-region-hit" }, svg);
+
+      for (let a = 840; a <= A_HI; a += 20) {
+        el("line", { x1: L, x2: R, y1: ys(a), y2: ys(a), class: "pf-grid" }, svg);
+        el("text", { x: L - 6, y: ys(a) + 4, "text-anchor": "end" }, svg, a / 10 + "%");
+      }
+      const xstep = W < 460 ? 100 : 50;
+      for (let p = 0; p <= X_MAX; p += xstep) {
+        el("line", { x1: xs(p), x2: xs(p), y1: B, y2: B + 4, class: "pf-axis" }, svg);
+        el("text", { x: xs(p), y: B + 16, "text-anchor": "middle" }, svg, p + "k");
+      }
+      el("line", { x1: L, x2: R, y1: B, y2: B, class: "pf-axis" }, svg);
+      el("line", { x1: L, x2: L, y1: T, y2: B, class: "pf-axis" }, svg);
+      el("text", { x: R, y: B + 34, "text-anchor": "end", class: "pf-axlab" }, svg, "trainable parameters → fewer is better (left)");
+      el("text", { x: 11, y: (T + B) / 2, "text-anchor": "middle", transform: "rotate(-90 11 " + (T + B) / 2 + ")", class: "pf-axlab" }, svg, "val accuracy ↑");
+      // Region edges count as "no worse", so they are drawn solid
+      el("polyline", { points: L + "," + ry + " " + rx + "," + ry + " " + rx + "," + T, class: "pf-edge" }, svg);
+
+      // Front staircase: the boundary of everything the front dominates
+      const front = M.filter(m => m.onFront && (!scanning || visited.has(m.name))).sort((a, b) => a.params - b.params || b.acc - a.acc);
+      if (front.length) {
+        const pts = [];
+        let best = -1;
+        front.forEach(m => {
+          if (m.acc <= best) return;
+          if (pts.length) pts.push(xs(m.params) + "," + ys(best));
+          pts.push(xs(m.params) + "," + ys(m.acc));
+          best = m.acc;
+        });
+        pts.push(R + "," + ys(best));
+        el("polyline", { points: pts.join(" "), class: "pf-front" }, svg);
+      }
+
+      const items = M.map(m => ({ m, cx: xs(m.params), cy: ys(m.acc), text: m.name }));
+      const selItem = items.find(it => it.m.name === S.sel);
+      placeLabels([selItem].concat(items.filter(it => it !== selItem)), W, { x0: L + 2, x1: R, y0: T - 4, y1: B - 2 });
+      items.forEach(it => {
+        const m = it.m, isSel = m.name === S.sel, isDom = sel.dominatedBy.includes(m.name);
+        const seen = !scanning || visited.has(m.name);
+        const g = el("g", { class: "pf-pt", tabindex: 0, role: "button", "data-name": m.name,
+          "aria-label": m.name + ": " + m.params + "k parameters, " + accTxt(m.acc) + ", " + (m.onFront ? "on the front" : "dominated") }, svg);
+        el("circle", { cx: it.cx, cy: it.cy, r: 13, class: "pf-hit" }, g);
+        if (isDom) el("circle", { cx: it.cx, cy: it.cy, r: 10, class: "pf-domring" }, g);
+        el("circle", { cx: it.cx, cy: it.cy, r: isSel ? 7 : 5.5,
+          class: "pf-dot " + (!seen ? "pf-unseen" : m.onFront ? "pf-on" : "pf-off") + (isSel ? " pf-sel" : "") }, g);
+        el("text", { x: it.lx, y: it.ly, "text-anchor": it.anchor, class: "pf-lab" + (isSel ? " pf-lab-sel" : "") + (seen ? "" : " pf-lab-off") }, g, m.name);
+        g.addEventListener("click", () => select(m.name));
+        g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(m.name); } });
+      });
+    }
+
+    function renderText(M) {
+      const sel = M.find(m => m.name === S.sel);
+      selOut.textContent = sel.name;
+      pOut.textContent = sel.params + "k";
+      aOut.textContent = accTxt(sel.acc);
+      pSlider.value = String(sel.params);
+      aSlider.value = String(sel.acc);
+      const why = M.filter(o => sel.dominatedBy.includes(o.name)).map(o => {
+        const dp = sel.params - o.params, da = o.acc - sel.acc;
+        const how = dp > 0 && da > 0 ? "better on both axes" : "on the edge of the region";
+        return "<b>" + o.name + "</b> (" + (dp > 0 ? dp + "k fewer parameters" : "equal parameters") + ", " + (da > 0 ? ppTxt(da) : "equal accuracy") + ": " + how + ")";
+      });
+      const twins = M.filter(o => o.name !== sel.name && o.params === sel.params && o.acc === sel.acc).map(o => o.name);
+      const ties = M.filter(o => o.name !== sel.name && o.onFront && sel.onFront && Math.abs(o.acc - sel.acc) < TIE && o.params < sel.params)
+        .map(o => "<b>" + o.name + "</b> (" + ppTxt(o.acc - sel.acc) + ", " + o.params + "k)");
+      readout.innerHTML =
+        "<b>Selected (illustrative):</b> <code>" + sel.name + "</code>, <code>" + sel.params + "k</code> parameters, <code>" + accTxt(sel.acc) + "</code> val accuracy. " +
+        (sel.onFront
+          ? "<span class='tag tag-train'>On the Pareto front</span> No other model sits inside or on the edge of its better region" +
+            (twins.length ? " (" + twins.join(", ") + " is identical: equal on every axis, so neither dominates the other)" : "") + "."
+          : "<span class='tag tag-test'>Dominated</span> No worse on every axis and strictly better on at least one: " + why.join("; ") + ".") +
+        (ties.length ? "<br><b>0.5 pp tie rule:</b> " + ties.join(", ") + (ties.length > 1 ? " are within 0.5 pp and smaller, so the project rule prefers them." : " is within 0.5 pp and smaller, so the project rule prefers it.") : "");
+    }
+
+    function renderCheck(M) {
+      const seq = order();
+      if (S.scan >= M.length && !S.playing) {
+        check.innerHTML = "Scan from the smallest model: press <i>Play</i> or <i>Next</i>. A model joins the front unless an earlier (no larger) model is at least as accurate.";
+        return;
+      }
+      const cur = M.find(m => m.name === seq[S.scan - 1]);
+      const earlier = seq.slice(0, S.scan - 1).map(n => M.find(m => m.name === n));
+      const best = earlier.reduce((b, m) => (b === null || m.acc > b.acc ? m : b), null);
+      check.innerHTML = "<b>Step " + S.scan + " of " + M.length + ":</b> " + cur.name + " (" + cur.params + "k, " + accTxt(cur.acc) + "). " +
+        (best ? "Best accuracy among earlier, no larger models: " + best.name + " at " + accTxt(best.acc) + ". " : "No earlier model. ") +
+        (cur.onFront ? "<b class='pf-in'>Joins the front.</b>" : "<b class='pf-out'>Dominated by " + cur.dominatedBy.join(", ") + ".</b>");
+    }
+
+    function syncControls() {
+      presetBtns.forEach(btn => {
+        const on = btn.dataset.pfPreset === S.preset;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+
+    function render() {
+      const M = evaluated();
+      const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute("data-name") : null;
+      renderSvg(M); renderText(M); renderCheck(M); syncControls();
+      if (focused) { const g = svg.querySelector('.pf-pt[data-name="' + focused + '"]'); if (g) g.focus(); }
+    }
+    function stop() { clearTimeout(timer); timer = 0; S.playing = false; }
+    function select(name) { S.sel = name; render(); }
+    function moveSel(params, acc) {
+      stop();
+      const m = S.models.find(x => x.name === S.sel);
+      m.params = Math.min(240, Math.max(5, Math.round(params)));
+      m.acc = Math.min(A_HI, Math.max(A_LO, Math.round(acc)));
+      S.preset = null; S.scan = S.models.length;
+      render();
+    }
+    function stepScan(dir) {
+      stop();
+      const n = S.models.length;
+      S.scan = Math.min(n, Math.max(1, (S.scan >= n && dir > 0 ? 0 : S.scan) + dir));
+      S.sel = order()[S.scan - 1];
+      render();
+    }
+    function play() {
+      if (reduceMQ.matches) return;
+      S.playing = true; S.scan = 1; S.sel = order()[0];
+      render();
+      const tick = () => {
+        if (!S.playing) return;
+        if (S.scan >= S.models.length) { S.playing = false; render(); return; }
+        S.scan += 1; S.sel = order()[S.scan - 1];
+        render();
+        timer = setTimeout(tick, 1100);
+      };
+      timer = setTimeout(tick, 1100);
+    }
+
+    presetBtns.forEach(btn => btn.addEventListener("click", () => { stop(); applyPreset(btn.dataset.pfPreset); S.scan = S.models.length; render(); }));
+    pSlider.addEventListener("input", () => moveSel(parseInt(pSlider.value, 10), S.models.find(x => x.name === S.sel).acc));
+    aSlider.addEventListener("input", () => moveSel(S.models.find(x => x.name === S.sel).params, parseInt(aSlider.value, 10)));
+    root.querySelectorAll("[data-pf-step]").forEach(btn => btn.addEventListener("click", () => stepScan(Number(btn.dataset.pfStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stop(); render(); } else play(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); applyPreset("base"); S.scan = S.models.length; render(); });
+    host.addEventListener("keydown", ev => {
+      const k = ev.key, m = S.models.find(x => x.name === S.sel);
+      const big = ev.shiftKey ? 10 : 1;
+      if (k === "ArrowLeft" || k === "ArrowRight") { ev.preventDefault(); moveSel(m.params + (k === "ArrowRight" ? big : -big), m.acc); }
+      else if (k === "ArrowUp" || k === "ArrowDown") { ev.preventDefault(); moveSel(m.params, m.acc + (k === "ArrowUp" ? 1 : -1)); }
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) { stop(); render(); } else syncControls(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => renderSvg(evaluated())).observe(host);
+
+    applyPreset("base");
+    render();
   }
 
   /* =====================================================================

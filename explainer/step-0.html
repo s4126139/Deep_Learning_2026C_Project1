@@ -73,20 +73,30 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 420 205" role="img" aria-label="Pinned environment box inside project folder showing uv.lock locking Python 3.12.13, TensorFlow 2.21.0, and Keras 3.15.1">
-        <rect x="10" y="10" width="400" height="185" rx="10" fill="#f8fafc" stroke="#d6dce6" stroke-width="1.5"/>
-        <text x="210" y="34" text-anchor="middle" font-weight="700" font-size="13.5" fill="#1b202b">Private Repo Folder (tracked in Git)</text>
-        <rect x="26" y="48" width="174" height="58" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-        <text x="113" y="72" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">uv.lock + pyproject.toml</text>
-        <text x="113" y="92" text-anchor="middle" font-size="11" fill="#4a5263">Exact package versions pinned</text>
-
-        <rect x="220" y="48" width="174" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
-        <text x="307" y="72" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">.venv &amp; .uv-cache</text>
-        <text x="307" y="92" text-anchor="middle" font-size="11" fill="#4a5263">Local &amp; git-ignored (clean)</text>
-
-        <rect x="26" y="122" width="368" height="56" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
-        <text x="210" y="145" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">Python 3.12.13 · TF 2.21.0 · Keras 3.15.1 · NumPy 2.5.5</text>
-        <text x="210" y="164" text-anchor="middle" font-size="11" fill="#4a5263">Private data &amp; models stay git-ignored (never leaked)</text>
+      <svg viewBox="0 0 360 262" role="img" aria-label="pyproject.toml states version ranges (Python at least 3.12 and below 3.13, TensorFlow 2.21.0 or newer); uv lock resolves them into uv.lock with exact pins (Python 3.12.13, TensorFlow 2.21.0, Keras 3.15.1, NumPy 2.5.5); uv sync installs exactly those into .venv. pyproject.toml and uv.lock are tracked in Git; .venv, .uv-cache, the course data and trained models are git-ignored.">
+        <defs><marker id="s0a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+        <rect x="8" y="8" width="246" height="56" rx="7" fill="#f8fafc" stroke="#4a5568" stroke-width="1.3"/>
+        <text x="18" y="28" font-size="12" font-weight="700" fill="#1b202b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">pyproject.toml</text>
+        <text x="18" y="46" font-size="11.5" fill="#4a5263">ranges: python &gt;=3.12,&lt;3.13</text>
+        <text x="18" y="60" font-size="11.2" fill="#4a5263">tensorflow[and-cuda] &gt;=2.21.0, …</text>
+        <line x1="70" y1="64" x2="70" y2="90" stroke="#4a5263" stroke-width="1.6" marker-end="url(#s0a)"/>
+        <text x="80" y="82" font-size="11.2" fill="#4a5263">uv lock: resolve every package</text>
+        <rect x="8" y="94" width="246" height="66" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+        <text x="18" y="114" font-size="12" font-weight="700" fill="#005ab5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">uv.lock</text>
+        <text x="18" y="132" font-size="11.5" fill="#1b202b">exact pins: Python 3.12.13 · TF 2.21.0</text>
+        <text x="18" y="150" font-size="11.5" fill="#1b202b">Keras 3.15.1 · NumPy 2.5.5 · …</text>
+        <line x1="70" y1="160" x2="70" y2="186" stroke="#4a5263" stroke-width="1.6" marker-end="url(#s0a)"/>
+        <text x="80" y="178" font-size="11.2" fill="#4a5263">uv sync: install those exact pins</text>
+        <rect x="8" y="190" width="246" height="44" rx="7" fill="#fff" stroke="#8a94a6" stroke-width="1.3" stroke-dasharray="4,3"/>
+        <text x="18" y="209" font-size="12" font-weight="700" fill="#1b202b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">.venv/ + .uv-cache/</text>
+        <text x="18" y="226" font-size="11.2" fill="#4a5263">local installed copies, rebuildable</text>
+        <path d="M264,10 L270,10 L270,158 L264,158" fill="none" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="276" y="80" font-size="11.5" font-weight="700" fill="#005ab5">tracked</text>
+        <text x="276" y="95" font-size="11.5" font-weight="700" fill="#005ab5">in Git</text>
+        <path d="M264,192 L270,192 L270,252 L264,252" fill="none" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="276" y="214" font-size="11.5" font-weight="700" fill="#4a5568">git-</text>
+        <text x="276" y="229" font-size="11.5" font-weight="700" fill="#4a5568">ignored</text>
+        <text x="18" y="252" font-size="11.2" fill="#4a5263">also ignored: *.npz data, *.keras models</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -112,23 +122,122 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 420 205" role="img" aria-label="CPU vs GPU comparison and how kernel.json sets LD_LIBRARY_PATH to find libcusolver.so.11">
-        <rect x="10" y="10" width="186" height="92" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
-        <text x="103" y="34" text-anchor="middle" font-weight="700" font-size="13" fill="#1b202b">CPU (32 threads)</text>
-        <text x="103" y="56" text-anchor="middle" font-size="11.5" fill="#4a5263">32 sharp professors</text>
-        <text x="103" y="74" text-anchor="middle" font-size="11.5" fill="#4a5263">Great at logic; slow</text>
-        <text x="103" y="90" text-anchor="middle" font-size="11.5" fill="#4a5263">for 30,000 image grids</text>
-
-        <rect x="224" y="10" width="186" height="92" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-        <text x="317" y="34" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">RTX 4070 GPU (8 GB)</text>
-        <text x="317" y="56" text-anchor="middle" font-size="11.5" fill="#4a5263">Thousands of math cores</text>
-        <text x="317" y="74" text-anchor="middle" font-size="11.5" fill="#4a5263">Multiplies big matrices</text>
-        <text x="317" y="90" text-anchor="middle" font-size="11.5" fill="#4a5263">in parallel (seconds!)</text>
-
-        <rect x="10" y="118" width="400" height="76" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
-        <text x="210" y="141" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">The LD_LIBRARY_PATH Fix (outside notebook code)</text>
-        <text x="210" y="161" text-anchor="middle" font-size="11" fill="#1b202b">TF 2.21.0 wheel misses nvidia/cusolver/lib (libcusolver.so.11)</text>
-        <text x="210" y="179" text-anchor="middle" font-size="11" fill="#4a5263">Set in dl-project1 kernel.json &amp; .env → TF sees GPU:0 cleanly</text>
+      <svg viewBox="0 0 360 300" role="img" aria-label="Top: a CPU with 32 threads drawn as 32 large cells beside an RTX 4070 GPU with 8 GB drawn as a dense grid of tiny cores. Bottom: TensorFlow must load libcusolver.so.11. Without the fix, the default search path misses it and TensorFlow silently falls back to the CPU. With LD_LIBRARY_PATH pointing at nvidia/cusolver/lib, set in the dl-project1 kernel.json and .env, the library is found and TensorFlow uses GPU:0. Notebook code is unchanged.">
+        <defs><marker id="s0b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+        <text x="8" y="16" font-size="12" font-weight="700" fill="#1b202b">CPU: 32 threads</text>
+        <text x="188" y="16" font-size="12" font-weight="700" fill="#005ab5">RTX 4070 GPU (8 GB)</text>
+        <rect x="8" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="27" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="46" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="65" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="84" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="103" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="122" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="141" y="26" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="8" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="27" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="46" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="65" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="84" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="103" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="122" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="141" y="41" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="8" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="27" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="46" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="65" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="84" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="103" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="122" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="141" y="56" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="8" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="27" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="46" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="65" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="84" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="103" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="122" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="141" y="71" width="16" height="12" rx="2" fill="#e6e9ee" stroke="#4a5568" stroke-width="0.8"/>
+        <rect x="188" y="26" width="164" height="57" fill="#eef5fc" stroke="#005ab5" stroke-width="0.8"/>
+        <line x1="192.1" y1="26" x2="192.1" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="196.2" y1="26" x2="196.2" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="200.3" y1="26" x2="200.3" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="204.4" y1="26" x2="204.4" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="208.5" y1="26" x2="208.5" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="212.6" y1="26" x2="212.6" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="216.7" y1="26" x2="216.7" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="220.8" y1="26" x2="220.8" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="224.9" y1="26" x2="224.9" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="229.0" y1="26" x2="229.0" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="233.1" y1="26" x2="233.1" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="237.2" y1="26" x2="237.2" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="241.3" y1="26" x2="241.3" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="245.4" y1="26" x2="245.4" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="249.5" y1="26" x2="249.5" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="253.6" y1="26" x2="253.6" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="257.7" y1="26" x2="257.7" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="261.8" y1="26" x2="261.8" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="265.9" y1="26" x2="265.9" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="270.0" y1="26" x2="270.0" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="274.1" y1="26" x2="274.1" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="278.2" y1="26" x2="278.2" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="282.3" y1="26" x2="282.3" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="286.4" y1="26" x2="286.4" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="290.5" y1="26" x2="290.5" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="294.6" y1="26" x2="294.6" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="298.7" y1="26" x2="298.7" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="302.8" y1="26" x2="302.8" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="306.9" y1="26" x2="306.9" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="311.0" y1="26" x2="311.0" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="315.1" y1="26" x2="315.1" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="319.2" y1="26" x2="319.2" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="323.3" y1="26" x2="323.3" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="327.4" y1="26" x2="327.4" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="331.5" y1="26" x2="331.5" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="335.6" y1="26" x2="335.6" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="339.7" y1="26" x2="339.7" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="343.8" y1="26" x2="343.8" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="347.9" y1="26" x2="347.9" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="352.0" y1="26" x2="352.0" y2="83" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="30.1" x2="352" y2="30.1" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="34.2" x2="352" y2="34.2" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="38.3" x2="352" y2="38.3" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="42.4" x2="352" y2="42.4" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="46.5" x2="352" y2="46.5" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="50.6" x2="352" y2="50.6" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="54.7" x2="352" y2="54.7" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="58.8" x2="352" y2="58.8" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="62.9" x2="352" y2="62.9" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="67.0" x2="352" y2="67.0" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="71.1" x2="352" y2="71.1" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="75.2" x2="352" y2="75.2" stroke="#9bc0e6" stroke-width="0.6"/>
+        <line x1="188" y1="79.3" x2="352" y2="79.3" stroke="#9bc0e6" stroke-width="0.6"/>
+        <text x="8" y="100" font-size="11.2" fill="#4a5263">fast general-purpose threads</text>
+        <text x="188" y="100" font-size="11.2" fill="#4a5263">thousands of small parallel cores</text>
+        <line x1="8" y1="114" x2="352" y2="114" stroke="#d6dce6"/>
+        <text x="8" y="134" font-size="12" font-weight="700" fill="#1b202b">TensorFlow must load libcusolver.so.11</text>
+        <text x="8" y="156" font-size="11.5" font-weight="700" fill="#a85400">without the fix</text>
+        <rect x="8" y="164" width="112" height="38" rx="6" fill="#f8fafc" stroke="#8a94a6" stroke-width="1.3"/>
+        <text x="64.0" y="179.5" font-size="11.5" fill="#1b202b" text-anchor="middle">default</text>
+        <text x="64.0" y="194.5" font-size="11.5" fill="#1b202b" text-anchor="middle">search path</text>
+        <line x1="120" y1="183" x2="140" y2="183" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0b)"/>
+        <rect x="144" y="164" width="86" height="38" rx="6" fill="#fff6eb" stroke="#a85400" stroke-width="1.3"/>
+        <text x="187.0" y="187.0" font-size="11.5" font-weight="700" fill="#a85400" text-anchor="middle">✗ not found</text>
+        <line x1="230" y1="183" x2="250" y2="183" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0b)"/>
+        <rect x="254" y="164" width="98" height="38" rx="6" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.3"/>
+        <text x="303.0" y="179.5" font-size="11.5" fill="#1b202b" text-anchor="middle">silent CPU</text>
+        <text x="303.0" y="194.5" font-size="11.5" fill="#1b202b" text-anchor="middle">fallback</text>
+        <text x="8" y="224" font-size="11.5" font-weight="700" fill="#1e6b43">with the fix</text>
+        <rect x="8" y="232" width="112" height="44" rx="6" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.3"/>
+        <text x="64.0" y="250.5" font-size="11.2" font-weight="700" fill="#1b202b" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">LD_LIBRARY_PATH</text>
+        <text x="64.0" y="265.5" font-size="11.2" fill="#4a5263" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">…/cusolver/lib</text>
+        <line x1="120" y1="254" x2="140" y2="254" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0b)"/>
+        <rect x="144" y="232" width="86" height="44" rx="6" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.3"/>
+        <text x="187.0" y="258.0" font-size="11.5" font-weight="700" fill="#1e6b43" text-anchor="middle">✓ found</text>
+        <line x1="230" y1="254" x2="250" y2="254" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0b)"/>
+        <rect x="254" y="232" width="98" height="44" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.3"/>
+        <text x="303.0" y="258.0" font-size="11.5" font-weight="700" fill="#005ab5" text-anchor="middle">GPU:0 used</text>
+        <text x="8" y="294" font-size="11.2" fill="#4a5263">set in kernel.json and .env; notebook code unchanged</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -140,32 +249,43 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 420 190" role="img" aria-label="Notebook report.ipynb compiled by build_overleaf.py and local tectonic to PDF, with Overleaf as a read-only mirror due to 10-second free limit">
-        <defs>
-          <marker id="s0arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
-          </marker>
-        </defs>
-        <rect x="14" y="16" width="174" height="52" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.5"/>
-        <text x="101" y="38" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">report/report.ipynb</text>
-        <text x="101" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Single source (code + text)</text>
-
-        <rect x="232" y="16" width="174" height="52" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
-        <text x="319" y="38" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Local tectonic + biber</text>
-        <text x="319" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Build of record (8.9 s @ 11 p)</text>
-
-        <line x1="188" y1="42" x2="228" y2="42" stroke="#4a5263" stroke-width="1.8" marker-end="url(#s0arr)"/>
-
-        <rect x="14" y="114" width="174" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-dasharray="4,3" stroke-width="1.4"/>
-        <text x="101" y="138" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Overleaf Mirror</text>
-        <text x="101" y="155" text-anchor="middle" font-size="10.5" fill="#4a5263">Read-only (10 s free timeout)</text>
-
-        <rect x="232" y="114" width="174" height="58" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.6"/>
-        <text x="319" y="138" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Report PDF (≤ 30 A4 p)</text>
-        <text x="319" y="155" text-anchor="middle" font-size="10.5" fill="#4a5263">0 errors, 0 overfull boxes</text>
-
-        <line x1="319" y1="68" x2="319" y2="110" stroke="#4a5263" stroke-width="1.8" marker-end="url(#s0arr)"/>
-        <line x1="232" y1="143" x2="192" y2="143" stroke="#a85400" stroke-dasharray="4,3" stroke-width="1.5" marker-end="url(#s0arr)"/>
+      <svg viewBox="0 0 360 292" role="img" aria-label="report/report.ipynb, the single source, goes through build_overleaf.py (nbconvert and pandoc 3.9) to a LaTeX bundle, which local tectonic and biber compile into the report PDF, required to have 0 errors and 0 overfull boxes and at most 30 pages. The sources and the compiled PDF are uploaded to the Overleaf mirror, which only displays them. Timing: the local compile took 8.9 s at 11 pages, close to the 10 s limit of Overleaf's free plan.">
+        <defs><marker id="s0c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker><marker id="s0c2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a85400"/></marker></defs>
+        <rect x="8" y="8" width="206" height="44" rx="7" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="18" y="27" font-size="12" font-weight="700" fill="#1b202b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">report.ipynb</text>
+        <text x="18" y="44" font-size="11.2" fill="#4a5263">single source: text + code</text>
+        <line x1="40" y1="52" x2="40" y2="76" stroke="#4a5263" stroke-width="1.6" marker-end="url(#s0c)"/>
+        <text x="50" y="68" font-size="11.2" fill="#4a5263">build_overleaf.py: nbconvert + pandoc</text>
+        <rect x="8" y="80" width="206" height="44" rx="7" fill="#fff" stroke="#4a5568" stroke-width="1.4"/>
+        <text x="18" y="99" font-size="12" font-weight="700" fill="#1b202b">LaTeX bundle</text>
+        <text x="18" y="116" font-size="11.2" fill="#4a5263">main.tex, references.bib, cover</text>
+        <line x1="40" y1="124" x2="40" y2="148" stroke="#4a5263" stroke-width="1.6" marker-end="url(#s0c)"/>
+        <text x="50" y="140" font-size="11.2" fill="#4a5263">local tectonic + biber</text>
+        <rect x="8" y="152" width="206" height="44" rx="7" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+        <text x="18" y="171" font-size="12" font-weight="700" fill="#1e6b43">Report PDF</text>
+        <text x="18" y="188" font-size="11.2" fill="#4a5263">0 errors, 0 overfull, ≤ 30 pages</text>
+        <rect x="240" y="98" width="112" height="60" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <text x="296.0" y="117" font-size="12" font-weight="700" fill="#a85400" text-anchor="middle">Overleaf mirror</text>
+        <text x="296.0" y="134" font-size="11.2" fill="#4a5263" text-anchor="middle">read-only copy</text>
+        <text x="296.0" y="149" font-size="11.2" fill="#4a5263" text-anchor="middle">no compile there</text>
+        <path d="M214,102 L236,112" fill="none" stroke="#a85400" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#s0c2)"/>
+        <path d="M214,174 L236,148" fill="none" stroke="#a85400" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#s0c2)"/>
+        <text x="296.0" y="90" font-size="11.2" fill="#a85400" text-anchor="middle">upload sources + PDF</text>
+        <line x1="8" y1="212" x2="352" y2="212" stroke="#d6dce6"/>
+        <text x="8" y="232" font-size="12" font-weight="700" fill="#1b202b">Compile time</text>
+        <rect x="12" y="244" width="243.3" height="16" fill="#cfe0f3" stroke="#005ab5" stroke-width="1"/>
+        <text x="18" y="256" font-size="11.2" font-weight="700" fill="#005ab5">local: 8.9 s at 11 pages</text>
+        <line x1="285.3" y1="228" x2="285.3" y2="268" stroke="#a85400" stroke-width="2"/>
+        <text x="280.3" y="239" font-size="11.2" font-weight="700" fill="#a85400" text-anchor="end">Overleaf free plan: 10 s</text>
+        <line x1="12" y1="268" x2="340" y2="268" stroke="#8a94a6"/>
+        <line x1="12.0" y1="268" x2="12.0" y2="272" stroke="#8a94a6"/>
+        <line x1="121.3" y1="268" x2="121.3" y2="272" stroke="#8a94a6"/>
+        <line x1="230.7" y1="268" x2="230.7" y2="272" stroke="#8a94a6"/>
+        <line x1="340.0" y1="268" x2="340.0" y2="272" stroke="#8a94a6"/>
+        <text x="12.0" y="284" font-size="11.2" fill="#4a5263" text-anchor="middle">0 s</text>
+        <text x="121.3" y="284" font-size="11.2" fill="#4a5263" text-anchor="middle">4 s</text>
+        <text x="230.7" y="284" font-size="11.2" fill="#4a5263" text-anchor="middle">8 s</text>
+        <text x="340.0" y="284" font-size="11.2" fill="#4a5263" text-anchor="middle">12 s</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -177,31 +297,47 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 420 155" role="img" aria-label="Four-phase workflow: Plan with omp and student, Build by Neon, Review by omp, Report by Neon and omp">
-        <defs>
-          <marker id="s0arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
-          </marker>
-        </defs>
-        <rect x="10" y="18" width="182" height="50" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
-        <text x="101" y="39" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. Plan (omp + student)</text>
-        <text x="101" y="56" text-anchor="middle" font-size="10.5" fill="#4a5263">Research first, approve items</text>
-
-        <rect x="228" y="18" width="182" height="50" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.5"/>
-        <text x="319" y="39" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">2. Build (Neon)</text>
-        <text x="319" y="56" text-anchor="middle" font-size="10.5" fill="#4a5263">Code, runs, figures, push</text>
-
-        <rect x="228" y="92" width="182" height="50" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
-        <text x="319" y="113" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">3. Review (omp)</text>
-        <text x="319" y="130" text-anchor="middle" font-size="10.5" fill="#4a5263">Independently verify &amp; audit</text>
-
-        <rect x="10" y="92" width="182" height="50" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
-        <text x="101" y="113" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">4. Report (Neon → omp)</text>
-        <text x="101" y="130" text-anchor="middle" font-size="10.5" fill="#4a5263">Draft report + study site</text>
-
-        <line x1="192" y1="43" x2="224" y2="43" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
-        <line x1="319" y1="68" x2="319" y2="88" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
-        <line x1="228" y1="117" x2="196" y2="117" stroke="#4a5263" stroke-width="1.7" marker-end="url(#s0arr2)"/>
+      <svg viewBox="0 0 360 230" role="img" aria-label="Swimlanes for the student, omp and Neon across the four phases. 1 Plan: omp researches and agrees each item with the student, who approves before any build. 2 Build: Neon carries out the brief, runs the notebooks and pushes. 3 Review: omp reproduces and fixes. 4 Report: Neon drafts the report section and explainer page, omp checks and returns notes until it passes, and the student closes the step; then the next step starts at Plan.">
+        <defs><marker id="s0d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+        <rect x="4" y="26" width="352" height="44" rx="5" fill="#f8fafc"/>
+        <text x="10" y="52.0" font-size="11.5" font-weight="700" fill="#4a5568">student</text>
+        <rect x="4" y="76" width="352" height="52" rx="5" fill="#eef5fc"/>
+        <text x="10" y="106.0" font-size="11.5" font-weight="700" fill="#005ab5">omp</text>
+        <rect x="4" y="134" width="352" height="52" rx="5" fill="#eef7f1"/>
+        <text x="10" y="164.0" font-size="11.5" font-weight="700" fill="#1e6b43">Neon</text>
+        <text x="98" y="17" font-size="11.5" font-weight="700" fill="#1b202b" text-anchor="middle">1 Plan</text>
+        <text x="170" y="17" font-size="11.5" font-weight="700" fill="#1b202b" text-anchor="middle">2 Build</text>
+        <text x="242" y="17" font-size="11.5" font-weight="700" fill="#1b202b" text-anchor="middle">3 Review</text>
+        <text x="314" y="17" font-size="11.5" font-weight="700" fill="#1b202b" text-anchor="middle">4 Report</text>
+        <rect x="66" y="32" width="64" height="90" rx="6" fill="#fff" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="98" y="60.0" font-size="11.2" fill="#1b202b" text-anchor="middle">research,</text>
+        <text x="98" y="74.0" font-size="11.2" fill="#1b202b" text-anchor="middle">agree each</text>
+        <text x="98" y="88.0" font-size="11.2" fill="#1b202b" text-anchor="middle">item, then</text>
+        <text x="98" y="102.0" font-size="11.2" fill="#1b202b" text-anchor="middle">approve</text>
+        <rect x="138" y="140" width="64" height="40" rx="6" fill="#fff" stroke="#1e6b43" stroke-width="1.4"/>
+        <text x="170" y="157.0" font-size="11.2" fill="#1b202b" text-anchor="middle">build,</text>
+        <text x="170" y="171.0" font-size="11.2" fill="#1b202b" text-anchor="middle">push</text>
+        <rect x="210" y="82" width="64" height="40" rx="6" fill="#fff" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="242" y="99.0" font-size="11.2" fill="#1b202b" text-anchor="middle">reproduce,</text>
+        <text x="242" y="113.0" font-size="11.2" fill="#1b202b" text-anchor="middle">fix</text>
+        <rect x="282" y="82" width="64" height="40" rx="6" fill="#fff" stroke="#005ab5" stroke-width="1.4"/>
+        <text x="314" y="99.0" font-size="11.2" fill="#1b202b" text-anchor="middle">check,</text>
+        <text x="314" y="113.0" font-size="11.2" fill="#1b202b" text-anchor="middle">notes</text>
+        <rect x="282" y="140" width="64" height="40" rx="6" fill="#fff" stroke="#1e6b43" stroke-width="1.4"/>
+        <text x="314" y="157.0" font-size="11.2" fill="#1b202b" text-anchor="middle">draft</text>
+        <text x="314" y="171.0" font-size="11.2" fill="#1b202b" text-anchor="middle">report</text>
+        <rect x="282" y="34" width="64" height="28" rx="14" fill="#fff" stroke="#4a5568" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <text x="314" y="45" font-size="11.2" font-weight="700" fill="#4a5568" text-anchor="middle">closes</text>
+        <text x="314" y="58" font-size="11.2" font-weight="700" fill="#4a5568" text-anchor="middle">the step</text>
+        <path d="M130,110 L170,110 L170,136" fill="none" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0d)"/>
+        <text x="162" y="104" font-size="11.2" fill="#4a5263" text-anchor="middle">brief</text>
+        <path d="M202,160 L234,160 L234,126" fill="none" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0d)"/>
+        <path d="M258,122 L258,160 L280,160" fill="none" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s0d)"/>
+        <line x1="304" y1="140" x2="304" y2="126" stroke="#4a5263" stroke-width="1.4" marker-end="url(#s0d)"/>
+        <line x1="324" y1="122" x2="324" y2="136" stroke="#4a5263" stroke-width="1.4" marker-end="url(#s0d)"/>
+        <line x1="314" y1="82" x2="314" y2="66" stroke="#4a5263" stroke-width="1.4" marker-end="url(#s0d)"/>
+        <path d="M314,180 L314,204 L98,204 L98,126" fill="none" stroke="#4a5263" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#s0d)"/>
+        <text x="206.0" y="220" font-size="11.2" fill="#4a5263" text-anchor="middle">next step starts at Plan</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -218,30 +354,15 @@
       <h3>Interactive Pipeline Explorer</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage below to check.</p>
-
-    <p style="font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:4px">Report build pipeline</p>
-    <div class="pipeline-track" role="group" aria-label="Report build stages">
-      <button type="button" class="stage-btn" data-stage="rep-nb" aria-pressed="true"><strong>1. report.ipynb</strong><span>Notebook source</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="rep-py" aria-pressed="false"><strong>2. build_overleaf.py</strong><span>nbconvert → LaTeX</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="rep-pdf" aria-pressed="false"><strong>3. Local tectonic</strong><span>Official PDF</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="rep-ovl" aria-pressed="false"><strong>4. Overleaf mirror</strong><span>Read-only copy</span></button>
+    <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage to check, or press <i>Play</i> to follow the work from the notebook through the four phases.</p>
+    <div class="pl-plot" tabindex="0" aria-label="Report build pipeline and two-agent workflow. Click a stage, or use the left and right arrow keys, to inspect it.">
+      <svg class="pl-svg" role="img" aria-label="Two loops of four stages. Report build pipeline: report.ipynb, build_overleaf.py, local tectonic, Overleaf mirror. Two-agent workflow: Plan (omp and student, ending in approval), Build (Neon), Review (omp), Report (Neon drafts, omp checks), then the next step starts at Plan."></svg>
     </div>
-
-    <p style="font-size:.86rem;font-weight:700;color:var(--muted);margin:12px 0 4px">Two-agent 4-phase workflow</p>
-    <div class="pipeline-track" role="group" aria-label="Agent workflow phases">
-      <button type="button" class="stage-btn" data-stage="wf-plan" aria-pressed="false"><strong>1. Plan</strong><span>omp + student</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="wf-build" aria-pressed="false"><strong>2. Build</strong><span>Neon executes</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="wf-review" aria-pressed="false"><strong>3. Review</strong><span>omp reproduces</span></button>
-      <span class="stage-arrow" aria-hidden="true">→</span>
-      <button type="button" class="stage-btn" data-stage="wf-report" aria-pressed="false"><strong>4. Report</strong><span>Draft &amp; close</span></button>
+    <div class="widget-controls" role="group" aria-label="Step through the stages">
+      <button type="button" class="btn" data-pl-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-pl-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-pl-step="1">Next ▶</button>
     </div>
-
     <div class="widget-readout pipeline-panel" aria-live="polite"></div>
     <p class="takeaway"><b>Takeaway:</b> Keeping one source notebook, compiling the PDF locally, and reviewing every step with a second agent prevents drift between code, numbers, and prose.</p>
   </section>
