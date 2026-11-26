@@ -25,7 +25,7 @@ Stack $n$ centred data points (each with $d$ features) as rows of a matrix $X_c 
 <text x="150" y="20" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle">Pixel axes: correlated</text>
 <line x1="38" y1="128" x2="262" y2="128" stroke="#e6eaf0" stroke-width="1"/>
 <line x1="150" y1="56" x2="150" y2="200" stroke="#e6eaf0" stroke-width="1"/>
-<text x="262" y="142" font-size="11.5" fill="#4a5263" text-anchor="end"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">x</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
+<text x="260" y="121" font-size="11.5" fill="#4a5263" text-anchor="end"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">x</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
 <text x="156" y="66" font-size="11.5" fill="#4a5263"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">x</tspan><tspan baseline-shift="sub" font-size="75%">2</tspan></text>
 <ellipse cx="150" cy="128" rx="85.5" ry="12.5" transform="rotate(-31.72 150 128)" fill="#eef5fc" stroke="#005ab5" stroke-width="1.2"/>
 <line x1="61.5" y1="182.7" x2="238.5" y2="73.3" stroke="#005ab5" stroke-width="2.2" marker-start="url(#md1-b)" marker-end="url(#md1-b)"/>
@@ -57,7 +57,7 @@ Stack $n$ centred data points (each with $d$ features) as rows of a matrix $X_c 
 <circle cx="414.9" cy="141" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="525.1" cy="115" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
 <circle cx="559.1" cy="136" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
-<text x="534" y="110" font-size="11.5" fill="#005ab5" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">PC1: var = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
+<text x="580" y="160" font-size="11.5" fill="#005ab5" font-weight="700" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">PC1: var = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
 <text x="478" y="82" font-size="11.5" fill="#a85400" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">PC2: var = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">2</tspan></text>
 <text x="380" y="233" font-size="12.5" fill="#1b202b" font-family="STIX Two Math, Georgia, serif" font-style="italic">Λ =</text>
 <path d="M419,214 L414,214 L414,244 L419,244" fill="none" stroke="#1b202b" stroke-width="1.1"/>
