@@ -30,8 +30,11 @@ Each major step runs in four phases:
    - omp and Neon each research what real practice offers for the step
      (papers, documentation, established methods), independently and each
      with its own model; they compare findings by Orca mail and agree on one
-     final source list, and send any disagreement they cannot settle to the
-     student;
+     final source list. They settle disagreements about sources themselves:
+     the primary source (the paper, official documentation) outweighs
+     secondary ones, and if they still differ, omp decides and records why.
+     The student is never asked to check or choose sources, only to state a
+     preference between options, shown with a recommendation;
    - omp proposes an overall plan built on that research;
    - omp and the student discuss its items one at a time.
    No work starts until the student approves.
