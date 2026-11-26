@@ -222,10 +222,17 @@ Create a folder when its first file is written; no placeholder files.
   - No em dashes (the build stops on one). No marks, points, or rubric levels in the
     text: state the goals (accuracy, efficiency, reliability) in the report's own words.
   - Text and table cells are justified (set in the preamble).
-  - Code cells go to Appendix A as numbered listings, cited in the body where their
+  - Code cells go to Appendix A as numbered listings at 7 pt, cited in the body where their
     outputs appear; tag a short cell (at most about 20 lines) that shows a method itself
     `inline` to keep it in the body; set `listing_title` in a cell's metadata to name its
-    listing. The 30-page limit includes the appendix, so keep listings lean.
+    listing. A cell that only draws a figure or lays out a table from values computed in
+    other cells is tagged `hide-code` (outputs only, no listing): keep every computation of a
+    stated number out of such cells. The final model's training code is Cell 1 of the
+    reduced notebook (submitted), which the report cites instead of reprinting.
+  - Page budget (30 A4 pages in total, appendix included): cover and contents 2; sections
+    1–3 about 8; sections 4–9 about 8–9; references 2; Appendix A about 6. Steps 3–5 use one
+    experiment harness defined once (model builder and a run function), so each experiment
+    adds a configuration, not code.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.

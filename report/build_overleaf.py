@@ -9,9 +9,11 @@ Outputs in report/build/ (git-ignored):
 
 The notebook is exported as saved: execute it first so its outputs are current.
 
-Code cells go to Appendix A as numbered listings, and the body cites each one where its
-outputs appear; a code cell tagged "inline" keeps its code in the body. Set a listing's
-title with the cell metadata "listing_title" (default: the section heading above the cell).
+Code cells go to Appendix A as numbered listings (set at 7 pt to save pages), and the body
+cites each one where its outputs appear; a code cell tagged "inline" keeps its code in the
+body. A cell tagged "hide-code" draws a figure or formats a table from values computed
+elsewhere: the PDF shows its outputs only, with no listing. Set a listing's title with the
+cell metadata "listing_title" (default: the section heading above the cell).
 The build stops if a Markdown cell contains an em dash (the report's style avoids them), or if
 any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md): the
 report is the only submitted record of the work, so it must stand on its own.
@@ -80,23 +82,32 @@ def check_self_contained(notebook: nbformat.NotebookNode) -> None:
         raise RuntimeError("the report points to files that are not submitted:\n" + "\n".join(problems))
 
 
+HIDE_TAG = "hide-code"
+
+
 def move_code_to_appendix(notebook: nbformat.NotebookNode) -> nbformat.NotebookNode:
-    """Number every code cell not tagged "inline" as a listing and return a notebook holding
-    those cells' code (without outputs), each under its "Listing A.n" heading."""
+    """Number every code cell not tagged "inline" or "hide-code" as a listing and return a
+    notebook holding those cells' code (without outputs), each under its "Listing A.n" heading.
+    Cells tagged "hide-code" lose their code in the PDF and keep their outputs."""
     appendix = nbformat.v4.new_notebook(metadata=notebook.metadata)
     latex = {"raw_mimetype": "text/latex"}
     appendix.cells.append(nbformat.v4.new_raw_cell(
+        "\\fvset{fontsize=\\scriptsize}\n"
         "\\subsection*{A\\quad Code Listings}\\addcontentsline{toc}{subsection}{A\\quad Code Listings}\n"
         "Each listing is the code of one report cell, in report order; the body cites it where "
-        "its output appears.",
+        "its output appears. Cells that only draw a figure or lay out a table from values "
+        "computed in these listings are not printed.",
         metadata=latex,
     ))
     section, count = "", 0
     for cell in notebook.cells:
+        tags = cell.metadata.get("tags", [])
         if cell.cell_type == "markdown":
             headings = [line.lstrip("#").strip() for line in cell.source.splitlines() if line.startswith("#")]
             section = headings[-1] if headings else section
-        elif cell.cell_type == "code" and cell.source.strip() and INLINE_TAG not in cell.metadata.get("tags", []):
+        elif cell.cell_type == "code" and HIDE_TAG in tags:
+            cell.metadata["transient"] = {"remove_source": True}
+        elif cell.cell_type == "code" and cell.source.strip() and INLINE_TAG not in tags:
             count += 1
             cell.metadata["listing_ref"] = count
             title = pypandoc.convert_text(cell.metadata.get("listing_title", section), "latex", format="markdown").strip()
