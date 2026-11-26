@@ -107,7 +107,7 @@ Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="sa
 ## 4. Schematic: Four Distinct Efficiency Dimensions
 
 <figure>
-<svg viewBox="0 0 600 340" role="img" aria-label="Four efficiency measures in two groups. Counted from the model, exact on any machine: parameters, 160 weights and biases for Conv2D(16, 3), drawn as a 16 by 10 grid; FLOPs per image, 1,024 positions times 288 FLOPs = 294,912. Timed on hardware after a warm-up: (b) batch-1 latency, one image per call, each call paying a fixed overhead, summarised by the median p50 and the 90th percentile p90 over at least 1,000 calls; (a) predict_fn on a whole split, where batches share the overhead and the total time is divided by the 4,502 images, on CPU and GPU.">
+<svg viewBox="0 0 600 340" role="img" aria-label="Four efficiency measures in two groups. Counted from the model, exact on any machine: parameters, 160 weights and biases for Conv2D(16, 3), drawn as a 16 by 10 grid whose bottom row holds the 16 biases; FLOPs per image, 1,024 positions times 288 FLOPs = 294,912. Timed on hardware after a warm-up: (b) batch-1 latency, one image per call, each call paying a fixed overhead, summarised by the median p50 and the 90th percentile p90 over at least 1,000 calls; (a) predict_fn on a whole split, where batches share the overhead and the total time is divided by the 4,502 images, on CPU and GPU.">
 <defs><pattern id="pfl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#eef0f4"/><line x1="0" y1="0" x2="0" y2="5" stroke="#8a94a6" stroke-width="1.4"/></pattern></defs>
 <text x="20" y="20" font-size="12" font-weight="700" fill="#1b202b">Counted from the model</text>
 <text x="20" y="36" font-size="11" fill="#4a5263">exact; the same on every machine</text>
@@ -276,7 +276,8 @@ Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="sa
 <rect x="119.5" y="103.5" width="5.5" height="5.5" fill="#cfe0f3"/>
 <rect x="119.5" y="110.0" width="5.5" height="5.5" fill="#cfe0f3"/>
 <rect x="119.5" y="116.5" width="5.5" height="5.5" fill="#9bc0e6"/>
-<text x="22" y="139.0" font-size="11" fill="#4a5263">16 filters × (9 + 1)</text>
+<text x="22" y="136" font-size="11" fill="#2f6aa8">bottom row: 16 biases</text>
+<text x="22" y="152" font-size="11" fill="#4a5263">16 filters × (9 + 1)</text>
 <text x="140" y="66" font-size="12" font-weight="700" fill="#005ab5">Parameters</text>
 <text x="140" y="82" font-size="11" fill="#4a5263">Tier 1, ranked</text>
 <text x="140" y="104" font-size="11.5" fill="#1b202b">learned weights + biases</text>
@@ -411,9 +412,9 @@ Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="sa
 <circle cx="541.6" cy="153" r="2.2" fill="#4a5568" fill-opacity="0.55"/>
 <circle cx="549.4" cy="153" r="2.2" fill="#4a5568" fill-opacity="0.55"/>
 <circle cx="564.0" cy="153" r="2.2" fill="#4a5568" fill-opacity="0.55"/>
-<line x1="431.2" y1="144" x2="431.2" y2="162" stroke="#1b202b" stroke-width="1.4"/>
+<line x1="431.2" y1="158" x2="431.2" y2="165" stroke="#1b202b" stroke-width="1.6"/>
 <text x="431.2" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#1b202b">p50</text>
-<line x1="539.2" y1="144" x2="539.2" y2="162" stroke="#1b202b" stroke-width="1.4"/>
+<line x1="539.2" y1="158" x2="539.2" y2="165" stroke="#1b202b" stroke-width="1.6"/>
 <text x="539.2" y="175" text-anchor="middle" font-size="11" font-weight="700" fill="#1b202b">p90</text>
 <text x="570" y="139" text-anchor="end" font-size="11" fill="#4a5263">one dot per call; ≥ 1,000 calls</text>
 <text x="320" y="208" font-size="12" font-weight="700" fill="#1b202b">(a) Whole-split time (throughput)</text>

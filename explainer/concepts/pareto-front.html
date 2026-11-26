@@ -144,7 +144,7 @@ identical).
 filtered in two stages:</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 222" role="img" aria-label="Two-stage selection on the 8 illustrative models. Panel 1: all logged runs from artifacts/experiments.csv. Panel 2: the dominated runs Bloated-A, Bloated-B and Slow-C drop out, leaving the 5-model Pareto front as a staircase. Panel 3: a band reaching X percentage points below the best accuracy, with X still a proposal set after Step 3; the rule picks the smallest and fastest front model inside the band.">
+<svg viewBox="0 0 600 222" role="img" aria-label="Two-stage selection on the 8 illustrative models. Panel 1: all logged runs from artifacts/experiments.csv. Panel 2: the dominated runs Bloated-A, Bloated-B and Slow-C drop out, leaving the 5-model Pareto front as a staircase. Panel 3: a band reaching X percentage points below the best accuracy, with X still a proposal set after Step 3; the front run below the band is greyed out, and the rule picks the smallest and fastest front model inside the band.">
 <defs><linearGradient id="pf2-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6b43" stop-opacity="0.28"/><stop offset="1" stop-color="#1e6b43" stop-opacity="0"/></linearGradient>
 <marker id="pf2-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
 <text x="95.0" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1b202b">All logged runs</text>
@@ -160,9 +160,11 @@ filtered in two stages:</p>
 <rect x="426" y="52" width="162" height="118" rx="6" fill="#f8fafc" stroke="#d6dce6"/>
 <rect x="427" y="68.7" width="160" height="44" fill="url(#pf2-band)"/>
 <line x1="427" y1="68.7" x2="587" y2="68.7" stroke="#1e6b43" stroke-width="1.4"/>
+<line x1="427" y1="112.7" x2="587" y2="112.7" stroke="#1e6b43" stroke-width="1" stroke-dasharray="2,2"/>
 <text x="582" y="92.7" text-anchor="end" font-size="11" font-weight="700" fill="#1e6b43">X pp below best</text>
 <polyline points="235.3,154.7 245.0,154.7 245.0,100.8 255.4,100.8 255.4,80.4 279.7,80.4 279.7,71.7 361.8,71.7 361.8,68.7 378.0,68.7" fill="none" stroke="#005ab5" stroke-width="1.6" stroke-dasharray="4,3"/>
-<polyline points="441.3,154.7 451.0,154.7 451.0,100.8 461.4,100.8 461.4,80.4 485.7,80.4 485.7,71.7 567.8,71.7 567.8,68.7 584.0,68.7" fill="none" stroke="#005ab5" stroke-width="1.6" stroke-dasharray="4,3"/>
+<polyline points="441.3,154.7 451.0,154.7 451.0,112.7" fill="none" stroke="#c3cad6" stroke-width="1.6" stroke-dasharray="4,3"/>
+<polyline points="451.0,112.7 451.0,100.8 461.4,100.8 461.4,80.4 485.7,80.4 485.7,71.7 567.8,71.7 567.8,68.7 584.0,68.7" fill="none" stroke="#005ab5" stroke-width="1.6" stroke-dasharray="4,3"/>
 <circle cx="29.3" cy="154.7" r="4" fill="#4a5568"/>
 <circle cx="39.0" cy="100.8" r="4" fill="#4a5568"/>
 <circle cx="49.4" cy="80.4" r="4" fill="#4a5568"/>
@@ -179,7 +181,8 @@ filtered in two stages:</p>
 <circle cx="285.8" cy="103.7" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
 <circle cx="325.3" cy="84.8" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
 <circle cx="264.5" cy="115.4" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
-<circle cx="441.3" cy="154.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="441.3" cy="154.7" r="4.5" fill="#c3cad6" stroke="#fff" stroke-width="1.2"/>
+<text x="458" y="159" font-size="11" fill="#4a5263">outside the band</text>
 <circle cx="451.0" cy="100.8" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
 <circle cx="461.4" cy="80.4" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
 <circle cx="485.7" cy="71.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
@@ -303,6 +306,7 @@ Scatter</h2>
   <div class="pf-legend">
     <span><i class="pf-sw pf-sw-on"></i>on the front</span>
     <span><i class="pf-sw pf-sw-off"></i>dominated</span>
+    <span><i class="pf-sw pf-sw-ring"></i>dominates the selected model</span>
     <span><i class="pf-sw pf-sw-front"></i>front staircase</span>
     <span><i class="pf-sw pf-sw-region"></i>better region (edges included)</span>
     <span><i class="pf-sw pf-sw-tie"></i>±0.5 pp tie band</span>
