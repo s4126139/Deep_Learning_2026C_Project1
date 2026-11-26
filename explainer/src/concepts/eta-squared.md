@@ -92,7 +92,7 @@ print(f"SS_T={ss_t:.1f}, SS_B={ss_b:.1f}, SS_W={ss_w:.1f}, eta2={ss_b/ss_t:.4f}"
 ## 9. Common misconceptions
 
 - **"Low $\eta^2$ proves no shortcut exists at all."** False — $\eta^2$ checks one feature at a time. A subtle combination of statistics could still correlate with class, which is why Step 3 runs a multi-feature logistic regression shortcut check.
-- **"$\eta^2$ assumes linear relationship with numeric class IDs."** No — classes are unordered categories (`a`–`k`), so permuting the letter labels leaves $\eta^2$ completely unchanged.
+- **"$\eta^2$ assumes linear relationship with numeric class IDs."** No — classes are unordered categories (`a`–`h`, `k`), so permuting the letter labels leaves $\eta^2$ completely unchanged.
 
 ## 10. Exercises
 
@@ -106,7 +106,7 @@ Every term $n_c(\bar{x}_c - \bar{x})^2 = 0$, so $SS_B = 0$ and $\eta^2 = 0$.
 <details>
 <summary>Exercise 2: In Step 1, we reported that the central $16 \times 16$ box holds $67\%$ of between-class pixel variance. How does that relate to $SS_B$?</summary>
 
-For each pixel $j \in \{1, \dots, 1024\}$ we compute its between-class sum of squares $SS_{B,j}$; summing $SS_{B,j}$ over the central $16 \times 16$ pixels gives $67\%$ of $\sum_{j=1}^{1024} SS_{B,j}$.
+Note that this spatial concentration check is a different quantity from the five-statistic $\eta^2$ table above (which screens global image summaries one by one). Here, for each pixel $j \in \{1, \dots, 1{,}024\}$ we compute its own between-class sum of squares $SS_{B,j} = \sum_{c=1}^{K} n_c(\bar{x}_{c,j} - \bar{x}_j)^2$; summing $SS_{B,j}$ over the central $16 \times 16$ pixels gives $67\%$ of $\sum_{j=1}^{1{,}024} SS_{B,j}$.
 
 </details>
 

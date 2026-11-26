@@ -62,7 +62,7 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
 1. Condition on the total number of disagreements $m = b + c$. Under $H_0$, each discordant image has probability $p_{10} / (p_{10} + p_{01}) = \frac{1}{2}$ of favouring Model 1.
 2. Because the $\operatorname{Binomial}(m, \frac{1}{2})$ distribution is symmetric around $m/2$, the probability of landing at least as far from $m/2$ as $b$ in **either** direction is
    $$P(X \le k) + P(X \ge m - k) = 2 \sum_{i=0}^{k} \binom{m}{i} 2^{-m}, \qquad k = \min(b, c).$$
-3. When $m > 100$, raw $m!$ overflows 64-bit floats, so we compute every term safely in log space using $\ln(n!) = \sum_{j=1}^n \ln j$ (or `math.lgamma(n + 1)`):
+3. When $m > 170$, raw $m!$ overflows 64-bit floats (and both $\binom{m}{i}$ and $2^m$ grow huge), so we compute every term safely in log space using $\ln(n!) = \sum_{j=1}^n \ln j$ (or `math.lgamma(n + 1)`):
    $$\ln P(X = i) = \ln(m!) - \ln(i!) - \ln((m - i)!) - m \ln 2.$$
 
 ## 7. Worked example (illustrative pairs)

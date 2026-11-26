@@ -55,10 +55,12 @@ a <strong>detached crescent island of 500 images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.0\%</annotation></semantics></math>)</strong>
 mixing all nine colours randomly (<code>1-NN = 12.6%</code> vs
 <code>73.1%</code> main cloud,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>4.3</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 4.3</annotation></semantics></math>,
-separated by <code>line_ratio</code> with <code>ROC-AUC = 0.9927</code>)
-— our first visual clue to the ~10% streak-dominated noise
-population!</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>4.3</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 4.3</annotation></semantics></math>),
+cleanly separated from the main cloud by <code>line_ratio</code> (the
+brightest line through the centre: on-line over off-line mean intensity)
+with <code>ROC-AUC = 0.9927</code> (probability a random island image
+has a higher <code>line_ratio</code> than a random main-cloud image) —
+our first visual clue to the ~10% streak-dominated noise population!</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="pca.html">Principal Component Analysis (PCA)</a> · <a
 href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
@@ -120,7 +122,9 @@ where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\sigma_i</annotation></semantics></math>
 is tuned per point so the effective neighbour count
 (<strong>perplexity</strong>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>2</mn><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">= 2^{H(P_i)}</annotation></semantics></math>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>2</mn><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">= 2^{H(P_i)}</annotation></semantics></math>,
+with Shannon entropy in bits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></msub><msub><mi>p</mi><mrow><mi>j</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>i</mi></mrow></msub><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mspace width="0.1667em"></mspace><msub><mi>p</mi><mrow><mi>j</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">H(P_i) = -\sum_{j \ne i} p_{j|i}\log_2 p_{j|i}</annotation></semantics></math>)
 equals a chosen target (e.g.,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>).</li>
 <li><strong>Low-D heavy-tailed
@@ -172,8 +176,9 @@ and <code>line_ratio</code> ROC-AUC).</li>
 <p>In <code>notebooks/01_eda.ipynb</code> Cell 30 (5,000-image
 subsample, PCA-50 pre-reduction):</p>
 <ul>
-<li>DBSCAN on the 2-D t-SNE layout isolated the detached crescent
-(2nd-largest cluster):
+<li><strong>DBSCAN</strong> (density-based clustering that groups nearby
+points without fixing the cluster count in advance) on the 2-D t-SNE
+layout isolated the detached crescent (2nd-largest cluster):
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi>/</mi><mn>5,000</mn><mo>=</mo><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">500 / 5{,}000 = 10.0\%</annotation></semantics></math></strong>.</li>
 <li>Within-island raw-pixel 1-NN same-label rate =
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.6\%</annotation></semantics></math></strong>
@@ -182,11 +187,14 @@ subsample, PCA-50 pre-reduction):</p>
 in the main cloud).</li>
 <li>Class-share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn mathvariant="bold">𝟒.𝟑</mn></mrow><annotation encoding="application/x-tex">\chi^2 = \mathbf{4.3}</annotation></semantics></math>
-(far below
+(far below the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.5</mn><annotation encoding="application/x-tex">15.5</annotation></semantics></math>
-cutoff, matching random labels).</li>
-<li>Label-free <code>line_ratio</code> separates the crescent from the
-main cloud with <strong><code>ROC-AUC = 0.9927</code></strong>!</li>
+cutoff — consistent with random labels, to be confirmed by a CNN in
+Steps 3 and 5).</li>
+<li>Label-free <code>line_ratio</code> (brightest line through the
+centre: on-line over off-line mean intensity) separates the crescent
+from the main cloud with
+<strong><code>ROC-AUC = 0.9927</code></strong>!</li>
 </ul>
 <h2 id="runnable-python-code">8. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre

@@ -113,7 +113,7 @@ print(f"Observed k=46/114, two-sided p = {res.pvalue:.4f}")
 
 - **"$p = 0.04$ means there is a 4% chance $H_0$ is true."** Wrong! $p = 0.04$ means *if $H_0$ were true*, data this extreme would occur $4\%$ of the time.
 - **"$p > 0.05$ proves $H_0$ is true."** Wrong — "failing to reject" can simply mean low sample size (low power). That is why Step 1 paired non-significant $\chi^2$ tests with 1-NN checks and will still verify streak images using trained CNNs.
-- **"Statistical significance equals practical importance."** With $n = 100{,}000$, a tiny $0.1\text{ pp}$ gain can have $p < 0.01$ yet still be worthless compared with a faster, smaller model.
+- **"Statistical significance equals practical importance."** With $n = 100{,}000$ independent examples near $90\%$ accuracy, a modest $0.5\text{ pp}$ gain already yields $p \approx 2 \times 10^{-4}$ (and a paired test with few discordant images can flag even a $0.1\text{ pp}$ gain at $p < 0.01$), yet the gain may still be worthless compared with a faster, smaller model.
 
 ## 10. Exercises
 

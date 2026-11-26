@@ -56,16 +56,14 @@ each) and defined the noise threshold
 as the lowest bin edge above which every bin’s 95% confidence interval
 contains the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
-chance rate. Because rates near
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11\%</annotation></semantics></math>
-are close to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
-(and small bins could sit near
+chance rate. Because the <strong>Wilson score interval</strong> is the
+safe default and stays accurate at any
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+(including small samples or proportions near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math>
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>),
-we used the <strong>Wilson score interval</strong> rather than the crude
-Wald interval.</p>
+we used it rather than the crude Wald interval.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="standard-error-ci.html">Standard Error &amp; Confidence
 Interval</a> · <a href="probability-random-variables.html">Probability
@@ -281,16 +279,26 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math></summary>
 <p>Evaluate the convex quadratic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mi>p</mi><mo>+</mo><msup><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q(p) = (1 + z^2/n)p^2 - (2\hat{p} + z^2/n)p + \hat{p}^2</annotation></semantics></math>
-at the two endpoints:</p>
+at the two endpoints and at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{p} \in [0, 1]</annotation></semantics></math>:</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(0) = \hat{p}^2 \ge 0</annotation></semantics></math>,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mspace width="0.167em"></mspace><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(\hat{p}) = -\frac{z^2}{n}\,\hat{p}(1 - \hat{p}) \le 0</annotation></semantics></math>,</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>−</mo><mn>2</mn><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>−</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>+</mo><msup><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(1) = 1 + \frac{z^2}{n} - 2\hat{p} - \frac{z^2}{n} + \hat{p}^2 = (1 - \hat{p})^2 \ge 0</annotation></semantics></math>.
 Because
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(p) \le 0</annotation></semantics></math>
-between its two roots and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn><mo>,</mo><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(0) \ge 0, Q(1) \ge 0</annotation></semantics></math>,
-both roots MUST lie inside
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+is convex and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(\hat{p}) \le 0</annotation></semantics></math>,
+the point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{p} \in [0, 1]</annotation></semantics></math>
+lies between the two roots
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>r</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">r_1 \le r_2</annotation></semantics></math>;
+together with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(0) \ge 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(1) \ge 0</annotation></semantics></math>,
+this guarantees
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>r</mi><mn>1</mn></msub><mo>≤</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>≤</mo><msub><mi>r</mi><mn>2</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \le r_1 \le \hat{p} \le r_2 \le 1</annotation></semantics></math>
 for every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{p} \in [0, 1]</annotation></semantics></math>
 and every

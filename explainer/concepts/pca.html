@@ -56,9 +56,9 @@ the dataset sits on a tiny low-dimensional linear subspace. It does
 of pixel variance requires
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>377</mn><annotation encoding="application/x-tex">377</annotation></semantics></math>
 components</strong> (<code>208</code> for 80%, <code>306</code> for 90%,
-<code>468</code> for 99%), confirming that fine stripe textures vary
-richly and need a convolutional model rather than a tiny linear
-projection.</p>
+<code>468</code> for 99%), showing a high effective linear dimension and
+arguing against a tiny linear projection (without by itself proving a
+CNN is needed).</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="matrices-covariance-svd.html">Matrices, Covariance,
 Eigen-Decomposition &amp; SVD</a> · <a
@@ -87,13 +87,15 @@ holds 80%).
 <h2 id="schematic">4. Schematic</h2>
 <p>PCA centres the data
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>X</mi><mo>−</mo><mover accent="true"><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false">¯</mo></mover></mrow><annotation encoding="application/x-tex">X_c = X - \bar{\mathbf{x}}</annotation></semantics></math>),
-computes
+finds the
 top-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-orthonormal eigenvectors
+perpendicular variance axes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">V_k \in \mathbb{R}^{d \times k}</annotation></semantics></math>
-of the covariance matrix
+(the eigenvectors of the covariance matrix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
-projects to scores
+with captured variances
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>λ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\lambda_1, \dots, \lambda_k</annotation></semantics></math>
+— all defined formally in Section 5 below), projects to scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi>V</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">Z = X_c V_k</annotation></semantics></math>,
 and reconstructs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>X</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mover accent="true"><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false">¯</mo></mover><mo>+</mo><mi>Z</mi><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\hat{X} = \bar{\mathbf{x}} + Z V_k^\top</annotation></semantics></math>.</p>
@@ -244,7 +246,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>_, s, Vt <span class="op">=</span> np.linalg.svd(Xc, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>evr <span class="op">=</span> (s <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>(s <span class="op">**</span> <span class="dv">2</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;PC1 direction:&quot;</span>, np.<span class="bu">round</span>(Vt[<span class="dv">0</span>], <span class="dv">4</span>), <span class="st">&quot;EVR:&quot;</span>, np.<span class="bu">round</span>(evr <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># PC1 direction: [-0.8416 -0.5401] EVR: [97.92  2.08]</span></span></code></pre></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># PC1 direction: [0.8507 0.5257] EVR: [97.92  2.08]  (sign of PC1 is arbitrary)</span></span></code></pre></div>
 <h2 id="common-misconceptions">10. Common misconceptions</h2>
 <ul>
 <li><strong>“High-variance PCA directions always separate the classes
@@ -265,8 +267,9 @@ for 95% variance out of 1,024 pixels, even though conjugate symmetry
 already limits rank to 513?</summary>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>377</mn><mi>/</mi><mn>513</mn><mo>=</mo><mn>73.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">377 / 513 = 73.5\%</annotation></semantics></math>
 of all independent pixel directions are needed to explain 95% of
-variance — proving the spectra fill most of their 513-dimensional
-symmetric space rather than collapsing onto a few linear templates.</p>
+variance — showing that the variance is spread widely across the
+513-dimensional symmetric space rather than collapsing onto a few linear
+templates.</p>
 </details>
 <details>
 <summary>Exercise 2: What happens to PCA if you multiply one feature column by

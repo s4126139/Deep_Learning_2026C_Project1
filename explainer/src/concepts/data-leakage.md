@@ -9,7 +9,7 @@ prereqs: train-val-test-generalisation
 
 ## 1. Why it matters here
 
-[Kapoor & Narayanan (2023)](../references.html#ref-kapoor2023) showed that subtle leakage — preprocessing fitted on all data, feature selection using test labels, or near-duplicates crossing splits ([Barz & Denzler, 2020](../references.html#ref-barz2020)) — invalidates machine-learning conclusions. In [Step 2](../step-2.html), we audited all four leakage channels before training a single model.
+[Kapoor & Narayanan (2023)](../references.html#ref-kapoor2023) showed that subtle leakage — preprocessing fitted on all data, feature selection using test labels, or near-duplicates crossing splits ([Barz & Denzler, 2020](../references.html#ref-barz2020)) — invalidates machine-learning conclusions. In [Step 2](../step-2.html), we audited all three leakage modes below (plus evaluation-set parity, forming our four-row Step 2 checklist) before training a single model.
 
 ## 2. Prerequisites
 
@@ -54,25 +54,27 @@ Every fitted transform $T_{\phi}$ (scaler mean/std, threshold $\tau$, model weig
 </svg>
 </figure>
 
-## 5. Formal taxonomy ([Kapoor & Narayanan, 2023](../references.html#ref-kapoor2023))
+## 5. Formal taxonomy (adapted from [Kapoor & Narayanan, 2023](../references.html#ref-kapoor2023))
 
-Let $\mathcal{A}$ be the entire training + preprocessing pipeline producing predictor $\hat{f}$. Data leakage occurs whenever $\hat{f}$ depends on $S_{\text{test}}$ (or $S_{\text{val}}$ during training), violating statistical independence $\hat{f} \perp\!\!\!\perp S_{\text{test}}$. Three main modes:
+Let $\mathcal{A}$ be the entire training + preprocessing pipeline producing predictor $\hat{f}$. Data leakage occurs whenever $\hat{f}$ depends on $S_{\text{test}}$ (or $S_{\text{val}}$ during training), violating statistical independence $\hat{f} \perp\!\!\!\perp S_{\text{test}}$. Three main leakage modes (adapted from Kapoor & Narayanan's eight-type taxonomy):
 
 1. **Lack of clean train/test separation:** Preprocessing (`Normalization.adapt`), threshold selection ($\tau$), or oversampling computed before splitting.
 2. **Duplicate / non-independent samples across splits:** Near-identical images appearing in both Train and Test ([Barz & Denzler, 2020](../references.html#ref-barz2020)).
-3. **Illegitimate target-leaking features:** Features unavailable at grading time (e.g., file row indices or cleaning Val/Test when `instructor_dataset.npz` keeps its noise).
+3. **Illegitimate target-leaking features:** Features unavailable at grading time (for example, file row indices).
+
+*(Separately, cleaning Val or Test while `instructor_dataset.npz` keeps its noise is **evaluation-set mismatch**, not leakage — it biases validation estimates without leaking test information into training, and is the fourth check on our Step 2 list.)*
 
 ## 6. Why our Step 2 stratification flag does NOT leak
 
 1. A valid question: "Wait — Step 2 computed `line_ratio` on all 30,000 images to flag the top 3,000 for stratification. Isn't that leakage?"
-2. Check carefully: `line_ratio` is a **pure per-image pixel formula** — it reads zero labels and fits zero cross-image parameters.
+2. Check carefully: `line_ratio` is a **pure per-image pixel formula** — it reads no labels and enters no model or threshold; its only cross-image quantity is a label-free rank cutoff used to allocate indices.
 3. Stratifying on `class × flag` uses only the same information as standard stratified splitting (where class labels are used *only* to allocate indices to splits, never to fit model weights or choose $\tau$).
 4. Every *fitted* quantity ($\tau = 2.7595$, `transition_low = 2.1633`, `Normalization` mean/std, model weights) uses strictly `train_idx` only.
 
 ## 7. Worked example (Project 1 leakage audit)
 
 From `notebooks/02_split.ipynb` and `report/report.ipynb` Section 3.2:
-- **Near-duplicate cross-split audit:** $34$ images with 1-NN $r \ge 0.95$; $15$ have their 1-NN in another split $\implies$ **9 unique cross-split 1-NN pairs** (**13** across all 28 unordered pairs $\ge 0.95$), with **0 same-label pairs**.
+- **Near-duplicate cross-split audit:** $34$ images with 1-NN $r \ge 0.95$; $15$ have their 1-NN in another split $\implies$ **9 unique cross-split 1-NN pairs** (fewer than 15 because some pairs are mutual nearest neighbours); counting *every* cross-split pair with $r \ge 0.95$ (not only 1-NN pairs) gives **13** across all 28 unordered pairs $\ge 0.95$, with **0 same-label pairs**.
 - **Noise parity:** All $4{,}502$ Val and $4{,}502$ Test images remain unmodified ($9.996\%$ flag share), matching the overall $10.000\%$ dataset share.
 
 ## 8. Runnable Python code

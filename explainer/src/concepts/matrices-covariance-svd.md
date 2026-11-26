@@ -149,9 +149,9 @@ Each diagonal entry $S_{jj}$ is the sample variance of pixel $j$, so $\operatorn
 </details>
 
 <details>
-<summary>Exercise 2: If a $30{,}000 \times 1{,}024$ spectrum matrix has 510 pixels that are exact copies of their mirrored partners plus 1 constant centre pixel, what is the maximum possible number of non-zero eigenvalues of $S$?</summary>
+<summary>Exercise 2: On a $30{,}000 \times 1{,}024$ spectrum matrix, conjugate symmetry creates 510 identical mirrored pairs ($1{,}020$ pixels) plus 4 self-paired fixed pixels ($514$ independent pixels in total), and the centre pixel $(16, 16)$ is constantly $1.0$. What is the maximum possible number of non-zero eigenvalues of $S$?</summary>
 
-At most $514 - 1 = 513$! Every duplicated pixel column is linearly dependent on its partner, and the constant pixel $(16, 16) = 1.0$ becomes an all-zero column after mean-centring, leaving rank $\le 513$.
+At most $514 - 1 = 513$! Each of the 510 mirrored pairs contributes only one linearly independent column, and the constant centre pixel $(16, 16) = 1.0$ becomes an all-zero column after mean-centring, leaving $513$ varying columns and $\operatorname{rank}(S) \le 513$ (which also respects $\operatorname{rank}(S) \le \min(n - 1, d)$).
 
 </details>
 

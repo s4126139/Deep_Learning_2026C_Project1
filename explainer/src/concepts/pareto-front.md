@@ -36,7 +36,7 @@ Suppose two models achieve validation accuracy $88.2\%$ (Model S: $28\text{k}$ p
   <text x="328" y="80" font-size="11.5" fill="#1b202b">  has higher accuracy AND fewer params.</text>
   <text x="328" y="102" font-size="11.5" font-weight="700" fill="#1e6b43">• Empty up-left box ⇔ on Pareto front!</text>
 </svg>
-<figcaption>A candidate sits on the Pareto front if and only if no other candidate falls strictly inside its better-on-all-axes region.</figcaption>
+<figcaption>A candidate sits on the Pareto front if and only if no other candidate falls inside or on the boundary of its better-on-all-axes region (not identical).</figcaption>
 </figure>
 
 ## 4. Schematic
@@ -75,14 +75,15 @@ where $1 - \operatorname{Acc}_{\text{val}}$ is validation error, $P(m)$ is train
 ## 6. How this connects to our proposed selection rule & 0.5 pp tie rule
 
 1. **Step 1 proposal (still open — margin $X$ set after Step 3 baseline):** Among models on $\mathcal{P}(\mathcal{M})$ whose validation accuracy lies within $X$ percentage points of $\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)$, pick the smallest and fastest (breaking ties with Tiers 2 & 3).
-2. **Step 2 tie rule (approved):** Because [Picard (2021)](../references.html#ref-picard2021) found a $1.82\text{ pp}$ range over $10{,}000$ seeds on CIFAR-10, any accuracy gap $< 0.5\text{ pp}$ is treated as a statistical tie — so the smaller, faster model wins immediately without wasting efficiency marks on noise!
+2. **Step 2 tie rule (approved):** [Picard (2021)](../references.html#ref-picard2021) measured a seed SD of $0.23\text{ pp}$ (full range $1.82\text{ pp}$ over $10{,}000$ seeds on CIFAR-10). Supported by that scale ($0.5\text{ pp} \approx 2.2\,\text{SD}$), our project chooses a $0.5\text{ pp}$ practical tie threshold — any accuracy gap $< 0.5\text{ pp}$ is treated as a tie so the smaller, faster model wins immediately without chasing noise!
 
 ## 7. Worked example (illustrative 8-model sweep)
 
 Suppose Step 5 produces 8 illustrative models (same points as the widget below):
+
 - `Tiny-12k (84.5%)`, `Small-28k (88.2%)`, `Slim-45k (89.6%)`, `Mid-85k (90.2%)`, `Heavy-220k (90.4%)` are **all non-dominated** (each extra accuracy step costs more parameters).
 - `Bloated-A (95k, 88.0%)` is dominated by `Small-28k`, `Slim-45k`, and `Mid-85k`!
-- Notice `Heavy-220k` beats `Mid-85k` by only $+0.2\text{ pp}$ (under our $0.5\text{ pp}$ tie threshold) at $2.6\times$ the parameters — so `Mid-85k` (or `Slim-45k`, depending on $X$) is far stronger for our combined 50%+30% rubric!
+- Notice `Heavy-220k` beats `Mid-85k` by only $+0.2\text{ pp}$ (inside our $0.5\text{ pp}$ tie rule) at $2.6\times$ the parameters, so `Mid-85k` wins that comparison on efficiency (`Mid-85k` sits $0.6\text{ pp}$ above `Slim-45k`, beyond the $0.5\text{ pp}$ tie, so choosing between those two depends on our margin $X$).
 
 ## 8. Try it: Pareto Front Scatter
 

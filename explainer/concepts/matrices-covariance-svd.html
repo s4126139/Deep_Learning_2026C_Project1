@@ -314,19 +314,29 @@ and trace is invariant under cyclic permutation,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mi mathvariant="normal">Λ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mi>V</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>λ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{tr}(V \Lambda V^\top) = \operatorname{tr}(\Lambda V^\top V) = \operatorname{tr}(\Lambda) = \sum_k \lambda_k</annotation></semantics></math>.</p>
 </details>
 <details>
-<summary>Exercise 2: If a
+<summary>Exercise 2: On a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn><mo>×</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">30{,}000 \times 1{,}024</annotation></semantics></math>
-spectrum matrix has 510 pixels that are exact copies of their mirrored
-partners plus 1 constant centre pixel, what is the maximum possible
-number of non-zero eigenvalues of
+spectrum matrix, conjugate symmetry creates 510 identical mirrored pairs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,020</mn></mrow><annotation encoding="application/x-tex">1{,}020</annotation></semantics></math>
+pixels) plus 4 self-paired fixed pixels
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>514</mn><annotation encoding="application/x-tex">514</annotation></semantics></math>
+independent pixels in total), and the centre pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+is constantly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0</mn><annotation encoding="application/x-tex">1.0</annotation></semantics></math>.
+What is the maximum possible number of non-zero eigenvalues of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>?</summary>
 <p>At most
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>514</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>513</mn></mrow><annotation encoding="application/x-tex">514 - 1 = 513</annotation></semantics></math>!
-Every duplicated pixel column is linearly dependent on its partner, and
-the constant pixel
+Each of the 510 mirrored pairs contributes only one linearly independent
+column, and the constant centre pixel
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">(16, 16) = 1.0</annotation></semantics></math>
-becomes an all-zero column after mean-centring, leaving rank
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>513</mn></mrow><annotation encoding="application/x-tex">\le 513</annotation></semantics></math>.</p>
+becomes an all-zero column after mean-centring, leaving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>
+varying columns and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">rank</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>513</mn></mrow><annotation encoding="application/x-tex">\operatorname{rank}(S) \le 513</annotation></semantics></math>
+(which also respects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">rank</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{rank}(S) \le \min(n - 1, d)</annotation></semantics></math>).</p>
 </details>
 <h2 id="sources">11. Sources</h2>
 <p>Standard linear algebra derived above; applied to image compression

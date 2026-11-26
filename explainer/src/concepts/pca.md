@@ -9,7 +9,7 @@ prereqs: matrices-covariance-svd
 
 ## 1. Why it matters here
 
-In [Step 1](../step-1.html), we ran PCA across all $30{,}000 \times 1{,}024$ spectrum pixels (`01_eda.ipynb`, Section 7) to check whether the dataset sits on a tiny low-dimensional linear subspace. It does **not**: capturing $95\%$ of pixel variance requires **$377$ components** (`208` for 80%, `306` for 90%, `468` for 99%), confirming that fine stripe textures vary richly and need a convolutional model rather than a tiny linear projection.
+In [Step 1](../step-1.html), we ran PCA across all $30{,}000 \times 1{,}024$ spectrum pixels (`01_eda.ipynb`, Section 7) to check whether the dataset sits on a tiny low-dimensional linear subspace. It does **not**: capturing $95\%$ of pixel variance requires **$377$ components** (`208` for 80%, `306` for 90%, `468` for 99%), showing a high effective linear dimension and arguing against a tiny linear projection (without by itself proving a CNN is needed).
 
 ## 2. Prerequisites
 
@@ -26,7 +26,7 @@ Imagine a 2-D scatter cloud tilted at $35^\circ$. If you must summarise each 2-D
 
 ## 4. Schematic
 
-PCA centres the data ($X_c = X - \bar{\mathbf{x}}$), computes top-$k$ orthonormal eigenvectors $V_k \in \mathbb{R}^{d \times k}$ of the covariance matrix $S$, projects to scores $Z = X_c V_k$, and reconstructs $\hat{X} = \bar{\mathbf{x}} + Z V_k^\top$.
+PCA centres the data ($X_c = X - \bar{\mathbf{x}}$), finds the top-$k$ perpendicular variance axes $V_k \in \mathbb{R}^{d \times k}$ (the eigenvectors of the covariance matrix $S$, with captured variances $\lambda_1, \dots, \lambda_k$ — all defined formally in Section 5 below), projects to scores $Z = X_c V_k$, and reconstructs $\hat{X} = \bar{\mathbf{x}} + Z V_k^\top$.
 
 <figure>
 <svg viewBox="0 0 600 100" role="img" aria-label="Schematic of PCA: centre data X_c, project by V_k to k-dimensional scores Z, optionally reconstruct X_hat">
@@ -112,7 +112,7 @@ Xc = np.array([[-2, -1], [-1, -1], [1, 1], [2, 1]], dtype=float)
 _, s, Vt = np.linalg.svd(Xc, full_matrices=False)
 evr = (s ** 2) / np.sum(s ** 2)
 print("PC1 direction:", np.round(Vt[0], 4), "EVR:", np.round(evr * 100, 2))
-# PC1 direction: [-0.8416 -0.5401] EVR: [97.92  2.08]
+# PC1 direction: [0.8507 0.5257] EVR: [97.92  2.08]  (sign of PC1 is arbitrary)
 ```
 
 ## 10. Common misconceptions
@@ -125,7 +125,7 @@ print("PC1 direction:", np.round(Vt[0], 4), "EVR:", np.round(evr * 100, 2))
 <details>
 <summary>Exercise 1: Why does `01_eda.ipynb` find 377 components for 95% variance out of 1,024 pixels, even though conjugate symmetry already limits rank to 513?</summary>
 
-$377 / 513 = 73.5\%$ of all independent pixel directions are needed to explain 95% of variance — proving the spectra fill most of their 513-dimensional symmetric space rather than collapsing onto a few linear templates.
+$377 / 513 = 73.5\%$ of all independent pixel directions are needed to explain 95% of variance — showing that the variance is spread widely across the 513-dimensional symmetric space rather than collapsing onto a few linear templates.
 
 </details>
 

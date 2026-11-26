@@ -9,7 +9,7 @@ prereqs: standard-error-ci
 
 ## 1. Why it matters here
 
-In [Step 2](../step-2.html), we binned our $20{,}996$ training images into 20 quantile bins ($n \approx 1{,}050$ each) and defined the noise threshold $\tau = 2.7595$ as the lowest bin edge above which every bin's 95% confidence interval contains the $11.12\%$ chance rate. Because rates near $11\%$ are close to $0$ (and small bins could sit near $0\%$ or $100\%$), we used the **Wilson score interval** rather than the crude Wald interval.
+In [Step 2](../step-2.html), we binned our $20{,}996$ training images into 20 quantile bins ($n \approx 1{,}050$ each) and defined the noise threshold $\tau = 2.7595$ as the lowest bin edge above which every bin's 95% confidence interval contains the $11.12\%$ chance rate. Because the **Wilson score interval** is the safe default and stays accurate at any $n$ (including small samples or proportions near $0\%$ or $100\%$), we used it rather than the crude Wald interval.
 
 ## 2. Prerequisites
 
@@ -136,10 +136,11 @@ $$\tilde{p} = \frac{\hat{p} + \dfrac{z^2}{2n}}{1 + \dfrac{z^2}{n}}, \qquad h = \
 <details>
 <summary>Go deeper: why the Wilson bounds can never leave $[0, 1]$</summary>
 
-Evaluate the convex quadratic $Q(p) = (1 + z^2/n)p^2 - (2\hat{p} + z^2/n)p + \hat{p}^2$ at the two endpoints:
+Evaluate the convex quadratic $Q(p) = (1 + z^2/n)p^2 - (2\hat{p} + z^2/n)p + \hat{p}^2$ at the two endpoints and at $\hat{p} \in [0, 1]$:
 - $Q(0) = \hat{p}^2 \ge 0$,
+- $Q(\hat{p}) = -\frac{z^2}{n}\,\hat{p}(1 - \hat{p}) \le 0$,
 - $Q(1) = 1 + \frac{z^2}{n} - 2\hat{p} - \frac{z^2}{n} + \hat{p}^2 = (1 - \hat{p})^2 \ge 0$.
-Because $Q(p) \le 0$ between its two roots and $Q(0) \ge 0, Q(1) \ge 0$, both roots MUST lie inside $[0, 1]$ for every $\hat{p} \in [0, 1]$ and every $n \ge 1$.
+Because $Q$ is convex and $Q(\hat{p}) \le 0$, the point $\hat{p} \in [0, 1]$ lies between the two roots $r_1 \le r_2$; together with $Q(0) \ge 0$ and $Q(1) \ge 0$, this guarantees $0 \le r_1 \le \hat{p} \le r_2 \le 1$ for every $\hat{p} \in [0, 1]$ and every $n \ge 1$.
 
 </details>
 

@@ -78,8 +78,8 @@ Let $\mathcal{D}$ be the unknown data-generating distribution over image–label
 ## 6. Why maximising over $M$ models biases validation upward
 
 1. Suppose you try $M$ candidate models $f_1, \dots, f_M$ that all have the *exact same* true accuracy $p$, and pick the validation winner $f^* = \arg\max_m \widehat{\text{Acc}}_{\text{val}}(f_m)$.
-2. By Jensen's inequality (for any random variables), the expectation of the maximum strictly exceeds the maximum of the expectations:
-   $$\mathbb{E}\!\left[\max_{m=1..M} \widehat{\text{Acc}}_{\text{val}}(f_m)\right] > \max_{m=1..M} \mathbb{E}\!\left[\widehat{\text{Acc}}_{\text{val}}(f_m)\right] = p.$$
+2. By Jensen's inequality (since $\max$ is convex), the expectation of the maximum is $\ge$ the maximum of the expectations — and strictly greater here because the validation accuracies are non-degenerate:
+   $$\mathbb{E}\!\left[\max_{m=1..M} \widehat{\text{Acc}}_{\text{val}}(f_m)\right] \ge \max_{m=1..M} \mathbb{E}\!\left[\widehat{\text{Acc}}_{\text{val}}(f_m)\right] = p \quad (\text{strict here}).$$
 3. Even if all $M$ candidates are equally good, picking the winner on validation creates **selection bias** — which grows with $M$ and is why Step 6 evaluates the frozen winner once on untouched Test.
 
 ## 7. Worked example (exact Project 1 split geometry)
@@ -98,7 +98,7 @@ rng = np.random.default_rng(3007)
 draws = rng.binomial(4500, 0.85, size=(1000, 20)) / 4500
 best_val = draws.max(axis=1).mean()
 print(f"True p=85.00%, mean best-of-20 val={best_val*100:.2f}% (bias=+{(best_val-0.85)*100:.2f} pp)")
-# True p=85.00%, mean best-of-20 val=85.99% (bias=+0.99 pp)
+# True p=85.00%, mean best-of-20 val=85.98% (bias=+0.98 pp)
 ```
 
 ## 9. Common misconceptions

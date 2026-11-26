@@ -235,8 +235,8 @@ still correlate with class, which is why Step 3 runs a multi-feature
 logistic regression shortcut check.</li>
 <li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
 assumes linear relationship with numeric class IDs.”</strong> No —
-classes are unordered categories (<code>a</code>–<code>k</code>), so
-permuting the letter labels leaves
+classes are unordered categories (<code>a</code>–<code>h</code>,
+<code>k</code>), so permuting the letter labels leaves
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
 completely unchanged.</li>
 </ul>
@@ -260,10 +260,14 @@ box holds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67\%</annotation></semantics></math>
 of between-class pixel variance. How does that relate to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">SS_B</annotation></semantics></math>?</summary>
-<p>For each pixel
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1024</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">j \in \{1, \dots, 1024\}</annotation></semantics></math>
-we compute its between-class sum of squares
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">SS_{B,j}</annotation></semantics></math>;
+<p>Note that this spatial concentration check is a different quantity
+from the five-statistic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+table above (which screens global image summaries one by one). Here, for
+each pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1,024</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">j \in \{1, \dots, 1{,}024\}</annotation></semantics></math>
+we compute its own between-class sum of squares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msub><mi>n</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover accent="true"><mi>x</mi><mo stretchy="false">¯</mo></mover><mrow><mi>c</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mover accent="true"><mi>x</mi><mo stretchy="false">¯</mo></mover><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">SS_{B,j} = \sum_{c=1}^{K} n_c(\bar{x}_{c,j} - \bar{x}_j)^2</annotation></semantics></math>;
 summing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">SS_{B,j}</annotation></semantics></math>
 over the central
@@ -271,7 +275,7 @@ over the central
 pixels gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67\%</annotation></semantics></math>
 of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>1024</mn></msubsup><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{j=1}^{1024} SS_{B,j}</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mn>1,024</mn></mrow></msubsup><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{j=1}^{1{,}024} SS_{B,j}</annotation></semantics></math>.</p>
 </details>
 <h2 id="sources">11. Sources</h2>
 <p><a href="../references.html#ref-geirhos2020">Geirhos et

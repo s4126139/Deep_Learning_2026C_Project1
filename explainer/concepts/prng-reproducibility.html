@@ -170,8 +170,8 @@ is known — yet changing
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
 (analogous to a NumPy stream upgrade under <a
-href="../references.html#ref-kern2018">NEP 19</a>) changes every single
-output!</p>
+href="../references.html#ref-kern2018">NEP 19</a>) changes the sequence
+(generally)!</p>
 <h2 id="runnable-python-code">8. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -187,9 +187,12 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <ul>
 <li><strong>“Passing <code>random_state=42</code> to
 <code>sklearn.train_test_split</code> guarantees the same split
-forever.”</strong> It relies on NumPy’s RNG and <code>sklearn</code>’s
-internal algorithm; upgrading libraries can silently alter the
-partition. Our SHA-256 split removes both dependencies.</li>
+forever.”</strong> An integer <code>random_state</code> uses NumPy’s
+legacy <code>RandomState</code> (whose stream <a
+href="../references.html#ref-kern2018">NEP 19</a> freezes), but the
+resulting split still depends on <code>sklearn</code>’s internal
+splitting implementation, which can change across <code>sklearn</code>
+releases. Our SHA-256 split removes library dependence completely.</li>
 <li><strong>“Deterministic runs guarantee identical accuracy on the
 grader’s hardware.”</strong> Even with fixed seeds, different GPU
 architectures or CPU vs GPU execution can differ slightly in
@@ -218,8 +221,11 @@ strings?</summary>
 10-byte strings (<code>"3007:29999"</code>) in microseconds, so hashing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
 indices takes
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.03</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.03\text{ s}</annotation></semantics></math>
-(almost all of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.05</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx 0.05\text{ s}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">&lt; 10\%</annotation></semantics></math>
+of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.58</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.58\text{ s}</annotation></semantics></math>;
+almost all of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.58</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.58\text{ s}</annotation></semantics></math>
 is computing <code>line_ratio</code> on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>

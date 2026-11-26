@@ -9,7 +9,7 @@ prereqs: pca, correlation-nearest-neighbour
 
 ## 1. Why it matters here
 
-Linear [PCA](pca.html) spreads variance across 377 axes, so a 2-D linear shadow blurs classes together. In [Step 1](../step-1.html), running **t-SNE** on 5,000 images (`01_eda.ipynb`, Section 7) immediately revealed a **detached crescent island of 500 images ($10.0\%$)** mixing all nine colours randomly (`1-NN = 12.6%` vs `73.1%` main cloud, $\chi^2 = 4.3$, separated by `line_ratio` with `ROC-AUC = 0.9927`) — our first visual clue to the ~10% streak-dominated noise population!
+Linear [PCA](pca.html) spreads variance across 377 axes, so a 2-D linear shadow blurs classes together. In [Step 1](../step-1.html), running **t-SNE** on 5,000 images (`01_eda.ipynb`, Section 7) immediately revealed a **detached crescent island of 500 images ($10.0\%$)** mixing all nine colours randomly (`1-NN = 12.6%` vs `73.1%` main cloud, $\chi^2 = 4.3$), cleanly separated from the main cloud by `line_ratio` (the brightest line through the centre: on-line over off-line mean intensity) with `ROC-AUC = 0.9927` (probability a random island image has a higher `line_ratio` than a random main-cloud image) — our first visual clue to the ~10% streak-dominated noise population!
 
 ## 2. Prerequisites
 
@@ -52,7 +52,7 @@ Given high-dimensional points $\mathbf{x}_1, \dots, \mathbf{x}_n \in \mathbb{R}^
 
 - **High-D conditional & symmetrised neighbour probabilities:**
   $$p_{j|i} = \frac{\exp(-\|\mathbf{x}_i - \mathbf{x}_j\|_2^2 / (2\sigma_i^2))}{\sum_{k \ne i} \exp(-\|\mathbf{x}_i - \mathbf{x}_k\|_2^2 / (2\sigma_i^2))}, \qquad p_{ij} = \frac{p_{j|i} + p_{i|j}}{2n},$$
-  where $\sigma_i$ is tuned per point so the effective neighbour count (**perplexity** $= 2^{H(P_i)}$) equals a chosen target (e.g., $30$).
+  where $\sigma_i$ is tuned per point so the effective neighbour count (**perplexity** $= 2^{H(P_i)}$, with Shannon entropy in bits $H(P_i) = -\sum_{j \ne i} p_{j|i}\log_2 p_{j|i}$) equals a chosen target (e.g., $30$).
 - **Low-D heavy-tailed (Student-$t$, 1 df) affinities:**
   $$q_{ij} = \frac{(1 + \|\mathbf{y}_i - \mathbf{y}_j\|_2^2)^{-1}}{\sum_{k \ne l} (1 + \|\mathbf{y}_k - \mathbf{y}_l\|_2^2)^{-1}}, \qquad q_{ii} = 0.$$
 - **Objective (Kullback–Leibler divergence):**
@@ -69,10 +69,11 @@ Given high-dimensional points $\mathbf{x}_1, \dots, \mathbf{x}_n \in \mathbb{R}^
 ## 7. Worked example (Step 1 crescent verification)
 
 In `notebooks/01_eda.ipynb` Cell 30 (5,000-image subsample, PCA-50 pre-reduction):
-- DBSCAN on the 2-D t-SNE layout isolated the detached crescent (2nd-largest cluster): **$500 / 5{,}000 = 10.0\%$**.
+
+- **DBSCAN** (density-based clustering that groups nearby points without fixing the cluster count in advance) on the 2-D t-SNE layout isolated the detached crescent (2nd-largest cluster): **$500 / 5{,}000 = 10.0\%$**.
 - Within-island raw-pixel 1-NN same-label rate = **$12.6\%$** (vs **$73.1\%$** in the main cloud).
-- Class-share $\chi^2 = \mathbf{4.3}$ (far below $15.5$ cutoff, matching random labels).
-- Label-free `line_ratio` separates the crescent from the main cloud with **`ROC-AUC = 0.9927`**!
+- Class-share $\chi^2 = \mathbf{4.3}$ (far below the $15.5$ cutoff — consistent with random labels, to be confirmed by a CNN in Steps 3 and 5).
+- Label-free `line_ratio` (brightest line through the centre: on-line over off-line mean intensity) separates the crescent from the main cloud with **`ROC-AUC = 0.9927`**!
 
 ## 8. Runnable Python code
 

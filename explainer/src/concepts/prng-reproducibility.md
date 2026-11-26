@@ -71,7 +71,7 @@ Let $a = 5, c = 1, m = 16$, seed $s_0 = 3$ (illustrative):
 - $s_3 = (5 \cdot 1 + 1) \bmod 16 = 6 \implies u_3 = 0.3750$.
 - $s_4 = (5 \cdot 6 + 1) \bmod 16 = 15 \implies u_4 = 0.9375$.
 
-Notice how completely predictable the sequence is once $s_0 = 3$ is known — yet changing $a$ or $m$ (analogous to a NumPy stream upgrade under [NEP 19](../references.html#ref-kern2018)) changes every single output!
+Notice how completely predictable the sequence is once $s_0 = 3$ is known — yet changing $a$ or $m$ (analogous to a NumPy stream upgrade under [NEP 19](../references.html#ref-kern2018)) changes the sequence (generally)!
 
 ## 8. Runnable Python code
 
@@ -89,7 +89,7 @@ print("LCG states:", seq, "uniform:", [v / 16 for v in seq])
 
 ## 9. Common misconceptions
 
-- **"Passing `random_state=42` to `sklearn.train_test_split` guarantees the same split forever."** It relies on NumPy's RNG and `sklearn`'s internal algorithm; upgrading libraries can silently alter the partition. Our SHA-256 split removes both dependencies.
+- **"Passing `random_state=42` to `sklearn.train_test_split` guarantees the same split forever."** An integer `random_state` uses NumPy's legacy `RandomState` (whose stream [NEP 19](../references.html#ref-kern2018) freezes), but the resulting split still depends on `sklearn`'s internal splitting implementation, which can change across `sklearn` releases. Our SHA-256 split removes library dependence completely.
 - **"Deterministic runs guarantee identical accuracy on the grader's hardware."** Even with fixed seeds, different GPU architectures or CPU vs GPU execution can differ slightly in floating-point rounding — which is why the spec checks comparable performance and why we log hardware and package versions.
 
 ## 10. Exercises
@@ -104,7 +104,7 @@ $s_5 = (5 \times 15 + 1) \bmod 16 = 76 \bmod 16 = 12$ ($u_5 = 0.75$).
 <details>
 <summary>Exercise 2: Why is `notebooks/02_split.ipynb`'s Cell 1 prototype timed at only $0.58\text{ s}$ even though it hashes $30{,}000$ strings?</summary>
 
-SHA-256 in Python's C-backed `hashlib` processes short 10-byte strings (`"3007:29999"`) in microseconds, so hashing $30{,}000$ indices takes $< 0.03\text{ s}$ (almost all of the $0.58\text{ s}$ is computing `line_ratio` on $30{,}000$ images).
+SHA-256 in Python's C-backed `hashlib` processes short 10-byte strings (`"3007:29999"`) in microseconds, so hashing $30{,}000$ indices takes $\approx 0.05\text{ s}$ ($< 10\%$ of the $0.58\text{ s}$; almost all of the $0.58\text{ s}$ is computing `line_ratio` on $30{,}000$ images).
 
 </details>
 

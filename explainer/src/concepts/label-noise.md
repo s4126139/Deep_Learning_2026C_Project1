@@ -9,7 +9,7 @@ prereqs: wilson-interval, correlation-nearest-neighbour
 
 ## 1. Why it matters here
 
-The assignment warns that `student_dataset.npz` may contain irrelevant or mislabelled images. In [Step 1](../step-1.html), roughly **$\approx 10\%$** of our images turned out to be single-streak artefacts whose labels behave like random draws across all nine classes. Because they look like **open-set noise** (alien patterns belonging to *none* of `{a..k}`), [Step 2](../step-2.html) ruled out relabelling ([Wang et al., 2018](../references.html#ref-wang2018)), kept Val and Test unmodified ([Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)), and designed five planned cleaning arms (A–E) to test in Steps 3–5.
+The assignment warns that `student_dataset.npz` may contain irrelevant or mislabelled images (just as real test benchmarks frequently contain label errors; [Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)). In [Step 1](../step-1.html), roughly **$\approx 10\%$** of our images turned out to be single-streak artefacts whose labels behave like random draws across all nine classes (`a`–`h`, `k`). Because they look like **open-set noise** (alien patterns belonging to *none* of `{a, b, c, d, e, f, g, h, k}`), [Step 2](../step-2.html) ruled out relabelling ([Wang et al., 2018](../references.html#ref-wang2018)), kept Val and Test unmodified by our own project rule to preserve parity with `instructor_dataset.npz`, and designed five planned cleaning arms (A–E) to test in Steps 3–5.
 
 ## 2. Prerequisites
 
@@ -18,8 +18,8 @@ The assignment warns that `student_dataset.npz` may contain irrelevant or mislab
 ## 3. Concrete example
 
 Compare two very different kinds of bad labels:
-- **Closed-set noise:** A real spectrum of class `c` accidentally got typed as `e`. It *has* a true class inside `{a..k}`, so relabelling it back to `c` makes sense.
-- **Open-set noise:** A thin lone line on a dark background (high `line_ratio`) does not belong to `a`, `b`, …, or `k` — yet it still received one of those nine letters at random. Relabelling it into another letter only creates a *different* wrong label!
+- **Closed-set noise:** A real spectrum of class `c` accidentally got typed as `e`. It *has* a true class inside `{a, b, c, d, e, f, g, h, k}`, so relabelling it back to `c` makes sense.
+- **Open-set noise:** A thin lone line on a dark background (high `line_ratio`) does not belong to any of the nine classes (`a`–`h`, `k`) — yet it still received one of those nine letters at random. Relabelling it into another letter only creates a *different* wrong label!
 
 <figure>
 <img src="../../artifacts/figures/eda_line_images.png" alt="High line_ratio streak-dominated images with their assigned labels across all nine classes">
@@ -34,7 +34,7 @@ A dataset with noise rate $\eta \in [0, 1]$ mixes clean examples $(1 - \eta)$ wi
 <svg viewBox="0 0 600 120" role="img" aria-label="Schematic contrasting closed-set noise transition matrix inside the 9 classes versus open-set alien images assigned random labels">
   <rect x="10" y="14" width="276" height="92" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
   <text x="148" y="38" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">Closed-Set Noise</text>
-  <text x="148" y="60" text-anchor="middle" font-size="11.5" fill="#1b202b">True class y* ∈ {a..k}, flipped to ỹ ≠ y*</text>
+  <text x="148" y="60" text-anchor="middle" font-size="11.5" fill="#1b202b">True class y* ∈ {a–h, k}, flipped to ỹ ≠ y*</text>
   <text x="148" y="82" text-anchor="middle" font-size="11" fill="#4a5263">Relabelling possible (e.g. confident learning)</text>
 
   <rect x="314" y="14" width="276" height="92" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.6"/>
@@ -48,19 +48,21 @@ A dataset with noise rate $\eta \in [0, 1]$ mixes clean examples $(1 - \eta)$ wi
 
 Let clean images occur with probability $1 - \eta$ and truly label-independent open-set noise occur with probability $\eta$, where a noisy image receives label $\tilde{Y}$ independently of $X$ with class shares $p_1, \dots, p_K$ ($\sum_c p_c = 1$). For any classifier $f$ that achieves accuracy $A_{\text{clean}}$ on clean images and predicts class $c$ with frequency $q_c$ on noisy images:
 $$\operatorname{Acc}(f) = (1 - \eta)\,A_{\text{clean}} + \eta \sum_{c=1}^{K} q_c p_c.$$
-Because $\min_c p_c \le \sum_c q_c p_c \le \max_c p_c$, the noisy component scores strictly between $10.22\%$ (`e`) and $11.64\%$ (`g`) — roughly $1/9 = 11.11\%$!
+Because $\min_c p_c \le \sum_c q_c p_c \le \max_c p_c$, the noisy component scores between $10.22\%$ (`e`) and $11.64\%$ (`g`) **inclusive** (the bounds are reached when $q$ puts all weight on `e` or on `g`) — roughly $1/9 = 11.11\%$!
 
 ## 6. Why our Step 2 strategy tests cleaning empirically (Arms A–E)
 
 1. **Early-learning phenomenon:** Deep networks learn clean, shared patterns first and memorise random labels only in later epochs ([Arpit et al., 2017](../references.html#ref-arpit2017)); gradient descent with early stopping is provably robust to label noise ([Li et al., 2020](../references.html#ref-li2020)).
 2. **Memorisation on equally noisy test sets:** [Chen et al. (2019)](../references.html#ref-chen2019) proved that memorising random training labels costs nothing on equally noisy test points — removing noisy training examples improves test accuracy *only* if it improves accuracy $A_{\text{clean}}$ on the clean images!
 3. **Why test Arms A–E with a $2\,\text{SE}$ gate:** Dropping too aggressively risks discarding genuine `d` and `g` transition spectra in `(2.16, 2.76]`, whereas reweighting beat hard removal on open-set noise in [Wang et al. (2018)](../references.html#ref-wang2018). So Steps 3–5 compare Arm A (keep all + early stop), Arm B (drop $> \tau$), Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), and Arm E (B + D) across 5 paired seeds.
-4. **Never clean Val or Test:** Cleaning Val breaks parity with `instructor_dataset.npz` ([Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)). In Step 5, we also revisit closed-set label errors using out-of-fold confident learning ([Northcutt, Jiang, & Chuang, 2021](../references.html#ref-northcutt2021confident)).
+4. **Never clean Val or Test:** Real test sets commonly contain label errors ([Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)); keeping Val and Test unmodified is our own project rule so our evaluation matches `instructor_dataset.npz`. In Step 5, we also revisit closed-set label errors in training using out-of-fold confident learning ([Northcutt, Jiang, & Chuang, 2021](../references.html#ref-northcutt2021confident)).
 
 ## 7. Worked example (Project 1 conditional accuracy cap)
 
-Using $\eta \approx 0.10$ (from Step 1's mixture estimate $9.9\%$ and t-SNE island $10.0\%$) and ideal $A_{\text{clean}} = 1.00$ with uniform predictions $q_c = 1/9$:
-$$\operatorname{Acc}_{\max} = 0.90 \times 1.00 + 0.10 \times \frac{1}{9} = 0.9000 + 0.0111 = \mathbf{91.11\% \approx 91\%}.$$
+Using $\eta \approx 0.10$ (from Step 1's mixture estimate $9.9\%$ and t-SNE island $10.0\%$) and ideal $A_{\text{clean}} = 1.00$:
+- Under uniform predictions on noisy images ($q_c = 1/9$):
+  $$\operatorname{Acc}_{\text{unif}} = 0.90 \times 1.00 + 0.10 \times \frac{1}{9} = 0.9000 + 0.0111 = \mathbf{91.11\% \approx 91\%}.$$
+- Across all possible prediction mixes $q$ on noisy images, the cap ranges from $0.90 + 0.10 \times 0.1022 = \mathbf{91.02\%}$ (all `e`) to $0.90 + 0.10 \times 0.1164 = \mathbf{91.16\%}$ (all `g`).
 If a model scores $90\%$ on clean images ($A_{\text{clean}} = 0.90$), total validation accuracy is $0.90(0.90) + 0.10(1/9) = 82.11\%$. That is why Tier 3 logs **non-streak accuracy** separately alongside overall accuracy!
 
 ## 8. Runnable Python code
@@ -95,7 +97,7 @@ $$A_{\text{clean}} = \frac{0.895 - 0.01111}{0.90} = 98.21\%!$$
 <details>
 <summary>Exercise 2: Why can't we run `line_ratio > τ` at test time to refuse to answer on noisy images?</summary>
 
-Cell 3 (`predict_fn`) must return a letter label in `{a..k}` for *every* image in `instructor_dataset.npz`, and accuracy scores every prediction against its label.
+Cell 3 (`predict_fn`) must return a letter label in `{a, b, c, d, e, f, g, h, k}` for *every* image in `instructor_dataset.npz`, and accuracy scores every prediction against its label.
 
 </details>
 

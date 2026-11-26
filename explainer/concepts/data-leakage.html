@@ -52,8 +52,9 @@
 data, feature selection using test labels, or near-duplicates crossing
 splits (<a href="../references.html#ref-barz2020">Barz &amp; Denzler,
 2020</a>) — invalidates machine-learning conclusions. In <a
-href="../step-2.html">Step 2</a>, we audited all four leakage channels
-before training a single model.</p>
+href="../step-2.html">Step 2</a>, we audited all three leakage modes
+below (plus evaluation-set parity, forming our four-row Step 2
+checklist) before training a single model.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="train-val-test-generalisation.html">Train / Validation /
 Test &amp; Generalisation</a> · <a
@@ -121,7 +122,8 @@ and
 </svg>
 </div>
 </figure>
-<h2 id="formal-taxonomy-kapoor-narayanan-2023">5. Formal taxonomy (<a
+<h2 id="formal-taxonomy-adapted-from-kapoor-narayanan-2023">5. Formal
+taxonomy (adapted from <a
 href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
 2023</a>)</h2>
 <p>Let
@@ -136,7 +138,8 @@ depends on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><annotation encoding="application/x-tex">S_{\text{val}}</annotation></semantics></math>
 during training), violating statistical independence
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo>⟂</mo><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mo>⟂</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{f} \perp\!\!\!\perp S_{\text{test}}</annotation></semantics></math>.
-Three main modes:</p>
+Three main leakage modes (adapted from Kapoor &amp; Narayanan’s
+eight-type taxonomy):</p>
 <ol type="1">
 <li><strong>Lack of clean train/test separation:</strong> Preprocessing
 (<code>Normalization.adapt</code>), threshold selection
@@ -147,9 +150,13 @@ Near-identical images appearing in both Train and Test (<a
 href="../references.html#ref-barz2020">Barz &amp; Denzler,
 2020</a>).</li>
 <li><strong>Illegitimate target-leaking features:</strong> Features
-unavailable at grading time (e.g., file row indices or cleaning Val/Test
-when <code>instructor_dataset.npz</code> keeps its noise).</li>
+unavailable at grading time (for example, file row indices).</li>
 </ol>
+<p><em>(Separately, cleaning Val or Test while
+<code>instructor_dataset.npz</code> keeps its noise is
+<strong>evaluation-set mismatch</strong>, not leakage — it biases
+validation estimates without leaking test information into training, and
+is the fourth check on our Step 2 list.)</em></p>
 <h2 id="why-our-step-2-stratification-flag-does-not-leak">6. Why our
 Step 2 stratification flag does NOT leak</h2>
 <ol type="1">
@@ -157,8 +164,9 @@ Step 2 stratification flag does NOT leak</h2>
 all 30,000 images to flag the top 3,000 for stratification. Isn’t that
 leakage?”</li>
 <li>Check carefully: <code>line_ratio</code> is a <strong>pure per-image
-pixel formula</strong> — it reads zero labels and fits zero cross-image
-parameters.</li>
+pixel formula</strong> — it reads no labels and enters no model or
+threshold; its only cross-image quantity is a label-free rank cutoff
+used to allocate indices.</li>
 <li>Stratifying on <code>class × flag</code> uses only the same
 information as standard stratified splitting (where class labels are
 used <em>only</em> to allocate indices to splits, never to fit model
@@ -181,9 +189,13 @@ images with 1-NN
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
 have their 1-NN in another split
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
-<strong>9 unique cross-split 1-NN pairs</strong> (<strong>13</strong>
-across all 28 unordered pairs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>),
+<strong>9 unique cross-split 1-NN pairs</strong> (fewer than 15 because
+some pairs are mutual nearest neighbours); counting <em>every</em>
+cross-split pair with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">r \ge 0.95</annotation></semantics></math>
+(not only 1-NN pairs) gives <strong>13</strong> across all 28 unordered
+pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>,
 with <strong>0 same-label pairs</strong>.</li>
 <li><strong>Noise parity:</strong> All
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>

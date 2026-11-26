@@ -147,7 +147,7 @@ for n in (3000, 4500, 6000):
 
 Solve $1.96 \sqrt{0.90 \times 0.10 / n} = 0.005$:
 $$n = \frac{1.96^2 \times 0.09}{0.005^2} = \frac{3.8416 \times 0.09}{0.000025} \approx 13{,}830\text{ images.}$$
-Nearly half our entire 30,000-image dataset — proving why $\pm 1\text{ pp}$ at $n = 4{,}500$ is the right compromise.
+Nearly half our entire 30,000-image dataset — illustrating the cost of pushing precision to $\pm 0.5\text{ pp}$ compared with $\pm 1\text{ pp}$ at $n = 4{,}500$.
 
 </details>
 

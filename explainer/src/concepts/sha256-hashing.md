@@ -52,7 +52,7 @@ A cryptographic hash function $H : \{0, 1\}^* \to \{0, 1\}^{256}$ pads any input
 A cryptographic hash $H : \{0, 1\}^* \to \{0, 1\}^{256}$ provides:
 
 1. **Determinism:** Identical byte inputs always produce identical 256-bit outputs.
-2. **Fixed output length:** Whether hashing 6 bytes (`"3007:0"`) or a 120 MB dataset (`student_dataset.npz`), the output is always 256 bits ($2^{256} \approx 1.16 \times 10^{77}$ possible digests).
+2. **Fixed output length:** Whether hashing 6 bytes (`"3007:0"`) or an $\approx 85\text{ MB}$ dataset (`student_dataset.npz`, `84,851,218` bytes), the output is always 256 bits ($2^{256} \approx 1.16 \times 10^{77}$ possible digests).
 3. **Avalanche uniformity:** Changing any single input bit flips each output bit independently with probability $\approx 1/2$, so the Hamming distance $D = \sum_{b=0}^{255} \mathbb{1}[h_A[b] \ne h_B[b]]$ behaves like $\operatorname{Binomial}(256, 0.5)$ with mean $128$ bits ($50\%$) and $\operatorname{SD} = \sqrt{256 \times 0.25} = 8$ bits.
 4. **Collision resistance:** Finding $x \ne y$ with $H(x) = H(y)$ is computationally infeasible.
 

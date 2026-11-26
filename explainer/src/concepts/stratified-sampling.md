@@ -9,7 +9,7 @@ prereqs: standard-error-ci
 
 ## 1. Why it matters here
 
-Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail. In [Step 2](../step-2.html), a plain class-only split would let the noise share in our $4{,}502$-image validation and test splits drift by $\approx \pm 0.4\text{ pp}$ (finite-population SD **$0.41\text{ pp}$**). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class and **$0.0044\text{ pp}$** on flag ($9.996\%$ vs $10.000\%$).
+Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail. In [Step 2](../step-2.html), a split without flag stratification would let the noise share in our $4{,}502$-image validation and test splits drift by $\approx \pm 0.4\text{ pp}$ (finite-population SD **$0.41\text{ pp}$**). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class and **$0.0044\text{ pp}$** on flag ($9.996\%$ vs $10.000\%$).
 
 ## 2. Prerequisites
 
@@ -115,7 +115,7 @@ print(f"Unstratified test noise SD = {sd_pp:.3f} pp; stratified = {450/4502*100:
 <details>
 <summary>Exercise 1: Why does `n_test = (m * 15 + 50) // 100` sum to $4{,}502$ instead of $4{,}500$ across our 18 strata?</summary>
 
-Each stratum rounds $0.15 m_h$ to the nearest integer independently (using integer half-up rounding `+ 50 // 100`). Across 18 strata, rounding up occurred slightly more often than rounding down by $+2$ images total, giving $4{,}502$ Val, $4{,}502$ Test, and $20{,}996$ Train.
+Each stratum rounds $0.15 m_h$ to the nearest integer independently (using integer half-up rounding `+ 50 // 100`). Across 18 strata, rounding up occurred slightly more often than rounding down, adding $+2$ images to **each** of Val and Test ($4{,}502$ vs $4{,}500$), so Train loses $4$ images ($20{,}996$ vs $21{,}000$).
 
 </details>
 

@@ -9,7 +9,7 @@ prereqs: probability-random-variables
 
 ## 1. Why it matters here
 
-In [Step 1](../step-1.html), the student chose **classification accuracy** as our primary ranking metric ([Chollet & Watson, 2025, §6.4](../references.html#ref-chollet2025)), keeping **macro-F1**, per-class recall, and the $9 \times 9$ confusion matrix as Tier 3 diagnostics. Two properties of our data drove that decision: our nine classes are nearly balanced (ratio $1.14$), and on $\approx 10\%$ label-independent noise, expected accuracy barely depends on the model's prediction mix ($10.22\%\text{–}11.64\%$) whereas macro-F1 depends on it far more.
+In [Step 1](../step-1.html), the student chose **classification accuracy** as our primary ranking metric ([Chollet & Watson, 2025, §6.4](../references.html#ref-chollet2025)), keeping **macro-F1**, per-class recall, and the $9 \times 9$ confusion matrix as Tier 3 diagnostics. Two properties of our data drove that decision: our nine classes are nearly balanced (ratio $1.14$), and on the $\approx 10\%$ label-independent noisy slice, expected accuracy stays within $10.22\%\text{–}11.64\%$ regardless of the model's prediction mix (so overall accuracy shifts by at most $\approx 0.14\text{ pp}$), whereas macro-F1 depends on that prediction mix far more.
 
 ## 2. Prerequisites
 
@@ -17,7 +17,7 @@ In [Step 1](../step-1.html), the student chose **classification accuracy** as ou
 
 ## 3. Concrete example
 
-A **confusion matrix** $C$ is a $K \times K$ table where row $i$ is the true class and column $j$ is the predicted class. Every correct prediction sits on the main diagonal $C_{ii}$; every mistake sits off-diagonal $C_{ij}$ ($i \ne j$), immediately revealing *which* classes get confused (for example diagonal classes `k` and `f` whose streak medians sit only $0.7^\circ$ apart!).
+A **confusion matrix** $C$ is a $K \times K$ table where row $i$ is the true class and column $j$ is the predicted class. Every correct prediction sits on the main diagonal $C_{ii}$; every mistake sits off-diagonal $C_{ij}$ ($i \ne j$), immediately revealing *which* classes get confused (for example classes `k` and `f`, whose streaks run diagonally with medians only $0.7^\circ$ apart!).
 
 <figure>
 <svg viewBox="0 0 600 150" role="img" aria-label="3 by 3 confusion matrix schematic highlighting diagonal true positives in blue, row sum as Recall denominator, and column sum as Precision denominator">

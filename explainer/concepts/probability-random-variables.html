@@ -51,10 +51,12 @@
 share in <a href="../step-1.html">Step 1</a> and <a
 href="../step-2.html">Step 2</a> is a random count divided by a sample
 size. Without Bernoulli and binomial random variables, you cannot
-compute how noisy a 4,502-image validation score is, why our 70/15/15
-split has a
+compute how noisy a validation score is on our split
+(<code>n = 4,502</code>, i.e.,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>4,500</mn></mrow><annotation encoding="application/x-tex">\approx 4{,}500</annotation></semantics></math>
+from per-stratum integer rounding), why our 70/15/15 split has a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.04</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.04\text{ pp}</annotation></semantics></math>
-margin of error, or why random labels score
+margin of error, or why share-matched random guessing scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
 in expectation.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
@@ -245,18 +247,25 @@ numbers)</h2>
 (<code>n = 20,996</code>):</strong> Suppose we pick two independent
 training images at random (with class shares
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>a</mi></msub><mo>,</mo><msub><mi>p</mi><mi>b</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">p_a, p_b, \dots, p_k</annotation></semantics></math>
+across the nine classes <code>a</code>–<code>h</code>, <code>k</code>
 from <code>artifacts/split.json</code>). The event “both have class
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>”
 has probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">p_c^2</annotation></semantics></math>.
 Because classes are mutually exclusive, the total chance-agreement
 probability is
-<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">same class by chance</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>a</mi><mo>,</mo><mi>…</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">}</mo></mrow></munder><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>0.111237</mn><mo>≈</mo><mn>11.12</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\text{same class by chance}) = \sum_{c \in \{a,\dots,k\}} p_c^2 = 0.111237 \approx 11.12\%.</annotation></semantics></math></div>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">same class by chance</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>e</mi><mo>,</mo><mi>f</mi><mo>,</mo><mi>g</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">}</mo></mrow></munder><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>0.111237</mn><mo>≈</mo><mn>11.12</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\text{same class by chance}) = \sum_{c \in \{a,b,c,d,e,f,g,h,k\}} p_c^2 = 0.111237 \approx 11.12\%.</annotation></semantics></math></div>
 This exact number is the red dashed chance baseline in <a
 href="../step-2.html">Step 2</a>’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
 analysis.</p>
-<p><strong>2. Expected correct count in a 4,500-image validation set at
+<p><strong>2. Expected correct count in an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>4,500</mn></mrow><annotation encoding="application/x-tex">\approx 4{,}500</annotation></semantics></math>-image
+validation set (using the nominal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4,500</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500</annotation></semantics></math>;
+exact split has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+from stratum rounding) at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p = 0.85</annotation></semantics></math>
 (illustrative accuracy):</strong>
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>K</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>4,500</mn><mo>×</mo><mn>0.85</mn><mo>=</mo><mn>3,825</mn><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mfrac><mrow><mn>0.85</mn><mo>×</mo><mn>0.15</mn></mrow><mrow><mn>4,500</mn></mrow></mfrac></msqrt><mo>=</mo><mn>0.005323</mn><mo>=</mo><mn>0.5323</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[K] = 4{,}500 \times 0.85 = 3{,}825, \qquad \operatorname{SD}(\hat{p}) = \sqrt{\frac{0.85 \times 0.15}{4{,}500}} = 0.005323 = 0.5323\text{ pp}.</annotation></semantics></math></div></p>
@@ -274,27 +283,32 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <ul>
 <li><strong>“Standard deviation adds across independent
 variables.”</strong> Wrong — <strong>variances</strong> add, not
-standard deviations. Doubling
+standard deviations. For the sample proportion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mi>K</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat{p} = K / n</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\hat{p}) = p(1 - p) / n</annotation></semantics></math>,
+so doubling
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-doubles
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(K)</annotation></semantics></math>
-and multiplies
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SD}(K)</annotation></semantics></math>
+halves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\hat{p})</annotation></semantics></math>
+and shrinks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\operatorname{SD}(\hat{p}) = \sqrt{p(1 - p)/n}</annotation></semantics></math>
 by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>,
-which is why
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SD}(\hat{p})</annotation></semantics></math>
-shrinks by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>.</li>
-<li><strong>“Random guessing across 9 classes always scores exactly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>.”</strong>
-Only if every class has equal share
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">1/9</annotation></semantics></math>.
-With slightly uneven class shares
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>c</mi></msub><annotation encoding="application/x-tex">p_c</annotation></semantics></math>,
-two independent draws match with probability
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sum_c p_c^2 = 11.12\%</annotation></semantics></math>,
-while always predicting the majority class (<code>g</code>) scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{2}</annotation></semantics></math>
+(in general, as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>).</li>
+<li><strong>“Every random baseline on 9 classes gives the same
+number.”</strong> No — name the guesser! A <strong>uniform random
+guesser</strong> (picking each of the 9 classes with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">1/9</annotation></semantics></math>)
+scores exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>
+regardless of class shares; a <strong>share-matched random
+guesser</strong> (drawing from the dataset’s class shares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>c</mi></msub><annotation encoding="application/x-tex">p_c</annotation></semantics></math>)
+scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sum_c p_c^2 = 11.12\%</annotation></semantics></math>;
+and a <strong>majority-class baseline</strong> (always predicting
+<code>g</code>) scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.64</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.64\%</annotation></semantics></math>.</li>
 </ul>
 <h2 id="exercises">10. Exercises</h2>

@@ -56,9 +56,9 @@ peak <code>1.0</code> at <code>(16, 16)</code> — matching centred
 href="../references.html#ref-gonzalez2018">Gonzalez &amp; Woods, 2018,
 ch. 4</a>). That fact explains why
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>
-point reflection is a no-op, why shifts and flips are unsafe, and why
-only <strong>514 of 1,024 pixels</strong> carry independent
-information.</p>
+point reflection about <code>(16, 16)</code> is a no-op, why shifts and
+flips are unsafe, and why only <strong>514 of 1,024 pixels</strong>
+carry independent information.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms
 &amp; Cosine</a>.</p>
@@ -66,14 +66,15 @@ information.</p>
 <p>Every image in our dataset looks like a glowing centre surrounded by
 symmetric streaks and rings. Think of a 1-D sound wave split into pure
 musical notes by an equaliser; the 2-D Discrete Fourier Transform (DFT)
-splits an image into 2-D stripe waves of every thickness (distance from
-centre) and orientation (angle).</p>
+splits an image into 2-D stripe waves of every spatial frequency
+(distance from centre: farther out means higher frequency, i.e., thinner
+stripes) and orientation (angle).</p>
 <figure>
 <img src="../../artifacts/figures/eda_class_means.png" alt="Average 32 by 32 spectrum image for each of the nine classes showing bright centre pixel (16, 16) and symmetric streaks">
 <figcaption>
-Mean spectrum of each class (<code>a</code>–<code>k</code>): bright
-zero-frequency peak at <code>(16, 16)</code> and symmetric streak
-patterns.
+Mean spectrum of each of the nine classes
+(<code>a</code>–<code>h</code>, <code>k</code>): bright zero-frequency
+peak at <code>(16, 16)</code> and symmetric streak patterns.
 </figcaption>
 </figure>
 <h2 id="schematic">4. Schematic</h2>
@@ -295,7 +296,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sym_diff <span class="op">=</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(mag <span class="op">-</span> mag[np.ix_(idx, idx)]))</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> {<span class="bu">min</span>((i, j), ((<span class="dv">32</span> <span class="op">-</span> i) <span class="op">%</span> <span class="dv">32</span>, (<span class="dv">32</span> <span class="op">-</span> j) <span class="op">%</span> <span class="dv">32</span>)) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">32</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">32</span>)}</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Max symmetry diff=</span><span class="sc">{</span>sym_diff<span class="sc">:.2e}</span><span class="ss">, independent pixels=</span><span class="sc">{</span><span class="bu">len</span>(pairs)<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Max symmetry diff=1.42e-14, independent pixels=514</span></span></code></pre></div>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Max symmetry diff ~1e-14 (platform-dependent, e.g. 7.11e-15), independent pixels=514</span></span></code></pre></div>
 <h2 id="common-misconceptions">10. Common misconceptions</h2>
 <ul>
 <li><strong>“We can reconstruct the original photo from our 32×32

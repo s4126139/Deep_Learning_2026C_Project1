@@ -11,7 +11,7 @@ prereqs: vectors-dot-product-cosine
 
 Pearson correlation and 1-Nearest Neighbour (1-NN) power three core checks in our project:
 1. **Near-duplicate leakage screen** ([Step 1](../step-1.html) & [Step 2](../step-2.html); [Barz & Denzler, 2020](../references.html#ref-barz2020)): found $r_{\max} = 0.972$, zero images $\ge 0.98$, and $0$ same-label cross-split pairs $\ge 0.95$.
-2. **Fourier symmetry check** ([Step 1](../step-1.html)): $r = 1.0000$ under $(16, 16)$ point reflection vs $0.7497$ under plain $180^\circ$ rotation.
+2. **Fourier symmetry check** ([Step 1](../step-1.html)): $r = 1.0000$ under $(16, 16)$ point reflection vs median $r = 0.7497$ (range $0.3939\text{–}0.9663$) under plain $180^\circ$ rotation.
 3. **Train-only threshold $\tau$** ([Step 2](../step-2.html)): within-train 1-NN same-label rate drops from $71.48\%$ (clean anchor) to $12.1\%$ in Bin 19 (matching $11.12\%$ chance).
 
 ## 2. Prerequisites
@@ -72,7 +72,7 @@ $$j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_
 ## 7. Worked example (Project 1 audit numbers)
 
 - **Step 1 full-dataset 1-NN (`01_eda.ipynb`):** $r_{\max} = 0.972$; $0$ images $\ge 0.98$; $34$ images $\ge 0.95$ ($32$ conflicting labels, $2$ same); $1{,}711$ images $\ge 0.90$ ($1{,}466$ conflicting = $86\%$); overall 1-NN same-label rate $= 67.0\%$.
-- **Step 2 cross-split leakage audit (`02_split.ipynb`):** Among those $34$ images with $r \ge 0.95$, $15$ had their 1-NN in a different split, forming **9 unique cross-split 1-NN pairs** (**13** across all 28 unordered pairs $\ge 0.95$), with **0 same-label pairs**.
+- **Step 2 cross-split leakage audit (`02_split.ipynb`):** Among those $34$ images with $r \ge 0.95$, $15$ had their 1-NN in a different split, forming **9 unique cross-split 1-NN pairs** (fewer than 15 because some pairs are mutual nearest neighbours); counting *every* cross-split pair with $r \ge 0.95$ (not only 1-NN pairs) gives **13** across all 28 unordered pairs $\ge 0.95$, with **0 same-label pairs**.
 - **Step 2 within-train 1-NN anchor:** Across bins 0–9 ($n = 10{,}498$ training images at or below median `line_ratio` $1.7897$), $7{,}504 / 10{,}498 = \mathbf{71.48\%}$ match their training 1-NN's label.
 
 ## 8. Runnable Python code
@@ -80,8 +80,8 @@ $$j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_
 ```python
 import numpy as np
 
-# Illustrative 4-image mini-batch (each 4 pixels)
-X = np.array([[1, 2, 3, 4], [2, 4, 6, 8], [4, 3, 2, 1], [1, 2, 3.1, 3.9]])
+# Illustrative 4-image mini-batch (each 4 pixels; every row has a unique 1-NN)
+X = np.array([[1, 2, 3, 4], [2, 4, 6, 8], [4, 3, 2, 1], [4, 3, 2.2, 1.0]])
 y = np.array(["a", "a", "b", "a"])
 Z = X - X.mean(axis=1, keepdims=True)
 Z /= np.linalg.norm(Z, axis=1, keepdims=True)
@@ -89,7 +89,7 @@ R = Z @ Z.T
 np.fill_diagonal(R, -np.inf)
 nn = R.argmax(axis=1)
 print("1-NN idx:", nn, "max r:", np.round(R.max(axis=1), 4), "same:", (y == y[nn]).mean())
-# 1-NN idx: [1 0 3 0] max r: [1. 1. -0.9993 0.9993] same: 0.75
+# 1-NN idx: [1 0 3 2] max r: [1.     1.     0.9971 0.9971] same: 0.5
 ```
 
 ## 9. Common misconceptions

@@ -83,7 +83,7 @@ $$V = \sqrt{\frac{\chi^2}{n \cdot \min(R - 1, C - 1)}}.$$
 
 1. Each count $O_c \sim \operatorname{Binomial}(n, p_c)$ has mean $E_c = np_c$ and variance $np_c(1 - p_c) \approx E_c$ (when $p_c$ is modest).
 2. Standardising $O_c$ gives $Z_c \approx (O_c - E_c)/\sqrt{E_c}$, so $(O_c - E_c)^2 / E_c \approx Z_c^2$.
-3. Because the total count is fixed ($\sum_{c=1}^K O_c = n$), once you know $K - 1$ counts, the last count is forced automatically — leaving exactly $K - 1$ independent squared standard normals!
+3. Because the total count is fixed ($\sum_{c=1}^K O_c = n$), the $K$ standardised terms $Z_c$ are constrained rather than independent — once you know $K - 1$ counts, the last count is forced automatically — so the sum is equivalent in distribution to $K - 1$ independent squared standard normals!
 4. A sum of $\text{df}$ independent standard normal squares defines the $\chi^2_{\text{df}}$ distribution with mean $\text{df}$ (here $8$) and 95th percentile $15.507 \approx 15.51$.
 
 ## 7. Worked example (Project 1 Train Bin 19 vs Step 1 bands)
@@ -94,7 +94,7 @@ Using the exact Train Bin 19 counts (`notebooks/02_split.ipynb` Cell 14) and ove
 - `h`: $O = 130, E = 115.27 \implies (130 - 115.27)^2 / 115.27 = 1.882$
 - Summing all 9 classes yields **$\chi^2 = 5.79 \approx 5.8$** (well below $15.51$, $p = 0.67$).
 
-Across Step 1's float32 bands (`01_eda.ipynb`): `(2.5, 2.6]` gave $\chi^2 = 16.5 > 15.5$ (still non-uniform, excess `d` and `g`), whereas `(2.6, 2.8]` dropped to $\chi^2 = 3.2$ and `> 2.8` gave $\chi^2 = 7.4$.
+Across Step 1's float32 bands (`01_eda.ipynb`): `(2.5, 2.6]` gave $\chi^2 = 16.5 > 15.5$ (still rejected the overall class shares, with excess `d` and `g`), whereas `(2.6, 2.8]` dropped to $\chi^2 = 3.2$ and `> 2.8` gave $\chi^2 = 7.4$.
 
 ## 8. Runnable Python code
 
@@ -128,7 +128,7 @@ Exact equality gives $\chi^2 = 0$. Shifting 40 from `e` to `g` gives $(140 - 100
 <details>
 <summary>Exercise 2: Why did pooling all images above `line_ratio > 2.5` in Step 1 risk hiding signal?</summary>
 
-Because `(2.5, 2.6]` alone rejected uniformity ($\chi^2 = 16.5 > 15.5$, 1-NN $17.6\%$), while the much larger tail `> 2.6` (2,124 images) diluted that signal if pooled together.
+Because `(2.5, 2.6]` alone rejected the overall class shares ($\chi^2 = 16.5 > 15.5$, 1-NN $17.6\%$), while the much larger tail `> 2.6` (2,124 images) diluted that signal if pooled together.
 
 </details>
 

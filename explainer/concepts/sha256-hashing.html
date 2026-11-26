@@ -112,8 +112,10 @@ provides:</p>
 <li><strong>Determinism:</strong> Identical byte inputs always produce
 identical 256-bit outputs.</li>
 <li><strong>Fixed output length:</strong> Whether hashing 6 bytes
-(<code>"3007:0"</code>) or a 120 MB dataset
-(<code>student_dataset.npz</code>), the output is always 256 bits
+(<code>"3007:0"</code>) or an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>85</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MB</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx 85\text{ MB}</annotation></semantics></math>
+dataset (<code>student_dataset.npz</code>, <code>84,851,218</code>
+bytes), the output is always 256 bits
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>256</mn></msup><mo>≈</mo><mn>1.16</mn><mo>×</mo><msup><mn>10</mn><mn>77</mn></msup></mrow><annotation encoding="application/x-tex">2^{256} \approx 1.16 \times 10^{77}</annotation></semantics></math>
 possible digests).</li>
 <li><strong>Avalanche uniformity:</strong> Changing any single input bit

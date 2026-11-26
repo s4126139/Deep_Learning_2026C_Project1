@@ -9,7 +9,7 @@ prereqs: vectors-dot-product-cosine
 
 ## 1. Why it matters here
 
-Our biggest discovery in [Step 1](../step-1.html) is that every single image in `student_dataset.npz` has exact point symmetry about pixel `(16, 16)` (correlation `1.0000`, max difference `2.38e-15`) and constant peak `1.0` at `(16, 16)` — matching centred **2-D Fourier magnitude spectra** ([Gonzalez & Woods, 2018, ch. 4](../references.html#ref-gonzalez2018)). That fact explains why $180^\circ$ point reflection is a no-op, why shifts and flips are unsafe, and why only **514 of 1,024 pixels** carry independent information.
+Our biggest discovery in [Step 1](../step-1.html) is that every single image in `student_dataset.npz` has exact point symmetry about pixel `(16, 16)` (correlation `1.0000`, max difference `2.38e-15`) and constant peak `1.0` at `(16, 16)` — matching centred **2-D Fourier magnitude spectra** ([Gonzalez & Woods, 2018, ch. 4](../references.html#ref-gonzalez2018)). That fact explains why $180^\circ$ point reflection about `(16, 16)` is a no-op, why shifts and flips are unsafe, and why only **514 of 1,024 pixels** carry independent information.
 
 ## 2. Prerequisites
 
@@ -17,11 +17,11 @@ Our biggest discovery in [Step 1](../step-1.html) is that every single image in 
 
 ## 3. Concrete example
 
-Every image in our dataset looks like a glowing centre surrounded by symmetric streaks and rings. Think of a 1-D sound wave split into pure musical notes by an equaliser; the 2-D Discrete Fourier Transform (DFT) splits an image into 2-D stripe waves of every thickness (distance from centre) and orientation (angle).
+Every image in our dataset looks like a glowing centre surrounded by symmetric streaks and rings. Think of a 1-D sound wave split into pure musical notes by an equaliser; the 2-D Discrete Fourier Transform (DFT) splits an image into 2-D stripe waves of every spatial frequency (distance from centre: farther out means higher frequency, i.e., thinner stripes) and orientation (angle).
 
 <figure>
 <img src="../../artifacts/figures/eda_class_means.png" alt="Average 32 by 32 spectrum image for each of the nine classes showing bright centre pixel (16, 16) and symmetric streaks">
-<figcaption>Mean spectrum of each class (`a`–`k`): bright zero-frequency peak at `(16, 16)` and symmetric streak patterns.</figcaption>
+<figcaption>Mean spectrum of each of the nine classes (`a`–`h`, `k`): bright zero-frequency peak at `(16, 16)` and symmetric streak patterns.</figcaption>
 </figure>
 
 ## 4. Schematic
@@ -135,7 +135,7 @@ idx = (32 - np.arange(32)) % 32
 sym_diff = np.max(np.abs(mag - mag[np.ix_(idx, idx)]))
 pairs = {min((i, j), ((32 - i) % 32, (32 - j) % 32)) for i in range(32) for j in range(32)}
 print(f"Max symmetry diff={sym_diff:.2e}, independent pixels={len(pairs)}")
-# Max symmetry diff=1.42e-14, independent pixels=514
+# Max symmetry diff ~1e-14 (platform-dependent, e.g. 7.11e-15), independent pixels=514
 ```
 
 ## 10. Common misconceptions

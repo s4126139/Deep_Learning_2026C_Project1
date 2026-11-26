@@ -50,7 +50,7 @@
 <p>Our dataset has nine classes <em>and</em> an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
 streak-dominated noise tail. In <a href="../step-2.html">Step 2</a>, a
-plain class-only split would let the noise share in our
+split without flag stratification would let the noise share in our
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
 validation and test splits drift by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>0.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 0.4\text{ pp}</annotation></semantics></math>
@@ -259,15 +259,18 @@ across our 18 strata?</summary>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><msub><mi>m</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">0.15 m_h</annotation></semantics></math>
 to the nearest integer independently (using integer half-up rounding
 <code>+ 50 // 100</code>). Across 18 strata, rounding up occurred
-slightly more often than rounding down by
+slightly more often than rounding down, adding
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+2</annotation></semantics></math>
-images total, giving
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
-Val,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
-Test, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
-Train.</p>
+images to <strong>each</strong> of Val and Test
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,500</mn></mrow><annotation encoding="application/x-tex">4{,}500</annotation></semantics></math>),
+so Train loses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
+images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21,000</mn></mrow><annotation encoding="application/x-tex">21{,}000</annotation></semantics></math>).</p>
 </details>
 <details>
 <summary>Exercise 2: What happens to the finite-population correction

@@ -73,11 +73,13 @@ yet because those 16 tiny
 kernels slide across all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">32 \times 32 = 1{,}024</annotation></semantics></math>
 output positions, it performs
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>294,912</mn></mrow><annotation encoding="application/x-tex">294{,}912</annotation></semantics></math>
-multiply-add FLOPs</strong> (plus
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>147,456</mn></mrow><annotation encoding="application/x-tex">147{,}456</annotation></semantics></math>
+multiply-adds (MACs)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>294,912</mn></mrow><annotation encoding="application/x-tex">= 294{,}912</annotation></semantics></math>
+FLOPs</strong> (plus
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16,384</mn></mrow><annotation encoding="application/x-tex">16{,}384</annotation></semantics></math>
-bias additions =
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>311,296</mn></mrow><annotation encoding="application/x-tex">311{,}296</annotation></semantics></math>
+bias additions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>311,296</mn></mrow><annotation encoding="application/x-tex">= 311{,}296</annotation></semantics></math>
 total FLOPs)! Tiny parameter count does <em>not</em> automatically mean
 tiny compute.</p>
 <figure>
@@ -100,7 +102,7 @@ tiny compute.</p>
   <text x="502" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e6b43">Output Map</text>
   <text x="502" y="70" text-anchor="middle" font-size="12" fill="#1b202b">H<tspan baseline-shift="sub" font-size="75%">out</tspan> × W<tspan baseline-shift="sub" font-size="75%">out</tspan> × C<tspan baseline-shift="sub" font-size="75%">out</tspan></text>
   <text x="502" y="92" text-anchor="middle" font-size="11.5" fill="#1b202b">32 × 32 × 16 = 16,384</text>
-  <text x="502" y="112" text-anchor="middle" font-size="10.5" fill="#1e6b43" font-weight="700">294,912 MAC-FLOPs</text>
+  <text x="502" y="112" text-anchor="middle" font-size="10.5" fill="#1e6b43" font-weight="700">147,456 MACs = 294,912 FLOPs</text>
 </svg>
 </div>
 <figcaption>
@@ -160,7 +162,7 @@ spatial
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>h</mi></msub><mo>×</mo><msub><mi>k</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">k_h \times k_w</annotation></semantics></math>
 depthwise step plus a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1 \times 1</annotation></semantics></math>
-pointwise step, cutting parameters and MACs by a factor of roughly
+pointwise step, cutting parameters and MACs to a fraction of roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mo>+</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>h</mi></msub><msub><mi>k</mi><mi>w</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/C_{\text{out}} + 1/(k_h k_w)</annotation></semantics></math>:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">Sep</mtext></msub><mo>=</mo><msub><mi>k</mi><mi>h</mi></msub><msub><mi>k</mi><mi>w</mi></msub><msub><mi>C</mi><mtext mathvariant="normal">in</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">in</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">P_{\text{Sep}} = k_h k_w C_{\text{in}} + C_{\text{in}} C_{\text{out}} + C_{\text{out}}.</annotation></semantics></math></div></li>
 <li><strong>Dense layer</strong>
@@ -182,10 +184,12 @@ convolutions or many small branches) often stall waiting for memory
 reads rather than arithmetic — lower FLOPs yet <em>higher</em>
 wall-clock latency!</li>
 <li><strong>Batch-1 latency vs batch throughput:</strong> At batch size
-1, fixed Python/GPU kernel-launch overhead dominates; at batch size 256
-over 4,502 images (Cell 3’s <code>predict_fn</code>), parallel
-throughput shines and per-image ms drops
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mtext mathvariant="normal">–</mtext><mn>100</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">10\text{–}100\times</annotation></semantics></math>.</li>
+1, fixed Python/GPU kernel-launch overhead dominates; when
+<code>predict_fn</code> scores a whole split in batches (for example our
+4,502-image validation/test splits, mirroring how Cell 3 scores the
+private instructor set), parallel throughput amortises that overhead and
+cuts per-image time sharply (exact CPU and GPU speedups are measured
+from Step 3 onward).</li>
 <li><strong>Why we measure both (a) and (b):</strong> Following <a
 href="../references.html#ref-reddi2020">Reddi et al. (2020)</a> and
 <code>PROGRESS.md</code>, after a warm-up we log <strong>(a)</strong>
@@ -277,7 +281,9 @@ whereas FLOPs drop by
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">16 \times 16</annotation></semantics></math>
 vs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>:
-<code>2,359,296</code> MAC-FLOPs)!</p>
+<code>1,179,648</code> MACs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mrow><mn mathvariant="bold">𝟐</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟑𝟓𝟗</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟐𝟗𝟔</mn></mrow></mrow><annotation encoding="application/x-tex">= \mathbf{2{,}359{,}296}</annotation></semantics></math>
+FLOPs)!</p>
 </details>
 <details>
 <summary>Exercise 2: Why did our Step 1 probe check that TensorFlow’s profiler

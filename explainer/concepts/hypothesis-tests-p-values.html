@@ -288,12 +288,19 @@ tests with 1-NN checks and will still verify streak images using trained
 CNNs.</li>
 <li><strong>“Statistical significance equals practical
 importance.”</strong> With
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100,000</mn></mrow><annotation encoding="application/x-tex">n = 100{,}000</annotation></semantics></math>,
-a tiny
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100,000</mn></mrow><annotation encoding="application/x-tex">n = 100{,}000</annotation></semantics></math>
+independent examples near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90\%</annotation></semantics></math>
+accuracy, a modest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+gain already yields
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p \approx 2 \times 10^{-4}</annotation></semantics></math>
+(and a paired test with few discordant images can flag even a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.1\text{ pp}</annotation></semantics></math>
-gain can have
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.01</annotation></semantics></math>
-yet still be worthless compared with a faster, smaller model.</li>
+gain at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.01</annotation></semantics></math>),
+yet the gain may still be worthless compared with a faster, smaller
+model.</li>
 </ul>
 <h2 id="exercises">10. Exercises</h2>
 <details>

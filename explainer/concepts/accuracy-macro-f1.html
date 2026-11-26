@@ -56,12 +56,14 @@ and the
 confusion matrix as Tier 3 diagnostics. Two properties of our data drove
 that decision: our nine classes are nearly balanced (ratio
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.14</mn><annotation encoding="application/x-tex">1.14</annotation></semantics></math>),
-and on
+and on the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
-label-independent noise, expected accuracy barely depends on the model’s
-prediction mix
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.22</mn><mi>%</mi><mtext mathvariant="normal">–</mtext><mn>11.64</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.22\%\text{–}11.64\%</annotation></semantics></math>)
-whereas macro-F1 depends on it far more.</p>
+label-independent noisy slice, expected accuracy stays within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.22</mn><mi>%</mi><mtext mathvariant="normal">–</mtext><mn>11.64</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.22\%\text{–}11.64\%</annotation></semantics></math>
+regardless of the model’s prediction mix (so overall accuracy shifts by
+at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.14</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx 0.14\text{ pp}</annotation></semantics></math>),
+whereas macro-F1 depends on that prediction mix far more.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="probability-random-variables.html">Probability &amp; Random
 Variables</a>.</p>
@@ -81,8 +83,8 @@ every mistake sits off-diagonal
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">C_{ij}</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i \ne j</annotation></semantics></math>),
 immediately revealing <em>which</em> classes get confused (for example
-diagonal classes <code>k</code> and <code>f</code> whose streak medians
-sit only
+classes <code>k</code> and <code>f</code>, whose streaks run diagonally
+with medians only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.7</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">0.7^\circ</annotation></semantics></math>
 apart!).</p>
 <figure>

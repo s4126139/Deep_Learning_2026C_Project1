@@ -19,7 +19,7 @@ In [Step 2](../step-2.html), we set two multi-seed rules for all upcoming Steps 
 
 ## 3. Concrete example
 
-Train the exact same CNN architecture on the exact same $20{,}996$ training images twice — changing *only* the random seed (which sets initial weights and mini-batch shuffle order). [Picard (2021)](../references.html#ref-picard2021) trained a CIFAR-10 vision network across $10{,}000$ seeds and measured a mean of **$90.02 \pm 0.23\%$** with an overall range of **$1.82\text{ pp}$** from worst seed to best seed! Thus a single-seed jump of $0.5\text{ pp}$ can easily be pure seed luck.
+Train the exact same CNN architecture on the exact same $20{,}996$ training images twice — changing *only* the random seed (which sets initial weights and mini-batch shuffle order). [Picard (2021)](../references.html#ref-picard2021) trained a CIFAR-10 vision network across $10{,}000$ seeds and measured a mean of **$90.02 \pm 0.23\%$** with an overall range of **$1.82\text{ pp}$** from worst seed to best seed (this CIFAR-10 SD gives the order of magnitude only; our own dataset's seed SD is measured directly in Steps 3–5). Thus a single-seed jump of $0.5\text{ pp}$ can easily be pure seed luck.
 
 <figure>
 <svg viewBox="0 0 600 135" role="img" aria-label="Number line showing Picard 2021 CIFAR-10 seed spread 90.02 plus/minus 0.23 percent and full 1.82 pp range across 10,000 seeds">
@@ -38,7 +38,7 @@ Train the exact same CNN architecture on the exact same $20{,}996$ training imag
 
 ## 4. Schematic
 
-Every observed validation score $A_s$ on seed $s$ is the true expected performance $\mu$ plus a seed perturbation $\varepsilon_s$. Running $M = 5$ **paired** seeds (same 5 seeds for Arm A and Arm B) cancels shared seed luck and shrinks the mean difference's error by $\sqrt{M}$.
+Every observed validation score $A_s$ on seed $s$ is the true expected performance $\mu$ plus a seed perturbation $\varepsilon_s$. Running $M = 5$ **paired** seeds (same 5 seeds for Arm A and Arm B) helps to the extent the runs share initialisation and shrinks the mean difference's error by $\sqrt{M}$.
 
 <figure>
 <svg viewBox="0 0 600 106" role="img" aria-label="Schematic showing paired differences d_s equals Acc_B(s) minus Acc_A(s) across 5 seeds averaged and checked against 2 SE">
@@ -71,7 +71,7 @@ Let $A_1, \dots, A_M$ be validation accuracies of one configuration across $M$ i
 ## 6. Why pairing seeds lowers variance
 
 1. For two configurations trained on the same seed $s$, $\operatorname{Var}(A_s - B_s) = \operatorname{Var}(A_s) + \operatorname{Var}(B_s) - 2\operatorname{Cov}(A_s, B_s)$.
-2. Because both runs start from identical weight initialisations and see mini-batches in the same order, $\operatorname{Cov}(A_s, B_s) > 0$, directly shrinking $\operatorname{Var}(d_s)$ compared with unpaired seeds!
+2. Pairing helps to the extent both runs share weight initialisation (when Arm B drops images, its training set, mini-batch order, and composition differ from Arm A's, so $\operatorname{Cov}(A_s, B_s) > 0$ is not guaranteed — the variance reduction is typically positive and checked empirically).
 3. Averaging $M = 5$ paired differences shrinks $\operatorname{SE}(\bar{d})$ by another factor of $\sqrt{5} \approx 2.24$.
 
 ## 7. Worked example (illustrative 5-seed paired cleaning test)
@@ -99,7 +99,7 @@ print(f"mean={mean_d:.2f} pp, SD={d.std(ddof=1):.4f} pp, 2*SE={2*se_d:.4f} pp, p
 ## 9. Common misconceptions
 
 - **"Setting one fixed seed eliminates seed variance."** Fixing one seed makes a single run *repeatable*, not immune to luck — a single seed can still favour Model A over Model B by accident ([Picard, 2021](../references.html#ref-picard2021)).
-- **"Always use `ddof=0` in NumPy `std()`."** For $M = 5$ runs, dividing by $M$ instead of $M - 1$ underestimates $s_d$ by $\sqrt{4/5} \approx 10.6\%$. Always use `ddof=1`.
+- **"Just call `.std()` in NumPy."** NumPy defaults to `ddof=0` (dividing by $M$ instead of $M - 1$), which for $M = 5$ runs underestimates $s_d$ by $\sqrt{4/5} \approx 10.6\%$. Always pass `ddof=1`.
 
 ## 10. Exercises
 

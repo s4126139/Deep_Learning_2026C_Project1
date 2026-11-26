@@ -89,14 +89,14 @@ Let $\mathbf{x} = (x_1, \dots, x_d)^\top$ and $\mathbf{y} = (y_1, \dots, y_d)^\t
 
 ## 6. Why $\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta$
 
-1. Form the triangle with sides $\mathbf{x}$, $\mathbf{y}$, and $\mathbf{x} - \mathbf{y}$, with angle $\theta$ between $\mathbf{x}$ and $\mathbf{y}$.
-2. By the school **law of cosines**:
+1. Form the triangle with sides $\mathbf{x}$, $\mathbf{y}$, and $\mathbf{x} - \mathbf{y}$ inside the 2-D plane spanned by $\mathbf{x}$ and $\mathbf{y}$, with angle $\theta$ between $\mathbf{x}$ and $\mathbf{y}$.
+2. By the school **law of cosines** in that 2-D plane:
    $$\|\mathbf{x} - \mathbf{y}\|_2^2 = \|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2 - 2\|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta.$$
 3. Expand the left-hand side directly using dot-product distributivity:
    $$\|\mathbf{x} - \mathbf{y}\|_2^2 = (\mathbf{x} - \mathbf{y}) \cdot (\mathbf{x} - \mathbf{y}) = \|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2 - 2(\mathbf{x} \cdot \mathbf{y}).$$
 4. Cancel $\|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2$ and divide by $-2$:
    $$\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta.$$
-5. Since $|\cos\theta| \le 1$, this immediately proves the **Cauchy–Schwarz inequality**: $|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2$.
+5. In that 2-D plane, $|\cos\theta| \le 1$ gives the geometric intuition behind the **Cauchy–Schwarz inequality** $|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2$ (for general $d > 3$, Cauchy–Schwarz is proved algebraically first — e.g. from $\|\mathbf{x} - t\mathbf{y}\|_2^2 \ge 0$ for all $t \in \mathbb{R}$ — and then used to define $\theta$).
 
 <details>
 <summary>Go deeper: why Pearson correlation equals centred cosine similarity</summary>
@@ -116,7 +116,7 @@ Consider two tiny 4-pixel spectra $\mathbf{x} = (1, 2, 3, 4)$ and $\mathbf{y} = 
 - $\|\mathbf{y}\|_2 = \sqrt{4 + 16 + 36 + 64} = \sqrt{120} = 2\sqrt{30} \approx 10.9545$.
 - $\cos(\mathbf{x}, \mathbf{y}) = 60 / (\sqrt{30} \cdot 2\sqrt{30}) = 60 / 60 = 1.0000$.
 
-Now shift $\mathbf{x}$ upward by $+10$ to $\mathbf{z} = (11, 12, 13, 14)$: cosine drops slightly from $1.0000$ to $0.9165$ because the constant offset rotates the vector, whereas **Pearson correlation** subtracts each mean first and stays at $1.0000$.
+Now shift $\mathbf{x}$ upward by $+10$ to $\mathbf{z} = (11, 12, 13, 14)$: since $\mathbf{x}\cdot\mathbf{z} = 130$ and $\|\mathbf{z}\|_2 = \sqrt{630}$, cosine drops slightly from $1.0000$ to $130 / (\sqrt{30}\cdot\sqrt{630}) = 0.9456$ because the constant offset rotates the vector, whereas **Pearson correlation** subtracts each mean first and stays at $1.0000$.
 
 ## 8. Runnable Python code
 
@@ -129,7 +129,7 @@ z = x + 10.0
 cos = lambda a, b: float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
 pearson = lambda a, b: cos(a - a.mean(), b - b.mean())
 print(f"cos(x,y)={cos(x,y):.4f}, cos(x,z)={cos(x,z):.4f}, r(x,z)={pearson(x,z):.4f}")
-# cos(x,y)=1.0000, cos(x,z)=0.9165, r(x,z)=1.0000
+# cos(x,y)=1.0000, cos(x,z)=0.9456, r(x,z)=1.0000
 ```
 
 ## 9. Common misconceptions

@@ -104,7 +104,8 @@ front</strong>.</p>
 </div>
 <figcaption>
 A candidate sits on the Pareto front if and only if no other candidate
-falls strictly inside its better-on-all-axes region.
+falls inside or on the boundary of its better-on-all-axes region (not
+identical).
 </figcaption>
 </figure>
 <h2 id="schematic">4. Schematic</h2>
@@ -170,15 +171,22 @@ whose validation accuracy lies within
 percentage points of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow></msub><mspace width="0.1667em"></mspace><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)</annotation></semantics></math>,
 pick the smallest and fastest (breaking ties with Tiers 2 &amp; 3).</li>
-<li><strong>Step 2 tie rule (approved):</strong> Because <a
-href="../references.html#ref-picard2021">Picard (2021)</a> found a
+<li><strong>Step 2 tie rule (approved):</strong> <a
+href="../references.html#ref-picard2021">Picard (2021)</a> measured a
+seed SD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.23</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.23\text{ pp}</annotation></semantics></math>
+(full range
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math>
-range over
+over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10,000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
-seeds on CIFAR-10, any accuracy gap
+seeds on CIFAR-10). Supported by that scale
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mo>≈</mo><mn>2.2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SD</mtext></mrow><annotation encoding="application/x-tex">0.5\text{ pp} \approx 2.2\,\text{SD}</annotation></semantics></math>),
+our project chooses a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+practical tie threshold — any accuracy gap
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.5\text{ pp}</annotation></semantics></math>
-is treated as a statistical tie — so the smaller, faster model wins
-immediately without wasting efficiency marks on noise!</li>
+is treated as a tie so the smaller, faster model wins immediately
+without chasing noise!</li>
 </ol>
 <h2 id="worked-example-illustrative-8-model-sweep">7. Worked example
 (illustrative 8-model sweep)</h2>
@@ -194,14 +202,17 @@ widget below):</p>
 <code>Mid-85k</code>!</li>
 <li>Notice <code>Heavy-220k</code> beats <code>Mid-85k</code> by only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+0.2\text{ pp}</annotation></semantics></math>
-(under our
+(inside our
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
-tie threshold) at
+tie rule) at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.6\times</annotation></semantics></math>
-the parameters — so <code>Mid-85k</code> (or <code>Slim-45k</code>,
-depending on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>)
-is far stronger for our combined 50%+30% rubric!</li>
+the parameters, so <code>Mid-85k</code> wins that comparison on
+efficiency (<code>Mid-85k</code> sits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.6\text{ pp}</annotation></semantics></math>
+above <code>Slim-45k</code>, beyond the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie, so choosing between those two depends on our margin
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>).</li>
 </ul>
 <h2 id="try-it-pareto-front-scatter">8. Try it: Pareto Front
 Scatter</h2>

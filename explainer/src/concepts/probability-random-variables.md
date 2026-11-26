@@ -9,7 +9,7 @@ prereqs: none
 
 ## 1. Why it matters here
 
-Every accuracy score, nearest-neighbour match rate, and split noise share in [Step 1](../step-1.html) and [Step 2](../step-2.html) is a random count divided by a sample size. Without Bernoulli and binomial random variables, you cannot compute how noisy a 4,502-image validation score is, why our 70/15/15 split has a $\pm 1.04\text{ pp}$ margin of error, or why random labels score $11.12\%$ in expectation.
+Every accuracy score, nearest-neighbour match rate, and split noise share in [Step 1](../step-1.html) and [Step 2](../step-2.html) is a random count divided by a sample size. Without Bernoulli and binomial random variables, you cannot compute how noisy a validation score is on our split (`n = 4,502`, i.e., $\approx 4{,}500$ from per-stratum integer rounding), why our 70/15/15 split has a $\pm 1.04\text{ pp}$ margin of error, or why share-matched random guessing scores $11.12\%$ in expectation.
 
 ## 2. Prerequisites
 
@@ -117,11 +117,11 @@ leaving $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(
 
 ## 7. Worked example (Project 1 numbers)
 
-**1. Chance agreement on our training split (`n = 20,996`):** Suppose we pick two independent training images at random (with class shares $p_a, p_b, \dots, p_k$ from `artifacts/split.json`). The event "both have class $c$" has probability $p_c^2$. Because classes are mutually exclusive, the total chance-agreement probability is
-$$P(\text{same class by chance}) = \sum_{c \in \{a,\dots,k\}} p_c^2 = 0.111237 \approx 11.12\%.$$
+**1. Chance agreement on our training split (`n = 20,996`):** Suppose we pick two independent training images at random (with class shares $p_a, p_b, \dots, p_k$ across the nine classes `a`–`h`, `k` from `artifacts/split.json`). The event "both have class $c$" has probability $p_c^2$. Because classes are mutually exclusive, the total chance-agreement probability is
+$$P(\text{same class by chance}) = \sum_{c \in \{a,b,c,d,e,f,g,h,k\}} p_c^2 = 0.111237 \approx 11.12\%.$$
 This exact number is the red dashed chance baseline in [Step 2](../step-2.html)'s $\tau$ analysis.
 
-**2. Expected correct count in a 4,500-image validation set at $p = 0.85$ (illustrative accuracy):**
+**2. Expected correct count in an $\approx 4{,}500$-image validation set (using the nominal $n = 4{,}500$; exact split has $4{,}502$ from stratum rounding) at $p = 0.85$ (illustrative accuracy):**
 $$\mathbb{E}[K] = 4{,}500 \times 0.85 = 3{,}825, \qquad \operatorname{SD}(\hat{p}) = \sqrt{\frac{0.85 \times 0.15}{4{,}500}} = 0.005323 = 0.5323\text{ pp}.$$
 
 ## 8. Runnable Python code
@@ -139,8 +139,8 @@ print(f"E[K]={mean_k:.0f}, SD(K)={np.sqrt(var_k):.2f}, SE(p_hat)={se_pp:.4f} pp"
 
 ## 9. Common misconceptions
 
-- **"Standard deviation adds across independent variables."** Wrong — **variances** add, not standard deviations. Doubling $n$ doubles $\operatorname{Var}(K)$ and multiplies $\operatorname{SD}(K)$ by $\sqrt{2}$, which is why $\operatorname{SD}(\hat{p})$ shrinks by $1/\sqrt{n}$.
-- **"Random guessing across 9 classes always scores exactly $1/9 = 11.11\%$."** Only if every class has equal share $1/9$. With slightly uneven class shares $p_c$, two independent draws match with probability $\sum_c p_c^2 = 11.12\%$, while always predicting the majority class (`g`) scores $11.64\%$.
+- **"Standard deviation adds across independent variables."** Wrong — **variances** add, not standard deviations. For the sample proportion $\hat{p} = K / n$, $\operatorname{Var}(\hat{p}) = p(1 - p) / n$, so doubling $n$ halves $\operatorname{Var}(\hat{p})$ and shrinks $\operatorname{SD}(\hat{p}) = \sqrt{p(1 - p)/n}$ by $1/\sqrt{2}$ (in general, as $1/\sqrt{n}$).
+- **"Every random baseline on 9 classes gives the same number."** No — name the guesser! A **uniform random guesser** (picking each of the 9 classes with probability $1/9$) scores exactly $1/9 = 11.11\%$ regardless of class shares; a **share-matched random guesser** (drawing from the dataset's class shares $p_c$) scores $\sum_c p_c^2 = 11.12\%$; and a **majority-class baseline** (always predicting `g`) scores $11.64\%$.
 
 ## 10. Exercises
 

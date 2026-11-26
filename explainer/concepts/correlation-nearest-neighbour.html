@@ -66,8 +66,10 @@ href="../step-1.html">Step 1</a>):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1.0000</mn></mrow><annotation encoding="application/x-tex">r = 1.0000</annotation></semantics></math>
 under
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
-point reflection vs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7497</mn><annotation encoding="application/x-tex">0.7497</annotation></semantics></math>
+point reflection vs median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.7497</mn></mrow><annotation encoding="application/x-tex">r = 0.7497</annotation></semantics></math>
+(range
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.3939</mn><mtext mathvariant="normal">–</mtext><mn>0.9663</mn></mrow><annotation encoding="application/x-tex">0.3939\text{–}0.9663</annotation></semantics></math>)
 under plain
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>
 rotation.</li>
@@ -220,9 +222,13 @@ images with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">r \ge 0.95</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
 had their 1-NN in a different split, forming <strong>9 unique
-cross-split 1-NN pairs</strong> (<strong>13</strong> across all 28
-unordered pairs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>),
+cross-split 1-NN pairs</strong> (fewer than 15 because some pairs are
+mutual nearest neighbours); counting <em>every</em> cross-split pair
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">r \ge 0.95</annotation></semantics></math>
+(not only 1-NN pairs) gives <strong>13</strong> across all 28 unordered
+pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>,
 with <strong>0 same-label pairs</strong>.</li>
 <li><strong>Step 2 within-train 1-NN anchor:</strong> Across bins 0–9
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10,498</mn></mrow><annotation encoding="application/x-tex">n = 10{,}498</annotation></semantics></math>
@@ -235,8 +241,8 @@ match their training 1-NN’s label.</li>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative 4-image mini-batch (each 4 pixels)</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>], [<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">2</span>, <span class="fl">3.1</span>, <span class="fl">3.9</span>]])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative 4-image mini-batch (each 4 pixels; every row has a unique 1-NN)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>], [<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">4</span>, <span class="dv">3</span>, <span class="fl">2.2</span>, <span class="fl">1.0</span>]])</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="st">&quot;a&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;a&quot;</span>])</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Z <span class="op">/=</span> np.linalg.norm(Z, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
@@ -244,7 +250,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(R, <span class="op">-</span>np.inf)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>nn <span class="op">=</span> R.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1-NN idx:&quot;</span>, nn, <span class="st">&quot;max r:&quot;</span>, np.<span class="bu">round</span>(R.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>), <span class="dv">4</span>), <span class="st">&quot;same:&quot;</span>, (y <span class="op">==</span> y[nn]).mean())</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 1-NN idx: [1 0 3 0] max r: [1. 1. -0.9993 0.9993] same: 0.75</span></span></code></pre></div>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 1-NN idx: [1 0 3 2] max r: [1.     1.     0.9971 0.9971] same: 0.5</span></span></code></pre></div>
 <h2 id="common-misconceptions">9. Common misconceptions</h2>
 <ul>
 <li><strong>“High correlation

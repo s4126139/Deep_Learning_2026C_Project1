@@ -17,7 +17,7 @@ prereqs: matrices-covariance-svd
 
 ## 3. Concrete example
 
-Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="same"` operating on one $32 \times 32 \times 1$ spectrum image. It has **only 160 trainable parameters**, yet because those 16 tiny $3 \times 3$ kernels slide across all $32 \times 32 = 1{,}024$ output positions, it performs **$294{,}912$ multiply-add FLOPs** (plus $16{,}384$ bias additions = $311{,}296$ total FLOPs)! Tiny parameter count does *not* automatically mean tiny compute.
+Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="same"` operating on one $32 \times 32 \times 1$ spectrum image. It has **only 160 trainable parameters**, yet because those 16 tiny $3 \times 3$ kernels slide across all $32 \times 32 = 1{,}024$ output positions, it performs **$147{,}456$ multiply-adds (MACs) $= 294{,}912$ FLOPs** (plus $16{,}384$ bias additions $= 311{,}296$ total FLOPs)! Tiny parameter count does *not* automatically mean tiny compute.
 
 <figure>
 <svg viewBox="0 0 600 148" role="img" aria-label="Conv2D sliding window diagram showing a 3x3xC_in kernel applied across H_out by W_out positions for C_out filters">
@@ -38,7 +38,7 @@ Consider a single $3 \times 3$ `Conv2D` layer with `16` filters and `padding="sa
   <text x="502" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e6b43">Output Map</text>
   <text x="502" y="70" text-anchor="middle" font-size="12" fill="#1b202b">H_out × W_out × C_out</text>
   <text x="502" y="92" text-anchor="middle" font-size="11.5" fill="#1b202b">32 × 32 × 16 = 16,384</text>
-  <text x="502" y="112" text-anchor="middle" font-size="10.5" fill="#1e6b43" font-weight="700">294,912 MAC-FLOPs</text>
+  <text x="502" y="112" text-anchor="middle" font-size="10.5" fill="#1e6b43" font-weight="700">147,456 MACs = 294,912 FLOPs</text>
 </svg>
 <figcaption>Weight sharing keeps `Conv2D` parameters small while multiplying FLOPs by output area $H_{\text{out}} W_{\text{out}}$.</figcaption>
 </figure>
@@ -77,14 +77,14 @@ For a standard 2-D convolution (`Conv2D`) with kernel size $k_h \times k_w$, inp
   $$P_{\text{Conv2D}} = \left(k_h k_w C_{\text{in}} + 1\right) C_{\text{out}}.$$
 - **Multiply–Accumulate operations (MACs) and FLOPs ($1\text{ MAC} = 2\text{ FLOPs}$, 1 multiply + 1 add):**
   $$\begin{aligned} \text{MACs}_{\text{Conv2D}} &= H_{\text{out}} W_{\text{out}} \cdot k_h k_w C_{\text{in}} C_{\text{out}}, \\ \text{FLOPs}_{\text{Conv2D}} &= 2\,\text{MACs}_{\text{Conv2D}} \; (+ H_{\text{out}} W_{\text{out}} C_{\text{out}} \text{ for bias}). \end{aligned}$$
-- **Depthwise separable convolution (`SeparableConv2D`):** Splits the filter into a spatial $k_h \times k_w$ depthwise step plus a $1 \times 1$ pointwise step, cutting parameters and MACs by a factor of roughly $1/C_{\text{out}} + 1/(k_h k_w)$:
+- **Depthwise separable convolution (`SeparableConv2D`):** Splits the filter into a spatial $k_h \times k_w$ depthwise step plus a $1 \times 1$ pointwise step, cutting parameters and MACs to a fraction of roughly $1/C_{\text{out}} + 1/(k_h k_w)$:
   $$P_{\text{Sep}} = k_h k_w C_{\text{in}} + C_{\text{in}} C_{\text{out}} + C_{\text{out}}.$$
 - **Dense layer** ($D_{\text{in}} \to D_{\text{out}}$): $P_{\text{Dense}} = (D_{\text{in}} + 1) D_{\text{out}}$, $\text{FLOPs}_{\text{Dense}} = 2 D_{\text{in}} D_{\text{out}}$ ($+ D_{\text{out}}$ bias).
 
 ## 6. Why parameters, FLOPs, and latency disagree ([Dehghani et al., 2022](../references.html#ref-dehghani2022))
 
 1. **Memory bandwidth vs compute:** A GPU can perform trillions of FLOPs/s, so tiny fragmented ops (like depthwise convolutions or many small branches) often stall waiting for memory reads rather than arithmetic — lower FLOPs yet *higher* wall-clock latency!
-2. **Batch-1 latency vs batch throughput:** At batch size 1, fixed Python/GPU kernel-launch overhead dominates; at batch size 256 over 4,502 images (Cell 3's `predict_fn`), parallel throughput shines and per-image ms drops $10\text{–}100\times$.
+2. **Batch-1 latency vs batch throughput:** At batch size 1, fixed Python/GPU kernel-launch overhead dominates; when `predict_fn` scores a whole split in batches (for example our 4,502-image validation/test splits, mirroring how Cell 3 scores the private instructor set), parallel throughput amortises that overhead and cuts per-image time sharply (exact CPU and GPU speedups are measured from Step 3 onward).
 3. **Why we measure both (a) and (b):** Following [Reddi et al. (2020)](../references.html#ref-reddi2020) and `PROGRESS.md`, after a warm-up we log **(a)** whole-split `predict_fn` ms/image (CPU & GPU, primary) and **(b)** batch-1 median and p90 latency over $\ge 1{,}000$ calls.
 
 ## 7. Worked example by hand (2-layer toy ConvNet)
@@ -124,7 +124,7 @@ print(f"L2: {p2} params, {f2:,} FLOPs ({f2b:,} w/ bias)")
 <details>
 <summary>Exercise 1: If you insert `MaxPooling2D(2)` between Layer 1 and Layer 2 above (so Layer 2 outputs $16 \times 16 \times 32$), what happens to Layer 2's parameter count vs its FLOPs?</summary>
 
-Parameter count is **unchanged** (`4,640`, because kernel weights do not depend on $H, W$), whereas FLOPs drop by **$4\times$** ($16 \times 16$ vs $32 \times 32$: `2,359,296` MAC-FLOPs)!
+Parameter count is **unchanged** (`4,640`, because kernel weights do not depend on $H, W$), whereas FLOPs drop by **$4\times$** ($16 \times 16$ vs $32 \times 32$: `1,179,648` MACs $= \mathbf{2{,}359{,}296}$ FLOPs)!
 
 </details>
 
