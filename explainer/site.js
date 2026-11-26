@@ -43,33 +43,34 @@
     k_flag1: { total: 317,  train: 221,  val: 48,  test: 48  }
   };
 
-  // Source: artifacts/split.json -> thresholds (derived on train only, n = 20,996)
+  // Source: artifacts/split.json -> thresholds (derived on train only, n = 20,996; full precision)
   const TAU_THRESHOLDS = {
     chance: 0.1112371747518447,
     anchor: 0.7148028195846828,
+    train_median: 1.7897010610635538,
     transition_low: 2.1633110901703367,
     tau: 2.759491471890194,
     bins: [
-      { bin: 0,  lower: 1.2769, upper: 1.5004, n: 1050, rate: 0.6952, ci_low: 0.6667, ci_high: 0.7223, chi2: 931.7,  chance_in: false },
-      { bin: 1,  lower: 1.5004, upper: 1.5509, n: 1050, rate: 0.7019, ci_low: 0.6735, ci_high: 0.7288, chi2: 679.8,  chance_in: false },
-      { bin: 2,  lower: 1.5509, upper: 1.5867, n: 1050, rate: 0.6981, ci_low: 0.6696, ci_high: 0.7251, chi2: 494.5,  chance_in: false },
-      { bin: 3,  lower: 1.5867, upper: 1.6165, n: 1050, rate: 0.7152, ci_low: 0.6872, ci_high: 0.7417, chi2: 362.2,  chance_in: false },
-      { bin: 4,  lower: 1.6165, upper: 1.6462, n: 1049, rate: 0.7369, ci_low: 0.7094, ci_high: 0.7626, chi2: 307.7,  chance_in: false },
-      { bin: 5,  lower: 1.6462, upper: 1.6749, n: 1050, rate: 0.7162, ci_low: 0.6882, ci_high: 0.7426, chi2: 229.4,  chance_in: false },
-      { bin: 6,  lower: 1.6749, upper: 1.7026, n: 1050, rate: 0.7152, ci_low: 0.6872, ci_high: 0.7417, chi2: 169.0,  chance_in: false },
-      { bin: 7,  lower: 1.7026, upper: 1.7308, n: 1050, rate: 0.7362, ci_low: 0.7087, ci_high: 0.7620, chi2: 127.7,  chance_in: false },
-      { bin: 8,  lower: 1.7308, upper: 1.7595, n: 1049, rate: 0.7235, ci_low: 0.6957, ci_high: 0.7498, chi2: 153.9,  chance_in: false },
-      { bin: 9,  lower: 1.7595, upper: 1.7897, n: 1050, rate: 0.7095, ci_low: 0.6813, ci_high: 0.7362, chi2: 113.1,  chance_in: false },
-      { bin: 10, lower: 1.7897, upper: 1.8209, n: 1050, rate: 0.7067, ci_low: 0.6784, ci_high: 0.7334, chi2: 121.2,  chance_in: false },
-      { bin: 11, lower: 1.8209, upper: 1.8564, n: 1050, rate: 0.7352, ci_low: 0.7077, ci_high: 0.7610, chi2: 134.3,  chance_in: false },
-      { bin: 12, lower: 1.8564, upper: 1.8936, n: 1049, rate: 0.6911, ci_low: 0.6625, ci_high: 0.7184, chi2: 166.7,  chance_in: false },
-      { bin: 13, lower: 1.8936, upper: 1.9389, n: 1050, rate: 0.6943, ci_low: 0.6658, ci_high: 0.7214, chi2: 279.5,  chance_in: false },
-      { bin: 14, lower: 1.9389, upper: 1.9941, n: 1050, rate: 0.7019, ci_low: 0.6735, ci_high: 0.7288, chi2: 434.4,  chance_in: false },
-      { bin: 15, lower: 1.9941, upper: 2.0628, n: 1050, rate: 0.7390, ci_low: 0.7116, ci_high: 0.7647, chi2: 893.6,  chance_in: false },
-      { bin: 16, lower: 2.0628, upper: 2.1633, n: 1049, rate: 0.7493, ci_low: 0.7222, ci_high: 0.7746, chi2: 1542.0, chance_in: false },
-      { bin: 17, lower: 2.1633, upper: 2.3989, n: 1050, rate: 0.6352, ci_low: 0.6057, ci_high: 0.6638, chi2: 1528.4, chance_in: false },
-      { bin: 18, lower: 2.3989, upper: 2.7595, n: 1050, rate: 0.1895, ci_low: 0.1670, ci_high: 0.2143, chi2: 43.1,   chance_in: false },
-      { bin: 19, lower: 2.7595, upper: 4.4728, n: 1050, rate: 0.1210, ci_low: 0.1026, ci_high: 0.1421, chi2: 5.8,    chance_in: true  }
+      { bin: 0, lower: 1.2769050143633587, upper: 1.5003860849784085, n: 1050, k: 730, rate: 0.6952380952380952, ci_low: 0.6667260857922438, ci_high: 0.7223267423806127, chi2: 931.7230378238648, chance_in: false },
+      { bin: 1, lower: 1.5003860849784085, upper: 1.5509467007363409, n: 1050, k: 737, rate: 0.7019047619047619, ci_low: 0.6735419384634992, ci_high: 0.7287956204274549, chi2: 679.801291666013, chance_in: false },
+      { bin: 2, lower: 1.5509467007363409, upper: 1.5867061291120679, n: 1050, k: 733, rate: 0.6980952380952381, ci_low: 0.6696463197102459, ci_high: 0.7250999644846524, chi2: 494.5195707757889, chance_in: false },
+      { bin: 3, lower: 1.5867061291120679, upper: 1.6164721505231066, n: 1050, k: 751, rate: 0.7152380952380952, ci_low: 0.6871947131905202, ci_high: 0.7417123071366291, chi2: 362.24537625868453, chance_in: false },
+      { bin: 4, lower: 1.6164721505231066, upper: 1.6462093021889113, n: 1049, k: 773, rate: 0.7368922783603432, ci_low: 0.7094167303622572, ci_high: 0.7626391483611152, chi2: 307.70716103897433, chance_in: false },
+      { bin: 5, lower: 1.6462093021889113, upper: 1.6748533902997693, n: 1050, k: 752, rate: 0.7161904761904762, ci_low: 0.6881710089979252, ci_high: 0.7426338300032378, chi2: 229.44918911035992, chance_in: false },
+      { bin: 6, lower: 1.6748533902997693, upper: 1.7025902612722434, n: 1050, k: 751, rate: 0.7152380952380952, ci_low: 0.6871947131905202, ci_high: 0.7417123071366291, chi2: 169.01311219229157, chance_in: false },
+      { bin: 7, lower: 1.7025902612722434, upper: 1.7307641895339028, n: 1050, k: 773, rate: 0.7361904761904762, ci_low: 0.7087082911178811, ci_high: 0.7619507400375746, chi2: 127.68710640083161, chance_in: false },
+      { bin: 8, lower: 1.7307641895339028, upper: 1.7594776927362434, n: 1049, k: 759, rate: 0.7235462345090562, ci_low: 0.6957029055614283, ci_high: 0.7497582757690779, chi2: 153.86008182227388, chance_in: false },
+      { bin: 9, lower: 1.7594776927362434, upper: 1.7897010610635538, n: 1050, k: 745, rate: 0.7095238095238096, ci_low: 0.6813400355289182, ci_high: 0.7361800727541473, chi2: 113.11248619778087, chance_in: false },
+      { bin: 10, lower: 1.7897010610635538, upper: 1.8208770012329785, n: 1050, k: 742, rate: 0.7066666666666667, ci_low: 0.67841466834213, ci_high: 0.7334119839188936, chi2: 121.15041962538717, chance_in: false },
+      { bin: 11, lower: 1.8208770012329785, upper: 1.8564066870046871, n: 1050, k: 772, rate: 0.7352380952380952, ci_low: 0.7077287724459937, ci_high: 0.761032440035448, chi2: 134.34134832814632, chance_in: false },
+      { bin: 12, lower: 1.8564066870046871, upper: 1.8935537159065665, n: 1049, k: 725, rate: 0.6911344137273594, ci_low: 0.6625200665103113, ci_high: 0.7183539925803775, chi2: 166.71164133443654, chance_in: false },
+      { bin: 13, lower: 1.8935537159065665, upper: 1.9388973022813236, n: 1050, k: 729, rate: 0.6942857142857143, ci_low: 0.6657529544242898, ci_high: 0.7214020550745527, chi2: 279.46015202360303, chance_in: false },
+      { bin: 14, lower: 1.9388973022813236, upper: 1.994084609874882, n: 1050, k: 737, rate: 0.7019047619047619, ci_low: 0.6735419384634992, ci_high: 0.7287956204274549, chi2: 434.3782991692838, chance_in: false },
+      { bin: 15, lower: 1.994084609874882, upper: 2.0627955795587973, n: 1050, k: 776, rate: 0.7390476190476191, ci_low: 0.7116478040922016, ci_high: 0.7647046830852959, chi2: 893.5726912492324, chance_in: false },
+      { bin: 16, lower: 2.0627955795587973, upper: 2.1633110901703367, n: 1049, k: 786, rate: 0.7492850333651097, ci_low: 0.7221790423882435, ci_high: 0.7745719124856474, chi2: 1541.9930134414524, chance_in: false },
+      { bin: 17, lower: 2.1633110901703367, upper: 2.3989439827618417, n: 1050, k: 667, rate: 0.6352380952380953, ci_low: 0.6056784126919595, ci_high: 0.6638118390180191, chi2: 1528.3792326106823, chance_in: false },
+      { bin: 18, lower: 2.3989439827618417, upper: 2.759491471890194, n: 1050, k: 199, rate: 0.1895238095238095, ci_low: 0.16696590629847485, ci_high: 0.21434520597298246, chi2: 43.086673291298915, chance_in: false },
+      { bin: 19, lower: 2.759491471890194, upper: 4.472788464432713, n: 1050, k: 127, rate: 0.12095238095238095, ci_low: 0.10259891381856989, ci_high: 0.1420692539238842, chi2: 5.78502000735495, chance_in: true }
     ]
   };
 
@@ -990,7 +991,7 @@
   }
 
   /* =====================================================================
-     11. WIDGET 5 (STEP 2): SPLIT SIMULATOR (100 RANDOM VS STRATIFIED)
+     11. WIDGET 5 (STEP 2 + STRATIFIED SAMPLING): SPLIT SIMULATOR
      ===================================================================== */
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -1002,259 +1003,374 @@
     };
   }
 
-  function initSplitSimulator(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
-    const runBtn = root.querySelector('[data-action="run100"]');
-    const resetBtn = root.querySelector(".btn-reset");
-    const readout = root.querySelector(".widget-readout");
-
-    // Compute exact totals from embedded SPLIT_STRATA (artifacts/split.json)
-    let N_TOTAL = 0, K_NOISE = 0, N_TEST = 0, STRAT_NOISE = 0;
-    Object.keys(SPLIT_STRATA).forEach(k => {
-      const s = SPLIT_STRATA[k];
-      N_TOTAL += s.total;
-      N_TEST += s.test;
-      if (k.endsWith("_flag1")) { K_NOISE += s.total; STRAT_NOISE += s.test; }
+  // Helpers shared by the Step 2 widgets below (split, CI, SHA-256, τ, McNemar).
+  // Each plot is drawn at 1 SVG unit = 1 CSS px of its host, so 11 px labels stay 11 px on phones.
+  const S2_NS = "http://www.w3.org/2000/svg";
+  function s2El(tag, attrs, parent, text) {
+    const node = document.createElementNS(S2_NS, tag);
+    if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  const s2Int = v => v.toLocaleString("en-US");
+  const s2ReduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function s2Frame(svg, host, minW, H) {
+    const W = Math.max(minW, Math.floor(host.clientWidth));
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.textContent = "";
+    return W;
+  }
+  function s2Observe(host, fn) {
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => fn()).observe(host);
+  }
+  function s2NiceStep(span, target) {
+    const raw = span / Math.max(1, target);
+    const e = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * e >= raw) return m * e;
+    return 10 * e;
+  }
+  function s2Press(btns, isOn) {
+    btns.forEach(b => {
+      const on = isOn(b);
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
     });
-    const STRAT_PCT = (STRAT_NOISE / N_TEST) * 100; // 450 / 4502 = 9.995557... -> 9.996%
+  }
+  // Text with one subscript or superscript run: s2Script(parent, attrs, "H", "0", "sub", " is true").
+  function s2Script(parent, attrs, base, script, shift, rest) {
+    const t = s2El("text", attrs, parent, base);
+    s2El("tspan", { "baseline-shift": shift, "font-size": "75%" }, t, script);
+    if (rest) s2El("tspan", null, t, rest);
+    return t;
+  }
+  // Exact hypergeometric pmf: P(k flagged) when drawing n of N items of which K are flagged.
+  function hypergeomPmf(N, K, n) {
+    const lo = Math.max(0, n - (N - K)), hi = Math.min(n, K);
+    const base = logFact(K) + logFact(N - K) + logFact(n) + logFact(N - n) - logFact(N);
+    const pmf = new Float64Array(hi + 1);
+    for (let k = lo; k <= hi; k++) {
+      pmf[k] = Math.exp(base - logFact(k) - logFact(K - k) - logFact(n - k) - logFact(N - K - n + k));
+    }
+    return pmf;
+  }
+  // One draw without replacement, item by item: the flagged count is hypergeometric.
+  function drawHypergeom(rng, N, K, n) {
+    let remK = K, remN = N, got = 0;
+    for (let i = 0; i < n; i++) {
+      if (rng() * remN < remK) { got++; remK--; }
+      remN--;
+    }
+    return got;
+  }
 
-    let runCount = 0;
-    let samples = [];
+  function initSplitSimulator(root) {
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
+    const readout = root.querySelector(".widget-readout");
+    const playBtn = root.querySelector("[data-ss-play]");
+    const modeBtns = Array.from(root.querySelectorAll("[data-ss-mode]"));
+    const resetBtn = root.querySelector(".btn-reset");
 
-    function simulate100(seed) {
-      const rng = mulberry32(seed);
-      const out = [];
-      for (let r = 0; r < 100; r++) {
-        // Exact hypergeometric draw of N_TEST without replacement from (K_NOISE, N_TOTAL - K_NOISE)
-        let remNoise = K_NOISE;
-        let remTotal = N_TOTAL;
-        let drawnNoise = 0;
-        for (let i = 0; i < N_TEST; i++) {
-          if (rng() * remTotal < remNoise) {
-            drawnNoise++;
-            remNoise--;
+    // Population from artifacts/split.json counts.strata; flag = top 3,000 by label-free line_ratio.
+    const nOf = m => Math.floor((m * 15 + 50) / 100);
+    const CLS = "abcdefghk".split("").map(c => {
+      const m0 = SPLIT_STRATA[c + "_flag0"].total, m1 = SPLIT_STRATA[c + "_flag1"].total;
+      return { m: m0 + m1, K: m1, n: nOf(m0 + m1), n0: nOf(m0), n1: nOf(m1) };
+    });
+    const sum = f => CLS.reduce((a, s) => a + f(s), 0);
+    const N = sum(s => s.m), K = sum(s => s.K);
+    const N_HOLD = sum(s => s.n0 + s.n1), FLAG_HOLD = sum(s => s.n1);   // 4,502 and 450
+    const MODES = {
+      random: { name: "Simple random", n: N_HOLD, seed: 3007, cls: "no", flag: "no" },
+      "class": { name: "9 class strata", n: sum(s => s.n), seed: 3008, cls: "yes", flag: "no" },
+      flag: { name: "18 class × flag strata", n: N_HOLD, seed: 3009, cls: "yes", flag: "yes" }
+    };
+    const BASE = { mode: "random", D: 100 }, MAX_D = 2000, DROP_MS = 260, TICK_MS = 140;
+    const KMIN = 384, KMAX = 516, BW = 4, NB = (KMAX - KMIN) / BW;   // 33 bins of 4 images; 450 sits mid-bin [448, 452)
+    const S = { mode: BASE.mode, D: BASE.D, playing: false, dropAt: 0 };
+    const store = {};
+    let timer = 0, raf = 0;
+
+    function theory(mode) {
+      const M = MODES[mode];
+      if (M.pmf) return M;
+      let pmf;
+      if (mode === "random") pmf = hypergeomPmf(N, K, N_HOLD);
+      else if (mode === "class") {
+        // Sum of nine independent per-class hypergeometric counts: convolve their pmfs.
+        pmf = new Float64Array([1]);
+        CLS.forEach(s => {
+          const q = hypergeomPmf(s.m, s.K, s.n), out = new Float64Array(pmf.length + q.length - 1);
+          for (let i = 0; i < pmf.length; i++) {
+            if (pmf[i] < 1e-300) continue;
+            for (let j = 0; j < q.length; j++) out[i + j] += pmf[i] * q[j];
           }
-          remTotal--;
-        }
-        out.push((drawnNoise / N_TEST) * 100);
+          pmf = out;
+        });
+      } else {
+        pmf = new Float64Array(FLAG_HOLD + 1);
+        pmf[FLAG_HOLD] = 1;
       }
-      return out;
+      let mu = 0, m2 = 0;
+      for (let k = 0; k < pmf.length; k++) { mu += pmf[k] * k; m2 += pmf[k] * k * k; }
+      M.pmf = pmf; M.mean = mu; M.sd = Math.sqrt(Math.max(0, m2 - mu * mu));
+      return M;
     }
 
-    function draw() {
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
+    function draws(mode, D) {
+      const st = store[mode] || (store[mode] = { rng: mulberry32(MODES[mode].seed), list: [] });
+      while (st.list.length < D) {
+        // 18 strata: every stratum gives exactly ⌊(15m + 50)/100⌋ images, so the flagged count never moves.
+        let k = FLAG_HOLD;
+        if (mode === "random") k = drawHypergeom(st.rng, N, K, N_HOLD);
+        else if (mode === "class") k = CLS.reduce((a, s) => a + drawHypergeom(st.rng, s.m, s.K, s.n), 0);
+        st.list.push(k);
+      }
+      return st.list.slice(0, D);
+    }
 
-      const padL = 56, padR = 24, padT = 36, padB = 46;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const minX = 8.4, maxX = 11.6;
-      const nBins = 16; // 0.2 pp bin width
-      const counts = new Array(nBins).fill(0);
+    function renderSvg(now) {
+      const H = 262, W = s2Frame(svg, host, 300, H), L = 40, R = W - 12, T = 34, B = 190;
+      const M = theory(S.mode), list = draws(S.mode, S.D);
+      const binOf = k => Math.min(NB - 1, Math.max(0, Math.floor((k - KMIN) / BW)));
+      const obs = new Array(NB).fill(0), exp = new Array(NB).fill(0);
+      list.forEach(k => { obs[binOf(k)]++; });
+      for (let k = 0; k < M.pmf.length; k++) if (M.pmf[k] > 0) exp[binOf(k)] += M.pmf[k] * S.D;
+      const yMax = Math.max(1, ...obs, ...exp) * 1.12;
+      const xs = k => L + (k - KMIN) / (KMAX - KMIN) * (R - L);
+      const ys = c => B - c / yMax * (B - T);
+      const bw = (R - L) / NB;
 
-      samples.forEach(v => {
-        const idx = Math.floor(((v - minX) / (maxX - minX)) * nBins);
-        if (idx >= 0 && idx < nBins) counts[idx]++;
+      if (M.sd > 0) {
+        s2El("rect", { x: xs(M.mean - M.sd), y: T, width: xs(M.mean + M.sd) - xs(M.mean - M.sd), height: B - T, class: "ss-sd" }, svg);
+        s2El("text", { x: xs(M.mean), y: T - 9, "text-anchor": "middle", class: "ss-sd-lab" }, svg, "±1 SD (theory) = " + (M.sd / M.n * 100).toFixed(3) + " pp");
+      } else {
+        s2El("text", { x: xs(FLAG_HOLD), y: T - 9, "text-anchor": "middle", class: "ss-sd-lab" }, svg, "SD = 0: every draw has exactly " + FLAG_HOLD);
+      }
+      const ystep = Math.max(1, s2NiceStep(yMax, 3));
+      for (let v = 0; v <= yMax; v += ystep) {
+        s2El("line", { x1: L, x2: R, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
+        s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, s2Int(v));
+      }
+      s2El("text", { x: 4, y: 14 }, svg, "draws");
+      obs.forEach((c, j) => {
+        if (c) s2El("rect", { x: L + j * bw + 1, y: ys(c), width: Math.max(1, bw - 2), height: B - ys(c), class: "ss-bar" }, svg);
       });
-      const maxC = Math.max(25, ...counts);
-
-      // Axes
-      ctx.strokeStyle = "#8a94a6";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.stroke();
-
-      // Bars for random splits (Orange)
-      const bw = plotW / nBins;
-      for (let i = 0; i < nBins; i++) {
-        const h = (counts[i] / maxC) * (plotH - 12);
-        ctx.fillStyle = "rgba(230, 159, 0, 0.72)";
-        ctx.strokeStyle = "#a85400";
-        ctx.lineWidth = 1;
-        ctx.fillRect(padL + i * bw + 2, padT + plotH - h, bw - 4, h);
-        if (counts[i] > 0) ctx.strokeRect(padL + i * bw + 2, padT + plotH - h, bw - 4, h);
+      if (M.sd > 0) {
+        s2El("polyline", { points: exp.map((e, j) => (L + (j + 0.5) * bw).toFixed(1) + "," + ys(e).toFixed(1)).join(" "), class: "ss-exp" }, svg);
       }
+      const k10 = M.n / 10;
+      s2El("line", { x1: xs(k10), x2: xs(k10), y1: T, y2: B, class: "ss-ten" }, svg);
 
-      // Stratified vertical spike at 9.996% (Blue)
-      const sx = padL + ((STRAT_PCT - minX) / (maxX - minX)) * plotW;
-      ctx.strokeStyle = "#005ab5";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(sx, padT + 6);
-      ctx.lineTo(sx, padT + plotH);
-      ctx.stroke();
+      // Newest draw: a marker that drops onto its bin
+      const last = list[list.length - 1], jb = binOf(last), xL = L + (jb + 0.5) * bw, yTop = ys(obs[jb]);
+      const u = S.dropAt && now ? Math.min(1, Math.max(0, (now - S.dropAt) / DROP_MS)) : 1;
+      const yM = T + (yTop - T) * (1 - (1 - u) * (1 - u));
+      s2El("path", { d: "M" + (xL - 5) + "," + (yM - 10) + " L" + (xL + 5) + "," + (yM - 10) + " L" + xL + "," + (yM - 2) + " Z", class: "ss-last" }, svg);
 
-      // Direct labels on chart (spatial contiguity)
-      ctx.fillStyle = "#005ab5";
-      ctx.font = "700 12.5px system-ui, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Stratified (18 strata): ALWAYS " + STRAT_PCT.toFixed(3) + "%", Math.min(sx + 8, W - 265), padT + 18);
-
-      ctx.fillStyle = "#a85400";
-      ctx.fillText("Unstratified random splits (orange bars): drifts across splits", padL + 8, 22);
-
-      // X ticks
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11.5px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      for (let v = 8.6; v <= 11.41; v += 0.4) {
-        const x = padL + ((v - minX) / (maxX - minX)) * plotW;
-        ctx.fillText(v.toFixed(1) + "%", x, padT + plotH + 18);
+      s2El("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
+      const xstep = W < 440 ? 40 : 20;
+      for (let k = 450 - xstep * Math.floor(66 / xstep); k <= KMAX; k += xstep) {
+        s2El("line", { x1: xs(k), x2: xs(k), y1: B, y2: B + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xs(k), y: B + 16, "text-anchor": "middle" }, svg, String(k));
+        s2El("text", { x: xs(k), y: B + 30, "text-anchor": "middle", class: "ss-pct" }, svg, (k / M.n * 100).toFixed(1) + "%");
       }
-      ctx.fillText("Noise share in test split (n = " + N_TEST.toLocaleString() + " images)", padL + plotW / 2, H - 8);
+      s2El("text", { x: (L + R) / 2, y: H - 10, "text-anchor": "middle", class: "s2-title" }, svg, "flagged images in a " + s2Int(M.n) + "-image hold-out");
+    }
 
-      // Y label
-      ctx.save();
-      ctx.translate(16, padT + plotH / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText("Count (out of " + samples.length + ")", 0, 0);
-      ctx.restore();
-      ctx.textAlign = "left";
-
-      const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
-      const sd = Math.sqrt(samples.reduce((a, b) => a + (b - mean) ** 2, 0) / samples.length);
-      const lo = Math.min(...samples), hi = Math.max(...samples);
+    function renderText() {
+      const M = theory(S.mode), list = draws(S.mode, S.D), D = list.length;
+      let lo = Infinity, hi = -Infinity, s1 = 0;
+      list.forEach(k => { lo = Math.min(lo, k); hi = Math.max(hi, k); s1 += k; });
+      const mean = s1 / D;
+      let ss = 0;
+      list.forEach(k => { ss += (k - mean) * (k - mean); });
+      const sd = D > 1 ? Math.sqrt(ss / (D - 1)) : 0;
+      const pct = k => (k / M.n * 100).toFixed(3) + "%";
+      const pp = (v, d) => (v / M.n * 100).toFixed(d) + " pp";
+      const last = list[D - 1];
       readout.innerHTML =
-        "<span class='tag tag-val'>Random splits (" + samples.length + " runs)</span> range <b>" + lo.toFixed(2) + "% – " + hi.toFixed(2) + "%</b> (SD = <b>" + sd.toFixed(2) + " pp</b>; theory = 0.41 pp). " +
-        "<span class='tag tag-train'>18-stratum stratified</span> locked at <b>" + STRAT_PCT.toFixed(3) + "%</b> (<code>" + STRAT_NOISE + " / " + N_TEST + "</code>, SD = 0.00 pp).";
+        "<b>" + M.name + "</b>: hold-out of <b>" + s2Int(M.n) + "</b> images, <b>" + s2Int(D) + "</b> draw" + (D === 1 ? "" : "s") + ".<br>" +
+        "Flagged images: newest draw <b>" + last + "</b> (" + pct(last) + "), range <b>" + lo + "–" + hi + "</b> (" + pct(lo) + " to " + pct(hi) + ").<br>" +
+        "SD of the flagged share: observed <b>" + pp(sd, 2) + "</b>, theory <b>" + pp(M.sd, 3) + "</b>. " +
+        "Class counts fixed: <b>" + M.cls + "</b> · flagged count fixed: <b>" + M.flag + "</b>.";
     }
 
-    function runBatch(reset) {
-      if (reset) { runCount = 0; samples = []; }
-      runCount++;
-      samples = simulate100(3007 + runCount * 97);
-      draw();
+    function sync() {
+      s2Press(modeBtns, b => b.dataset.ssMode === S.mode);
+      playBtn.disabled = s2ReduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function renderAll() { renderSvg(); renderText(); sync(); }
+    function animateDrop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (s2ReduceMQ.matches) { S.dropAt = 0; renderAll(); return; }
+      S.dropAt = performance.now();
+      const step = t => {
+        renderSvg(t);
+        if (t - S.dropAt < DROP_MS) raf = requestAnimationFrame(step);
+        else { raf = 0; S.dropAt = 0; }
+      };
+      raf = requestAnimationFrame(step);
+      renderText(); sync();
+    }
+    function stop() { S.playing = false; clearTimeout(timer); timer = 0; }
+    function setD(D, drop) {
+      S.D = Math.min(MAX_D, Math.max(1, D));
+      if (drop) animateDrop();
+      else { S.dropAt = 0; renderAll(); }
+    }
+    function tick() {
+      if (!S.playing) return;
+      if (S.D >= MAX_D) { stop(); sync(); return; }
+      setD(S.D + 1, true);
+      timer = setTimeout(tick, TICK_MS);
     }
 
-    runBtn.addEventListener("click", () => runBatch(false));
-    if (resetBtn) resetBtn.addEventListener("click", () => runBatch(true));
-    runBatch(true);
+    modeBtns.forEach(b => b.addEventListener("click", () => { stop(); S.mode = b.dataset.ssMode; S.dropAt = 0; renderAll(); }));
+    root.querySelectorAll("[data-ss-step]").forEach(b => b.addEventListener("click", () => {
+      stop();
+      const d = Number(b.dataset.ssStep);
+      setD(S.D + d, d === 1);
+    }));
+    playBtn.addEventListener("click", () => {
+      if (S.playing) { stop(); sync(); }
+      else if (!s2ReduceMQ.matches) { S.playing = true; sync(); tick(); }
+    });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); S.mode = BASE.mode; S.D = BASE.D; S.dropAt = 0; renderAll(); });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stop();
+      setD(S.D + (ev.key === "ArrowRight" ? 1 : -1), ev.key === "ArrowRight");
+    });
+    s2ReduceMQ.addEventListener("change", () => { if (s2ReduceMQ.matches) stop(); sync(); });
+    s2Observe(host, () => renderSvg());
+    root.ssState = S;
+    renderAll();
   }
 
   /* =====================================================================
      12. WIDGET 6 (STEP 2): CONFIDENCE INTERVAL CALCULATOR
      ===================================================================== */
   function initCICalc(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
     const nSlider = root.querySelector('[data-ci="n"]');
     const pSlider = root.querySelector('[data-ci="p"]');
     const nOut = root.querySelector('[data-ci-out="n"]');
     const pOut = root.querySelector('[data-ci-out="p"]');
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const presetBtns = Array.from(root.querySelectorAll("[data-ci-preset]"));
+    const TOTAL = 30000, CHOSEN = 4500, PINS = [3000, 4500, 6000];
+    const N_MIN = Number(nSlider.min), N_MAX = Number(nSlider.max);
+    const BASE = { n: 4500, p: 85 };
+    // Half-width in pp with z = 1.96, as in the page's table (±1.04 pp at n = 4,500, p = 85%)
+    const hwPP = (pPct, n) => 1.96 * Math.sqrt((pPct / 100) * (1 - pPct / 100) / n) * 100;
+    const S = { n: BASE.n, p: BASE.p };
+    const signed = (v, d) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
 
-    function draw() {
-      const n = parseInt(nSlider.value, 10);
-      const pPct = parseInt(pSlider.value, 10);
-      const p = pPct / 100;
-      nOut.textContent = n.toLocaleString();
-      pOut.textContent = pPct + "%";
+    function renderSvg() {
+      const H = 332, W = s2Frame(svg, host, 300, H), L = 46, R = W - 16;
+      const n = S.n, train = TOTAL - 2 * n, hw = hwPP(S.p, n);
 
-      const se = Math.sqrt((p * (1 - p)) / n) * 100;
-      const hw = 1.96 * se;
+      // 1 · One fixed budget: every image given to Val and Test is taken from Train
+      s2El("text", { x: 12, y: 15, class: "s2-title" }, svg, "One budget of 30,000 images");
+      const bx = v => 12 + v / TOTAL * (R - 12);
+      const yb = 24, hb = 20;
+      s2El("rect", { x: bx(0), y: yb, width: bx(train) - bx(0), height: hb, class: "ci-train" }, svg);
+      s2El("rect", { x: bx(train), y: yb, width: bx(train + n) - bx(train), height: hb, class: "ci-val" }, svg);
+      s2El("rect", { x: bx(train + n), y: yb, width: bx(TOTAL) - bx(train + n), height: hb, class: "ci-test" }, svg);
+      s2El("text", { x: 12, y: yb + hb + 15, class: "ci-lab-train" }, svg, "Train " + s2Int(train));
+      const lab = s2El("text", { x: R, y: yb + hb + 15, "text-anchor": "end" }, svg);
+      s2El("tspan", { class: "ci-lab-val" }, lab, "Val " + s2Int(n));
+      s2El("tspan", null, lab, " · ");
+      s2El("tspan", { class: "ci-lab-test" }, lab, "🔒 Test " + s2Int(n));
 
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      const padL = 58, padR = 24, padT = 30, padB = 42;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const maxN = 10000, minN = 500, maxY = 4.0;
-      const xOf = nv => padL + ((nv - minN) / (maxN - minN)) * plotW;
-      const yOf = yv => padT + plotH - (Math.min(maxY, yv) / maxY) * plotH;
-
-      // Grid lines
-      ctx.strokeStyle = "#e6ebf2";
-      ctx.lineWidth = 1;
-      [0.5, 1.0, 1.5, 2.0, 3.0].forEach(yv => {
-        const y = yOf(yv);
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-        ctx.fillStyle = "#4a5263";
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText("±" + yv.toFixed(1) + " pp", padL - 7, y + 4);
-      });
-
-      // Axes
-      ctx.strokeStyle = "#8a94a6";
-      ctx.beginPath();
-      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.stroke();
-
-      // Curve of 95% CI half-width vs n
-      ctx.strokeStyle = "#005ab5";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let nv = minN; nv <= maxN; nv += 50) {
-        const yv = 1.96 * Math.sqrt((p * (1 - p)) / nv) * 100;
-        const x = xOf(nv), y = yOf(yv);
-        if (nv === minN) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      // 2 · Half-width falls only as 1/√n
+      const T2 = 102, B2 = 226;
+      s2El("text", { x: 12, y: T2 - 16, class: "s2-title" }, svg, "95% CI half-width (pp) at p = " + S.p + "%, against split size n");
+      const yTop = Math.ceil(hwPP(S.p, N_MIN) * 2) / 2;
+      const xs = v => L + (v - N_MIN) / (N_MAX - N_MIN) * (R - L);
+      const ys = v => B2 - v / yTop * (B2 - T2);
+      const ystep = yTop > 3 ? 1 : 0.5;
+      for (let v = 0; v <= yTop + 1e-9; v += ystep) {
+        s2El("line", { x1: L, x2: R, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
+        s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, "±" + v.toFixed(1));
       }
-      ctx.stroke();
-
-      // Mark the three candidate splits (3000, 4500, 6000) directly on curve
-      const marks = [
-        { nv: 3000, label: "10% (3,000)", col: "#4a5568", dy: -18 },
-        { nv: 4500, label: "15% (4,500 · chosen)", col: "#005ab5", dy: -34 },
-        { nv: 6000, label: "20% (6,000)", col: "#4a5568", dy: -18 }
-      ];
-      marks.forEach(m => {
-        const yv = 1.96 * Math.sqrt((p * (1 - p)) / m.nv) * 100;
-        const x = xOf(m.nv), y = yOf(yv);
-        ctx.strokeStyle = m.col;
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, padT + plotH); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = m.col;
-        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2 * Math.PI); ctx.fill();
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(m.label + " ±" + yv.toFixed(2) + "pp", x, Math.max(padT + 12, y + m.dy));
+      const pts = [];
+      for (let v = N_MIN; v <= N_MAX; v += 50) pts.push(xs(v).toFixed(1) + "," + ys(hwPP(S.p, v)).toFixed(1));
+      s2El("polyline", { points: pts.join(" "), class: "ci-curve" }, svg);
+      const cx = xs(n), cy = ys(hw);
+      s2El("line", { x1: cx, x2: cx, y1: cy, y2: B2, class: "ci-guide" }, svg);
+      s2El("line", { x1: L, x2: cx, y1: cy, y2: cy, class: "ci-guide" }, svg);
+      PINS.forEach(v => {
+        const y = ys(hwPP(S.p, v));
+        s2El("circle", { cx: xs(v), cy: y, r: 4, class: "ci-pin" + (v === CHOSEN ? " ci-chosen" : "") }, svg);
+        s2El("text", { x: xs(v) + 5, y: y - 8, class: "ci-pin-lab" + (v === CHOSEN ? " ci-chosen" : "") }, svg, "±" + hwPP(S.p, v).toFixed(2));
       });
-
-      // Current slider dot (Red)
-      const cx = xOf(n), cy = yOf(hw);
-      ctx.fillStyle = "#c8102e";
-      ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 2 * Math.PI); ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // X ticks
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11.5px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      [1000, 3000, 4500, 6000, 8000, 10000].forEach(nv => {
-        ctx.fillText(nv.toLocaleString(), xOf(nv), padT + plotH + 17);
+      s2El("circle", { cx, cy, r: 6, class: "ci-now" }, svg);
+      s2El("text", { x: L - 6, y: cy + 4, "text-anchor": "end", class: "ci-now-lab" }, svg, "±" + hw.toFixed(2));
+      s2El("line", { x1: L, x2: R, y1: B2, y2: B2, class: "s2-axis" }, svg);
+      s2El("line", { x1: L, x2: L, y1: T2, y2: B2, class: "s2-axis" }, svg);
+      const ticks = W < 440 ? [3000, 4500, 6000, 10000] : [1000, 3000, 4500, 6000, 8000, 10000];
+      ticks.forEach(v => {
+        s2El("line", { x1: xs(v), x2: xs(v), y1: B2, y2: B2 + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xs(v), y: B2 + 16, "text-anchor": v === N_MAX ? "end" : "middle" }, svg, s2Int(v));
       });
-      ctx.fillText("Validation / Test split size (n images)", padL + plotW / 2, H - 7);
-      ctx.textAlign = "left";
+      s2El("text", { x: R, y: B2 + 31, "text-anchor": "end" }, svg, "split size n (Val = Test)");
 
-      const lo = Math.max(0, pPct - hw).toFixed(2);
-      const hi = Math.min(100, pPct + hw).toFixed(2);
-      readout.innerHTML =
-        "At <b>n = " + n.toLocaleString() + "</b> and <b>p = " + pPct + "%</b>: " +
-        "Standard error <b>SE = " + se.toFixed(2) + " pp</b> · " +
-        "<b>95% CI half-width = ±" + hw.toFixed(2) + " pp</b> (range <code>[" + lo + "%, " + hi + "%]</code>).";
+      // 3 · The interval itself on the accuracy axis
+      const yA = H - 22, a0 = S.p - 5, a1 = S.p + 5;
+      const xa = v => 12 + (v - a0) / (a1 - a0) * (R - 12);
+      s2El("text", { x: 12, y: yA - 34, class: "s2-title" }, svg, "95% CI at n = " + s2Int(n) + ": " + S.p + "% ± " + hw.toFixed(2) + " pp");
+      const lo = Math.max(0, S.p - hw), hi = Math.min(100, S.p + hw);
+      s2El("line", { x1: xa(lo), x2: xa(hi), y1: yA - 12, y2: yA - 12, class: "ci-int" }, svg);
+      [lo, hi].forEach(v => s2El("line", { x1: xa(v), x2: xa(v), y1: yA - 19, y2: yA - 5, class: "ci-cap" }, svg));
+      s2El("circle", { cx: xa(S.p), cy: yA - 12, r: 3.5, class: "ci-mid" }, svg);
+      s2El("line", { x1: 12, x2: R, y1: yA, y2: yA, class: "s2-axis" }, svg);
+      const astep = W < 440 ? 2 : 1;
+      for (let v = Math.ceil(a0); v <= Math.min(100, a1); v += astep) {
+        s2El("line", { x1: xa(v), x2: xa(v), y1: yA, y2: yA + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xa(v), y: yA + 16, "text-anchor": xa(v) < 26 ? "start" : xa(v) > R - 14 ? "end" : "middle" }, svg, v + "%");
+      }
     }
 
-    [nSlider, pSlider].forEach(el => el.addEventListener("input", draw));
-    root.querySelectorAll("[data-ci-preset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [nv, pv] = btn.dataset.ciPreset.split(",");
-        nSlider.value = nv; pSlider.value = pv; draw();
-      });
-    });
-    if (resetBtn) resetBtn.addEventListener("click", () => { nSlider.value = "4500"; pSlider.value = "85"; draw(); });
-    draw();
+    function renderText() {
+      const n = S.n, p = S.p / 100, hw = hwPP(S.p, n), se = Math.sqrt(p * (1 - p) / n) * 100;
+      const lo = Math.max(0, S.p - hw), hi = Math.min(100, S.p + hw);
+      const train = TOTAL - 2 * n, dHw = hw - hwPP(S.p, CHOSEN), dTrain = train - (TOTAL - 2 * CHOSEN);
+      readout.innerHTML =
+        "At <b>n = " + s2Int(n) + "</b> and <b>p = " + S.p + "%</b>: SE = <b>" + se.toFixed(2) + " pp</b>, " +
+        "95% CI half-width <b>±" + hw.toFixed(2) + " pp</b> → <code>[" + lo.toFixed(2) + "%, " + hi.toFixed(2) + "%]</code>.<br>" +
+        (n === CHOSEN
+          ? "This is the chosen 70/15/15 split: <span class='tag tag-train'>Train " + s2Int(train) + "</span> <span class='tag tag-val'>Val " + s2Int(n) + "</span> <span class='tag tag-test'>🔒 Test " + s2Int(n) + "</span>."
+          : "Against the chosen n = 4,500: half-width <b>" + signed(dHw, 2) + " pp</b>, Train <b>" + (dTrain >= 0 ? "+" : "−") + s2Int(Math.abs(dTrain)) + "</b> images.");
+      nOut.textContent = s2Int(n);
+      pOut.textContent = S.p + "%";
+      nSlider.value = String(n);
+      pSlider.value = String(S.p);
+      s2Press(presetBtns, b => b.dataset.ciPreset === n + "," + S.p);
+    }
+    function renderAll() { renderSvg(); renderText(); }
+    function set(n, p) { S.n = n; S.p = p; renderAll(); }
+
+    nSlider.addEventListener("input", () => set(parseInt(nSlider.value, 10), S.p));
+    pSlider.addEventListener("input", () => set(S.n, parseInt(pSlider.value, 10)));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      const [nv, pv] = btn.dataset.ciPreset.split(",").map(Number);
+      set(nv, pv);
+    }));
+    if (resetBtn) resetBtn.addEventListener("click", () => set(BASE.n, BASE.p));
+    s2Observe(host, renderSvg);
+    root.ciState = S;
+    renderAll();
   }
 
   /* =====================================================================
@@ -1264,42 +1380,89 @@
     const idxInput = root.querySelector('input[type="number"]');
     const singleOut = root.querySelector(".sha-single");
     const tbody = root.querySelector("tbody");
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
+    const stageOut = root.querySelector(".sh-stage");
+    const playBtn = root.querySelector("[data-sh-play]");
     const resetBtn = root.querySelector(".btn-reset");
+    const presetBtns = Array.from(root.querySelectorAll("[data-sha-idx]"));
+    const TWO64 = 18446744073709551616;   // 2^64: keys are 8-byte unsigned integers
+    const LAST = 3, STEP_MS = 1200;
+    const S = { idx: 0, stage: LAST, rows: [], focus: null, playing: false };
+    let token = 0, timer = 0;
+    const nSlice = m => Math.floor((m * 15 + 50) / 100);   // n_test = n_val = (m*15 + 50)//100
+    const sliceOf = (rank, m) => (rank < nSlice(m) ? "test" : rank < 2 * nSlice(m) ? "val" : "train");
 
-    async function render() {
-      let idx = parseInt(idxInput.value, 10);
-      if (isNaN(idx) || idx < 0) idx = 0;
-      if (idx > 29999) idx = 29999;
+    function stageText() {
+      const m = S.rows.length || 8, t = nSlice(m);
+      return [
+        "<b>Step 1 of 4.</b> Eight inputs in index order, each written as the string <code>\"3007:i\"</code>.",
+        "<b>Step 2 of 4.</b> Hash each string with SHA-256 and read its first 8 bytes as one unsigned integer: a key between 0 and 2<sup>64</sup>. Neighbouring indices land far apart.",
+        "<b>Step 3 of 4.</b> Sort the keys: rank 1 holds the smallest key. Every Python and NumPy version gives this same order.",
+        "<b>Step 4 of 4.</b> Slice the sorted list: the first ⌊(15 × " + m + " + 50)/100⌋ = " + t + " go to 🔒 Test, the next " + t + " to Val, the other " + (m - 2 * t) + " to Train."
+      ][S.stage];
+    }
 
-      const text = "3007:" + idx;
-      const fullHex = await sha256Hex(text);
-      const first8Hex = fullHex.slice(0, 16);
-      const sortKey = BigInt("0x" + first8Hex);
+    function renderSvg() {
+      const H = 242, W = s2Frame(svg, host, 520, H), G = 86, R = W - 12;
+      const m = S.rows.length;
+      const yA = 30, yK = 118, yC = 196, gap = (R - G) / Math.max(1, m), sw = Math.min(64, gap - 8);
+      const cx = j => G + (j + 0.5) * gap;
+      const kx = r => G + Number(r.key) / TWO64 * (R - G);
+      const cls = (r, base) => base + (r.i === S.idx ? " sh-sel" : "") + (S.focus !== null && S.focus !== r.i ? " sh-dim" : "");
 
-      singleOut.innerHTML =
-        "<div><b>Input string:</b> <code>\"" + text + "\"</code></div>" +
-        "<div><b>Full SHA-256:</b> <code>" + fullHex + "</code></div>" +
-        "<div><b>First 8 bytes (sort key):</b> <code>0x" + first8Hex + "</code> = <code>" + sortKey.toString() + "</code></div>";
+      s2El("text", { x: 12, y: yA + 4, class: "s2-title" }, svg, "index i");
+      s2El("text", { x: 12, y: yK - 3, class: "s2-title" }, svg, "SHA-256 key");
+      s2El("text", { x: 12, y: yK + 12 }, svg, "first 8 bytes");
+      s2El("text", { x: 12, y: yC + 4, class: "s2-title" }, svg, "rank by key");
+      s2El("line", { x1: G, x2: R, y1: yK, y2: yK, class: "s2-axis" }, svg);
+      [0, 0.25, 0.5, 0.75, 1].forEach(f => s2El("line", { x1: G + f * (R - G), x2: G + f * (R - G), y1: yK - 4, y2: yK + 4, class: "s2-axis" }, svg));
 
-      // Build 8-index live sorted table (always include user's index!)
-      const base = [0, 1, 2, 3, 4, 5, 6, 7];
-      const list = base.includes(idx) ? base : [0, 1, 2, 3, 4, 5, 6, idx];
-      const rows = await Promise.all(list.map(async i => {
-        const hex = await sha256Hex("3007:" + i);
-        const f8 = hex.slice(0, 16);
-        return { i, f8, key: BigInt("0x" + f8) };
-      }));
-      rows.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
+      // Rays first, so slots and points sit on top of them
+      S.rows.forEach(r => {
+        if (S.stage >= 1) s2El("line", { x1: cx(r.pos), y1: yA + 12, x2: kx(r), y2: yK - 5, class: cls(r, "sh-ray"), "data-i": r.i }, svg);
+        if (S.stage >= 2) s2El("line", { x1: kx(r), y1: yK + 5, x2: cx(r.rank), y2: yC - 12, class: cls(r, "sh-ray"), "data-i": r.i }, svg);
+      });
+      [["0", ""], ["2", "62"], ["2", "63"], ["3·2", "62"], ["2", "64"]].forEach(([b, sup], j) => {
+        const attrs = { x: G + j / 4 * (R - G), y: yK + 18, "text-anchor": j === 0 ? "start" : j === 4 ? "end" : "middle", class: "sh-tick" };
+        if (sup) s2Script(svg, attrs, b, sup, "super"); else s2El("text", attrs, svg, b);
+      });
+      S.rows.forEach(r => {
+        s2El("rect", { x: cx(r.pos) - sw / 2, y: yA - 12, width: sw, height: 24, rx: 5, class: cls(r, "sh-slot"), "data-i": r.i }, svg);
+        s2El("text", { x: cx(r.pos), y: yA + 4, "text-anchor": "middle", class: cls(r, "sh-slot-text"), "data-i": r.i }, svg, String(r.i));
+        if (S.stage >= 1) s2El("circle", { cx: kx(r), cy: yK, r: 4.5, class: cls(r, "sh-pt"), "data-i": r.i }, svg);
+      });
+      const byRank = S.rows.slice().sort((a, b) => a.rank - b.rank);
+      byRank.forEach((r, j) => {
+        const slice = S.stage >= LAST ? " sh-" + sliceOf(j, m) : "";
+        s2El("rect", { x: cx(j) - sw / 2, y: yC - 12, width: sw, height: 24, rx: 5, class: (S.stage >= 2 ? cls(r, "sh-slot") : "sh-slot sh-empty") + slice, "data-i": S.stage >= 2 ? r.i : "" }, svg);
+        if (S.stage >= 2) s2El("text", { x: cx(j), y: yC + 4, "text-anchor": "middle", class: cls(r, "sh-slot-text"), "data-i": r.i }, svg, String(r.i));
+      });
+      if (S.stage >= LAST && m) {
+        const t = nSlice(m);
+        s2El("text", { x: cx(0), y: yC + 30, "text-anchor": "middle", class: "sh-lab-test" }, svg, "🔒 Test");
+        s2El("text", { x: cx(t), y: yC + 30, "text-anchor": "middle", class: "sh-lab-val" }, svg, "Val");
+        const x1 = cx(2 * t) - sw / 2, x2 = cx(m - 1) + sw / 2;
+        s2El("path", { d: "M" + x1 + "," + (yC + 15) + " v5 H" + x2 + " v-5", class: "sh-bracket" }, svg);
+        s2El("text", { x: (x1 + x2) / 2, y: yC + 34, "text-anchor": "middle", class: "sh-lab-train" }, svg, "Train (" + (m - 2 * t) + ")");
+      }
+    }
 
-      // For m = 8, n_test = n_val = (8 * 15 + 50) // 100 = 1 each, rest (6) train
-      tbody.innerHTML = rows.map((r, pos) => {
-        const badge = pos === 0
-          ? "<span class='tag tag-test'>🔒 Test</span>"
-          : pos === 1
-            ? "<span class='tag tag-val'>Val</span>"
-            : "<span class='tag tag-train'>Train</span>";
-        const hl = r.i === idx ? " class='hl-row'" : "";
-        return "<tr" + hl + "><td class='num'>" + (pos + 1) + "</td>" +
+    function renderText() {
+      stageOut.innerHTML = stageText();
+      const me = S.rows.find(r => r.i === S.idx);
+      if (me) {
+        singleOut.innerHTML =
+          "<div><b>Input string:</b> <code>\"3007:" + me.i + "\"</code></div>" +
+          "<div><b>Full SHA-256:</b> <code>" + me.hex + "</code></div>" +
+          "<div><b>First 8 bytes (sort key):</b> <code>0x" + me.f8 + "</code> = <code>" + me.key.toString() + "</code> (" + (Number(me.key) / TWO64 * 100).toFixed(1) + "% of the way to 2<sup>64</sup>)</div>";
+      }
+      const m = S.rows.length;
+      tbody.innerHTML = S.rows.slice().sort((a, b) => a.rank - b.rank).map(r => {
+        const slice = sliceOf(r.rank, m);
+        const badge = slice === "test" ? "<span class='tag tag-test'>🔒 Test</span>"
+          : slice === "val" ? "<span class='tag tag-val'>Val</span>" : "<span class='tag tag-train'>Train</span>";
+        return "<tr" + (r.i === S.idx ? " class='hl-row'" : "") + "><td class='num'>" + (r.rank + 1) + "</td>" +
           "<td><code>\"3007:" + r.i + "\"</code></td>" +
           "<td><code>0x" + r.f8 + "</code></td>" +
           "<td class='num'><code>" + r.key.toString() + "</code></td>" +
@@ -1307,249 +1470,458 @@
       }).join("");
     }
 
-    idxInput.addEventListener("input", render);
-    root.querySelectorAll("[data-sha-idx]").forEach(btn => {
-      btn.addEventListener("click", () => { idxInput.value = btn.dataset.shaIdx; render(); });
+    function sync() {
+      s2Press(presetBtns, b => Number(b.dataset.shaIdx) === S.idx);
+      playBtn.disabled = s2ReduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function renderAll() { if (S.rows.length) { renderSvg(); renderText(); } sync(); }
+
+    async function compute() {
+      let idx = parseInt(idxInput.value, 10);
+      if (isNaN(idx) || idx < 0) idx = 0;
+      if (idx > 29999) idx = 29999;
+      S.idx = idx;
+      const my = ++token;
+      const list = idx <= 7 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, idx];
+      const rows = await Promise.all(list.map(async (i, pos) => {
+        const hex = await sha256Hex("3007:" + i);
+        return { i, pos, hex, f8: hex.slice(0, 16), key: BigInt("0x" + hex.slice(0, 16)) };
+      }));
+      if (my !== token) return;
+      // Python: sorted((int.from_bytes(digest[:8], "big"), i) for i in idx)
+      rows.slice().sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i)).forEach((r, rank) => { r.rank = rank; });
+      S.rows = rows;
+      renderAll();
+    }
+
+    function stop() { S.playing = false; clearTimeout(timer); timer = 0; }
+    function setStage(s) { S.stage = Math.min(LAST, Math.max(0, s)); renderAll(); }
+    function tick() {
+      if (!S.playing) return;
+      S.stage = Math.min(LAST, S.stage + 1);
+      if (S.stage >= LAST) stop();
+      renderAll();
+      if (S.playing) timer = setTimeout(tick, STEP_MS);
+    }
+    function setIdx(v) { stop(); idxInput.value = String(v); S.stage = LAST; compute(); }
+
+    idxInput.addEventListener("input", () => { stop(); S.stage = LAST; compute(); });
+    presetBtns.forEach(btn => btn.addEventListener("click", () => setIdx(btn.dataset.shaIdx)));
+    root.querySelectorAll("[data-sh-step]").forEach(b => b.addEventListener("click", () => { stop(); setStage(S.stage + Number(b.dataset.shStep)); }));
+    playBtn.addEventListener("click", () => {
+      if (S.playing) { stop(); sync(); return; }
+      if (s2ReduceMQ.matches) return;
+      S.playing = true;
+      setStage(0);
+      timer = setTimeout(tick, STEP_MS);
     });
-    if (resetBtn) resetBtn.addEventListener("click", () => { idxInput.value = "0"; render(); });
-    render();
+    if (resetBtn) resetBtn.addEventListener("click", () => setIdx(0));
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stop();
+      setStage(S.stage + (ev.key === "ArrowRight" ? 1 : -1));
+    });
+    // Hover or tap an input, key, or rank to follow that one index through the pipeline
+    const focusOf = ev => { const g = ev.target.closest && ev.target.closest("[data-i]"); return g && g.dataset.i !== "" ? Number(g.dataset.i) : null; };
+    host.addEventListener("pointerover", ev => { const f = focusOf(ev); if (f !== S.focus) { S.focus = f; renderSvg(); } });
+    host.addEventListener("pointerleave", () => { if (S.focus !== null) { S.focus = null; renderSvg(); } });
+    host.addEventListener("click", ev => { const f = focusOf(ev); if (f !== null) { idxInput.value = String(f); S.idx = f; renderAll(); } });
+    s2ReduceMQ.addEventListener("change", () => { if (s2ReduceMQ.matches) stop(); sync(); });
+    s2Observe(host, () => { if (S.rows.length) renderSvg(); });
+    root.shState = S;
+    compute();
   }
 
   /* =====================================================================
      14. WIDGET 8A (STEP 2): TRAIN-ONLY TAU EXPLORER (20 BINS)
      ===================================================================== */
   function initTauExplorer(root) {
-    const svg = root.querySelector("svg.tau-svg");
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
     const readout = root.querySelector(".widget-readout");
+    const scanOut = root.querySelector(".tx-scan");
+    const zSlider = root.querySelector('[data-tx="z"]');
+    const zOut = root.querySelector('[data-tx-out="z"]');
+    const ruleBtns = Array.from(root.querySelectorAll("[data-tx-rule]"));
+    const quotes = Array.from(root.querySelectorAll("[data-tx-quote]"));
+    const presetBtns = Array.from(root.querySelectorAll("[data-tx-z]"));
+    const playBtn = root.querySelector("[data-tx-play]");
     const resetBtn = root.querySelector(".btn-reset");
-    const bins = TAU_THRESHOLDS.bins;
+    const D = TAU_THRESHOLDS, BINS = D.bins, NB = BINS.length, STEP_MS = 800;
+    // Clean anchor (02_split.ipynb §4): pooled 1-NN rate over the bins whose upper edge is at or below the train median
+    const ANCHOR = BINS.filter(b => b.upper <= D.train_median + 1e-12);
+    const ANCHOR_K = ANCHOR.reduce((a, b) => a + b.k, 0), ANCHOR_N = ANCHOR.reduce((a, b) => a + b.n, 0);
+    const BASE = { rule: "tau", z: Z95, sel: 19 };
+    const S = { rule: BASE.rule, z: BASE.z, step: null, sel: BASE.sel, playing: false };
+    const geo = { L: 0, colW: 1 };
+    let timer = 0;
+    const pct = (v, d) => (v * 100).toFixed(d === undefined ? 2 : d) + "%";
+    // erf for z ≥ 0 (Abramowitz & Stegun 7.1.26, error < 1.5e-7): confidence = erf(z / √2)
+    function erf(x) {
+      const t = 1 / (1 + 0.3275911 * x);
+      return 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    }
+    const confTxt = z => { const c = erf(z / Math.SQRT2); return c > 0.99995 ? "> 99.99%" : (c * 100).toFixed(2) + "%"; };
 
-    const W = 820, H = 265, padL = 54, padR = 20, padT = 30, padB = 46;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    const xOfBin = b => padL + ((b + 0.5) / 20) * plotW;
-    const yOfRate = r => padT + plotH - (r / 0.85) * plotH;
-
-    let selectedBin = 19;
-
-    function buildSvg() {
-      const ns = "http://www.w3.org/2000/svg";
-      const el = (tag, attrs, text) => {
-        const node = document.createElementNS(ns, tag);
-        Object.keys(attrs || {}).forEach(k => node.setAttribute(k, attrs[k]));
-        if (text !== undefined) node.textContent = text;
-        return node;
+    // Both rules from 02_split.ipynb §4: the lowest bin i such that every bin from i to 19 passes.
+    function evaluate(z) {
+      const ci = BINS.map(b => { const w = wilsonInterval(b.k, b.n, z); return { lo: Math.max(0, w.lo), hi: Math.min(1, w.hi) }; });
+      const pass = {
+        tau: ci.map(c => c.lo <= D.chance && D.chance <= c.hi),
+        trans: ci.map(c => c.hi < D.anchor)
       };
-      svg.innerHTML = "";
+      const lowest = ok => { let i = NB; while (i > 0 && ok[i - 1]) i--; return i < NB ? i : null; };
+      return { ci, pass, bin: { tau: lowest(pass.tau), trans: lowest(pass.trans) } };
+    }
+    // Bins the scan checks, from bin 19 down to the first failure (or to bin 0)
+    const scanLen = E => { const b = E.bin[S.rule]; return b === null ? 1 : NB - b + (b > 0 ? 1 : 0); };
+    const shown = E => (S.step === null ? scanLen(E) : Math.min(S.step, scanLen(E)));
 
-      // Shaded bands: Clean (0..16), Transition (17..18), Streak (19)
-      const x17 = padL + (17 / 20) * plotW;
-      const x19 = padL + (19 / 20) * plotW;
-      svg.appendChild(el("rect", { x: padL, y: padT, width: x17 - padL, height: plotH, fill: "#eef5fc" }));
-      svg.appendChild(el("rect", { x: x17, y: padT, width: x19 - x17, height: plotH, fill: "#fff6eb" }));
-      svg.appendChild(el("rect", { x: x19, y: padT, width: padL + plotW - x19, height: plotH, fill: "#fdf1f3" }));
+    function renderSvg() {
+      const H = 346, W = s2Frame(svg, host, 560, H), L = 50, R = W - 14, T = 58, B = 250;
+      const E = evaluate(S.z), k = shown(E), done = k >= scanLen(E);
+      const colW = (R - L) / NB, xb = i => L + i * colW, xc = i => L + (i + 0.5) * colW;
+      geo.L = L; geo.colW = colW;
+      const hiMax = Math.max(...E.ci.map(c => c.hi));
+      const yTop = Math.min(1, Math.max(0.85, Math.ceil((hiMax + 0.02) * 20) / 20));
+      const ys = r => B - r / yTop * (B - T);
+      const tb = E.bin.tau, rb = E.bin.trans;
+      const streak0 = tb === null ? NB : tb, trans0 = Math.min(rb === null ? NB : rb, streak0);
+      const bandOf = i => (i >= streak0 ? "streak" : i >= trans0 ? "trans" : "clean");
 
-      // Direct band labels at top
-      svg.appendChild(el("text", { x: (padL + x17) / 2, y: 20, "text-anchor": "middle", fill: "#005ab5", "font-size": 12, "font-weight": 700 }, "Clean bins 0–16 (≤ 2.16)"));
-      svg.appendChild(el("text", { x: (x17 + x19) / 2, y: 20, "text-anchor": "middle", fill: "#a85400", "font-size": 11.5, "font-weight": 700 }, "Trans. 17–18"));
-      svg.appendChild(el("text", { x: (x19 + padL + plotW) / 2, y: 20, "text-anchor": "middle", fill: "#c8102e", "font-size": 11.5, "font-weight": 700 }, "Bin 19"));
-
-      // Y grid & ticks
-      [0, 0.2, 0.4, 0.6, 0.8].forEach(r => {
-        const y = yOfRate(r);
-        svg.appendChild(el("line", { x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#dce2eb", "stroke-width": 1 }));
-        svg.appendChild(el("text", { x: padL - 7, y: y + 4, "text-anchor": "end", fill: "#4a5263", "font-size": 11 }, Math.round(r * 100) + "%"));
+      // Bands from the current thresholds; labels laid out right to left so they never overlap
+      const bands = [[0, trans0, "clean", "Clean · bins 0–" + (trans0 - 1)], [trans0, streak0, "trans", "Transition"], [streak0, NB, "streak", "Streak"]]
+        .filter(b => b[1] > b[0]);
+      let rightEdge = R;
+      bands.slice().reverse().forEach(([a, b, c, label]) => {
+        s2El("rect", { x: xb(a), y: T, width: xb(b) - xb(a), height: B - T, class: "tx-band-" + c }, svg);
+        const w = label.length * 6.4;
+        const x = Math.min(rightEdge, Math.max((xb(a) + xb(b)) / 2 + w / 2, L + w));
+        s2El("text", { x, y: 14, "text-anchor": "end", class: "tx-lab-" + c }, svg, label);
+        rightEdge = x - w - 8;
       });
 
-      // Clean anchor line (71.48%) & chance line (11.12%)
-      const yAnch = yOfRate(TAU_THRESHOLDS.anchor);
-      svg.appendChild(el("line", { x1: padL, y1: yAnch, x2: padL + plotW, y2: yAnch, stroke: "#005ab5", "stroke-dasharray": "5,4", "stroke-width": 1.4 }));
-      svg.appendChild(el("text", { x: padL + 6, y: yAnch - 5, fill: "#005ab5", "font-size": 11, "font-weight": 700 }, "Clean anchor 71.5%"));
+      // Selected bin and (while scanning) the bin just checked
+      s2El("rect", { x: xb(S.sel), y: T, width: colW, height: B - T, class: "tx-sel-col" }, svg);
+      if (!done && k > 0) s2El("rect", { x: xb(NB - k) + 1, y: T + 1, width: colW - 2, height: B - T - 2, class: "tx-head" }, svg);
 
-      const yCh = yOfRate(TAU_THRESHOLDS.chance);
-      svg.appendChild(el("line", { x1: padL, y1: yCh, x2: padL + plotW, y2: yCh, stroke: "#c8102e", "stroke-dasharray": "5,4", "stroke-width": 1.5 }));
-      svg.appendChild(el("text", { x: padL + 6, y: yCh - 5, fill: "#c8102e", "font-size": 11, "font-weight": 700 }, "Chance 11.1%"));
+      for (let v = 0; v <= yTop + 1e-9; v += 0.2) {
+        s2El("line", { x1: L, x2: R, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
+        s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, pct(v, 0));
+      }
+      const yAn = ys(D.anchor), yCh = ys(D.chance);
+      s2El("line", { x1: L, x2: R, y1: yAn, y2: yAn, class: "tx-anchor" }, svg);
+      s2El("text", { x: L - 6, y: yAn + 4, "text-anchor": "end", class: "tx-anchor-lab" }, svg, pct(D.anchor));
+      s2El("text", { x: R - 4, y: yAn - 6, "text-anchor": "end", class: "tx-anchor-lab" }, svg, "clean anchor");
+      s2El("line", { x1: L, x2: R, y1: yCh, y2: yCh, class: "tx-chance" }, svg);
+      s2El("text", { x: L - 6, y: yCh + 4, "text-anchor": "end", class: "tx-chance-lab" }, svg, pct(D.chance));
+      s2El("text", { x: L + 4, y: yCh + 15, class: "tx-chance-lab" }, svg, "chance");
 
-      // Threshold lines: transition_low & tau
-      svg.appendChild(el("line", { x1: x17, y1: padT, x2: x17, y2: padT + plotH, stroke: "#a85400", "stroke-width": 1.6 }));
-      svg.appendChild(el("line", { x1: x19, y1: padT, x2: x19, y2: padT + plotH, stroke: "#c8102e", "stroke-width": 1.8 }));
+      s2El("polyline", { points: BINS.map((b, i) => xc(i).toFixed(1) + "," + ys(b.k / b.n).toFixed(1)).join(" "), class: "tx-path" }, svg);
+      BINS.forEach((b, i) => {
+        const c = E.ci[i], cls = "tx-" + bandOf(i);
+        s2El("line", { x1: xc(i), x2: xc(i), y1: ys(c.hi), y2: ys(c.lo), class: "tx-ci " + cls }, svg);
+        [c.lo, c.hi].forEach(v => s2El("line", { x1: xc(i) - 3.5, x2: xc(i) + 3.5, y1: ys(v), y2: ys(v), class: "tx-ci " + cls }, svg));
+        s2El("circle", { cx: xc(i), cy: ys(b.k / b.n), r: i === S.sel ? 5 : 3.6, class: "tx-dot " + cls }, svg);
+      });
 
-      // Polyline connecting rates
-      const pts = bins.map(b => xOfBin(b.bin) + "," + yOfRate(b.rate)).join(" ");
-      svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#1b202b", "stroke-width": 1.8 }));
-
-      // Interactive bin columns + error bars + dots
-      const colW = plotW / 20;
-      bins.forEach(b => {
-        const cx = xOfBin(b.bin);
-        const y = yOfRate(b.rate), yLo = yOfRate(b.ci_low), yHi = yOfRate(b.ci_high);
-        const col = b.bin === 19 ? "#c8102e" : (b.bin >= 17 ? "#a85400" : "#005ab5");
-
-        const g = el("g", {
-          class: "tau-bin-hit",
-          tabindex: "0",
-          role: "button",
-          "data-bin": b.bin,
-          "aria-label": "Bin " + b.bin + ": line_ratio " + b.lower.toFixed(2) + " to " + b.upper.toFixed(2) + ", 1-NN " + (b.rate * 100).toFixed(1) + "%"
-        });
-        g.appendChild(el("rect", {
-          x: padL + b.bin * colW, y: padT, width: colW, height: plotH,
-          fill: b.bin === selectedBin ? "rgba(0,90,181,0.14)" : "transparent",
-          stroke: b.bin === selectedBin ? "#005ab5" : "none",
-          "stroke-width": 1.5
-        }));
-        g.appendChild(el("line", { x1: cx, y1: yHi, x2: cx, y2: yLo, stroke: col, "stroke-width": 2 }));
-        g.appendChild(el("circle", { cx, cy: y, r: b.bin === selectedBin ? 5.5 : 3.8, fill: col }));
-        if (b.bin % 2 === 0 || b.bin === 17 || b.bin === 19) {
-          g.appendChild(el("text", { x: cx, y: padT + plotH + 16, "text-anchor": "middle", fill: "#4a5263", "font-size": 10.5 }, String(b.bin)));
+      // Threshold lines: transition_low on the upper label row, τ on the lower one
+      const passesSoFar = (() => { let p = 0; while (p < k && E.pass[S.rule][NB - 1 - p]) p++; return p; })();
+      [["trans", T - 36], ["tau", T - 17]].forEach(([r, yl]) => {
+        const active = r === S.rule, scanning = active && !done;
+        const bin = scanning ? (passesSoFar > 0 ? NB - passesSoFar : null) : E.bin[r];
+        const cls = "tx-thr tx-thr-" + r + (active ? " tx-thr-on" : "") + (scanning ? " tx-thr-cand" : "");
+        if (bin === null) {
+          if (!scanning) {
+            const t = s2El("text", { x: R, y: yl, "text-anchor": "end", class: "tx-thr-lab-" + r }, svg, r === "tau" ? "no " : "no transition_low");
+            if (r === "tau") { s2El("tspan", { class: "s2-it" }, t, "τ"); s2El("tspan", null, t, ": bin 19's CI misses chance"); }
+          }
+          return;
         }
-
-        const selectThis = () => { selectedBin = b.bin; updateReadout(); updateHighlight(); };
-        g.addEventListener("mouseenter", selectThis);
-        g.addEventListener("focus", selectThis);
-        g.addEventListener("click", selectThis);
-        g.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectThis(); }
-        });
-        svg.appendChild(g);
+        const x = xb(bin), value = BINS[bin].lower.toFixed(4);
+        s2El("line", { x1: x, x2: x, y1: yl + 4, y2: B, class: cls }, svg);
+        const t = s2El("text", { x: x - 4, y: yl, "text-anchor": "end", class: "tx-thr-lab-" + r }, svg);
+        if (r === "tau") { s2El("tspan", { class: "s2-it" }, t, "τ"); s2El("tspan", null, t, (scanning ? " candidate " : " = ") + value); }
+        else { s2El("tspan", { class: "s2-code" }, t, "transition_low"); s2El("tspan", null, t, (scanning ? " candidate " : " = ") + value); }
       });
+      s2El("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
 
-      svg.appendChild(el("text", { x: padL + plotW / 2, y: H - 8, "text-anchor": "middle", fill: "#4a5263", "font-size": 11.5, "font-weight": 600 }, "20 equal-count training quantile bins (0 = lowest line_ratio, 19 = highest; hover, click, or Tab to inspect)"));
+      // Bin numbers double as the scan record: ✓ green, ✗ red for the active rule
+      const rNum = colW >= 20 ? 9 : 7;
+      BINS.forEach((b, i) => {
+        const j = NB - 1 - i, checked = j < k;
+        const state = checked ? (E.pass[S.rule][i] ? " tx-ok" : " tx-fail") : "";
+        if (colW < 18 && i % 2 && !checked && i < 17) return;
+        s2El("circle", { cx: xc(i), cy: B + 16, r: rNum, class: "tx-num" + state + (i === S.sel ? " tx-num-sel" : "") }, svg);
+        s2El("text", { x: xc(i), y: B + 20, "text-anchor": "middle", class: "tx-num-text" + state }, svg, String(i));
+      });
+      const edges = [0, ANCHOR.length, rb, tb].filter((v, j, a) => v !== null && a.indexOf(v) === j);
+      edges.forEach(i => {
+        s2El("line", { x1: xb(i), x2: xb(i), y1: B + 29, y2: B + 33, class: "s2-axis" }, svg);
+        s2El("text", { x: xb(i), y: B + 44, "text-anchor": i === 0 ? "start" : "middle", class: "s2-code" }, svg, BINS[i].lower.toFixed(2));
+      });
+      const a1 = xb(ANCHOR.length);
+      s2El("path", { d: "M" + (xb(0) + 2) + "," + (B + 50) + " v5 H" + (a1 - 2) + " v-5", class: "tx-bracket" }, svg);
+      s2El("text", { x: xb(0), y: B + 68, class: "tx-anchor-lab" }, svg,
+        "anchor bins 0–" + (ANCHOR.length - 1) + " (upper edge ≤ median " + D.train_median.toFixed(4) + "): " + s2Int(ANCHOR_K) + " / " + s2Int(ANCHOR_N) + " = " + pct(ANCHOR_K / ANCHOR_N));
+      s2El("text", { x: R, y: B + 88, "text-anchor": "end", class: "s2-title" }, svg, "20 equal-count train bins (≈1,050 images each)");
     }
 
-    function updateHighlight() {
-      svg.querySelectorAll(".tau-bin-hit").forEach(g => {
-        const b = parseInt(g.getAttribute("data-bin"), 10);
-        const rect = g.querySelector("rect");
-        const circ = g.querySelector("circle");
-        if (rect) {
-          rect.setAttribute("fill", b === selectedBin ? "rgba(0,90,181,0.14)" : "transparent");
-          rect.setAttribute("stroke", b === selectedBin ? "#005ab5" : "none");
-        }
-        if (circ) circ.setAttribute("r", b === selectedBin ? "5.5" : "3.8");
-      });
+    function scanText(E) {
+      const r = S.rule, k = shown(E), len = scanLen(E);
+      const name = r === "tau" ? "τ" : "<code>transition_low</code>";
+      const crit = r === "tau" ? "the CI contains chance " + pct(D.chance) : "the CI upper bound is below the clean anchor " + pct(D.anchor);
+      const parts = [];
+      for (let j = 0; j < k; j++) {
+        const i = NB - 1 - j, c = E.ci[i], ok = E.pass[r][i];
+        const why = r === "tau"
+          ? (ok ? "[" + pct(c.lo) + ", " + pct(c.hi) + "]" : c.lo > D.chance ? "lower bound " + pct(c.lo) + " > chance" : "upper bound " + pct(c.hi) + " < chance")
+          : (ok ? "upper " + pct(c.hi) : "upper " + pct(c.hi) + " ≥ anchor");
+        parts.push("bin " + i + " " + (ok ? "✓" : "✗") + " (" + why + ")");
+      }
+      let end = "";
+      if (k >= len) {
+        end = E.bin[r] === null
+          ? " ⇒ bin 19 already fails, so no bin qualifies and the rule gives no " + name + "."
+          : " ⇒ " + name + " = lower edge of bin " + E.bin[r] + " = <b>" + BINS[E.bin[r]].lower.toFixed(4) + "</b>.";
+      }
+      return "<b>Scan for " + name + "</b>, keeping bins while " + crit + ", from bin 19 down: " + (parts.length ? parts.join(" → ") : "press Next or Play.") + end;
     }
 
-    function updateReadout() {
-      const b = bins[selectedBin];
-      const bandTag = b.bin === 19
-        ? "<span class='tag tag-noise'>Streak tail (&gt; τ = 2.7595)</span>"
-        : b.bin >= 17
-          ? "<span class='tag tag-val'>Transition (2.1633–2.7595]</span>"
-          : "<span class='tag tag-train'>Clean (≤ 2.1633)</span>";
+    function renderText() {
+      const E = evaluate(S.z), b = BINS[S.sel], c = E.ci[S.sel];
+      const yes = v => (v ? "<b class='tx-yes'>yes</b>" : "<b class='tx-no'>no</b>");
+      const range = (S.sel === 0 ? "[" : "(") + b.lower.toFixed(4) + ", " + b.upper.toFixed(4) + "]";
+      const tb = E.bin.tau, rb = E.bin.trans;
       readout.innerHTML =
-        bandTag + " <b>Bin " + b.bin + "</b> (<code>n = " + b.n.toLocaleString() + "</code> train images) · " +
-        "<code>line_ratio ∈ [" + b.lower.toFixed(4) + ", " + b.upper.toFixed(4) + "]</code><br>" +
-        "Within-train 1-NN same-label: <b>" + (b.rate * 100).toFixed(1) + "%</b> " +
-        "(95% Wilson CI: <code>[" + (b.ci_low * 100).toFixed(1) + "%, " + (b.ci_high * 100).toFixed(1) + "%]</code>) · " +
-        "χ² vs train shares: <b>" + b.chi2.toFixed(1) + "</b> (5% cutoff 15.51) · " +
-        "<b>CI contains 11.12% chance?</b> " + (b.chance_in ? "<b style='color:#c8102e'>YES → defines τ</b>" : "<b>No</b>");
+        "<b>Bin " + b.bin + "</b>: <code>line_ratio</code> in <code>" + range + "</code>, n = <b>" + s2Int(b.n) + "</b> train images.<br>" +
+        "Within-train 1-NN with the same label: <b>" + b.k + " / " + s2Int(b.n) + " = " + pct(b.k / b.n) + "</b>; Wilson CI at " + confTxt(S.z) + ": <code>[" + pct(c.lo) + ", " + pct(c.hi) + "]</code>; χ² = " + b.chi2.toFixed(1) + " (5% critical value 15.51).<br>" +
+        "Contains chance " + pct(D.chance) + ": " + yes(E.pass.tau[S.sel]) + " · upper bound below the clean anchor " + pct(D.anchor) + ": " + yes(E.pass.trans[S.sel]) + "<br>" +
+        "Result: " + (tb !== null ? "τ = lower edge of bin " + tb + " = <b>" + BINS[tb].lower.toFixed(4) + "</b>" : "<b>no τ</b> (bin 19's CI excludes chance)") +
+        " · " + (rb !== null ? "<code>transition_low</code> = lower edge of bin " + rb + " = <b>" + BINS[rb].lower.toFixed(4) + "</b>" : "<b>no <code>transition_low</code></b>") +
+        (Math.abs(S.z - Z95) < 1e-9 ? " (the values in <code>artifacts/split.json</code>)." : ".");
+      scanOut.innerHTML = scanText(E);
     }
 
-    buildSvg();
-    updateReadout();
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => { selectedBin = 19; updateReadout(); updateHighlight(); });
+    function sync() {
+      s2Press(ruleBtns, b => b.dataset.txRule === S.rule);
+      quotes.forEach(q => q.classList.toggle("active", q.dataset.txQuote === S.rule));
+      s2Press(presetBtns, b => Math.abs(Number(b.dataset.txZ) - S.z) < 1e-9);
+      zSlider.value = S.z.toFixed(2);
+      zOut.textContent = "z = " + S.z.toFixed(2) + " (" + confTxt(S.z) + ")";
+      playBtn.disabled = s2ReduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
     }
+    function renderAll() { renderSvg(); renderText(); sync(); }
+    function stop() { S.playing = false; clearTimeout(timer); timer = 0; }
+    function setStep(k) {
+      const E = evaluate(S.z), len = scanLen(E);
+      k = Math.min(len, Math.max(0, k));
+      S.step = k >= len ? null : k;
+      if (k > 0) S.sel = NB - k;
+      renderAll();
+    }
+    function tick() {
+      if (!S.playing) return;
+      const E = evaluate(S.z);
+      setStep(shown(E) + 1);
+      if (S.step === null) { stop(); sync(); return; }
+      timer = setTimeout(tick, STEP_MS);
+    }
+    function setZ(z) { stop(); S.z = z; S.step = null; renderAll(); }
+
+    ruleBtns.forEach(b => b.addEventListener("click", () => { stop(); S.rule = b.dataset.txRule; S.step = null; renderAll(); }));
+    root.querySelectorAll("[data-tx-step]").forEach(b => b.addEventListener("click", () => {
+      stop();
+      setStep(shown(evaluate(S.z)) + Number(b.dataset.txStep));
+    }));
+    playBtn.addEventListener("click", () => {
+      if (S.playing) { stop(); sync(); return; }
+      if (s2ReduceMQ.matches) return;
+      S.playing = true;
+      setStep(0);
+      timer = setTimeout(tick, STEP_MS);
+    });
+    presetBtns.forEach(b => b.addEventListener("click", () => setZ(Number(b.dataset.txZ))));
+    zSlider.addEventListener("input", () => setZ(Number(zSlider.value)));
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); S.rule = BASE.rule; S.z = BASE.z; S.step = null; S.sel = BASE.sel; renderAll(); });
+    const binAt = ev => {
+      const r = svg.getBoundingClientRect(), i = Math.floor((ev.clientX - r.left - geo.L) / geo.colW);
+      return i >= 0 && i < NB ? i : null;
+    };
+    host.addEventListener("pointermove", ev => { const i = binAt(ev); if (i !== null && i !== S.sel && !S.playing) { S.sel = i; renderAll(); } });
+    host.addEventListener("click", ev => { const i = binAt(ev); if (i !== null) { stop(); S.sel = i; renderAll(); } });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      S.sel = Math.min(NB - 1, Math.max(0, S.sel + (ev.key === "ArrowRight" ? 1 : -1)));
+      renderAll();
+    });
+    s2ReduceMQ.addEventListener("change", () => { if (s2ReduceMQ.matches) stop(); sync(); });
+    s2Observe(host, renderSvg);
+    root.txState = S;
+    renderAll();
   }
 
   /* =====================================================================
      15. WIDGET 8B (STEP 2): MCNEMAR TWO-SIDED COIN DEMO
      ===================================================================== */
   function initMcNemarDemo(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
     const bSlider = root.querySelector('[data-mc="b"]');
     const cSlider = root.querySelector('[data-mc="c"]');
     const bOut = root.querySelector('[data-mc-out="b"]');
     const cOut = root.querySelector('[data-mc-out="c"]');
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const presetBtns = Array.from(root.querySelectorAll("[data-mc-preset]"));
+    const playBtn = root.querySelector("[data-mc-play]");
+    const N_VAL = 4502, ALPHA = 0.05, P_SCALE = 0.2, PLAY_MS = 2400;
+    const BASE = { b: 46, c: 68 };
+    // s = last tail term included in the running sum (null = the whole tail, i = 0 … k)
+    const S = { b: BASE.b, c: BASE.c, s: null, playing: false };
+    let raf = 0;
+    const pmfAt = (m, i) => Math.exp(logFact(m) - logFact(i) - logFact(m - i) - m * Math.LN2);
 
-    function draw() {
-      const b = parseInt(bSlider.value, 10);
-      const c = parseInt(cSlider.value, 10);
-      bOut.textContent = b;
-      cOut.textContent = c;
-
-      const n = b + c;
-      const p = mcnemarExactP(b, c);
-      const loTail = Math.min(b, c);
-      const hiTail = Math.max(b, c);
-
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      const padL = 44, padR = 20, padT = 30, padB = 40;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-
-      if (n === 0) {
-        ctx.fillStyle = "#4a5263";
-        ctx.font = "600 14px system-ui, sans-serif";
-        ctx.fillText("Zero disagreements (b + c = 0): both models made identical predictions (p = 1.0000).", padL, H / 2);
-      } else {
-        // Show centered window around n/2 covering at least +-4 SD and both b, c
-        const sd = Math.sqrt(n) / 2;
-        const xMin = Math.max(0, Math.min(loTail - 3, Math.floor(n / 2 - 4 * sd)));
-        const xMax = Math.min(n, Math.max(hiTail + 3, Math.ceil(n / 2 + 4 * sd)));
-        const span = Math.max(1, xMax - xMin + 1);
-        const bw = plotW / span;
-
-        let maxProb = 0;
-        const probs = [];
-        for (let i = xMin; i <= xMax; i++) {
-          const pr = Math.exp(logFact(n) - logFact(i) - logFact(n - i) - n * Math.LN2);
-          probs.push({ i, pr });
-          if (pr > maxProb) maxProb = pr;
-        }
-
-        // Draw bars: red for BOTH tails (<= loTail or >= hiTail), soft blue for middle
-        probs.forEach((pt, idx) => {
-          const h = (pt.pr / maxProb) * (plotH - 12);
-          const inTail = pt.i <= loTail || pt.i >= hiTail;
-          ctx.fillStyle = inTail ? "#c8102e" : "#9bc0e6";
-          ctx.fillRect(padL + idx * bw + 0.5, padT + plotH - h, Math.max(1.5, bw - 1), h);
-        });
-
-        // Axis
-        ctx.strokeStyle = "#8a94a6";
-        ctx.beginPath();
-        ctx.moveTo(padL, padT + plotH);
-        ctx.lineTo(padL + plotW, padT + plotH);
-        ctx.stroke();
-
-        // Direct labels
-        ctx.fillStyle = "#c8102e";
-        ctx.font = "700 12px system-ui, sans-serif";
-        ctx.fillText("Shaded red = BOTH tails (≤ " + loTail + " and ≥ " + hiTail + " out of " + n + " flips)", padL + 4, 20);
-
-        ctx.fillStyle = "#4a5263";
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        const step = Math.max(1, Math.ceil(span / 8));
-        for (let i = xMin; i <= xMax; i += step) {
-          const x = padL + (i - xMin + 0.5) * bw;
-          ctx.fillText(String(i), x, padT + plotH + 16);
-        }
-        ctx.fillText("Heads out of n = b + c = " + n + " fair coin flips (two-sided test)", padL + plotW / 2, H - 6);
-        ctx.textAlign = "left";
-      }
-
-      const diffPP = ((c - b) / 4502 * 100);
-      const verdict = p < 0.05
-        ? "<span class='tag tag-noise'>p &lt; 0.05 (unlikely by coin flip)</span>"
-        : "<span class='tag tag-test'>p ≥ 0.05 (could be chance)</span>";
-      readout.innerHTML =
-        "<b>Disagreements:</b> Model 1 only right <code>b = " + b + "</code>, Model 2 only right <code>c = " + c + "</code> " +
-        "(total <code>b + c = " + n + "</code>; net gap on 4,502 val images = <b>" + (diffPP >= 0 ? "+" : "") + diffPP.toFixed(2) + " pp</b>).<br>" +
-        "<b>Exact two-sided McNemar p-value:</b> <code style='font-size:1.05em'><b>p = " + p.toFixed(4) + "</b></code> " + verdict +
-        " <span style='color:#4a5263'>(Illustrative numbers; close calls &lt; 1 pp still get 5 seeds.)</span>";
+    function stats() {
+      const m = S.b + S.c, k = Math.min(S.b, S.c), s = S.s === null ? k : Math.min(S.s, k);
+      let part = 0;
+      for (let i = 0; i <= s; i++) part += pmfAt(m, i);
+      return { m, k, s, part, pPart: Math.min(1, 2 * part), p: mcnemarExactP(S.b, S.c), done: s >= k };
     }
 
-    [bSlider, cSlider].forEach(el => el.addEventListener("input", draw));
-    if (resetBtn) resetBtn.addEventListener("click", () => { bSlider.value = "46"; cSlider.value = "68"; draw(); });
-    draw();
+    function renderSvg() {
+      const H = 268, W = s2Frame(svg, host, 300, H), L = 34, R = W - 12, T = 44, B = 168;
+      const st = stats(), m = st.m;
+      if (m === 0) {
+        s2El("text", { x: W / 2, y: 90, "text-anchor": "middle", class: "s2-title" }, svg, "b + c = 0: the two models agree on every image.");
+        s2El("text", { x: W / 2, y: 110, "text-anchor": "middle" }, svg, "No disagreement carries any evidence, so p = 1.");
+        return;
+      }
+      s2Script(svg, { x: 12, y: 14, class: "s2-title" }, "If H", "0", "sub", " holds, b ~ Binomial(" + m + ", ½)");
+      const sd = Math.sqrt(m) / 2, lo = Math.min(S.b, S.c), hi = Math.max(S.b, S.c);
+      const x0 = Math.max(0, Math.min(lo - 3, Math.floor(m / 2 - 4 * sd))), x1 = Math.min(m, Math.max(hi + 3, Math.ceil(m / 2 + 4 * sd)));
+      const bw = (R - L) / (x1 - x0 + 1), xs = i => L + (i - x0 + 0.5) * bw;
+      let pmax = 0;
+      for (let i = x0; i <= x1; i++) pmax = Math.max(pmax, pmfAt(m, i));
+      const ys = v => B - v / (pmax * 1.08) * (B - T);
+      const gapPx = bw > 4 ? 0.5 : 0;
+      for (let i = x0; i <= x1; i++) {
+        const tail = i <= st.k || i >= m - st.k, counted = i <= st.s || i >= m - st.s;
+        s2El("rect", { x: xs(i) - bw / 2 + gapPx, y: ys(pmfAt(m, i)), width: Math.max(1, bw - 2 * gapPx), height: B - ys(pmfAt(m, i)), class: !tail ? "mc-mid" : counted ? "mc-in" : "mc-tail" }, svg);
+      }
+      const xm = xs(m / 2);
+      s2El("line", { x1: xm, x2: xm, y1: T - 4, y2: B, class: "mc-centre" }, svg);
+      // Running tail masses: left tail P(X ≤ s) and its mirror P(X ≥ m − s)
+      s2El("text", { x: L, y: 32, class: "mc-tail-lab" }, svg, "P(X ≤ " + st.s + ") = " + st.part.toFixed(4));
+      s2El("text", { x: R, y: 32, "text-anchor": "end", class: "mc-tail-lab" }, svg, "P(X ≥ " + (m - st.s) + ") = " + st.part.toFixed(4));
+      s2El("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
+      const step = Math.max(1, Math.round(s2NiceStep(x1 - x0, Math.max(3, Math.floor((R - L) / 46)))));
+      for (let i = Math.ceil(x0 / step) * step; i <= x1; i += step) {
+        s2El("line", { x1: xs(i), x2: xs(i), y1: B, y2: B + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xs(i), y: B + 15, "text-anchor": "middle" }, svg, String(i));
+      }
+      // Observed b and its mirror c = m − b
+      const yMk = B + 32;
+      if (Math.abs(xs(S.b) - xs(S.c)) < 76) {
+        s2El("text", { x: (xs(S.b) + xs(S.c)) / 2, y: yMk, "text-anchor": "middle", class: "mc-mark-lab" }, svg, "b = " + S.b + ", c = " + S.c);
+      } else {
+        [[S.b, "b = " + S.b], [S.c, "c = " + S.c]].forEach(([v, t]) => {
+          s2El("path", { d: "M" + xs(v) + "," + (B + 19) + " l-4,5 h8 z", class: "mc-mark" }, svg);
+          s2El("text", { x: Math.min(R - 24, Math.max(L + 24, xs(v))), y: yMk, "text-anchor": "middle", class: "mc-mark-lab" }, svg, t);
+        });
+      }
+
+      // p-value gauge: the running two-sided sum against α = 0.05
+      const yG = H - 26, xp = v => L + Math.min(v, P_SCALE) / P_SCALE * (R - L);
+      const gt = s2El("text", { x: 12, y: yG - 24, class: "s2-title" }, svg, "two-sided p = 2 × P(X ≤ " + st.s + ") = ");
+      s2El("tspan", { class: "mc-p-lab" }, gt, st.pPart.toFixed(4));
+      s2El("rect", { x: L, y: yG - 13, width: Math.max(1, xp(st.pPart) - L), height: 9, class: st.pPart < ALPHA ? "mc-pbar mc-sig" : "mc-pbar" }, svg);
+      if (st.pPart > P_SCALE) s2El("path", { d: "M" + R + "," + (yG - 8.5) + " l-7,-6 v12 z", class: "mc-pbar" }, svg);
+      s2El("line", { x1: xp(ALPHA), x2: xp(ALPHA), y1: yG - 18, y2: yG + 4, class: "mc-alpha" }, svg);
+      s2El("line", { x1: L, x2: R, y1: yG, y2: yG, class: "s2-axis" }, svg);
+      [0, 0.05, 0.1, 0.15, 0.2].forEach(v => {
+        s2El("text", { x: xp(v), y: yG + 15, "text-anchor": v === 0 ? "start" : v === P_SCALE ? "end" : "middle", class: v === ALPHA ? "mc-alpha-lab" : "" }, svg, v === ALPHA ? "α = 0.05" : v === 0 ? "0" : v.toFixed(2));
+      });
+    }
+
+    function renderText() {
+      const st = stats(), m = st.m, gap = (S.c - S.b) / N_VAL * 100;
+      bOut.textContent = S.b; cOut.textContent = S.c;
+      bSlider.value = String(S.b); cSlider.value = String(S.c);
+      const verdict = st.p < ALPHA
+        ? "<span class='tag tag-noise'>p &lt; 0.05 (unlikely under a fair coin)</span>"
+        : "<span class='tag tag-test'>p ≥ 0.05 (could be chance)</span>";
+      let sumLine;
+      if (m === 0) sumLine = "<b>Exact two-sided McNemar p = 1</b> (no disagreements).";
+      else if (2 * (st.k + 1) > m + 1 && st.done) sumLine = "b = c: the two tails overlap and cover every outcome, so <b>p = 1</b>.";
+      else if (!st.done) sumLine = "Running sum, terms i = 0 … " + st.s + " of 0 … " + st.k + ": 2 × " + st.part.toFixed(6) + " = <b>" + st.pPart.toFixed(4) + "</b>. Press Next or Play to add the remaining terms.";
+      else sumLine = "<b>Exact two-sided McNemar p</b> = 2 × P(X ≤ " + st.k + ") = 2 × " + st.part.toFixed(6) + " = <b>" + st.p.toFixed(4) + "</b> " + verdict;
+      readout.innerHTML =
+        "<b>Disagreements:</b> b = " + S.b + " (only Model 1 right), c = " + S.c + " (only Model 2 right), m = b + c = <b>" + m + "</b>; the " + s2Int(N_VAL - m) + " ties carry no information. " +
+        "Net gap on " + s2Int(N_VAL) + " val images: <b>" + (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2) + " pp</b>.<br>" + sumLine +
+        " <span class='mc-note'>(Illustrative numbers; close calls under about 1 pp still get 5 seeds.)</span>";
+    }
+
+    function sync() {
+      s2Press(presetBtns, b => b.dataset.mcPreset === S.b + "," + S.c);
+      playBtn.disabled = s2ReduceMQ.matches || S.b + S.c === 0;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function renderAll() { renderSvg(); renderText(); sync(); }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; }
+    function setBC(b, c) { stop(); S.b = b; S.c = c; S.s = null; renderAll(); }
+    function setS(s) {
+      const k = Math.min(S.b, S.c);
+      s = Math.max(0, Math.min(k, s));
+      S.s = s >= k ? null : s;
+      renderAll();
+    }
+    function play() {
+      if (s2ReduceMQ.matches) return;
+      const k = Math.min(S.b, S.c), t0 = performance.now();
+      S.playing = true;
+      S.s = 0;
+      const step = t => {
+        if (!S.playing) return;
+        const u = Math.min(1, Math.max(0, (t - t0) / PLAY_MS));
+        S.s = Math.min(k, Math.floor(u * (k + 1)));
+        if (u >= 1) { S.s = null; S.playing = false; raf = 0; renderAll(); return; }
+        renderSvg(); renderText();
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      renderAll();
+    }
+
+    bSlider.addEventListener("input", () => setBC(parseInt(bSlider.value, 10), S.c));
+    cSlider.addEventListener("input", () => setBC(S.b, parseInt(cSlider.value, 10)));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      const [b, c] = btn.dataset.mcPreset.split(",").map(Number);
+      setBC(b, c);
+    }));
+    root.querySelectorAll("[data-mc-step]").forEach(btn => btn.addEventListener("click", () => {
+      stop();
+      setS((S.s === null ? Math.min(S.b, S.c) : S.s) + Number(btn.dataset.mcStep));
+    }));
+    playBtn.addEventListener("click", () => { if (S.playing) { stop(); sync(); } else play(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => setBC(BASE.b, BASE.c));
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stop();
+      setS((S.s === null ? Math.min(S.b, S.c) : S.s) + (ev.key === "ArrowRight" ? 1 : -1));
+    });
+    s2ReduceMQ.addEventListener("change", () => { if (s2ReduceMQ.matches) stop(); sync(); });
+    s2Observe(host, renderSvg);
+    root.mcState = S;
+    renderAll();
   }
 
   /* =====================================================================
