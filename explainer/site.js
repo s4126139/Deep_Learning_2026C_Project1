@@ -972,11 +972,29 @@
       w3Text(dial, cx - R, cy + 16, "180°", { class: "ad-tick", "text-anchor": "middle" });
       w3El("line", { x1: cx, y1: cy, x2: cx, y2: cy - R, class: "ad-mirror" + (S.tf === "lr" || S.tf === "ud" ? " on" : "") }, dial);
       w3Text(dial, cx, cy + 16, "90°", { class: "ad-tick", "text-anchor": "middle" });
-      CLASS_MEDIANS.forEach((c, idx) => {
+      // Labels fan out on an outer ring (at least LGAP degrees apart, order kept, total shift
+      // minimised); each tick runs into its own leader line, so close medians (k/f 0.7°, a/d 1.4°,
+      // e/c 2.9°) stay distinct and every letter sits at the end of its own line.
+      const LGAP = 5.5, rLab = R + 31;
+      const blocks = [];
+      CLASS_MEDIANS.forEach(c => {
+        let b = { items: [c], s: c.median };
+        while (blocks.length) {
+          const p = blocks[blocks.length - 1];
+          if (p.s + p.items.length * LGAP <= b.s) break;
+          blocks.pop();
+          const items = p.items.concat(b.items);
+          b = { items, s: items.reduce((acc, it, i) => acc + it.median - i * LGAP, 0) / items.length };
+        }
+        blocks.push(b);
+      });
+      const labAng = {};
+      blocks.forEach(b => b.items.forEach((it, i) => { labAng[it.cls] = b.s + i * LGAP; }));
+      CLASS_MEDIANS.slice().sort((p, q) => (p.cls === cls.cls) - (q.cls === cls.cls)).forEach(c => {
         const on = c.cls === cls.cls;
-        const a = P(c.median, R - 6), b = P(c.median, R + 6), l = P(c.median, R + (idx % 2 === 0 ? 15 : 29));
-        w3El("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "ad-ctick" + (on ? " on" : "") }, dial);
-        w3Text(dial, l[0], l[1] + 4, c.cls, { class: "ad-clab" + (on ? " on" : ""), "text-anchor": "middle" });
+        const a = P(c.median, R - 6), b = P(c.median, R + 4), m = P(labAng[c.cls], rLab - 10), l = P(labAng[c.cls], rLab);
+        w3El("polyline", { points: xy(a) + " " + xy(b) + " " + xy(m), class: "ad-ctick" + (on ? " on" : "") }, dial);
+        w3Text(dial, l[0], l[1] + 4.5, c.cls, { class: "ad-clab" + (on ? " on" : ""), "text-anchor": "middle" });
       });
       const theta = cls.median;
       if (S.tf === "lr" || S.tf === "ud") {
@@ -2773,10 +2791,10 @@
       const Rm = Math.max(1, ...A.map(q => Math.hypot(q[0], q[1])));
       const cx = 170, cy = 136, R = 88, sc = R / Rm;
       const P = q => [cx + q[0] * sc, cy - q[1] * sc];
-      w3El("line", { x1: cx - R - 22, x2: cx + R + 22, y1: cy, y2: cy, class: "dft-axis" }, planeSvg);
+      w3El("line", { x1: cx - R - 22, x2: cx + R + 36, y1: cy, y2: cy, class: "dft-axis" }, planeSvg);
       w3El("line", { x1: cx, x2: cx, y1: cy - R - 12, y2: cy + R + 12, class: "dft-axis" }, planeSvg);
-      w3Text(planeSvg, cx + R + 22, cy + 16, "Re", { class: "dft-tick", "text-anchor": "end" });
-      w3Text(planeSvg, cx + 6, cy - R - 2, "Im", { class: "dft-tick" });
+      w3Text(planeSvg, cx + R + 40, cy + 4, "Re", { class: "dft-tick" });
+      w3Text(planeSvg, cx - 6, cy - R - 2, "Im", { class: "dft-tick", "text-anchor": "end" });
       w3Text(planeSvg, 8, 244, "axis scale: ±" + Rm.toFixed(2), { class: "dft-tick" });
       if (S.step === N) {
         const r = Math.hypot(A[N][0], A[N][1]) * sc;
@@ -2792,15 +2810,26 @@
           w3El("line", { x1: pa[0].toFixed(1), y1: pa[1].toFixed(1), x2: pe[0].toFixed(1), y2: pe[1].toFixed(1), class: cls + (n === S.step - 1 ? " cur" : ""), "marker-end": "url(#" + uid + "-arr)" }, planeSvg);
         }
       };
+      // X[N − k]'s chain is drawn first as wide pale dashes and X[k]'s on top as a thin solid line,
+      // so where the two coincide (segments on the real axis) both stay visible.
       if (!self) draw(B, "dft-chain dft-chain-b dft-s" + p);
       draw(A, "dft-chain dft-chain-a dft-s" + p);
       const ea = P(A[S.step]), eb = P(B[S.step]);
-      const flat = Math.abs(A[S.step][1]) < 1e-9;
-      if (!self) w3El("circle", { cx: eb[0], cy: eb[1], r: 4, class: "dft-end-b dft-s" + p }, planeSvg);
+      if (!self) w3El("circle", { cx: eb[0], cy: eb[1], r: 7, class: "dft-end-b dft-s" + p }, planeSvg);
       w3El("circle", { cx: ea[0], cy: ea[1], r: 4.5, class: "dft-end dft-p" + p }, planeSvg);
-      const lab = (q, kq, below) => w3Text(planeSvg, q[0] + 7, q[1] + (below ? 16 : -7), [["X", "it"], "[" + kq + "]"], { class: "dft-endlab dft-t" + p });
-      lab(ea, k, !flat && A[S.step][1] < 0);
-      if (!self) lab(eb, kk, flat || B[S.step][1] < 0);
+      // End labels sit radially outside their end point (so outside the dashed circle): X[k] on its
+      // own side of the real axis, X[N − k] on the mirror side, both clear of the axis line.
+      const lab = (q, kq, up) => {
+        const dx = q[0] - cx, dy = cy - q[1], r0 = Math.hypot(dx, dy);
+        const ux = r0 > 0.5 ? dx / r0 : 1, uy = r0 > 0.5 ? dy / r0 : 0;
+        const x = cx + ux * (r0 + 11) + (Math.abs(ux) <= 0.3 ? 4 : 0);
+        const y0 = cy - uy * (r0 + 11) + 4;
+        const y = up ? Math.min(y0, cy - 9) : Math.max(y0, cy + 17);
+        w3Text(planeSvg, x, y, [["X", "it"], "[" + kq + "]"], { class: "dft-endlab dft-t" + p, "text-anchor": ux < -0.3 ? "end" : "start" });
+      };
+      const upA = A[S.step][1] >= -1e-9;
+      lab(ea, k, upA);
+      if (!self) lab(eb, kk, !upA);
     }
 
     function renderCheck() {

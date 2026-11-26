@@ -37,20 +37,20 @@ PCA centres the data ($X_c = X - \bar{\mathbf{x}}$), finds the top-$k$ perpendic
 <text x="81" y="30" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">X</tspan><tspan baseline-shift="sub" font-size="75%">c</tspan> (centred)</text>
 <text x="81" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 1,024</text>
 <text x="81" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan></text>
-<text x="149" y="106" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">·</text>
-<rect x="162" y="45" width="40.5" height="110" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-<text x="182.2" y="30" font-size="12" fill="#005ab5" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
-<text x="182.2" y="176" font-size="11" fill="#4a5263" text-anchor="middle">1,024 × 377</text>
-<text x="182.2" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<text x="145" y="106" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">·</text>
+<rect x="154" y="45" width="40.5" height="110" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+<text x="174.2" y="30" font-size="12" fill="#005ab5" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<text x="174.2" y="176" font-size="11" fill="#4a5263" text-anchor="middle">1,024 × 377</text>
+<text x="174.2" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
 <text x="217.5" y="106" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">=</text>
-<rect x="232.5" y="40" width="40.5" height="120" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
-<polyline points="229.5,130 235.3,138 241.1,130 246.9,138 252.7,130 258.6,138 264.4,130 270.2,138 276,130" fill="none" stroke="#fff" stroke-width="5"/>
-<polyline points="229.5,130 235.3,138 241.1,130 246.9,138 252.7,130 258.6,138 264.4,130 270.2,138 276,130" fill="none" stroke="#1e6b43" stroke-width="1"/>
-<text x="252.7" y="30" font-size="12" fill="#1e6b43" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">Z</tspan> (scores)</text>
-<text x="252.7" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 377</text>
-<text x="252.7" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
-<line x1="283" y1="100" x2="359" y2="100" stroke="#4a5263" stroke-width="1.6" marker-end="url(#pd1-k)"/>
-<text x="321" y="92" font-size="11" fill="#1b202b" text-anchor="middle">· <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan> + mean</text>
+<rect x="240.5" y="40" width="40.5" height="120" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+<polyline points="237.5,130 243.3,138 249.1,130 254.9,138 260.7,130 266.6,138 272.4,130 278.2,138 284,130" fill="none" stroke="#fff" stroke-width="5"/>
+<polyline points="237.5,130 243.3,138 249.1,130 254.9,138 260.7,130 266.6,138 272.4,130 278.2,138 284,130" fill="none" stroke="#1e6b43" stroke-width="1"/>
+<text x="260.7" y="30" font-size="12" fill="#1e6b43" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">Z</tspan> (scores)</text>
+<text x="260.7" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 377</text>
+<text x="260.7" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<line x1="291" y1="100" x2="359" y2="100" stroke="#4a5263" stroke-width="1.6" marker-end="url(#pd1-k)"/>
+<text x="325" y="92" font-size="11" fill="#1b202b" text-anchor="middle">· <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan> + mean</text>
 <rect x="369" y="40" width="110" height="120" fill="#fff" stroke="#4a5568" stroke-width="1.4" stroke-dasharray="5,3"/>
 <polyline points="366,130 380.5,138 395,130 409.5,138 424,130 438.5,138 453,130 467.5,138 482,130" fill="none" stroke="#fff" stroke-width="5"/>
 <polyline points="366,130 380.5,138 395,130 409.5,138 424,130 438.5,138 453,130 467.5,138 482,130" fill="none" stroke="#4a5568" stroke-width="1"/>

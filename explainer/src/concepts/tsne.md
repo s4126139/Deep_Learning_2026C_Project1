@@ -32,7 +32,7 @@ t-SNE turns high-dimensional distances into Gaussian neighbour probabilities $p_
 <svg viewBox="0 0 600 246" role="img" aria-label="Left: in high dimensions a Gaussian kernel turns distance into neighbour probability, with width sigma_i set by perplexity. Middle: in the 2-D map the Student-t kernel 1 / (1 + d squared) has a heavier tail: at distance 3 it is 0.100 against the Gaussian 0.011, 9 times larger. Right: the KL cost p ln(p / q) is large when close neighbours are placed far apart (p = 0.1, q = 0.001 gives 0.461) and near zero when distant points are placed close (p = 0.001, q = 0.1 gives −0.005).">
 <defs><marker id="td1-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5263"/></marker></defs>
 <text x="10" y="22" font-size="12" fill="#1b202b" font-weight="700">High-D: Gaussian <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">j|i</tspan></text>
-<text x="10" y="38" font-size="11" fill="#4a5263">width <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">σ</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">i</tspan> set by perplexity</text>
+<text x="10" y="41" font-size="11" fill="#4a5263">width <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">σ</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">i</tspan> set by perplexity</text>
 <line x1="24" y1="160" x2="177.8" y2="160" stroke="#8a94a6" stroke-width="1"/>
 <line x1="24" y1="160" x2="24" y2="56.3" stroke="#8a94a6" stroke-width="1"/>
 <text x="24" y="174" font-size="11" fill="#4a5263" text-anchor="middle">0</text>
@@ -49,7 +49,7 @@ t-SNE turns high-dimensional distances into Gaussian neighbour probabilities $p_
 <text x="142.5" y="150.9" font-size="11" fill="#005ab5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">far: ≈ 0</text>
 <line x1="186" y1="110" x2="206" y2="110" stroke="#4a5263" stroke-width="1.6" marker-end="url(#td1-k)"/>
 <text x="212" y="22" font-size="12" fill="#1b202b" font-weight="700">2-D map: Student-<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">t</tspan> <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">q</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">ij</tspan></text>
-<text x="212" y="38" font-size="11" fill="#4a5263">(1 + <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan>²)<tspan baseline-shift="super" font-size="75%">−1</tspan> vs Gaussian (dashed)</text>
+<text x="212" y="41" font-size="11" fill="#4a5263">(1 + <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan><tspan dx="1.5" baseline-shift="super" font-size="75%">2</tspan>)<tspan baseline-shift="super" font-size="75%">−1</tspan> vs Gaussian (dashed)</text>
 <line x1="226" y1="160" x2="379.8" y2="160" stroke="#8a94a6" stroke-width="1"/>
 <line x1="226" y1="160" x2="226" y2="56.3" stroke="#8a94a6" stroke-width="1"/>
 <text x="226" y="174" font-size="11" fill="#4a5263" text-anchor="middle">0</text>
@@ -66,7 +66,7 @@ t-SNE turns high-dimensional distances into Gaussian neighbour probabilities $p_
 <text x="301" y="208" font-size="11" fill="#a85400" font-weight="700" text-anchor="middle">at <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan> = 3: 0.100 vs 0.011, 9× heavier</text>
 <line x1="388" y1="110" x2="408" y2="110" stroke="#4a5263" stroke-width="1.6" marker-end="url(#td1-k)"/>
 <text x="414" y="22" font-size="12" fill="#1b202b" font-weight="700">Minimise KL(<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">P</tspan> ‖ <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">Q</tspan>)</text>
-<text x="414" y="38" font-size="11" fill="#4a5263">each pair costs <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan> ln(<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan> / <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">q</tspan>)</text>
+<text x="414" y="41" font-size="11" fill="#4a5263">each pair costs <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan> ln(<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan> / <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">q</tspan>)</text>
 <text x="414" y="66" font-size="11" fill="#1b202b" font-weight="700">close in high-D, far in 2-D</text>
 <text x="414" y="81" font-size="11" fill="#4a5263"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">p</tspan> = 0.1, <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">q</tspan> = 0.001</text>
 <rect x="414" y="89" width="156.6" height="10" fill="#c8102e"/>
