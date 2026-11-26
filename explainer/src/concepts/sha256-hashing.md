@@ -29,22 +29,49 @@ Because a 1-bit input change flips roughly half of all 256 output bits (**avalan
 
 A cryptographic hash function $H : \{0, 1\}^* \to \{0, 1\}^{256}$ pads any input message into 512-bit blocks and mixes them through 64 rounds of bitwise rotations, XORs, and modular additions to emit a fixed 256-bit (64-hex-character) digest.
 
-<figure>
-<svg viewBox="0 0 600 104" role="img" aria-label="Schematic of SHA-256 hashing string 3007:index into 256-bit digest, slicing first 8 bytes into a 64-bit unsigned integer sort key">
-  <rect x="10" y="18" width="136" height="66" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="78" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">"3007:&lt;i&gt;"</text>
-  <text x="78" y="65" text-anchor="middle" font-size="10.5" fill="#4a5263">UTF-8 bytes</text>
-
-  <line x1="146" y1="51" x2="178" y2="51" stroke="#005ab5" stroke-width="1.8"/>
-  <rect x="182" y="18" width="176" height="66" rx="7" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="270" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">SHA-256 (64 rounds)</text>
-  <text x="270" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">256 bits = 32 bytes (64 hex)</text>
-
-  <line x1="358" y1="51" x2="390" y2="51" stroke="#1e6b43" stroke-width="1.8"/>
-  <rect x="394" y="18" width="196" height="66" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="492" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">First 8 bytes → uint64</text>
-  <text x="492" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Big-endian integer sort key</text>
+<figure class="stf">
+<svg viewBox="0 0 600 300" font-size="11.5" fill="#4a5263" role="img" aria-label="Hashing 3007:0. Its 6 UTF-8 bytes 33 30 30 37 3a 30 are 48 bits, padded with a 1 bit, 399 zero bits and a 64-bit length field holding 48 to fill one 512-bit block. 64 rounds of rotations, XORs and additions turn the block into a 32-byte digest beginning e8 2e 0a cd 5e 55 d2 c2. Those first 8 bytes, read big-endian, are the sort key 16,730,321,542,895,227,586; on the range 0 to 2 to the 64, 3007:1 sorts first, 3007:29999 second and 3007:0 third.">
+<text x="20" y="16" font-weight="700" fill="#1b202b">1. Input "3007:0": 6 bytes (UTF-8)</text>
+<g fill="#f0f2f5" stroke="#4a5568" stroke-width="1.2"><rect x="20" y="24" width="40" height="36" rx="4"/><rect x="62" y="24" width="40" height="36" rx="4"/><rect x="104" y="24" width="40" height="36" rx="4"/><rect x="146" y="24" width="40" height="36" rx="4"/><rect x="188" y="24" width="40" height="36" rx="4"/><rect x="230" y="24" width="40" height="36" rx="4"/></g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">
+<g font-size="13" font-weight="700" fill="#1b202b"><text x="40" y="40">3</text><text x="82" y="40">0</text><text x="124" y="40">0</text><text x="166" y="40">7</text><text x="208" y="40">:</text><text x="250" y="40">0</text></g>
+<g font-size="11"><text x="40" y="55">33</text><text x="82" y="55">30</text><text x="124" y="55">30</text><text x="166" y="55">37</text><text x="208" y="55">3a</text><text x="250" y="55">30</text></g>
+</g>
+<text x="282" y="46">= 48 bits (hex shown under each character)</text>
+<text x="20" y="84" font-weight="700" fill="#1b202b">2. Padded to one 512-bit block</text>
+<rect x="20" y="92" width="52.5" height="16" fill="#005ab5"/>
+<rect x="72.5" y="92" width="2" height="16" fill="#1b202b"/>
+<rect x="74.5" y="92" width="435.5" height="16" fill="#e6eaf0"/>
+<rect x="510" y="92" width="70" height="16" fill="#e69f00"/>
+<text x="46" y="122" text-anchor="middle" fill="#005ab5">48 bits</text>
+<text x="88" y="122">a 1 bit</text>
+<text x="292" y="104" text-anchor="middle">399 zero bits</text>
+<text x="545" y="122" text-anchor="middle" fill="#a85400">length = 48</text>
+<line x1="300" y1="126" x2="300" y2="136" stroke="#005ab5" stroke-width="1.6"/>
+<polygon points="296,136 300,143 304,136" fill="#005ab5"/>
+<rect x="130" y="144" width="340" height="26" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+<text x="300" y="161" text-anchor="middle" font-weight="700" fill="#005ab5">3. 64 rounds of rotations, XORs and additions</text>
+<line x1="300" y1="170" x2="300" y2="178" stroke="#005ab5" stroke-width="1.6"/>
+<polygon points="296,178 300,185 304,178" fill="#005ab5"/>
+<text x="20" y="194" font-weight="700" fill="#1b202b">4. Digest: 32 bytes = 256 bits</text>
+<rect x="28" y="200" width="136" height="24" fill="#005ab5"/>
+<rect x="164" y="200" width="408" height="24" fill="#f0f2f5"/>
+<path d="M45,200 v24 M62,200 v24 M79,200 v24 M96,200 v24 M113,200 v24 M130,200 v24 M147,200 v24 M164,200 v24 M181,200 v24 M198,200 v24 M215,200 v24 M232,200 v24 M249,200 v24 M266,200 v24 M283,200 v24 M300,200 v24 M317,200 v24 M334,200 v24 M351,200 v24 M368,200 v24 M385,200 v24 M402,200 v24 M419,200 v24 M436,200 v24 M453,200 v24 M470,200 v24 M487,200 v24 M504,200 v24 M521,200 v24 M538,200 v24 M555,200 v24" stroke="#fff" stroke-width="1"/>
+<rect x="28" y="200" width="544" height="24" fill="none" stroke="#8a94a6"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="middle">
+<g fill="#fff" font-weight="700"><text x="36.5" y="216">e8</text><text x="53.5" y="216">2e</text><text x="70.5" y="216">0a</text><text x="87.5" y="216">cd</text><text x="104.5" y="216">5e</text><text x="121.5" y="216">55</text><text x="138.5" y="216">d2</text><text x="155.5" y="216">c2</text></g>
+<g fill="#1b202b"><text x="172.5" y="216">7c</text><text x="189.5" y="216">63</text><text x="206.5" y="216">34</text><text x="223.5" y="216">a5</text><text x="240.5" y="216">0e</text><text x="257.5" y="216">a4</text><text x="274.5" y="216">4b</text><text x="291.5" y="216">ee</text><text x="308.5" y="216">b6</text><text x="325.5" y="216">e6</text><text x="342.5" y="216">6d</text><text x="359.5" y="216">c6</text><text x="376.5" y="216">47</text><text x="393.5" y="216">96</text><text x="410.5" y="216">ea</text><text x="427.5" y="216">57</text><text x="444.5" y="216">22</text><text x="461.5" y="216">a8</text><text x="478.5" y="216">69</text><text x="495.5" y="216">5c</text><text x="512.5" y="216">b4</text><text x="529.5" y="216">04</text><text x="546.5" y="216">eb</text><text x="563.5" y="216">c3</text></g>
+</g>
+<path d="M28,228 v5 H164 v-5 M96,233 v5" fill="none" stroke="#005ab5" stroke-width="1.4"/>
+<text x="20" y="252" fill="#1b202b">5. First 8 bytes, read big-endian: sort key <tspan font-weight="700" fill="#005ab5">16,730,321,542,895,227,586</tspan></text>
+<line x1="20" y1="282" x2="580" y2="282" stroke="#8a94a6"/>
+<path d="M20,277 v10 M580,277 v10" stroke="#8a94a6"/>
+<text x="20" y="297" text-anchor="middle">0</text>
+<text x="590" y="297" text-anchor="end">2<tspan baseline-shift="super" font-size="11">64</tspan></text>
+<g fill="#005ab5"><circle cx="117.9" cy="282" r="4.5"/><circle cx="298.7" cy="282" r="4.5"/><circle cx="527.9" cy="282" r="4.5"/></g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" fill="#1b202b"><text x="117.9" y="273">3007:1 (1st)</text><text x="298.7" y="273">3007:29999 (2nd)</text><text x="527.9" y="273">3007:0 (3rd)</text></g>
 </svg>
+<figcaption>SHA-256 on the index string `"3007:0"`: the 6 input bytes are padded to one 512-bit block, mixed by 64 rounds, and the first 8 of the 32 digest bytes become a 64-bit sort key. Keys for neighbouring indices land far apart on $[0, 2^{64})$, which shuffles the split.</figcaption>
 </figure>
 
 ## 5. Formal properties
@@ -82,14 +109,33 @@ Sorted ascending, `"3007:1"` comes first, then `"3007:29999"`, then `"3007:0"` �
     <h3>Interactive 256-Bit Hash Avalanche Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Change just one character in Input B (e.g., <code>3007:1</code> → <code>3007:2</code>). Roughly how many of the 256 bits flip red?</p>
+  <p class="predict-prompt"><b>Predict:</b> Change just one character in Input B (e.g., <code>3007:1</code> → <code>3007:2</code>). Roughly how many of the 256 bits flip red? Then press <i>Play</i> to compare 200 neighbouring split indices: where do their flip counts pile up?</p>
   <div class="widget-controls">
-    <label for="av-a"><b>Input A:</b> <input id="av-a" type="text" value="3007:0" data-av="a" style="width:140px;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-    <label for="av-b"><b>Input B:</b> <input id="av-b" type="text" value="3007:1" data-av="b" style="width:140px;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
+    <label for="av-a"><b>Input A:</b> <input id="av-a" class="av-input" type="text" value="3007:0" data-av="a" spellcheck="false"></label>
+    <label for="av-b"><b>Input B:</b> <input id="av-b" class="av-input" type="text" value="3007:1" data-av="b" spellcheck="false"></label>
   </div>
-  <div class="avalanche-grid" role="img" aria-label="16 by 16 grid of all 256 SHA-256 bits comparing Input A and Input B; red cells indicate flipped bits"></div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-av-preset="3007:0|3007:1">Split indices 0 vs 1</button>
+    <button type="button" class="btn" data-av-preset="3007:1|3007:2">1 vs 2</button>
+    <button type="button" class="btn" data-av-preset="3007:0|3007:0">Identical inputs</button>
+  </div>
+  <div class="av-plot" tabindex="0" aria-label="Bit grid and flip distribution. Use the left and right arrow keys to step through neighbouring split-index pairs.">
+    <svg class="av-svg" role="img" aria-label="Left: 16 by 16 grid of the 256 SHA-256 output bits, red where Input A and Input B differ, with B's digest in hex beside each row and the first 8 bytes marked as the sort key. Right: the exact Binomial(256, 0.5) distribution of flipped bits with a histogram of the swept pairs and a line at the current pair."></svg>
+  </div>
+  <div class="av-legend">
+    <span><i class="av-sw av-sw-flip"></i>bit differs</span>
+    <span><i class="av-sw av-sw-same"></i>bit equal</span>
+    <span><i class="av-sw av-sw-bar"></i>swept pairs</span>
+    <span><i class="av-sw av-sw-curve"></i>Binomial(256, 0.5)</span>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Sweep neighbouring split indices">
+    <button type="button" class="btn" data-av-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-av-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-av-step="1">Next ▶</button>
+  </div>
+  <p class="av-step" aria-live="polite"></p>
   <div class="widget-readout" aria-live="polite"></div>
-  <p class="takeaway"><b>Takeaway:</b> Even a 1-bit input change scrambles roughly 128 of the 256 output bits (50%), giving a clean deterministic shuffle and tamper-proof integrity check.</p>
+  <p class="takeaway"><b>Takeaway:</b> Even a 1-bit input change scrambles roughly 128 of the 256 output bits (50%). Across 200 neighbouring indices the flip counts pile up around 128 with a spread of about 8 bits, as Binomial(256, 0.5) predicts, giving a clean deterministic shuffle and tamper-proof integrity check.</p>
 </section>
 
 ## 9. Runnable Python code

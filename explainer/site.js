@@ -1572,147 +1572,296 @@
     return { p, lo: center - half, hi: center + half, center, half };
   }
 
-  // Concept Widget 1: Sampling Simulator (SE shrinks as 1 / sqrt(n))
+  // Concept Widget 1: Sampling Simulator (standard-error-ci.html).
+  // When n grows, the pile of 200 simulated split accuracies narrows by √(n_old / n_new) because each
+  // accuracy is a binomial count over n with SE = √(p(1 − p)/n); stepping through the splits shows that
+  // about 95% of their own Wald intervals contain the true p. One state object (S) drives the SVG,
+  // the controls, the step line, and the readout.
   function initSamplingSim(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const ns = "http://www.w3.org/2000/svg";
+    const host = root.querySelector(".ss-plot");
+    const svg = root.querySelector("svg.ss-svg");
     const nSlider = root.querySelector('[data-samp="n"]');
     const pSlider = root.querySelector('[data-samp="p"]');
     const nOut = root.querySelector('[data-samp-out="n"]');
     const pOut = root.querySelector('[data-samp-out="p"]');
+    const playBtn = root.querySelector("[data-samp-play]");
+    const countOut = root.querySelector(".ss-count");
+    const readout = root.querySelector(".widget-readout");
     const resampleBtn = root.querySelector('[data-action="resample"]');
     const resetBtn = root.querySelector(".btn-reset");
-    const readout = root.querySelector(".widget-readout");
+    const presetBtns = Array.from(root.querySelectorAll("[data-samp-preset]"));
+    const M = 200, SEED0 = 3007, BASE = { n: 4500, p: 85 }, CANDIDATES = [3000, 4500, 6000];
+    const N_MIN = parseInt(nSlider.min, 10), N_MAX = parseInt(nSlider.max, 10);
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const S = { n: BASE.n, p: BASE.p, seed: SEED0, shown: M, playing: false };
+    let raf = 0, pending = false, cacheKey = "", cache = null;
 
-    let runSeed = 3007;
+    const fmt = v => v.toLocaleString("en-US");
+    const pct = v => (v * 100).toFixed(2) + "%";
+    const pp = v => (v * 100).toFixed(2) + " pp";
+    const MI = s => "<math><mi>" + s + "</mi></math>";
+    const PHAT = '<math><mover accent="true"><mi>p</mi><mo>^</mo></mover></math>';
 
-    function draw() {
-      const n = parseInt(nSlider.value, 10);
-      const pPct = parseInt(pSlider.value, 10);
-      const p = pPct / 100;
-      nOut.textContent = n.toLocaleString();
-      pOut.textContent = pPct + "%";
-
-      const rng = mulberry32(runSeed + n * 13 + pPct * 7);
-      const se = Math.sqrt((p * (1 - p)) / n);
-      const draws = [];
-      // 200 simulated sample proportions using exact binomial for n <= 400 else Box-Muller exact normal+continuity
-      for (let m = 0; m < 200; m++) {
-        let phat;
-        if (n <= 400) {
-          let hits = 0;
-          for (let i = 0; i < n; i++) if (rng() < p) hits++;
-          phat = hits / n;
-        } else {
-          const u1 = Math.max(1e-12, rng()), u2 = rng();
-          const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-          const k = Math.max(0, Math.min(n, Math.round(n * p + z * Math.sqrt(n * p * (1 - p)))));
-          phat = k / n;
-        }
-        draws.push(phat * 100);
+    // 200 exact binomial counts for (seed, n, p): each simulated split adds n Bernoulli(p) outcomes.
+    function draws() {
+      const key = S.seed + ":" + S.n + ":" + S.p;
+      if (key === cacheKey) return cache;
+      const rng = mulberry32((Math.imul(S.seed, 2654435761) ^ Math.imul(S.n, 40503) ^ Math.imul(S.p, 9973)) >>> 0);
+      const p = S.p / 100, ks = new Int32Array(M);
+      for (let m = 0; m < M; m++) {
+        let k = 0;
+        for (let i = 0; i < S.n; i++) if (rng() < p) k++;
+        ks[m] = k;
       }
-
-      const mean = draws.reduce((a, b) => a + b, 0) / draws.length;
-      const empSD = Math.sqrt(draws.reduce((a, b) => a + (b - mean) ** 2, 0) / draws.length);
-
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Left panel: histogram of 200 sample accuracies on fixed window [pPct - 12, pPct + 12]
-      const padL = 44, padT = 32, padB = 40, plotW = 470, plotH = H - padT - padB;
-      const minX = Math.max(0, pPct - 10), maxX = Math.min(100, pPct + 10);
-      const nBins = 24;
-      const counts = new Array(nBins).fill(0);
-      draws.forEach(v => {
-        const idx = Math.floor(((v - minX) / (maxX - minX)) * nBins);
-        if (idx >= 0 && idx < nBins) counts[idx]++;
-      });
-      const maxC = Math.max(20, ...counts);
-
-      ctx.strokeStyle = "#8a94a6";
-      ctx.beginPath();
-      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.stroke();
-
-      const bw = plotW / nBins;
-      for (let i = 0; i < nBins; i++) {
-        const h = (counts[i] / maxC) * (plotH - 12);
-        ctx.fillStyle = "rgba(0, 90, 181, 0.72)";
-        ctx.fillRect(padL + i * bw + 1, padT + plotH - h, bw - 2, h);
+      cacheKey = key;
+      cache = ks;
+      return ks;
+    }
+    function stats() {
+      const ks = draws(), n = S.n, p = S.p / 100, shown = S.shown;
+      const waldHalf = ph => Z95 * Math.sqrt(ph * (1 - ph) / n);
+      let sum = 0, cover = 0;
+      for (let i = 0; i < shown; i++) {
+        const ph = ks[i] / n;
+        sum += ph;
+        if (Math.abs(ph - p) <= waldHalf(ph)) cover++;
       }
-      // True p vertical line
-      const px = padL + ((pPct - minX) / (maxX - minX)) * plotW;
-      ctx.strokeStyle = "#c8102e";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "700 12.5px system-ui, sans-serif";
-      ctx.fillText("200 simulated sample accuracies (fixed ±10 pp scale)", padL, 20);
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      for (let d = -8; d <= 8; d += 4) {
-        const v = pPct + d;
-        if (v >= minX && v <= maxX) {
-          ctx.fillText(v + "%", padL + ((v - minX) / (maxX - minX)) * plotW, padT + plotH + 16);
-        }
-      }
-      ctx.fillText("Sample accuracy p̂ (red dashed = true p)", padL + plotW / 2, H - 7);
-      ctx.textAlign = "left";
-
-      // Right panel: 1/sqrt(n) decay curve
-      const rL = 560, rW = W - rL - 22;
-      ctx.strokeStyle = "#8a94a6";
-      ctx.beginPath();
-      ctx.moveTo(rL, padT); ctx.lineTo(rL, padT + plotH);
-      ctx.lineTo(rL + rW, padT + plotH);
-      ctx.stroke();
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "700 12px system-ui, sans-serif";
-      ctx.fillText("SE = √(p(1−p)/n) vs n", rL, 20);
-
-      const maxSE = Math.sqrt((p * (1 - p)) / 100) * 100;
-      const xR = nv => rL + ((nv - 100) / (10000 - 100)) * rW;
-      const yR = sv => padT + plotH - (Math.min(maxSE, sv) / maxSE) * (plotH - 12);
-
-      ctx.strokeStyle = "#005ab5";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let nv = 100; nv <= 10000; nv += 100) {
-        const sv = Math.sqrt((p * (1 - p)) / nv) * 100;
-        const x = xR(nv), y = yR(sv);
-        if (nv === 100) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      ctx.fillStyle = "#c8102e";
-      ctx.beginPath();
-      ctx.arc(xR(n), yR(se * 100), 6, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.fillText("n=100", rL, padT + plotH + 16);
-      ctx.textAlign = "right";
-      ctx.fillText("10,000", rL + rW, padT + plotH + 16);
-      ctx.textAlign = "left";
-
-      readout.innerHTML =
-        "At <b>n = " + n.toLocaleString() + "</b>, true <b>p = " + pPct + "%</b>: " +
-        "Theoretical <b>SE = " + (se * 100).toFixed(2) + " pp</b> · " +
-        "Simulated SD across 200 draws = <b>" + empSD.toFixed(2) + " pp</b> · " +
-        "95% CI half-width ≈ <b>±" + (1.96 * se * 100).toFixed(2) + " pp</b>.";
+      const mean = sum / shown;
+      let ss = 0;
+      for (let i = 0; i < shown; i++) ss += (ks[i] / n - mean) ** 2;
+      const last = ks[shown - 1] / n, lastHalf = waldHalf(last);
+      return {
+        ks, n, p, shown, cover, mean,
+        se: Math.sqrt(p * (1 - p) / n),
+        sd: shown > 1 ? Math.sqrt(ss / (shown - 1)) : NaN,
+        last, lastLo: last - lastHalf, lastHi: last + lastHalf, lastIn: Math.abs(last - p) <= lastHalf
+      };
     }
 
-    [nSlider, pSlider].forEach(el => el.addEventListener("input", draw));
-    if (resampleBtn) resampleBtn.addEventListener("click", () => { runSeed += 101; draw(); });
-    if (resetBtn) resetBtn.addEventListener("click", () => { runSeed = 3007; nSlider.value = "4500"; pSlider.value = "85"; draw(); });
-    draw();
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    // Text with italic maths runs: plain strings, and one-element arrays for italic variables.
+    function mtext(parent, attrs, parts) {
+      const t = el("text", attrs, parent);
+      parts.forEach(part => {
+        if (Array.isArray(part)) el("tspan", { class: "ss-it" }, t, part[0]);
+        else t.appendChild(document.createTextNode(part));
+      });
+      return t;
+    }
+    function niceStep(span, target) {
+      const raw = span / Math.max(1, target);
+      const e = Math.pow(10, Math.floor(Math.log10(raw)));
+      for (const k of [1, 2, 2.5, 5, 10]) if (k * e >= raw) return k * e;
+      return 10 * e;
+    }
+
+    function renderSvg(st) {
+      const W = Math.max(300, Math.floor(host.clientWidth)), H = 404;
+      const L = 48, R = W - 16;
+      const T1 = 44, B1 = 178, ciY = B1 + 44;
+      const T2 = 272, B2 = 362;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+      const { n, p, se } = st;
+
+      // Panel 1: histogram of the shown split accuracies on a fixed ±10 pp window around p
+      const lo = Math.max(0, p - 0.10), hi = Math.min(1, p + 0.10);
+      const xs = v => L + (v - lo) / (hi - lo) * (R - L);
+      const m = Math.max(1, Math.ceil(0.0025 * n));            // counts per bin, so each bin holds whole values k/n
+      const counts = new Map();
+      let offLo = 0, offHi = 0;
+      for (let i = 0; i < st.shown; i++) {
+        const k = st.ks[i], ph = k / n;
+        if (ph < lo) { offLo++; continue; }
+        if (ph > hi) { offHi++; continue; }
+        const j = Math.floor(k / m);
+        counts.set(j, (counts.get(j) || 0) + 1);
+      }
+      const dens = x => st.shown * (m / n) / se * Math.exp(-0.5 * ((x - p) / se) ** 2) / Math.sqrt(2 * Math.PI);
+      let cmax = 0;
+      counts.forEach(c => { if (c > cmax) cmax = c; });
+      const yMax = Math.max(6, cmax, dens(p)) * 1.12;
+      const ys = c => B1 - c / yMax * (B1 - T1);
+
+      mtext(svg, { x: 8, y: 16, class: "ss-title" }, W < 460 ? ["Split accuracies ", ["p̂"], " (±10 pp scale)"] : ["Accuracy ", ["p̂"], " of each simulated split (fixed ±10 pp scale)"]);
+      const bLo = Math.max(lo, p - Z95 * se), bHi = Math.min(hi, p + Z95 * se);
+      el("rect", { x: xs(bLo), y: T1 - 4, width: Math.max(1, xs(bHi) - xs(bLo)), height: B1 - T1 + 4, class: "ss-band" }, svg);
+      // Band label: right of the band, else left of it, else inside its top-left corner
+      const bandPos = R - xs(bHi) >= 84 ? [xs(bHi) + 5, "start"] : xs(bLo) - L >= 84 ? [xs(bLo) - 5, "end"] : [xs(bLo) + 5, "start"];
+      mtext(svg, { x: bandPos[0], y: T1 + 8, "text-anchor": bandPos[1], class: "ss-band-lab" }, [["p"], " ± 1.96 SE"]);
+      counts.forEach((c, j) => {
+        const a = Math.max(lo, (j * m - 0.5) / n), b = Math.min(hi, (j * m + m - 0.5) / n);
+        el("rect", { x: xs(a), y: ys(c), width: Math.max(1, xs(b) - xs(a)), height: B1 - ys(c), class: "ss-bar" }, svg);
+      });
+      const pts = [];
+      for (let i = 0; i <= 200; i++) {
+        const x = lo + (hi - lo) * i / 200;
+        pts.push(xs(x).toFixed(1) + "," + ys(dens(x)).toFixed(1));
+      }
+      el("polyline", { points: pts.join(" "), class: "ss-curve" }, svg);
+      el("line", { x1: xs(p), x2: xs(p), y1: T1 - 8, y2: ciY + 10, class: "ss-p" }, svg);
+      mtext(svg, { x: xs(p), y: T1 - 12, "text-anchor": "middle", class: "ss-plab" }, ["true ", ["p"], " = " + S.p + "%"]);
+      if (offLo) el("text", { x: L + 2, y: B1 - 6, class: "ss-off" }, svg, "◀ " + offLo + " off scale");
+      if (offHi) el("text", { x: R - 2, y: B1 - 6, "text-anchor": "end", class: "ss-off" }, svg, offHi + " off scale ▶");
+
+      el("line", { x1: L, x2: R, y1: B1, y2: B1, class: "ss-axis" }, svg);
+      const step = (R - L) / ((hi - lo) * 100) * 2 >= 34 ? 2 : 5;
+      for (let v = Math.ceil(lo * 100 / step - 1e-9) * step; v <= hi * 100 + 1e-9; v += step) {
+        el("line", { x1: xs(v / 100), x2: xs(v / 100), y1: B1, y2: B1 + 4, class: "ss-axis" }, svg);
+        el("text", { x: xs(v / 100), y: B1 + 16, "text-anchor": "middle" }, svg, v + "%");
+      }
+
+      // The latest split: its accuracy on the axis and its own Wald 95% interval below
+      const inWin = v => Math.min(hi, Math.max(lo, v));
+      const cls = st.lastIn ? "ss-ci-in" : "ss-ci-out";
+      const xl = xs(inWin(st.last)), xa = xs(inWin(st.lastLo)), xb = xs(inWin(st.lastHi));
+      el("line", { x1: xl, x2: xl, y1: B1 + 20, y2: ciY - 6, class: "ss-lead" }, svg);
+      el("line", { x1: xa, x2: xb, y1: ciY, y2: ciY, class: "ss-ci " + cls }, svg);
+      el("line", { x1: xa, x2: xa, y1: ciY - 6, y2: ciY + 6, class: "ss-cap " + cls }, svg);
+      el("line", { x1: xb, x2: xb, y1: ciY - 6, y2: ciY + 6, class: "ss-cap " + cls }, svg);
+      el("circle", { cx: xl, cy: B1, r: 4, class: "ss-last" }, svg);
+      el("circle", { cx: xl, cy: ciY, r: 3.5, class: "ss-last" }, svg);
+      // Interval label: right of the bar, else left of it, else centred below it
+      const LAB_W = 130;
+      const labPos = xb + 8 + LAB_W <= R ? [xb + 8, ciY + 4, "start"] : xa - 8 - LAB_W >= 0 ? [xa - 8, ciY + 4, "end"] : [(xa + xb) / 2, ciY + 22, "middle"];
+      mtext(svg, { x: labPos[0], y: labPos[1], "text-anchor": labPos[2], class: "ss-ci-lab " + cls },
+        ["split " + st.shown + ": " + (st.lastIn ? "contains " : "misses "), ["p"]]);
+
+      // Panel 2: 95% half-width against n for the current p
+      const N0 = N_MIN, N1 = N_MAX;
+      const hw = nn => Z95 * Math.sqrt(p * (1 - p) / nn);
+      const yTop = hw(N0) * 1.1;
+      const x2 = nn => L + (nn - N0) / (N1 - N0) * (R - L);
+      const y2 = v => B2 - v / yTop * (B2 - T2);
+      mtext(svg, { x: 8, y: T2 - 18, class: "ss-title" }, ["95% half-width 1.96 SE against ", ["n"], " (", ["p"], " = " + S.p + "%)"]);
+      const ystep = niceStep(yTop * 100, 2);
+      for (let v = 0; v <= yTop * 100 + 1e-9; v += ystep) {
+        el("line", { x1: L, x2: R, y1: y2(v / 100), y2: y2(v / 100), class: "ss-grid" }, svg);
+        el("text", { x: L - 6, y: y2(v / 100) + 4, "text-anchor": "end" }, svg, (+v.toFixed(2)) + " pp");
+      }
+      el("line", { x1: L, x2: R, y1: B2, y2: B2, class: "ss-axis" }, svg);
+      (R - L < 420 ? [N0, 5000, N1] : [N0, 2000, 4000, 6000, 8000, N1]).forEach(v => {
+        el("line", { x1: x2(v), x2: x2(v), y1: B2, y2: B2 + 4, class: "ss-axis" }, svg);
+        el("text", { x: x2(v), y: B2 + 16, "text-anchor": v === N0 ? "start" : v === N1 ? "end" : "middle" }, svg, fmt(v));
+      });
+      mtext(svg, { x: R, y: B2 + 33, "text-anchor": "end" }, ["validation size ", ["n"]]);
+      const curve = [];
+      for (let i = 0; i <= 160; i++) {
+        const nn = N0 + (N1 - N0) * (i / 160) ** 2;
+        curve.push(x2(nn).toFixed(1) + "," + y2(hw(nn)).toFixed(1));
+      }
+      el("polyline", { points: curve.join(" "), class: "ss-hw" }, svg);
+      CANDIDATES.forEach(c => el("circle", { cx: x2(c), cy: y2(hw(c)), r: 3.5, class: "ss-cand" }, svg));
+      const xn = x2(n), yn = y2(hw(n));
+      if (4 * n <= N1) {
+        const x4 = x2(4 * n), y4 = y2(hw(4 * n));
+        el("path", { d: "M" + xn + "," + yn + " L" + x4 + "," + yn + " L" + x4 + "," + y4, class: "ss-quad" }, svg);
+        el("circle", { cx: x4, cy: y4, r: 4, class: "ss-now4" }, svg);
+        mtext(svg, { x: x4 + 6, y: (yn + y4) / 2 + 4, class: "ss-quad-lab" }, ["4", ["n"], ": ÷ 2"]);
+      }
+      el("circle", { cx: xn, cy: yn, r: 5, class: "ss-now" }, svg);
+      const nowRight = xn + 10 + 64 <= R;
+      el("text", { x: nowRight ? xn + 9 : xn - 9, y: yn - 8, "text-anchor": nowRight ? "start" : "end", class: "ss-now-lab" }, svg, "±" + pp(hw(n)));
+    }
+
+    function renderText(st) {
+      nOut.textContent = fmt(S.n);
+      pOut.textContent = S.p + "%";
+      nSlider.value = String(S.n);
+      pSlider.value = String(S.p);
+      presetBtns.forEach(btn => {
+        const [n, p] = btn.dataset.sampPreset.split(",").map(Number);
+        const on = n === S.n && p === S.p;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+      countOut.innerHTML =
+        "Split <b>" + st.shown + "</b> of " + M + ": " + PHAT + " = " + pct(st.last) +
+        ", its 95% CI [" + pct(st.lastLo) + ", " + pct(st.lastHi) + "] " +
+        (st.lastIn ? "<b class='ss-in'>contains " + MI("p") + "</b>" : "<b class='ss-out'>misses " + MI("p") + "</b>") + ".";
+      readout.innerHTML =
+        "<b>" + MI("n") + " = " + fmt(S.n) + ", " + MI("p") + " = " + S.p + "%:</b> SE = √(" + MI("p") + "(1 − " + MI("p") + ")/" + MI("n") + ") = <b>" + pp(st.se) + "</b>" +
+        (st.shown > 1 ? "; SD of the " + st.shown + " simulated accuracies = <b>" + pp(st.sd) + "</b>" : "") +
+        "; 95% half-width 1.96 SE = <b>±" + pp(Z95 * st.se) + "</b>.<br>" +
+        "<span class='tag tag-train'>Coverage</span> <b>" + st.cover + " of " + st.shown + "</b> splits (" + (st.cover / st.shown * 100).toFixed(1) +
+        "%) have a Wald 95% interval that contains " + MI("p") + ".";
+    }
+
+    function renderAll() {
+      const st = stats();
+      renderSvg(st);
+      renderText(st);
+    }
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; renderAll(); });
+    }
+    function stopPlay() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      S.playing = false;
+    }
+    function setNP(n, p) {
+      stopPlay();
+      S.n = Math.min(N_MAX, Math.max(N_MIN, Math.round(n)));
+      S.p = Math.round(p);
+      S.shown = M;
+      schedule();
+    }
+    function startPlay() {
+      if (reduceMQ.matches) return;
+      S.playing = true;
+      S.shown = 1;
+      const t0 = performance.now(), dur = 5000;
+      const tick = t => {
+        if (!S.playing) return;
+        S.shown = Math.min(M, Math.max(1, 1 + Math.floor((t - t0) / dur * (M - 1))));
+        if (S.shown >= M) { S.playing = false; raf = 0; }
+        else raf = requestAnimationFrame(tick);
+        renderAll();
+      };
+      raf = requestAnimationFrame(tick);
+      renderAll();
+    }
+    function step(dir) {
+      stopPlay();
+      S.shown = Math.min(M, Math.max(1, S.shown + dir));
+      schedule();
+    }
+
+    nSlider.addEventListener("input", () => setNP(parseInt(nSlider.value, 10), S.p));
+    pSlider.addEventListener("input", () => setNP(S.n, parseInt(pSlider.value, 10)));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      const [n, p] = btn.dataset.sampPreset.split(",").map(Number);
+      setNP(n, p);
+    }));
+    root.querySelectorAll("[data-samp-step]").forEach(btn => btn.addEventListener("click", () => step(Number(btn.dataset.sampStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); schedule(); } else startPlay(); });
+    if (resampleBtn) resampleBtn.addEventListener("click", () => { S.seed += 1; setNP(S.n, S.p); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { S.seed = SEED0; setNP(BASE.n, BASE.p); });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      step(ev.key === "ArrowRight" ? 1 : -1);
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) stopPlay(); schedule(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => schedule()).observe(host);
+
+    root.ssState = S;
+    renderAll();
   }
 
   // Concept Widget 2: Wald vs Wilson Interval Explorer.
@@ -2517,42 +2666,247 @@
     render();
   }
 
-  // Concept Widget 6: Hash Avalanche Demo (256-bit flip grid)
+  // Concept Widget 6: Hash Avalanche Explorer (sha256-hashing.html).
+  // When the reader changes one input character, about half of the 256 output bits flip because every
+  // output bit of SHA-256 depends on every input bit through 64 mixing rounds; sweeping 200 neighbouring
+  // split indices piles the flip counts up along Binomial(256, 0.5) (mean 128, SD 8). One state object (S)
+  // drives the bit grid, the distribution plot, the step line, and the readout.
   function initHashAvalanche(root) {
+    const ns = "http://www.w3.org/2000/svg";
     const inA = root.querySelector('[data-av="a"]');
     const inB = root.querySelector('[data-av="b"]');
-    const grid = root.querySelector(".avalanche-grid");
+    const host = root.querySelector(".av-plot");
+    const svg = root.querySelector("svg.av-svg");
+    const stepOut = root.querySelector(".av-step");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const playBtn = root.querySelector("[data-av-play]");
+    const presetBtns = Array.from(root.querySelectorAll("[data-av-preset]"));
+    const BASE = { a: "3007:0", b: "3007:1" }, PAIRS = 200, K_LO = 96, K_HI = 160;
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const S = { a: BASE.a, b: BASE.b, n: 0, playing: false };
+    let raf = 0, pending = false, sweep = null;
 
-    function hexToBits(hex) {
-      let bits = "";
-      for (let i = 0; i < hex.length; i++) bits += parseInt(hex[i], 16).toString(2).padStart(4, "0");
-      return bits;
-    }
-
-    async function render() {
-      const ha = await sha256Hex(inA.value);
-      const hb = await sha256Hex(inB.value);
-      const ba = hexToBits(ha), bb = hexToBits(hb);
-      let flips = 0;
-      let html = "";
-      for (let i = 0; i < 256; i++) {
-        const diff = ba[i] !== bb[i];
-        if (diff) flips++;
-        html += '<div class="av-bit ' + (diff ? "av-flip" : "av-same") + '" title="Bit ' + i + ': ' + ba[i] + ' vs ' + bb[i] + '">' + bb[i] + "</div>";
+    const bitsOf = hex => {
+      const out = new Uint8Array(256);
+      for (let i = 0; i < 64; i++) {
+        const v = parseInt(hex[i], 16);
+        for (let j = 0; j < 4; j++) out[i * 4 + j] = (v >> (3 - j)) & 1;
       }
-      grid.innerHTML = html;
-      readout.innerHTML =
-        "<div><b>Input A:</b> <code>" + ha + "</code></div>" +
-        "<div><b>Input B:</b> <code>" + hb + "</code></div>" +
-        "<div style='margin-top:6px'><span class='tag tag-noise'>Bits flipped: " + flips + " / 256 (" + (flips / 256 * 100).toFixed(1) + "%)</span> " +
-        "(ideal avalanche expectation = 128 / 256 = 50.0%, SD = 8 bits).</div>";
+      return out;
+    };
+    const flipsOf = (ha, hb) => {
+      const x = bitsOf(ha), y = bitsOf(hb);
+      let k = 0;
+      for (let i = 0; i < 256; i++) k += x[i] ^ y[i];
+      return k;
+    };
+    // Exact Binomial(256, 0.5) probability of k flipped bits
+    const pmf = k => Math.exp(logFact(256) - logFact(k) - logFact(256 - k) - 256 * Math.LN2);
+    const pairOf = i => ["3007:" + i, "3007:" + (i + 1)];
+    // Flip counts for the 200 neighbouring split-index pairs ("3007:i", "3007:i+1"), computed once
+    function sweepFlips() {
+      if (sweep) return sweep;
+      const hexes = [];
+      for (let i = 0; i <= PAIRS; i++) hexes.push(sha256FallbackHex("3007:" + i));
+      sweep = [];
+      for (let i = 0; i < PAIRS; i++) sweep.push(flipsOf(hexes[i], hexes[i + 1]));
+      return sweep;
+    }
+    function current() {
+      const ha = sha256FallbackHex(S.a), hb = sha256FallbackHex(S.b);
+      return { ha, hb, bitsA: bitsOf(ha), bitsB: bitsOf(hb), k: flipsOf(ha, hb) };
+    }
+    function sweepStats() {
+      if (!S.n) return null;
+      const f = sweepFlips().slice(0, S.n);
+      const mean = f.reduce((s, v) => s + v, 0) / f.length;
+      const sd = f.length > 1 ? Math.sqrt(f.reduce((s, v) => s + (v - mean) ** 2, 0) / (f.length - 1)) : NaN;
+      return { f, mean, sd };
     }
 
-    [inA, inB].forEach(el => el.addEventListener("input", render));
-    if (resetBtn) resetBtn.addEventListener("click", () => { inA.value = "3007:0"; inB.value = "3007:1"; render(); });
-    render();
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function renderSvg(c, sw) {
+      const W = Math.max(300, Math.floor(host.clientWidth));
+      const wide = W >= 640;
+      // Phones: the sort-key label moves above the grid and the cells shrink so the hex column fits
+      const narrow = W < 420;
+      const gx = narrow ? 22 : 92, gy = narrow ? 50 : 40;
+      const P = narrow ? Math.min(16, Math.floor((W - gx - 46) / 16)) : 16;
+      const px0 = wide ? 440 : 40, px1 = W - 16;
+      const py0 = wide ? 52 : gy + 16 * P + 66, py1 = wide ? 250 : py0 + 140;
+      const H = wide ? 336 : py1 + 44;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+
+      // Bit grid: 16 rows of 16 bits; each row is 2 bytes, written as 4 hex digits of B's digest
+      el("text", { x: 8, y: 18, class: "av-title" }, svg, "256 output bits of A vs B (16 per row)");
+      for (let i = 0; i < 256; i++) {
+        const r = Math.floor(i / 16), q = i % 16;
+        el("rect", { x: gx + q * P, y: gy + r * P, width: P - 2, height: P - 2, rx: 2, class: c.bitsA[i] !== c.bitsB[i] ? "av-flip" : "av-same" }, svg);
+      }
+      for (let r = 0; r < 16; r++) {
+        const t = el("text", { x: gx + 16 * P + 6, y: gy + r * P + 11, class: "av-hex" }, svg);
+        for (let j = 0; j < 4; j++) {
+          const h = r * 4 + j;
+          el("tspan", { class: c.ha[h] !== c.hb[h] ? "av-hex-diff" : "" }, t, c.hb[h]);
+        }
+      }
+      el("path", { d: "M" + (gx - 6) + "," + gy + " h-5 v" + (4 * P - 2) + " h5", class: "av-key" }, svg);
+      if (narrow) {
+        el("text", { x: gx - 11, y: gy - 10, class: "av-key-lab" }, svg, "first 8 bytes (4 rows) = sort key");
+      } else {
+        el("text", { x: gx - 14, y: gy + 22, "text-anchor": "end", class: "av-key-lab" }, svg, "first 8");
+        el("text", { x: gx - 14, y: gy + 36, "text-anchor": "end", class: "av-key-lab" }, svg, "bytes:");
+        el("text", { x: gx - 14, y: gy + 50, "text-anchor": "end", class: "av-key-lab" }, svg, "sort key");
+        el("text", { x: gx - 14, y: gy + 8 * P + 4, "text-anchor": "end" }, svg, "row = 2 bytes");
+      }
+      el("text", { x: gx + 8 * P, y: gy + 16 * P + 16, "text-anchor": "middle", class: "av-count" }, svg, c.k + " of 256 bits flipped");
+
+      // Distribution of flipped bits: exact Binomial(256, 0.5) and the sweep histogram
+      const xs = k => px0 + (k - K_LO + 0.5) / (K_HI - K_LO + 1) * (px1 - px0);
+      const bw = (px1 - px0) / (K_HI - K_LO + 1);
+      const pmax = pmf(128);
+      let hmax = pmax;
+      const counts = new Map();
+      if (sw) {
+        sw.f.forEach(k => counts.set(k, (counts.get(k) || 0) + 1));
+        counts.forEach(v => { hmax = Math.max(hmax, v / sw.f.length); });
+      }
+      const ys = v => py1 - v / (hmax * 1.1) * (py1 - py0);
+      el("text", { x: px0 - (wide ? 0 : 32), y: py0 - 30, class: "av-title" }, svg, "Flipped bits per pair: Binomial(256, 0.5)");
+      el("rect", { x: xs(120) - bw / 2, y: py0 - 8, width: xs(136) - xs(120) + bw, height: py1 - py0 + 8, class: "av-band" }, svg);
+      el("text", { x: xs(128), y: py0 - 12, "text-anchor": "middle", class: "av-band-lab" }, svg, "128 ± 8");
+      counts.forEach((v, k) => {
+        if (k < K_LO || k > K_HI) return;
+        el("rect", { x: xs(k) - bw / 2 + 0.5, y: ys(v / sw.f.length), width: Math.max(1, bw - 1), height: py1 - ys(v / sw.f.length), class: "av-bar" }, svg);
+      });
+      const pts = [];
+      for (let k = K_LO; k <= K_HI; k++) pts.push(xs(k).toFixed(1) + "," + ys(pmf(k)).toFixed(1));
+      el("polyline", { points: pts.join(" "), class: "av-curve" }, svg);
+      el("line", { x1: px0, x2: px1, y1: py1, y2: py1, class: "av-axis" }, svg);
+      (px1 - px0 >= 300 ? [104, 112, 120, 128, 136, 144, 152] : [112, 128, 144]).forEach(k => {
+        el("line", { x1: xs(k), x2: xs(k), y1: py1, y2: py1 + 4, class: "av-axis" }, svg);
+        el("text", { x: xs(k), y: py1 + 16, "text-anchor": "middle" }, svg, String(k));
+      });
+      el("text", { x: px1, y: py1 + 32, "text-anchor": "end" }, svg, "bits flipped out of 256");
+      // The current pair; counts outside the window are pinned to its edge with an arrow
+      const kx = xs(Math.min(K_HI, Math.max(K_LO, c.k)));
+      el("line", { x1: kx, x2: kx, y1: py0, y2: py1, class: "av-now" }, svg);
+      const off = c.k < K_LO ? "◀ " : "", offR = c.k > K_HI ? " ▶" : "";
+      const right = kx + 90 <= px1;
+      el("text", { x: right ? kx + 5 : kx - 5, y: py0 + 12, "text-anchor": right ? "start" : "end", class: "av-now-lab" }, svg, off + "A vs B: " + c.k + offR);
+      if (sw) el("text", { x: px1, y: py0 + 30, "text-anchor": "end", class: "av-sweep-lab" }, svg, sw.f.length + (sw.f.length === 1 ? " pair swept" : " pairs swept"));
+    }
+
+    function hexDiff(h, other) {
+      let out = "";
+      for (let i = 0; i < 64; i++) out += h[i] !== other[i] ? "<b class='av-d'>" + h[i] + "</b>" : h[i];
+      return out;
+    }
+    function renderText(c, sw) {
+      if (inA.value !== S.a) inA.value = S.a;
+      if (inB.value !== S.b) inB.value = S.b;
+      presetBtns.forEach(btn => {
+        const [a, b] = btn.dataset.avPreset.split("|");
+        const on = a === S.a && b === S.b;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+      if (sw) {
+        const [pa, pb] = pairOf(S.n - 1);
+        stepOut.innerHTML = "Pair <b>" + S.n + "</b> of " + PAIRS + ": <code>" + pa + "</code> vs <code>" + pb + "</code> → <b>" + sw.f[S.n - 1] +
+          "</b> bits flipped. So far: mean <b>" + sw.mean.toFixed(1) + "</b>" + (S.n > 1 ? ", SD <b>" + sw.sd.toFixed(1) + "</b>" : "") +
+          " (Binomial(256, 0.5): mean 128, SD 8).";
+      } else {
+        stepOut.textContent = "Press Play or Next to compare neighbouring split indices 3007:i and 3007:i+1.";
+      }
+      const keyA = c.ha.slice(0, 16), keyB = c.hb.slice(0, 16);
+      const order = keyA === keyB ? "equal sort keys" : (keyA < keyB ? "A sorts before B" : "B sorts before A");
+      readout.innerHTML =
+        "<div><b>A</b> <code class='av-digest'>" + hexDiff(c.ha, c.hb) + "</code></div>" +
+        "<div><b>B</b> <code class='av-digest'>" + hexDiff(c.hb, c.ha) + "</code></div>" +
+        "<div style='margin-top:6px'><span class='tag tag-noise'>Bits flipped: " + c.k + " / 256 (" + (c.k / 256 * 100).toFixed(1) + "%)</span> " +
+        "that is " + ((c.k - 128) / 8 >= 0 ? "+" : "−") + Math.abs((c.k - 128) / 8).toFixed(2) + " SD from the expected 128. " +
+        "Sort keys (first 8 bytes): <code>" + keyA + "</code> vs <code>" + keyB + "</code>, " + order + ".</div>";
+    }
+
+    function renderAll() {
+      const c = current(), sw = sweepStats();
+      renderSvg(c, sw);
+      renderText(c, sw);
+    }
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; renderAll(); });
+    }
+    function stopPlay() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      S.playing = false;
+    }
+    function goTo(n) {
+      S.n = Math.min(PAIRS, Math.max(0, n));
+      if (S.n > 0) [S.a, S.b] = pairOf(S.n - 1);
+    }
+    function startPlay() {
+      if (reduceMQ.matches) return;
+      if (S.n >= PAIRS) goTo(0);
+      S.playing = true;
+      const n0 = S.n, t0 = performance.now(), msPerPair = 30;
+      const tick = t => {
+        if (!S.playing) return;
+        goTo(n0 + 1 + Math.floor((t - t0) / msPerPair));
+        if (S.n >= PAIRS) { S.playing = false; raf = 0; }
+        else raf = requestAnimationFrame(tick);
+        renderAll();
+      };
+      raf = requestAnimationFrame(tick);
+      renderAll();
+    }
+    function step(dir) {
+      stopPlay();
+      goTo(S.n + dir);
+      schedule();
+    }
+
+    [inA, inB].forEach(input => input.addEventListener("input", () => {
+      stopPlay();
+      S.a = inA.value;
+      S.b = inB.value;
+      schedule();
+    }));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      stopPlay();
+      [S.a, S.b] = btn.dataset.avPreset.split("|");
+      schedule();
+    }));
+    root.querySelectorAll("[data-av-step]").forEach(btn => btn.addEventListener("click", () => step(Number(btn.dataset.avStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); schedule(); } else startPlay(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stopPlay(); S.a = BASE.a; S.b = BASE.b; S.n = 0; schedule(); });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      step(ev.key === "ArrowRight" ? 1 : -1);
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) stopPlay(); schedule(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => schedule()).observe(host);
+
+    root.avState = S;
+    renderAll();
   }
 
   // Concept Widget 7: Pareto Front Scatter (illustrative models)
