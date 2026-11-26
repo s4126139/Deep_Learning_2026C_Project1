@@ -58,7 +58,7 @@ Think of two nested optimisation loops: the **inner loop** tunes millions of wei
   <text x="302" y="64" text-anchor="middle" font-size="11" fill="#1b202b">λ* = argmax Acc_val(λ)</text>
 
   <line x1="406" y1="10" x2="406" y2="90" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="5,3"/>
-  <text x="406" y="10" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c8102e">FIREWALL</text>
+  <text x="406" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c8102e">FIREWALL</text>
 
   <rect x="424" y="16" width="166" height="68" rx="8" fill="#f0f2f5" stroke="#4a5568"/>
   <text x="507" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#4a5568">One-shot (🔒 Test)</text>

@@ -861,7 +861,7 @@ math[display="block"] {
   .concept-article figure {
     overflow-x: auto;
   }
-  .concept-article figure > svg {
+  .concept-article figure svg {
     min-width: 560px;
   }
 }
@@ -1066,13 +1066,6 @@ math[display="block"] {
 [data-widget="wald-wilson"] .ww-out { color: var(--val); }
 [data-widget="wald-wilson"] .ww-note { font-size: .86rem; color: var(--muted); margin: 8px 0 0; }
 [data-widget="wald-wilson"] .btn[disabled] { opacity: .45; cursor: not-allowed; }
-/* Wilson concept figures (sections 3 and 4): on phones the diagram keeps its labels at about 10 px
-   and scrolls sideways; the build wraps each inline SVG in a <div>, so figure > svg does not match. */
-@media (max-width: 600px) {
-  .ww-figure { overflow-x: auto; }
-  .ww-figure svg { min-width: 560px; }
-}
-
 @media (max-width: 780px) {
   .concept-article { padding: 15px 14px; }
   .concept-article p,
