@@ -12,7 +12,9 @@ The notebook is exported as saved: execute it first so its outputs are current.
 Code cells go to Appendix A as numbered listings, and the body cites each one where its
 outputs appear; a code cell tagged "inline" keeps its code in the body. Set a listing's
 title with the cell metadata "listing_title" (default: the section heading above the cell).
-The build stops if a Markdown cell contains an em dash (the report's style avoids them).
+The build stops if a Markdown cell contains an em dash (the report's style avoids them), or if
+any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md): the
+report is the only submitted record of the work, so it must stand on its own.
 
 Run from the repository root:  uv run python report/build_overleaf.py
 """
@@ -59,6 +61,25 @@ def check_no_em_dash(notebook: nbformat.NotebookNode) -> None:
         raise RuntimeError("em dashes in the report text:\n" + "\n".join(problems))
 
 
+# Files the grader never receives. The dataset and the three submission files are fine.
+_UNSUBMITTED = re.compile(
+    r"notebooks/|artifacts/|PROGRESS\.md|split\.json|suspects\.csv|experiments\.csv"
+    r"|\b\d\d[a-z]?_[a-z_]+\.ipynb"
+)
+
+
+def check_self_contained(notebook: nbformat.NotebookNode) -> None:
+    """Fail when the report's text, code, or captions point to a file that is not submitted."""
+    problems = []
+    for index, cell in enumerate(notebook.cells):
+        texts = [cell.source, str(cell.metadata.get("caption", ""))]
+        for line in "\n".join(texts).splitlines():
+            if _UNSUBMITTED.search(line):
+                problems.append(f"cell {index}: {line.strip()[:100]}")
+    if problems:
+        raise RuntimeError("the report points to files that are not submitted:\n" + "\n".join(problems))
+
+
 def move_code_to_appendix(notebook: nbformat.NotebookNode) -> nbformat.NotebookNode:
     """Number every code cell not tagged "inline" as a listing and return a notebook holding
     those cells' code (without outputs), each under its "Listing A.n" heading."""
@@ -102,6 +123,7 @@ def export_notebook() -> tuple[str, str, str, dict[str, bytes]]:
     )
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     check_no_em_dash(notebook)
+    check_self_contained(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":

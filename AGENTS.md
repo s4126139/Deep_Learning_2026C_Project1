@@ -141,8 +141,9 @@ student_dataset.npz                             course data (ignored)
 <sid>_project1_reduced_notebook.ipynb           submission files, at the root
 <sid>_project1_model.keras                        beside the dataset, as the
 <sid>_project1_report.pdf                         grader runs them
-notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
-report/      report.ipynb (the report source: drafted step by step)
+notebooks/   working notebooks (not submitted): project1_utils.py, 01_eda.ipynb,
+             02_split.ipynb, 03_baseline.ipynb, …
+report/      report.ipynb (the report source and the full experimental notebook)
              highlights.md (each step's insights, analysed and ranked)
              build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX bundle)
              overleaf/ (LaTeX sources: cover, preamble, metadata, body, references.bib)
@@ -181,15 +182,23 @@ Create a folder when its first file is written; no placeholder files.
   percentile over at least 1,000 calls.
 - Save figures to `artifacts/figures/` as PNG; the report and the explainer
   both use them.
+- The report is the full experimental notebook (spec §3C) and the only record of
+  the work the grader receives besides the model and the reduced notebook. It
+  never points to a file that is not submitted (step notebooks, `artifacts/`,
+  `PROGRESS.md`; the build stops on one), and every number it states comes from
+  its own code and outputs (inline or Appendix A), computed from
+  `student_dataset.npz`. Step notebooks are working notebooks: whatever the report
+  uses from them is ported into `report/report.ipynb`.
 - Keep three things separate:
   - **the report** (text and `report/overleaf/references.bib`);
-  - **the code behind the report** (`notebooks/*.ipynb` and the code in `report/report.ipynb`);
+  - **the code behind the report** (the code in `report/report.ipynb`; step
+    notebooks hold the development work);
   - **the explainer**.
   Cite every method from outside the course book in the report (APA style):
   add the BibTeX entry to `references.bib` and write `\textcite{key}` or
   `\parencite{key}` in the report notebook's markdown. Step notebooks may cite
   more sources than the report. The explainer cites only `references.bib`
-  sources and points only to the code behind the report.
+  sources and may point to the step notebooks.
 - Numeric precision:
   - Arrays go in binary files (`.npz`, `.npy`, `.keras`). Floats in JSON or
     CSV are written at full round-trip precision: never round before saving,
