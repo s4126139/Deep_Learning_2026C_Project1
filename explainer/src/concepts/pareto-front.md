@@ -20,21 +20,51 @@ Project 1 ranks us on **two competing axes at once**: **Model Performance (50%)*
 Suppose two models achieve validation accuracy $88.2\%$ (Model S: $28\text{k}$ params) and $88.0\%$ (Model B: $95\text{k}$ params). Model S is **both** more accurate **and** $3.4\times$ smaller than Model B — so Model S **strictly dominates** Model B, and we should cross Model B off immediately. By contrast, between Slim-45k ($89.6\%$) and Mid-85k ($90.2\%$), neither beats the other on every metric: both sit on the **Pareto front**.
 
 <figure>
-<svg viewBox="0 0 600 148" role="img" aria-label="2-D schematic of Pareto dominance showing an up-left dominance box where better models sit higher in accuracy and lower in parameters">
-  <rect x="48" y="14" width="240" height="106" fill="#f8fafc" stroke="#8a94a6"/>
-  <!-- Shaded dominance box for Bloated-A -->
-  <rect x="48" y="14" width="150" height="62" fill="rgba(200,16,46,0.10)" stroke="#c8102e" stroke-dasharray="4,3"/>
-  <circle cx="198" cy="76" r="6" fill="#c8102e"/>
-  <text x="206" y="80" font-size="11" font-weight="700" fill="#c8102e">Dominated</text>
-  <circle cx="122" cy="44" r="6" fill="#005ab5"/>
-  <text x="130" y="48" font-size="11" font-weight="700" fill="#005ab5">Dominates</text>
-  <text x="168" y="138" text-anchor="middle" font-size="11" fill="#4a5263">Parameters (lower is better → left)</text>
-
-  <rect x="312" y="14" width="274" height="106" rx="8" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="328" y="38" font-weight="700" font-size="12.5" fill="#005ab5">Reading the up-left box:</text>
-  <text x="328" y="62" font-size="11.5" fill="#1b202b">• Any model inside the up-left box</text>
-  <text x="328" y="80" font-size="11.5" fill="#1b202b">  has higher accuracy AND fewer params.</text>
-  <text x="328" y="102" font-size="11.5" font-weight="700" fill="#1e6b43">• Empty up-left box ⇔ on Pareto front!</text>
+<svg viewBox="0 0 600 236" role="img" aria-label="Validation accuracy against trainable parameters for four illustrative models. Model B at 95k and 88.0% has a better region: every point with no more parameters and no lower accuracy, edges included. Model S at 28k and 88.2% lies inside it, so S dominates B. A model on the region's edge, with equal accuracy and fewer parameters, would also dominate B. Slim-45k at 89.6% and Mid-85k at 90.2% each win on one axis, so neither dominates the other.">
+<rect x="56" y="22" width="221.1" height="136.5" fill="#fff6eb"/>
+<line x1="56" y1="158.5" x2="312" y2="158.5" stroke="#e6eaf0"/>
+<text x="50" y="162.5" text-anchor="end" font-size="11" fill="#4a5263">88%</text>
+<line x1="56" y1="106.0" x2="312" y2="106.0" stroke="#e6eaf0"/>
+<text x="50" y="110.0" text-anchor="end" font-size="11" fill="#4a5263">89%</text>
+<line x1="56" y1="53.5" x2="312" y2="53.5" stroke="#e6eaf0"/>
+<text x="50" y="57.5" text-anchor="end" font-size="11" fill="#4a5263">90%</text>
+<line x1="56.0" y1="190" x2="56.0" y2="194" stroke="#8a94a6"/>
+<text x="56.0" y="207" text-anchor="middle" font-size="11" fill="#4a5263">0k</text>
+<line x1="114.2" y1="190" x2="114.2" y2="194" stroke="#8a94a6"/>
+<text x="114.2" y="207" text-anchor="middle" font-size="11" fill="#4a5263">25k</text>
+<line x1="172.4" y1="190" x2="172.4" y2="194" stroke="#8a94a6"/>
+<text x="172.4" y="207" text-anchor="middle" font-size="11" fill="#4a5263">50k</text>
+<line x1="230.5" y1="190" x2="230.5" y2="194" stroke="#8a94a6"/>
+<text x="230.5" y="207" text-anchor="middle" font-size="11" fill="#4a5263">75k</text>
+<line x1="288.7" y1="190" x2="288.7" y2="194" stroke="#8a94a6"/>
+<text x="288.7" y="207" text-anchor="middle" font-size="11" fill="#4a5263">100k</text>
+<line x1="56" y1="190" x2="312" y2="190" stroke="#8a94a6"/>
+<line x1="56" y1="22" x2="56" y2="190" stroke="#8a94a6"/>
+<text x="312" y="224" text-anchor="end" font-size="11" fill="#4a5263">trainable parameters (fewer is better ←)</text>
+<text x="14" y="106.0" text-anchor="middle" font-size="11" fill="#4a5263" transform="rotate(-90 14 106.0)">val accuracy ↑</text>
+<polyline points="56,158.5 277.1,158.5 277.1,22" fill="none" stroke="#a85400" stroke-width="2"/>
+<text x="64" y="38" font-size="11.5" font-weight="700" fill="#a85400">B's better region</text>
+<text x="64" y="53" font-size="11" fill="#a85400">edges included</text>
+<circle cx="191.0" cy="158.5" r="5.5" fill="#fff" stroke="#a85400" stroke-width="2" stroke-dasharray="2,2"/>
+<text x="191.0" y="176.5" text-anchor="middle" font-size="11" fill="#a85400">on the edge: also dominates</text>
+<circle cx="121.2" cy="148.0" r="6" fill="#005ab5" stroke="#fff" stroke-width="1.5"/>
+<text x="112.2" y="152.0" text-anchor="end" font-size="12" font-weight="700" fill="#1b202b">S</text>
+<circle cx="277.1" cy="158.5" r="6" fill="#fff" stroke="#4a5568" stroke-width="2"/>
+<text x="286.1" y="162.5" text-anchor="start" font-size="12" font-weight="700" fill="#1b202b">B</text>
+<circle cx="160.7" cy="74.5" r="6" fill="#005ab5" stroke="#fff" stroke-width="1.5"/>
+<text x="151.7" y="78.5" text-anchor="end" font-size="12" font-weight="700" fill="#1b202b">Slim-45k</text>
+<circle cx="253.8" cy="43.0" r="6" fill="#005ab5" stroke="#fff" stroke-width="1.5"/>
+<text x="244.8" y="47.0" text-anchor="end" font-size="12" font-weight="700" fill="#1b202b">Mid-85k</text>
+<line x1="322" y1="22" x2="322" y2="214" stroke="#d6dce6"/>
+<text x="334" y="40" font-size="12" font-weight="700" fill="#005ab5">S (28k, 88.2%) vs B (95k, 88.0%)</text>
+<text x="334" y="57" font-size="11.5" fill="#1b202b">fewer parameters and higher accuracy:</text>
+<text x="334" y="74" font-size="11.5" fill="#1b202b">S dominates B, so B leaves the front</text>
+<text x="334" y="100" font-size="12" font-weight="700" fill="#a85400">Equal accuracy, fewer parameters</text>
+<text x="334" y="117" font-size="11.5" fill="#1b202b">also dominates: no worse on every axis,</text>
+<text x="334" y="134" font-size="11.5" fill="#1b202b">strictly better on one</text>
+<text x="334" y="160" font-size="12" font-weight="700" fill="#005ab5">Slim-45k vs Mid-85k</text>
+<text x="334" y="177" font-size="11.5" fill="#1b202b">each wins on one axis: neither</text>
+<text x="334" y="194" font-size="11.5" fill="#1b202b">dominates, so both stay on the front</text>
 </svg>
 <figcaption>A candidate sits on the Pareto front if and only if no other candidate falls inside or on the boundary of its better-on-all-axes region (not identical).</figcaption>
 </figure>
@@ -44,21 +74,52 @@ Suppose two models achieve validation accuracy $88.2\%$ (Model S: $28\text{k}$ p
 In our project, every trained model maps to a 3-D objective vector $(\text{Val Acc}\uparrow,\; \text{Params}\downarrow,\; \text{Inference time (a)}\downarrow)$, filtered in two stages:
 
 <figure>
-<svg viewBox="0 0 600 96" role="img" aria-label="Two-stage selection rule: filter all models to the non-dominated Pareto front, then within X pp of best accuracy pick smallest and fastest">
-  <rect x="10" y="18" width="166" height="60" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="93" y="43" text-anchor="middle" font-weight="700" font-size="12">All logged runs</text>
-  <text x="93" y="63" text-anchor="middle" font-size="10.5" fill="#4a5263">artifacts/experiments.csv</text>
-
-  <line x1="176" y1="48" x2="210" y2="48" stroke="#005ab5" stroke-width="1.8"/>
-  <rect x="214" y="18" width="174" height="60" rx="7" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="301" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. Pareto Front</text>
-  <text x="301" y="63" text-anchor="middle" font-size="10.5" fill="#1b202b">Drop every dominated run</text>
-
-  <line x1="388" y1="48" x2="420" y2="48" stroke="#1e6b43" stroke-width="1.8"/>
-  <rect x="424" y="18" width="166" height="60" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="507" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">2. Within X pp (proposal)</text>
-  <text x="507" y="63" text-anchor="middle" font-size="10.5" fill="#1b202b">Pick smallest &amp; fastest</text>
+<svg viewBox="0 0 600 222" role="img" aria-label="Two-stage selection on the 8 illustrative models. Panel 1: all logged runs from artifacts/experiments.csv. Panel 2: the dominated runs Bloated-A, Bloated-B and Slow-C drop out, leaving the 5-model Pareto front as a staircase. Panel 3: a band reaching X percentage points below the best accuracy, with X still a proposal set after Step 3; the rule picks the smallest and fastest front model inside the band.">
+<defs><linearGradient id="pf2-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6b43" stop-opacity="0.28"/><stop offset="1" stop-color="#1e6b43" stop-opacity="0"/></linearGradient>
+<marker id="pf2-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+<text x="95.0" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1b202b">All logged runs</text>
+<text x="95.0" y="37" text-anchor="middle" font-size="11" fill="#4a5263">artifacts/experiments.csv</text>
+<rect x="14" y="52" width="162" height="118" rx="6" fill="#f8fafc" stroke="#d6dce6"/>
+<line x1="182" y1="111.0" x2="212" y2="111.0" stroke="#4a5263" stroke-width="1.6" marker-end="url(#pf2-arr)"/>
+<text x="301.0" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">1. Pareto front</text>
+<text x="301.0" y="37" text-anchor="middle" font-size="11" fill="#4a5263">drop every dominated run</text>
+<rect x="220" y="52" width="162" height="118" rx="6" fill="#f8fafc" stroke="#d6dce6"/>
+<line x1="388" y1="111.0" x2="418" y2="111.0" stroke="#4a5263" stroke-width="1.6" marker-end="url(#pf2-arr)"/>
+<text x="507.0" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e6b43">2. Within X pp (proposal)</text>
+<text x="507.0" y="37" text-anchor="middle" font-size="11" fill="#4a5263">pick smallest & fastest</text>
+<rect x="426" y="52" width="162" height="118" rx="6" fill="#f8fafc" stroke="#d6dce6"/>
+<rect x="427" y="68.7" width="160" height="44" fill="url(#pf2-band)"/>
+<line x1="427" y1="68.7" x2="587" y2="68.7" stroke="#1e6b43" stroke-width="1.4"/>
+<text x="582" y="92.7" text-anchor="end" font-size="11" font-weight="700" fill="#1e6b43">X pp below best</text>
+<polyline points="235.3,154.7 245.0,154.7 245.0,100.8 255.4,100.8 255.4,80.4 279.7,80.4 279.7,71.7 361.8,71.7 361.8,68.7 378.0,68.7" fill="none" stroke="#005ab5" stroke-width="1.6" stroke-dasharray="4,3"/>
+<polyline points="441.3,154.7 451.0,154.7 451.0,100.8 461.4,100.8 461.4,80.4 485.7,80.4 485.7,71.7 567.8,71.7 567.8,68.7 584.0,68.7" fill="none" stroke="#005ab5" stroke-width="1.6" stroke-dasharray="4,3"/>
+<circle cx="29.3" cy="154.7" r="4" fill="#4a5568"/>
+<circle cx="39.0" cy="100.8" r="4" fill="#4a5568"/>
+<circle cx="49.4" cy="80.4" r="4" fill="#4a5568"/>
+<circle cx="73.7" cy="71.7" r="4" fill="#4a5568"/>
+<circle cx="155.8" cy="68.7" r="4" fill="#4a5568"/>
+<circle cx="79.8" cy="103.7" r="4" fill="#4a5568"/>
+<circle cx="119.3" cy="84.8" r="4" fill="#4a5568"/>
+<circle cx="58.5" cy="115.4" r="4" fill="#4a5568"/>
+<circle cx="235.3" cy="154.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="245.0" cy="100.8" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="255.4" cy="80.4" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="279.7" cy="71.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="361.8" cy="68.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="285.8" cy="103.7" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
+<circle cx="325.3" cy="84.8" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
+<circle cx="264.5" cy="115.4" r="4" fill="#fff" stroke="#8a94a6" stroke-width="1.4"/>
+<circle cx="441.3" cy="154.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="451.0" cy="100.8" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="461.4" cy="80.4" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="485.7" cy="71.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<circle cx="567.8" cy="68.7" r="4.5" fill="#005ab5" stroke="#fff" stroke-width="1.2"/>
+<text x="95.0" y="188" text-anchor="middle" font-size="11" fill="#4a5263">8 illustrative runs</text>
+<text x="301.0" y="188" text-anchor="middle" font-size="11" fill="#4a5263">5 on the front, 3 dropped</text>
+<text x="507.0" y="188" text-anchor="middle" font-size="11" fill="#4a5263">X is set after Step 3</text>
+<text x="300" y="214" text-anchor="middle" font-size="11" fill="#4a5263">each panel: parameters across (fewer to the left), validation accuracy up</text>
 </svg>
+<figcaption>The same 8 illustrative models as the worked example below: stage 1 keeps the 5 non-dominated runs; stage 2 keeps the front runs within $X$ pp of the best accuracy, with $X$ still to be set after the Step 3 baseline. Inference time (a), the third axis, is not drawn.</figcaption>
 </figure>
 
 ## 5. Formal definition
@@ -92,8 +153,38 @@ Suppose Step 5 produces 8 illustrative models (same points as the widget below):
     <h3>Interactive Pareto Front Explorer (Illustrative Models)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click red point <code>Bloated-B (160k, 89.3%)</code>. Which blue models sit inside its up-left box and dominate it?</p>
-  <svg class="pareto-svg" viewBox="0 0 760 260" role="img" aria-label="Interactive scatter plot of illustrative models by parameters and accuracy showing the blue dashed Pareto front and red dominated models"></svg>
+  <p class="predict-prompt"><b>Predict:</b> Click <code>Bloated-B (160k, 89.3%)</code>. Which models sit inside or on the edge of its shaded better region? Then click <i>Edge: equal accuracy</i>, which lifts Bloated-B to 90.2%, level with Mid-85k: is it still dominated? Press <i>Play</i> to scan the models from smallest to largest.</p>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-pf-preset="base">Baseline (8 models)</button>
+    <button type="button" class="btn" data-pf-preset="edge">Edge: equal accuracy</button>
+    <button type="button" class="btn" data-pf-preset="copy">Edge: identical copy</button>
+  </div>
+  <div class="pf-plot" tabindex="0" aria-label="Pareto scatter. Click a model to select it; with the plot focused, the arrow keys move the selected model (left and right change parameters, Shift for 10k steps; up and down change accuracy by 0.1 pp).">
+    <svg class="pareto-svg" role="img" aria-label="Illustrative models by trainable parameters and validation accuracy, with the dashed front staircase, the selected model's better region, and its 0.5 pp tie band"></svg>
+  </div>
+  <div class="pf-legend">
+    <span><i class="pf-sw pf-sw-on"></i>on the front</span>
+    <span><i class="pf-sw pf-sw-off"></i>dominated</span>
+    <span><i class="pf-sw pf-sw-front"></i>front staircase</span>
+    <span><i class="pf-sw pf-sw-region"></i>better region (edges included)</span>
+    <span><i class="pf-sw pf-sw-tie"></i>±0.5 pp tie band</span>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Move the selected model">
+    <div class="control-group">
+      <label for="pf-params"><span>Parameters of <b data-pf-out="sel">Bloated-A</b>:</span> <span data-pf-out="params">95k</span></label>
+      <input id="pf-params" type="range" min="5" max="240" step="1" value="95" data-pf="params">
+    </div>
+    <div class="control-group">
+      <label for="pf-acc"><span>Validation accuracy:</span> <span data-pf-out="acc">88.0%</span></label>
+      <input id="pf-acc" type="range" min="830" max="920" step="1" value="880" data-pf="acc">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Scan from the smallest model">
+    <button type="button" class="btn" data-pf-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-pf-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-pf-step="1">Next ▶</button>
+  </div>
+  <p class="pf-check" aria-live="polite"></p>
   <div class="widget-readout" aria-live="polite"></div>
   <p class="takeaway"><b>Takeaway:</b> Never pick a dominated model — and among non-dominated Pareto models, check whether tiny accuracy gains (&lt; 0.5 pp) are worth doubling parameters or latency.</p>
 </section>
