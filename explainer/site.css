@@ -806,7 +806,7 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 .s2-plot text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .s2-plot .s2-title { fill: var(--ink); font-weight: 600; }
 .s2-plot .s2-it, .s2-fig .s2-it { font-family: "STIX Two Math", Georgia, serif; font-style: italic; font-size: 13px; }
-.s2-plot .s2-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+.s2-plot .s2-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .s2-plot .s2-axis { stroke: #8a94a6; stroke-width: 1; fill: none; }
 .s2-plot .s2-grid { stroke: #e6eaf0; stroke-width: 1; }
 .s2-row-label { font-size: .86rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
@@ -824,7 +824,7 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 [data-widget="split-sim"] .ss-sw { display: inline-block; width: 14px; height: 11px; }
 [data-widget="split-sim"] .ss-sw-bar { background: var(--noise-bd); border: 1px solid var(--noise); }
 [data-widget="split-sim"] .ss-sw-exp { height: 0; width: 20px; border-top: 2px dashed var(--ink); }
-[data-widget="split-sim"] .ss-sw-sd { background: var(--test-bg); border: 1px solid var(--line); }
+[data-widget="split-sim"] .ss-sw-sd { background: var(--test-bg); border: 1px solid var(--test); }
 [data-widget="split-sim"] .ss-sw-last { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid var(--ink); }
 /* ci-calc */
 .ci-svg .ci-train { fill: var(--train); }
@@ -909,6 +909,7 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 [data-widget="tau-explorer"] .tx-scan { font-size: .9rem; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
 [data-widget="tau-explorer"] .tx-yes { color: var(--done); }
 [data-widget="tau-explorer"] .tx-no { color: var(--noise); }
+[data-widget="tau-explorer"] .btn.active code { background: transparent; color: inherit; }
 /* mcnemar-demo */
 .mc-svg .mc-mid { fill: var(--train-bd); }
 .mc-svg .mc-tail { fill: var(--noise-bg); stroke: var(--noise); stroke-width: 0.8; }

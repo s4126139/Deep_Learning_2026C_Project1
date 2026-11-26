@@ -1378,14 +1378,16 @@
       const xs = v => L + (v - N_MIN) / (N_MAX - N_MIN) * (R - L);
       const ys = v => B2 - v / yTop * (B2 - T2);
       const ystep = yTop > 3 ? 1 : 0.5;
+      const cy = ys(hw);
       for (let v = 0; v <= yTop + 1e-9; v += ystep) {
         s2El("line", { x1: L, x2: R, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
-        s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, "±" + v.toFixed(1));
+        // The current value's label sits on this axis; drop a tick label it would cover
+        if (Math.abs(ys(v) - cy) >= 13) s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, "±" + v.toFixed(1));
       }
       const pts = [];
       for (let v = N_MIN; v <= N_MAX; v += 50) pts.push(xs(v).toFixed(1) + "," + ys(hwPP(S.p, v)).toFixed(1));
       s2El("polyline", { points: pts.join(" "), class: "ci-curve" }, svg);
-      const cx = xs(n), cy = ys(hw);
+      const cx = xs(n);
       s2El("line", { x1: cx, x2: cx, y1: cy, y2: B2, class: "ci-guide" }, svg);
       s2El("line", { x1: L, x2: cx, y1: cy, y2: cy, class: "ci-guide" }, svg);
       PINS.forEach(v => {
@@ -1693,7 +1695,19 @@
       const yAn = ys(D.anchor), yCh = ys(D.chance);
       s2El("line", { x1: L, x2: R, y1: yAn, y2: yAn, class: "tx-anchor" }, svg);
       s2El("text", { x: L - 6, y: yAn + 4, "text-anchor": "end", class: "tx-anchor-lab" }, svg, pct(D.anchor));
-      s2El("text", { x: R - 4, y: yAn - 6, "text-anchor": "end", class: "tx-anchor-lab" }, svg, "clean anchor");
+      // Threshold lines run the full plot height: at the scan candidate while scanning, else at the rule's bin
+      const passesSoFar = (() => { let p = 0; while (p < k && E.pass[S.rule][NB - 1 - p]) p++; return p; })();
+      const scanningRule = r => r === S.rule && !done;
+      const lineBin = r => (scanningRule(r) ? (passesSoFar > 0 ? NB - passesSoFar : null) : E.bin[r]);
+      // "clean anchor" sits above its line over the run of bins whose CIs reach least high, never across a threshold line
+      const anSpan = Math.max(1, Math.ceil(84 / colW)), cuts = ["trans", "tau"].map(lineBin).filter(v => v !== null);
+      let anAt = 0, anTop = Infinity;
+      for (let a = 0; a + anSpan <= NB; a++) {
+        if (cuts.some(c => c > a && c < a + anSpan)) continue;
+        const top = Math.max(...E.ci.slice(a, a + anSpan).map(c => c.hi));
+        if (top < anTop) { anTop = top; anAt = a; }
+      }
+      s2El("text", { x: (xb(anAt) + xb(anAt + anSpan)) / 2, y: yAn - 10, "text-anchor": "middle", class: "tx-anchor-lab" }, svg, "clean anchor");
       s2El("line", { x1: L, x2: R, y1: yCh, y2: yCh, class: "tx-chance" }, svg);
       s2El("text", { x: L - 6, y: yCh + 4, "text-anchor": "end", class: "tx-chance-lab" }, svg, pct(D.chance));
       s2El("text", { x: L + 4, y: yCh + 15, class: "tx-chance-lab" }, svg, "chance");
@@ -1707,10 +1721,9 @@
       });
 
       // Threshold lines: transition_low on the upper label row, τ on the lower one
-      const passesSoFar = (() => { let p = 0; while (p < k && E.pass[S.rule][NB - 1 - p]) p++; return p; })();
-      [["trans", T - 36], ["tau", T - 17]].forEach(([r, yl]) => {
-        const active = r === S.rule, scanning = active && !done;
-        const bin = scanning ? (passesSoFar > 0 ? NB - passesSoFar : null) : E.bin[r];
+      [["trans", T - 27], ["tau", T - 10]].forEach(([r, yl]) => {
+        const active = r === S.rule, scanning = scanningRule(r);
+        const bin = lineBin(r);
         const cls = "tx-thr tx-thr-" + r + (active ? " tx-thr-on" : "") + (scanning ? " tx-thr-cand" : "");
         if (bin === null) {
           if (!scanning) {
