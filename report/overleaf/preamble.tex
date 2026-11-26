@@ -74,11 +74,18 @@
 \usepackage{caption}
 \usepackage{longtable}
 \usepackage{ragged2e}
-% Keep text readable in narrow table cells, while retaining word wrapping.
+% Justify paragraphs in table cells too (ragged2e's \justifying keeps hyphenation), so the
+% whole report is set flush with both margins.
 \makeatletter
 \let\srsArrayRestore\@arrayparboxrestore
-\def\@arrayparboxrestore{\srsArrayRestore\RaggedRight\arraybackslash}
+\def\@arrayparboxrestore{\srsArrayRestore\justifying\arraybackslash}
 \makeatother
+% Code listings in Appendix A (appendix_a.tex, written by build_overleaf.py) and the
+% citation the body prints where a listing's outputs appear.
+\newcommand{\srsListing}[2]{\par\medskip\noindent\phantomsection\label{lst:#1}%
+  {\sffamily\bfseries Listing A.#1}\quad #2\par\nopagebreak[4]}
+\newcommand{\srsCodeRef}[1]{\par\noindent{\small\itshape Code:
+  \hyperref[lst:#1]{Listing~A.#1}.}\par}
 \usepackage{float}
 \usepackage[compact]{titlesec}
 \titleformat*{\section}{\Large\sffamily\bfseries}

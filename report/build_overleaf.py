@@ -4,15 +4,21 @@ Outputs in report/build/ (git-ignored):
 
 - COSC3007_Project1_Report.zip: the LaTeX sources (report/overleaf/) and
   report/report.ipynb exported to LaTeX (notebook-preamble.tex, notebook.tex,
-  notebook_files/). Overleaf names an uploaded project after its zip file.
+  appendix_a.tex, notebook_files/). Overleaf names an uploaded project after its zip file.
 - COSC3007_Project1_Report/: the same bundle unzipped.
 
 The notebook is exported as saved: execute it first so its outputs are current.
+
+Code cells go to Appendix A as numbered listings, and the body cites each one where its
+outputs appear; a code cell tagged "inline" keeps its code in the body. Set a listing's
+title with the cell metadata "listing_title" (default: the section heading above the cell).
+The build stops if a Markdown cell contains an em dash (the report's style avoids them).
 
 Run from the repository root:  uv run python report/build_overleaf.py
 """
 
 import os
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -28,10 +34,63 @@ NOTEBOOK_TEMPLATE = REPORT / "notebook-latex.tex.j2"
 BUILD = REPORT / "build"
 FIGURES_DIR = "notebook_files"
 BEGIN, END = r"\begin{document}", r"\end{document}"
+INLINE_TAG = "inline"
 
 
-def export_notebook() -> tuple[str, str, dict[str, bytes]]:
-    """Return the notebook's LaTeX preamble, body, and output figures."""
+def latex_body(tex: str) -> str:
+    if tex.count(BEGIN) != 1 or tex.count(END) != 1:
+        raise RuntimeError(f"expected exactly one {BEGIN} and {END} in the export")
+    return tex.partition(BEGIN)[2].partition(END)[0].strip() + "\n"
+
+
+def check_no_em_dash(notebook: nbformat.NotebookNode) -> None:
+    """Fail on em dashes in prose: "—", or pandoc's "---" outside table rules and code."""
+    problems = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type != "markdown":
+            continue
+        for line in cell.source.splitlines():
+            if re.fullmatch(r"[\s|:-]*", line):  # table separator or horizontal rule
+                continue
+            prose = re.sub(r"`[^`]*`", "", line)
+            if "\u2014" in prose or "---" in prose:
+                problems.append(f"cell {index}: {line.strip()[:100]}")
+    if problems:
+        raise RuntimeError("em dashes in the report text:\n" + "\n".join(problems))
+
+
+def move_code_to_appendix(notebook: nbformat.NotebookNode) -> nbformat.NotebookNode:
+    """Number every code cell not tagged "inline" as a listing and return a notebook holding
+    those cells' code (without outputs), each under its "Listing A.n" heading."""
+    appendix = nbformat.v4.new_notebook(metadata=notebook.metadata)
+    latex = {"raw_mimetype": "text/latex"}
+    appendix.cells.append(nbformat.v4.new_raw_cell(
+        "\\subsection*{A\\quad Code Listings}\\addcontentsline{toc}{subsection}{A\\quad Code Listings}\n"
+        "Each listing is the code of one report cell, in report order; the body cites it where "
+        "its output appears.",
+        metadata=latex,
+    ))
+    section, count = "", 0
+    for cell in notebook.cells:
+        if cell.cell_type == "markdown":
+            headings = [line.lstrip("#").strip() for line in cell.source.splitlines() if line.startswith("#")]
+            section = headings[-1] if headings else section
+        elif cell.cell_type == "code" and cell.source.strip() and INLINE_TAG not in cell.metadata.get("tags", []):
+            count += 1
+            cell.metadata["listing_ref"] = count
+            title = pypandoc.convert_text(cell.metadata.get("listing_title", section), "latex", format="markdown").strip()
+            appendix.cells.append(nbformat.v4.new_raw_cell(f"\\srsListing{{{count}}}{{{title}}}", metadata=latex))
+            appendix.cells.append(nbformat.v4.new_code_cell(cell.source))
+    return appendix
+
+
+def justify_tables(tex: str) -> str:
+    """Justify the paragraph columns of pandoc's tables (pandoc sets them ragged right)."""
+    return tex.replace(r">{\raggedright\arraybackslash}p{", r">{\justifying\arraybackslash}p{")
+
+
+def export_notebook() -> tuple[str, str, str, dict[str, bytes]]:
+    """Return the notebook's LaTeX preamble, body, Appendix A listings, and output figures."""
     # nbconvert runs `pandoc` from PATH; pypandoc-binary ships it inside .venv.
     pandoc_dir = str(Path(pypandoc.get_pandoc_path()).parent)
     os.environ["PATH"] = pandoc_dir + os.pathsep + os.environ.get("PATH", "")
@@ -42,6 +101,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
         exclude_output_prompt=True,
     )
     notebook = nbformat.read(NOTEBOOK, as_version=4)
+    check_no_em_dash(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":
@@ -49,14 +109,13 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
                 out for out in cell.outputs
                 if not (out.output_type == "stream" and out.name == "stderr")
             ]
+    appendix = move_code_to_appendix(notebook)
     tex, resources = exporter.from_notebook_node(
         notebook, resources={"output_files_dir": FIGURES_DIR, "unique_key": "notebook"}
     )
-    if tex.count(BEGIN) != 1 or tex.count(END) != 1:
-        raise RuntimeError(f"expected exactly one {BEGIN} and {END} in the export")
-    preamble, _, rest = tex.partition(BEGIN)
-    body = rest.partition(END)[0]
-    return preamble.strip() + "\n", body.strip() + "\n", resources.get("outputs", {})
+    preamble = tex.partition(BEGIN)[0].strip() + "\n"
+    appendix_tex = latex_body(exporter.from_notebook_node(appendix)[0]) if len(appendix.cells) > 1 else ""
+    return preamble, justify_tables(latex_body(tex)), appendix_tex, resources.get("outputs", {})
 
 
 def copy_tree(src: Path, dest: Path) -> None:
@@ -87,9 +146,11 @@ def build_project1() -> Path:
     folder = fresh_dir(BUILD / PROJECT1_NAME)
     copy_tree(SOURCES_DIR, folder)
 
-    preamble, body, figures = export_notebook()
+    preamble, body, appendix_tex, figures = export_notebook()
     (folder / "notebook-preamble.tex").write_text(preamble, encoding="utf-8")
     (folder / "notebook.tex").write_text(body, encoding="utf-8")
+    if appendix_tex:
+        (folder / "appendix_a.tex").write_text(appendix_tex, encoding="utf-8")
     for name, data in figures.items():
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)

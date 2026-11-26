@@ -26,3 +26,13 @@
 ((( super() )))
 ((*- endif -*))
 ((* endblock data_png *))
+((#- Code cells go to Appendix A by default (build_overleaf.py sets listing_ref and writes
+     appendix_a.tex); the body keeps the outputs and cites the listing. Cells tagged "inline"
+     keep their code in the body. -#))
+((* block input scoped -*))
+((*- if cell.metadata.listing_ref -*))
+\srsCodeRef{((( cell.metadata.listing_ref )))}
+((*- else -*))
+((( super() )))
+((*- endif -*))
+((* endblock input *))

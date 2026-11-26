@@ -41,9 +41,12 @@ Each major step runs in four phases:
 2. **Build.** omp sends Neon a self-contained brief by Orca mail; Neon does
    the work, commits, pushes, and replies with a summary.
 3. **Review.** omp reproduces and checks Neon's work and fixes what is wrong.
-4. **Report.** Once the step's work is final, omp briefs Neon to draft the
-   step's report sections and update the step's explainer page. omp checks the
-   draft and returns review notes until it passes.
+4. **Report.** Once the step's work is final, omp writes the step's insights in
+   full in `report/highlights.md` and ranks them by importance to the step and to
+   the whole project, so that none is left out; the student approves the ranking.
+   omp then briefs Neon to draft the step's report sections from it and update
+   the step's explainer page. omp checks the draft and returns review notes until
+   it passes.
 
 Any other source search (for the report or the explainer) uses the same
 two-model research as the plan phase.
@@ -140,6 +143,7 @@ student_dataset.npz                             course data (ignored)
 <sid>_project1_report.pdf                         grader runs them
 notebooks/   project1_utils.py, 01_eda.ipynb, 02_split.ipynb, 03_baseline.ipynb, …
 report/      report.ipynb (the report source: drafted step by step)
+             highlights.md (each step's insights, analysed and ranked)
              build_overleaf.py, notebook-latex.tex.j2 (notebook → LaTeX bundle)
              overleaf/ (LaTeX sources: cover, preamble, metadata, body, references.bib)
              build/ (generated bundles, ignored)
@@ -203,6 +207,16 @@ Create a folder when its first file is written; no placeholder files.
     with `np.isclose` at a stated tolerance.
 - Report notebook: top-level sections are `#` headings without numbers (LaTeX
   numbers them). stderr output (library logs) is dropped from the export.
+- Report writing:
+  - Rank decides what goes in and how much space it gets (`report/highlights.md`);
+    the text follows logical order, each insight after those it builds on.
+  - No em dashes (the build stops on one). No marks, points, or rubric levels in the
+    text: state the goals (accuracy, efficiency, reliability) in the report's own words.
+  - Text and table cells are justified (set in the preamble).
+  - Code cells go to Appendix A as numbered listings, cited in the body where their
+    outputs appear; tag a short cell (at most about 20 lines) that shows a method itself
+    `inline` to keep it in the body; set `listing_title` in a cell's metadata to name its
+    listing. The 30-page limit includes the appendix, so keep listings lean.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
