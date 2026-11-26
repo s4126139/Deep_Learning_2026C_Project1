@@ -97,10 +97,10 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
 ## 7. Worked example (illustrative pairs)
 
 1. **$b = 46, c = 68$ ($m = 114, k = 46$, net gap $+22/4{,}502 = +0.49\text{ pp}$):**
-   $$p = 2 \sum_{i=0}^{46} \binom{114}{i} 2^{-114} = 2 \times 0.024363 = \mathbf{0.0487} \approx 0.049.$$
+   $$p = 2 \sum_{i=0}^{46} \binom{114}{i} 2^{-114} = 2 \times 0.024362 = \mathbf{0.0487} \approx 0.049.$$
    Just below $0.05$ — yet notice that shifting just 2 images to $b = 46, c = 66$ ($m = 112$) gives:
 2. **$b = 46, c = 66$ ($m = 112, k = 46$):**
-   $$p = 2 \sum_{i=0}^{46} \binom{112}{i} 2^{-112} = 2 \times 0.036045 = \mathbf{0.0721}.$$
+   $$p = 2 \sum_{i=0}^{46} \binom{112}{i} 2^{-112} = 2 \times 0.036063 = \mathbf{0.0721}.$$
    That fragility is exactly why our [Step 2](../step-2.html) protocol also requires **5 fixed seeds** for any gap under $\approx 1\text{ pp}$.
 
 ## 8. Try it: Exact Two-Sided McNemar Coin Demo
