@@ -52,9 +52,10 @@
 \usepackage{xcolor}
 \definecolor{rmitred}{HTML}{E60028}
 \definecolor{rmitblue}{HTML}{000054}
-% Code cells and outputs (fancyvrb Verbatim from nbconvert) at 10 pt.
+% Code cells and outputs (fancyvrb Verbatim from nbconvert) at 8 pt: code prints in the body
+% next to its outputs, and the 30-page limit counts every page.
 \usepackage{fancyvrb}
-\fvset{fontsize=\small}
+\fvset{fontsize=\footnotesize}
 % nbconvert marks code lines wrapped at a space with \textvisiblespace (U+2423),
 % which Source Code Pro lacks; take that one glyph from DejaVu Sans Mono.
 \ifPDFTeX\else
@@ -80,12 +81,6 @@
 \let\srsArrayRestore\@arrayparboxrestore
 \def\@arrayparboxrestore{\srsArrayRestore\justifying\arraybackslash}
 \makeatother
-% Code listings in Appendix A (appendix_a.tex, written by build_overleaf.py) and the
-% citation the body prints where a listing's outputs appear.
-\newcommand{\srsListing}[2]{\par\medskip\noindent\phantomsection\label{lst:#1}%
-  {\sffamily\bfseries Listing A.#1}\quad #2\par\nopagebreak[4]}
-\newcommand{\srsCodeRef}[1]{\par\noindent{\small\itshape Code:
-  \hyperref[lst:#1]{Listing~A.#1}.}\par}
 \usepackage{float}
 \usepackage[compact]{titlesec}
 \titleformat*{\section}{\Large\sffamily\bfseries}

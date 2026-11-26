@@ -186,7 +186,7 @@ Create a folder when its first file is written; no placeholder files.
   the work the grader receives besides the model and the reduced notebook. It
   never points to a file that is not submitted (step notebooks, `artifacts/`,
   `PROGRESS.md`; the build stops on one), and every number it states comes from
-  its own code and outputs (inline or Appendix A), computed from
+  its own code and outputs, computed from
   `student_dataset.npz`. Step notebooks are working notebooks: whatever the report
   uses from them is ported into `report/report.ipynb`.
 - Keep three things separate:
@@ -222,15 +222,14 @@ Create a folder when its first file is written; no placeholder files.
   - No em dashes (the build stops on one). No marks, points, or rubric levels in the
     text: state the goals (accuracy, efficiency, reliability) in the report's own words.
   - Text and table cells are justified (set in the preamble).
-  - Code cells go to Appendix A as numbered listings at 7 pt, cited in the body where their
-    outputs appear; tag a short cell (at most about 20 lines) that shows a method itself
-    `inline` to keep it in the body; set `listing_title` in a cell's metadata to name its
-    listing. A cell that only draws a figure or lays out a table from values computed in
-    other cells is tagged `hide-code` (outputs only, no listing): keep every computation of a
-    stated number out of such cells. The final model's training code is Cell 1 of the
-    reduced notebook (submitted), which the report cites instead of reprinting.
-  - Page budget (30 A4 pages in total, appendix included): cover and contents 2; sections
-    1–3 about 8; sections 4–9 about 8–9; references 2; Appendix A about 6. Steps 3–5 use one
+  - Code prints in the body next to its outputs, at 8 pt; there is no code appendix (it
+    would count toward the 30 pages anyway). Print only code the argument needs: a cell
+    that only draws a figure or lays out a table from values computed in printed cells is
+    tagged `hide-code` (outputs only), and no computation of a stated number goes in such a
+    cell. The final model's training code is Cell 1 of the reduced notebook (submitted),
+    which the report cites instead of reprinting.
+  - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 with their code
+    about 11; sections 4–9 with their code about 13; references 2. Steps 3–5 use one
     experiment harness defined once (model builder and a run function), so each experiment
     adds a configuration, not code.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
