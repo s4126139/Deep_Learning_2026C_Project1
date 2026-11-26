@@ -101,22 +101,72 @@ and reconstructs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>X</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mover accent="true"><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false">¯</mo></mover><mo>+</mo><mi>Z</mi><msubsup><mi>V</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\hat{X} = \bar{\mathbf{x}} + Z V_k^\top</annotation></semantics></math>.</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 100" role="img" aria-label="Schematic of PCA: centre data X_c, project by V_k to k-dimensional scores Z, optionally reconstruct X_hat">
-  <rect x="10" y="18" width="132" height="64" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="76" y="44" text-anchor="middle" font-weight="700" font-size="12">X<tspan baseline-shift="sub" font-size="75%">c</tspan> (n × d)</text>
-  <text x="76" y="64" text-anchor="middle" font-size="10.5" fill="#4a5263">Zero-mean columns</text>
-
-  <line x1="142" y1="50" x2="178" y2="50" stroke="#005ab5" stroke-width="1.8"/>
-  <rect x="182" y="18" width="166" height="64" rx="7" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="265" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Project: Z = X<tspan baseline-shift="sub" font-size="75%">c</tspan> V<tspan baseline-shift="sub" font-size="75%">k</tspan></text>
-  <text x="265" y="64" text-anchor="middle" font-size="10.5" fill="#1b202b">Top-k eigenvectors of S</text>
-
-  <line x1="348" y1="50" x2="384" y2="50" stroke="#1e6b43" stroke-width="1.8"/>
-  <rect x="388" y="18" width="202" height="64" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="489" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Explained variance share</text>
-  <text x="489" y="64" text-anchor="middle" font-size="10.5" fill="#1b202b">(λ<tspan baseline-shift="sub" font-size="75%">1</tspan> + … + λ<tspan baseline-shift="sub" font-size="75%">k</tspan>) / Σ λ<tspan baseline-shift="sub" font-size="75%">j</tspan></text>
+<svg viewBox="0 0 600 272" role="img" aria-label="PCA with Project 1 shapes, widths drawn to scale: centred data X_c (30,000 by 1,024) times V_k (1,024 by 377) gives scores Z (30,000 by 377); Z times V_k transpose plus the mean gives the reconstruction (30,000 by 1,024). Below, a number line of components k up to the rank limit 513 marks 208, 306, 377 and 468 components for 80, 90, 95 and 99 percent of variance.">
+<defs><marker id="pd1-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5263"/></marker></defs>
+<rect x="26" y="40" width="110" height="120" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+<polyline points="23,130 37.5,138 52,130 66.5,138 81,130 95.5,138 110,130 124.5,138 139,130" fill="none" stroke="#fff" stroke-width="5"/>
+<polyline points="23,130 37.5,138 52,130 66.5,138 81,130 95.5,138 110,130 124.5,138 139,130" fill="none" stroke="#4a5568" stroke-width="1"/>
+<text x="81" y="30" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">X</tspan><tspan baseline-shift="sub" font-size="75%">c</tspan> (centred)</text>
+<text x="81" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 1,024</text>
+<text x="81" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan></text>
+<text x="149" y="106" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">·</text>
+<rect x="162" y="45" width="40.5" height="110" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+<text x="182.2" y="30" font-size="12" fill="#005ab5" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<text x="182.2" y="176" font-size="11" fill="#4a5263" text-anchor="middle">1,024 × 377</text>
+<text x="182.2" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<text x="217.5" y="106" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">=</text>
+<rect x="232.5" y="40" width="40.5" height="120" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+<polyline points="229.5,130 235.3,138 241.1,130 246.9,138 252.7,130 258.6,138 264.4,130 270.2,138 276,130" fill="none" stroke="#fff" stroke-width="5"/>
+<polyline points="229.5,130 235.3,138 241.1,130 246.9,138 252.7,130 258.6,138 264.4,130 270.2,138 276,130" fill="none" stroke="#1e6b43" stroke-width="1"/>
+<text x="252.7" y="30" font-size="12" fill="#1e6b43" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">Z</tspan> (scores)</text>
+<text x="252.7" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 377</text>
+<text x="252.7" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan></text>
+<line x1="283" y1="100" x2="359" y2="100" stroke="#4a5263" stroke-width="1.6" marker-end="url(#pd1-k)"/>
+<text x="321" y="92" font-size="11" fill="#1b202b" text-anchor="middle">· <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="sub" font-size="75%" font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan> + mean</text>
+<rect x="369" y="40" width="110" height="120" fill="#fff" stroke="#4a5568" stroke-width="1.4" stroke-dasharray="5,3"/>
+<polyline points="366,130 380.5,138 395,130 409.5,138 424,130 438.5,138 453,130 467.5,138 482,130" fill="none" stroke="#fff" stroke-width="5"/>
+<polyline points="366,130 380.5,138 395,130 409.5,138 424,130 438.5,138 453,130 467.5,138 482,130" fill="none" stroke="#4a5568" stroke-width="1"/>
+<text x="424" y="30" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle">reconstruction</text>
+<text x="424" y="176" font-size="11" fill="#4a5263" text-anchor="middle">30,000 × 1,024</text>
+<text x="424" y="190" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan></text>
+<text x="493" y="54" font-size="11" fill="#4a5263">widths to scale:</text>
+<text x="493" y="69" font-size="11" fill="#4a5263">377 of 1,024</text>
+<text x="493" y="84" font-size="11" fill="#4a5263">columns kept</text>
+<text x="493" y="114" font-size="11" fill="#4a5263">heights: 30,000</text>
+<text x="493" y="129" font-size="11" fill="#4a5263">rows, cut (≈)</text>
+<text x="30" y="210" font-size="11.5" fill="#1b202b" font-weight="700">Components <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">k</tspan> needed to keep a share of the variance (Step 1)</text>
+<rect x="30" y="231" width="389.5" height="10" fill="#1e6b43" fill-opacity="0.25"/>
+<line x1="30" y1="236" x2="560" y2="236" stroke="#8a94a6" stroke-width="1.2"/>
+<line x1="30" y1="229" x2="30" y2="243" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="30" y="257" font-size="11" fill="#4a5263" text-anchor="middle">0</text>
+<line x1="244.9" y1="229" x2="244.9" y2="243" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="244.9" y="225" font-size="11" fill="#4a5263" text-anchor="middle">80%</text>
+<text x="244.9" y="257" font-size="11" fill="#4a5263" text-anchor="middle">208</text>
+<line x1="346.1" y1="229" x2="346.1" y2="243" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="346.1" y="225" font-size="11" fill="#4a5263" text-anchor="middle">90%</text>
+<text x="346.1" y="257" font-size="11" fill="#4a5263" text-anchor="middle">306</text>
+<line x1="419.5" y1="229" x2="419.5" y2="243" stroke="#1e6b43" stroke-width="2"/>
+<text x="419.5" y="225" font-size="11" fill="#1e6b43" font-weight="700" text-anchor="middle">95%</text>
+<text x="419.5" y="257" font-size="11" fill="#1e6b43" font-weight="700" text-anchor="middle">377</text>
+<line x1="513.5" y1="229" x2="513.5" y2="243" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="513.5" y="225" font-size="11" fill="#4a5263" text-anchor="middle">99%</text>
+<text x="513.5" y="257" font-size="11" fill="#4a5263" text-anchor="middle">468</text>
+<line x1="560" y1="229" x2="560" y2="243" stroke="#8a94a6" stroke-width="1.2"/>
+<text x="560" y="257" font-size="11" fill="#4a5263" text-anchor="middle">513</text>
+<text x="560" y="225" font-size="11" fill="#4a5263" text-anchor="middle">rank limit</text>
 </svg>
 </div>
+<figcaption>
+PCA on the Step 1 spectra, block widths to scale: keeping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>377</mn></mrow><annotation encoding="application/x-tex">k = 377</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn></mrow><annotation encoding="application/x-tex">1{,}024</annotation></semantics></math>
+columns keeps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
+of the variance. The number line places the four Step 1 thresholds
+against the rank limit of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>.
+</figcaption>
 </figure>
 <h2 id="formal-definition">5. Formal definition</h2>
 <p>Given centred data
@@ -219,7 +269,7 @@ of variance.</li>
     <h3>Interactive 2-D PCA &amp; Projection Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Set Stretch ratio to <code>1.0×</code> (circular cloud) vs <code>5.0×</code> (thin cigar). How does PC1's share of total variance change?</p>
+  <p class="predict-prompt"><b>Predict:</b> Drag the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> around the cloud (or press <i>Play</i>) and watch the spread curve on the right. At which angle is the spread largest, and what happens to the curve on the <i>Round cloud</i> preset?</p>
   <div class="widget-controls">
     <div class="control-group">
       <label for="pca-ang"><span>Cloud tilt angle:</span> <span data-pca-out="angle">35°</span></label>
@@ -229,13 +279,29 @@ of variance.</li>
       <label for="pca-sp"><span>Stretch ratio (axis 1 / axis 2):</span> <span data-pca-out="spread">3.5×</span></label>
       <input id="pca-sp" type="range" min="1" max="6" step="0.5" value="3.5" data-pca="spread">
     </div>
-    <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem">
-      <input type="checkbox" data-pca="project"> Project points onto PC1 (show red errors)
-    </label>
+    <div class="control-group">
+      <label for="pca-w"><span>Angle of the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math>:</span> <span data-pca-out="cand">0°</span></label>
+      <input id="pca-w" type="range" min="0" max="180" step="1" value="0" data-pca="cand">
+    </div>
   </div>
-  <canvas class="widget-canvas" width="760" height="270" role="img" aria-label="2-D point cloud with blue PC1 and orange PC2 orthogonal eigenvectors computed from the exact sample covariance matrix"></canvas>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-pca-preset="base">Baseline (35°, 3.5×)</button>
+    <button type="button" class="btn" data-pca-preset="round">Round cloud (1.0×)</button>
+    <button type="button" class="btn" data-pca-preset="cigar">Thin cigar (6.0×)</button>
+    <button type="button" class="btn" data-pca-preset="hand">Section 7 points</button>
+  </div>
+  <div class="pca-panels">
+    <svg class="w3-svg pca-scatter" viewBox="0 0 340 300" role="img" aria-label="Point cloud with the candidate line w through its mean, each point's projection onto w, and the eigenvector axes ±v1 and ±v2. Drag anywhere to turn w."></svg>
+    <svg class="w3-svg pca-curve" viewBox="0 0 340 300" role="img" aria-label="Spread of the projected points as the line w turns from 0 to 180 degrees: the curve peaks at lambda 1 along PC1 and dips to lambda 2 along PC2."></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Turn the line w">
+    <button type="button" class="btn" data-pca-step="-1">◀ Prev landmark</button>
+    <button type="button" class="btn" data-pca-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-pca-step="1">Next landmark ▶</button>
+  </div>
+  <p class="pca-check" aria-live="polite"></p>
   <div class="widget-readout" aria-live="polite"></div>
-  <p class="takeaway"><b>Takeaway:</b> PC1 always aligns with the longest direction of spread and PC2 sits strictly perpendicular (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_1 \cdot v_2 = 0</annotation></semantics></math>). When spread is roughly equal in many directions (like our 32×32 spectra), many components are needed.</p>
+  <p class="takeaway"><b>Takeaway:</b> PC1 is the line along which the projections spread the most, so it always aligns with the longest direction of spread, and PC2 sits strictly perpendicular (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 \cdot \mathbf{v}_2 = 0</annotation></semantics></math>). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="bold-italic">𝒘</mi></mrow><annotation encoding="application/x-tex">-\mathbf{w}</annotation></semantics></math> are the same line, so an eigenvector's sign never matters. When spread is roughly equal in many directions (like our 32×32 spectra), many components are needed.</p>
 </section>
 </div>
 <h2 id="runnable-python-code">9. Runnable Python code</h2>

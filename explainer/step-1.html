@@ -196,18 +196,23 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 420 215" role="img" aria-label="Three tiers of measures: Tier 1 ranked accuracy, trainable params, and dual inference time; Tier 2 cost indicators; Tier 3 reliability">
-        <rect x="10" y="10" width="400" height="60" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-        <text x="24" y="33" font-weight="700" font-size="13" fill="#005ab5">Tier 1 · Ranked by rubric (80% of marks)</text>
-        <text x="24" y="54" font-size="11.5" fill="#1b202b">Accuracy · Trainable params · Dual inference time (a &amp; b)</text>
-
-        <rect x="10" y="80" width="400" height="58" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
-        <text x="24" y="102" font-weight="700" font-size="13" fill="#a85400">Tier 2 · Cost indicators (Dehghani et al., 2022)</text>
-        <text x="24" y="122" font-size="11.5" fill="#1b202b">FLOPs/img (TF profiler) · Total params · .keras size · Train time</text>
-
-        <rect x="10" y="148" width="400" height="58" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
-        <text x="24" y="170" font-weight="700" font-size="13" fill="#1e6b43">Tier 3 · Reliability &amp; diagnostics</text>
-        <text x="24" y="190" font-size="11.5" fill="#1b202b">Multi-seed mean ± SD · Train–val gap · Macro-F1 · Non-streak acc</text>
+      <svg class="tier-svg" viewBox="0 0 360 296" role="img" aria-label="Three tiers of measures. Tier 1, ranked by the rubric (80% of marks): accuracy, trainable parameters, inference time (a) and (b). Tier 2, cost indicators: FLOPs per image, total parameters, .keras size, training time. Tier 3, reliability and diagnostics: multi-seed mean and SD, train–val gap, macro-F1, non-streak accuracy.">
+        <rect x="2" y="4" width="356" height="94" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+        <text x="16" y="27" font-weight="700" font-size="13.5" fill="#005ab5">Tier 1 · Ranked by the rubric</text>
+        <text x="344" y="27" font-size="12" font-weight="700" fill="#005ab5" text-anchor="end">80% of marks</text>
+        <text x="16" y="50" font-size="12.5" fill="#1b202b">• Accuracy (primary metric)</text>
+        <text x="16" y="69" font-size="12.5" fill="#1b202b">• Trainable parameters</text>
+        <text x="16" y="88" font-size="12.5" fill="#1b202b">• Inference time (a) and (b)</text>
+        <rect x="2" y="106" width="356" height="94" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
+        <text x="16" y="129" font-weight="700" font-size="13.5" fill="#a85400">Tier 2 · Cost indicators</text>
+        <text x="344" y="129" font-size="12" fill="#a85400" text-anchor="end">Dehghani et al., 2022</text>
+        <text x="16" y="152" font-size="12.5" fill="#1b202b">• FLOPs per image (TF profiler)</text>
+        <text x="16" y="171" font-size="12.5" fill="#1b202b">• Total parameters · .keras size</text>
+        <text x="16" y="190" font-size="12.5" fill="#1b202b">• Training time</text>
+        <rect x="2" y="208" width="356" height="84" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
+        <text x="16" y="231" font-weight="700" font-size="13.5" fill="#1e6b43">Tier 3 · Reliability &amp; diagnostics</text>
+        <text x="16" y="254" font-size="12.5" fill="#1b202b">• Multi-seed mean ± SD · Train–val gap</text>
+        <text x="16" y="273" font-size="12.5" fill="#1b202b">• Macro-F1 · Non-streak accuracy</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -227,7 +232,7 @@
       <h3>Lab 1 · Fourier Wave Mixer (1-D Analogy)</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> What happens to the squiggly wave—and how many spectrum bars move—if you slide only <i>Fast (7×)</i> up to <code>1.00</code>?</p>
+    <p class="predict-prompt"><b>Predict:</b> Slide only <i>Fast (7×)</i> up to <code>1.00</code>. How many spectrum bars move, and how far from the centre of the 32 × 32 spectrum do its two dots sit?</p>
     <div class="widget-controls">
       <div class="control-group">
         <label for="f1">Slow wave (1×) <span data-val="1">0.80</span></label>
@@ -242,14 +247,18 @@
         <input id="f3" type="range" min="0" max="1" step="0.05" value="0.25" data-freq="3">
       </div>
     </div>
-    <div class="widget-controls">
+    <div class="widget-controls" role="group" aria-label="Presets">
       <button type="button" class="btn" data-preset="1,0,0">Preset: Slow only</button>
       <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Chord mix</button>
       <button type="button" class="btn" data-preset="0.2,0.1,1">Preset: Fine ripple</button>
+      <button type="button" class="btn" data-preset="0,0,0">Preset: Silence</button>
     </div>
-    <canvas class="widget-canvas" width="840" height="230" role="img" aria-label="Live 1-D summed wave on the left and 3-bar magnitude spectrum on the right"></canvas>
+    <div class="fm-panels">
+      <svg class="w3-svg fm-wave" viewBox="0 0 360 236" role="img" aria-label="Left: the 1×, 3× and 7× sine waves with their amplitudes, and their sum sampled at 32 points."></svg>
+      <svg class="w3-svg fm-spec" viewBox="0 0 360 316" role="img" aria-label="Right: the centred magnitude spectrum of the sum, with one mirrored pair of bars per wave at plus and minus its frequency; below, the sum repeated as the rows of a 32 by 32 image and that image's spectrum, where each wave lights two cells on row 16 at its frequency's distance from the centre."></svg>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present—in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
+    <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present. A real signal puts each frequency at a mirrored pair, and the pair's distance from the centre is the frequency: in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
   </section>
 
   <!-- Widget 3: Symmetry Pixel Picker -->
@@ -258,7 +267,7 @@
       <h3>Lab 2 · 32 × 32 Point-Symmetry Pixel Picker</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land—and why is a plain 180° turn wrong?</p>
+    <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land, and why is a plain 180° turn wrong? Then press <i>Play</i>: where will the count of independent pixels stop?</p>
     <div class="widget-controls">
       <label>Row <code>i</code>: <input type="number" min="0" max="31" value="6" data-coord="row" style="width:68px"></label>
       <label>Col <code>j</code>: <input type="number" min="0" max="31" value="10" data-coord="col" style="width:68px"></label>
@@ -266,11 +275,34 @@
         <input type="checkbox" checked data-toggle="half"> Shade 514 independent pixels
       </label>
     </div>
+    <div class="widget-controls" role="group" aria-label="Example pixels">
+      <button type="button" class="btn" data-sp-pick="6,10">(6, 10) inside</button>
+      <button type="button" class="btn" data-sp-pick="0,5">(0, 5) wraps</button>
+      <button type="button" class="btn" data-sp-pick="0,16">(0, 16) self-paired</button>
+      <button type="button" class="btn" data-sp-pick="16,16">(16, 16) centre</button>
+      <button type="button" class="btn" data-sp-pick="31,31">(31, 31) corner</button>
+    </div>
     <div class="sym-wrap">
-      <canvas class="widget-canvas" width="340" height="340" tabindex="0" role="img" aria-label="Interactive 32 by 32 pixel grid; click or use arrow keys to inspect a pixel, its Fourier partner, and the wrong 180 degree rotation"></canvas>
+      <div class="sp-grid" tabindex="0" aria-label="32 by 32 pixel grid. Click a pixel, or focus the grid and use the arrow keys.">
+        <svg class="w3-svg sp-svg" viewBox="0 0 366 362" role="img" aria-label="32 by 32 grid showing the selected pixel, its exact Fourier partner reached through the centre of pixel (16, 16), any wrap-around past row or column 31, and the wrong partner of a plain 180 degree turn about (15.5, 15.5)."></svg>
+        <p class="sp-legend">
+          <span><i class="sp-sw sp-sw-sel"></i>selected</span>
+          <span><i class="sp-sw sp-sw-exact"></i>exact partner</span>
+          <span><i class="sp-sw sp-sw-wrong"></i>plain 180° turn</span>
+          <span><i class="sp-sw sp-sw-ghost"></i>before wrapping</span>
+          <span><i class="sp-sw sp-sw-pivot"></i>pivot: centre of (16, 16)</span>
+          <span><i class="sp-sw sp-sw-pivot-wrong"></i>(15.5, 15.5)</span>
+        </p>
+      </div>
       <div>
         <div class="widget-readout" aria-live="polite"></div>
-        <p style="font-size:.86rem;color:var(--muted);margin-top:8px">Tip: click any square on the grid, type row/col numbers, or focus the grid and press Arrow keys. Try fixed points <code>(0, 0)</code>, <code>(0, 16)</code>, <code>(16, 0)</code>, and <code>(16, 16)</code>!</p>
+        <div class="widget-controls" role="group" aria-label="Count the independent pixels">
+          <button type="button" class="btn" data-sp-step="-1">◀ Prev row</button>
+          <button type="button" class="btn" data-sp-play aria-pressed="false">Play</button>
+          <button type="button" class="btn" data-sp-step="1">Next row ▶</button>
+        </div>
+        <p class="sp-count" aria-live="polite"></p>
+        <p class="sp-tip">Tip: click any square, type row/col numbers, or focus the grid and press the arrow keys. During the count, green cells start a new value and grey cells repeat a partner already counted.</p>
       </div>
     </div>
     <p class="takeaway"><b>Takeaway:</b> Exact Fourier reflection wraps modulo 32 around <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 fixed + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
@@ -282,7 +314,7 @@
       <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>135.8°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the empty <code>15°–75°</code> quadrant?</p>
+    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>135.8°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the empty <code>15°–75°</code> quadrant? Watch the streak on the spectrum tile as it flips.</p>
     <div class="widget-controls">
       <label for="angle-cls"><b>Class:</b></label>
       <select id="angle-cls">
@@ -300,8 +332,12 @@
       <button type="button" class="btn" data-transform="ud">Up–Down Flip</button>
       <button type="button" class="btn" data-transform="rot90">Rotate 90°</button>
       <button type="button" class="btn" data-transform="rot180">180° Reflect</button>
+      <button type="button" class="btn" data-ad-replay>Replay</button>
     </div>
-    <canvas class="widget-canvas" width="640" height="270" role="img" aria-label="Semicircle angle chart from 0 to 180 degrees showing all nine class medians, the red sparse 15 to 75 degree quadrant, and original versus transformed streak rays"></canvas>
+    <div class="ad-panels">
+      <svg class="w3-svg ad-dial" viewBox="0 0 380 222" role="img" aria-label="Semicircle of streak angles from 0 to 180 degrees with the nine class medians, the sparse 15 to 75 degree zone, the original streak angle and the transformed one."></svg>
+      <svg class="w3-svg ad-tile" viewBox="0 0 224 240" role="img" aria-label="The streak drawn on a dark 32 by 32 spectrum tile through the centre pixel, before and after the transform, with the mirror axis of a flip."></svg>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
     <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push real classes into angles that barely exist in the dataset—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
   </section>

@@ -579,415 +579,493 @@
   }
 
   /* =====================================================================
-     8. WIDGET 2 (STEP 1): FOURIER 1-D WAVE MIXER
+     8. SHARED SVG HELPERS (Step 1 widgets and the dft-1d and pca-2d concept widgets)
+     ===================================================================== */
+  const W3_NS = "http://www.w3.org/2000/svg";
+  const W3_REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function w3El(tag, attrs, parent, text) {
+    const node = document.createElementNS(W3_NS, tag);
+    if (attrs) Object.keys(attrs).forEach(a => node.setAttribute(a, attrs[a]));
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  // SVG text with real sub- and superscripts. Each part is a string or [text, kind] with kind
+  // "it" (italic maths), "b" (bold vector), "sub", "sup", or "subit" (italic subscript).
+  function w3Text(parent, x, y, parts, attrs) {
+    const t = w3El("text", Object.assign({ x, y }, attrs || {}), parent);
+    (Array.isArray(parts) ? parts : [parts]).forEach(p => {
+      if (typeof p === "string") { t.appendChild(document.createTextNode(p)); return; }
+      const kind = p[1];
+      const a = {};
+      if (kind === "sub" || kind === "subit") Object.assign(a, { "baseline-shift": "sub", "font-size": "75%" });
+      if (kind === "sup") Object.assign(a, { "baseline-shift": "super", "font-size": "75%" });
+      if (kind === "it" || kind === "subit") a.class = "w3-it";
+      if (kind === "b") a["font-weight"] = "700";
+      w3El("tspan", a, t, p[0]);
+    });
+    return t;
+  }
+  // Signed fixed-point number with a true minus sign; tiny rounding noise prints as 0.
+  function w3Num(v, d) {
+    const s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d);
+    return s.replace("-", "−");
+  }
+  function w3Point(svg, ev) {
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  const w3Math = inner => "<math>" + inner + "</math>";
+
+  /* =====================================================================
+     8 (cont.). WIDGET 2 (STEP 1): FOURIER WAVE MIXER
+     When the reader raises one wave's amplitude, only that wave's mirrored pair of spectrum
+     dots brightens, at a distance from the centre equal to its frequency, because the DFT
+     measures each frequency separately and a real signal has equal magnitudes at +f and −f.
      ===================================================================== */
   function initFourierMixer(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
-    const s1 = root.querySelector('[data-freq="1"]');
-    const s2 = root.querySelector('[data-freq="2"]');
-    const s3 = root.querySelector('[data-freq="3"]');
-    const v1 = root.querySelector('[data-val="1"]');
-    const v2 = root.querySelector('[data-val="2"]');
-    const v3 = root.querySelector('[data-val="3"]');
+    const sliders = [1, 2, 3].map(i => root.querySelector('[data-freq="' + i + '"]'));
+    const outs = [1, 2, 3].map(i => root.querySelector('[data-val="' + i + '"]'));
+    const waveSvg = root.querySelector(".fm-wave");
+    const specSvg = root.querySelector(".fm-spec");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const presetBtns = Array.from(root.querySelectorAll("[data-preset]"));
+    const N = 32;
+    const WAVES = [{ f: 1, name: "slow" }, { f: 3, name: "medium" }, { f: 7, name: "fast" }];
+    const BASE = ["0.80", "0.45", "0.25"];
 
-    function draw() {
-      const a1 = parseFloat(s1.value), a2 = parseFloat(s2.value), a3 = parseFloat(s3.value);
-      v1.textContent = a1.toFixed(2);
-      v2.textContent = a2.toFixed(2);
-      v3.textContent = a3.toFixed(2);
+    const amps = () => sliders.map(s => parseFloat(s.value));
+    const wave = (a, t) => WAVES.reduce((acc, w, i) => acc + a[i] * Math.sin(2 * Math.PI * w.f * t), 0);
 
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Left panel: summed wave (x: 20..520)
-      const wLeft = 24, wWidth = 490, wMidY = 122, wScale = 36;
-      ctx.strokeStyle = "#d6dce6";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(wLeft, wMidY);
-      ctx.lineTo(wLeft + wWidth, wMidY);
-      ctx.stroke();
-
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "600 14px system-ui, sans-serif";
-      ctx.fillText("Combined 1-D wave (signal)", wLeft, 24);
-
-      // Faint individual waves
-      const comps = [
-        { a: a1, f: 1, col: "rgba(0,90,181,0.28)" },
-        { a: a2, f: 3, col: "rgba(230,159,0,0.40)" },
-        { a: a3, f: 7, col: "rgba(200,16,46,0.32)" }
-      ];
-      comps.forEach(c => {
-        if (c.a === 0) return;
-        ctx.strokeStyle = c.col;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        for (let px = 0; px <= wWidth; px += 2) {
-          const t = px / wWidth;
-          const y = wMidY - c.a * Math.sin(2 * Math.PI * c.f * t) * wScale;
-          if (px === 0) ctx.moveTo(wLeft + px, y); else ctx.lineTo(wLeft + px, y);
-        }
-        ctx.stroke();
+    function renderWave(a, samples) {
+      waveSvg.textContent = "";
+      const L = 62, R = 352, W = R - L;
+      w3Text(waveSvg, 8, 17, "Three waves add into one signal", { class: "fm-title" });
+      WAVES.forEach((w, i) => {
+        const cy = 50 + i * 40;
+        w3El("line", { x1: L, x2: R, y1: cy, y2: cy, class: "fm-axis" }, waveSvg);
+        w3Text(waveSvg, 8, cy - 2, w.f + "× wave", { class: "fm-lab fm-t" + (i + 1) });
+        w3Text(waveSvg, 8, cy + 13, [["a", "it"], " = " + a[i].toFixed(2)], { class: "fm-sub" });
+        const pts = [];
+        for (let px = 0; px <= W; px += 2) pts.push((L + px) + "," + (cy - a[i] * 15 * Math.sin(2 * Math.PI * w.f * px / W)).toFixed(1));
+        w3El("polyline", { points: pts.join(" "), class: "fm-comp fm-s" + (i + 1) }, waveSvg);
+        w3El("text", { x: L - 12, y: cy + 25, class: "fm-op" }, waveSvg, i < 2 ? "+" : "=");
       });
+      const cy = 206, k = 17;
+      w3El("line", { x1: L, x2: R, y1: cy, y2: cy, class: "fm-axis" }, waveSvg);
+      w3Text(waveSvg, 8, cy - 2, "sum", { class: "fm-lab" });
+      w3Text(waveSvg, 8, cy + 13, "32 samples", { class: "fm-sub" });
+      const pts = [];
+      for (let px = 0; px <= W; px += 2) pts.push((L + px) + "," + (cy - wave(a, px / W) * k).toFixed(1));
+      w3El("polyline", { points: pts.join(" "), class: "fm-sum" }, waveSvg);
+      samples.forEach((v, c) => w3El("circle", { cx: (L + c / N * W).toFixed(1), cy: (cy - v * k).toFixed(1), r: 2.2, class: "fm-sample" }, waveSvg));
+    }
 
-      // Summed wave
-      ctx.strokeStyle = "#1b202b";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let px = 0; px <= wWidth; px += 2) {
-        const t = px / wWidth;
-        const sum = a1 * Math.sin(2 * Math.PI * 1 * t) +
-                    a2 * Math.sin(2 * Math.PI * 3 * t) +
-                    a3 * Math.sin(2 * Math.PI * 7 * t);
-        const y = wMidY - sum * wScale;
-        if (px === 0) ctx.moveTo(wLeft + px, y); else ctx.lineTo(wLeft + px, y);
+    function renderSpec(a, samples, mags) {
+      specSvg.textContent = "";
+      const cx = 180, step = 18, base = 104, H = 62;
+      w3Text(specSvg, 8, 17, "Centred spectrum: distance from 0 = frequency", { class: "fm-title" });
+      w3El("line", { x1: cx - 8.6 * step, x2: cx + 8.6 * step, y1: base, y2: base, class: "fm-axis-dark" }, specSvg);
+      w3El("line", { x1: cx, x2: cx, y1: base - H - 12, y2: base + 4, class: "fm-zero" }, specSvg);
+      w3Text(specSvg, cx + 4, base - H - 4, "0 (average)", { class: "fm-sub" });
+      for (let f = -8; f <= 8; f++) {
+        const x = cx + f * step;
+        w3El("line", { x1: x, x2: x, y1: base, y2: base + 4, class: "fm-axis-dark" }, specSvg);
+        if (f % 4 === 0) w3Text(specSvg, x, base + 16, w3Num(f, 0), { class: "fm-tick", "text-anchor": "middle" });
       }
-      ctx.stroke();
-
-      // Divider
-      ctx.strokeStyle = "#d6dce6";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(540, 14);
-      ctx.lineTo(540, H - 14);
-      ctx.stroke();
-
-      // Right panel: 3-bar magnitude spectrum
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "600 14px system-ui, sans-serif";
-      ctx.fillText("Magnitude spectrum (3 frequencies)", 562, 24);
-
-      const baseY = 186, maxBarH = 128;
-      ctx.strokeStyle = "#4a5263";
-      ctx.beginPath();
-      ctx.moveTo(564, baseY);
-      ctx.lineTo(W - 22, baseY);
-      ctx.stroke();
-
-      const bars = [
-        { label: "Slow (1×)",   val: a1, col: "#005ab5", x: 586 },
-        { label: "Medium (3×)", val: a2, col: "#d97706", x: 676 },
-        { label: "Fast (7×)",   val: a3, col: "#c8102e", x: 766 }
-      ];
-      bars.forEach(b => {
-        const h = b.val * maxBarH;
-        ctx.fillStyle = b.col;
-        ctx.fillRect(b.x, baseY - h, 46, h);
-        ctx.fillStyle = "#1b202b";
-        ctx.font = "600 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(b.val.toFixed(2), b.x + 23, baseY - h - 7);
-        ctx.fillStyle = "#4a5263";
-        ctx.fillText(b.label, b.x + 23, baseY + 18);
+      w3Text(specSvg, cx + 8.6 * step, base + 30, "frequency (cycles per 32 pixels)", { class: "fm-sub", "text-anchor": "end" });
+      WAVES.forEach((w, i) => {
+        const amp = mags[w.f] / (N / 2);
+        if (amp < 1e-9) return;
+        [-1, 1].forEach(sg => {
+          const x = cx + sg * w.f * step, h = amp * H;
+          w3El("rect", { x: x - 5, y: base - h, width: 10, height: h, class: "fm-bar fm-f" + (i + 1) }, specSvg);
+          w3Text(specSvg, x, base - h - 4, amp.toFixed(2), { class: "fm-val fm-t" + (i + 1), "text-anchor": "middle" });
+        });
       });
-      ctx.textAlign = "left";
-
-      const active = [a1 > 0 && "slow", a2 > 0 && "medium", a3 > 0 && "fast"].filter(Boolean);
-      readout.innerHTML = "<b>Active frequencies:</b> " +
-        (active.length ? active.join(" + ") : "none (flat line)") +
-        ". Notice each slider changes <i>only its own bar</i> in the spectrum, even though the wave on the left mixes all three together.";
+      // Below: the same signal as one row of a 32 x 32 image, and that image's centred spectrum.
+      const ts = 4.5, T = N * ts, ty = 166, ax = 12, bx = 204;
+      w3Text(specSvg, ax, ty - 8, "image: each row = the signal", { class: "fm-sub" });
+      w3Text(specSvg, bx, ty - 8, "its spectrum (row 16)", { class: "fm-sub" });
+      const lo = Math.min(...samples), hi = Math.max(...samples), span = hi - lo;
+      samples.forEach((v, c) => {
+        const g = span < 1e-9 ? 128 : Math.round(40 + 200 * (v - lo) / span);
+        w3El("rect", { x: ax + c * ts, y: ty, width: ts + 0.2, height: T, fill: "rgb(" + g + "," + g + "," + g + ")" }, specSvg);
+      });
+      w3El("rect", { x: ax, y: ty, width: T, height: T, class: "fm-tile-frame" }, specSvg);
+      w3El("rect", { x: bx, y: ty, width: T, height: T, class: "fm-tile-dark" }, specSvg);
+      w3El("rect", { x: bx + 16 * ts, y: ty + 16 * ts, width: ts, height: ts, class: "fm-centre-cell" }, specSvg);
+      const maxMag = Math.max(1e-12, ...mags);
+      for (let k = 0; k < N; k++) {
+        if (mags[k] < 1e-9) continue;
+        const col = (k + N / 2) % N;                 // fftshift: frequency k sits at column (16 + k) mod 32
+        const wi = WAVES.findIndex(w => w.f === Math.min(k, N - k));
+        w3El("rect", { x: bx + col * ts, y: ty + 16 * ts, width: ts, height: ts, "fill-opacity": (0.45 + 0.55 * mags[k] / maxMag).toFixed(2), class: "fm-cell fm-f" + (wi + 1) }, specSvg);
+      }
     }
 
-    [s1, s2, s3].forEach(el => el.addEventListener("input", draw));
-    root.querySelectorAll("[data-preset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const vals = btn.dataset.preset.split(",");
-        s1.value = vals[0]; s2.value = vals[1]; s3.value = vals[2];
-        draw();
+    function render() {
+      const a = amps();
+      outs.forEach((o, i) => { o.textContent = a[i].toFixed(2); });
+      const samples = [];
+      for (let c = 0; c < N; c++) samples.push(wave(a, c / N));
+      const mags = dft1dMag(samples);
+      renderWave(a, samples);
+      renderSpec(a, samples, mags);
+      presetBtns.forEach(b => {
+        const on = b.dataset.preset.split(",").every((v, i) => Math.abs(parseFloat(v) - a[i]) < 1e-9);
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
       });
-    });
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => { s1.value = "0.80"; s2.value = "0.45"; s3.value = "0.25"; draw(); });
+      const active = WAVES.map((w, i) => ({ w, i, amp: mags[w.f] / (N / 2) })).filter(o => o.amp > 1e-9);
+      if (!active.length) {
+        readout.innerHTML = "<b>All three amplitudes are 0:</b> the signal is a flat line, so every frequency bar is empty and the 32 × 32 spectrum is dark.";
+        return;
+      }
+      readout.innerHTML = "<b>The DFT of the 32 samples recovers each amplitude:</b> " +
+        active.map(o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> <code>" + o.amp.toFixed(2) + "</code> at ±" + o.w.f).join(" · ") +
+        ". In the 32 × 32 spectrum each wave lights one mirrored pair on row 16, " + o2pairs(active) +
+        ": its distance from the centre <code>(16, 16)</code> is its frequency. Each slider moves only its own pair.";
     }
-    draw();
+    const o2pairs = active => active.map(o => "<code>(16, " + (16 - o.w.f) + ")</code> &amp; <code>(16, " + (16 + o.w.f) + ")</code>").join(", ");
+
+    sliders.forEach(s => s.addEventListener("input", render));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      btn.dataset.preset.split(",").forEach((v, i) => { sliders[i].value = v; });
+      render();
+    }));
+    if (resetBtn) resetBtn.addEventListener("click", () => { BASE.forEach((v, i) => { sliders[i].value = v; }); render(); });
+    render();
   }
 
   /* =====================================================================
-     9. WIDGET 3 (STEP 1): 32x32 SYMMETRY PIXEL PICKER
+     9. WIDGET 3 (STEP 1): 32 x 32 POINT-SYMMETRY PIXEL PICKER
+     When the reader picks a pixel, its partner lands at ((32 − i) mod 32, (32 − j) mod 32)
+     because the reflection pivots on the centre of pixel (16, 16) and indices wrap modulo 32;
+     a plain 180° turn pivots on (15.5, 15.5) and misses. Sweeping the grid in reading order
+     counts each pair once, which is why the count stops at 514.
      ===================================================================== */
   function initSymmetryPicker(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const svg = root.querySelector(".sp-svg");
+    const host = root.querySelector(".sp-grid");
     const rowIn = root.querySelector('[data-coord="row"]');
     const colIn = root.querySelector('[data-coord="col"]');
     const toggleHalf = root.querySelector('[data-toggle="half"]');
     const readout = root.querySelector(".widget-readout");
+    const countOut = root.querySelector(".sp-count");
+    const playBtn = root.querySelector("[data-sp-play]");
     const resetBtn = root.querySelector(".btn-reset");
+    const pickBtns = Array.from(root.querySelectorAll("[data-sp-pick]"));
+    const N = 32, C = 10, GX = 30, GY = 24, TOTAL = N * N;
+    const BASE = { r: 6, c: 10 };
+    const S = { r: BASE.r, c: BASE.c, sweep: -1, playing: false };
+    let raf = 0;
 
-    let selR = 6, selC = 10;
-    const N = 32;
-    const pad = 20;
-    const cell = (canvas.width - 2 * pad) / N; // (340 - 40)/32 = 9.375
+    const mirror = i => (N - i) % N;
+    const isRep = (i, j) => (i >= 1 && i <= 15) || ((i === 0 || i === 16) && j <= 16);
+    const px = j => GX + (j + 0.5) * C, py = i => GY + (i + 0.5) * C;
 
-    function isIndependent(i, j) {
-      if (i >= 1 && i <= 15) return true;
-      if ((i === 0 || i === 16) && j <= 16) return true;
-      return false;
+    // Static layer: 1,024 cells, frame, index labels.
+    const cells = [];
+    const gCells = w3El("g", null, svg);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      cells.push(w3El("rect", { x: GX + j * C, y: GY + i * C, width: C, height: C, class: "sp-cell" }, gCells));
+    }
+    w3El("rect", { x: GX, y: GY, width: N * C, height: N * C, class: "sp-frame" }, svg);
+    [0, 8, 16, 24, 31].forEach(k => {
+      w3Text(svg, px(k), GY - 7, String(k), { class: "sp-idx", "text-anchor": "middle" });
+      w3Text(svg, GX - 5, py(k) + 4, String(k), { class: "sp-idx", "text-anchor": "end" });
+    });
+    const over = w3El("g", null, svg);
+
+    function cellClass(i, j) {
+      const idx = i * N + j;
+      if (S.sweep >= 0) {
+        if (idx >= S.sweep) return "sp-cell";
+        return mirror(i) * N + mirror(j) >= idx ? "sp-cell sp-new" : "sp-cell sp-dup";
+      }
+      return toggleHalf.checked && isRep(i, j) ? "sp-cell sp-ind" : "sp-cell";
+    }
+    function sweepCount() {
+      let n = 0;
+      for (let idx = 0; idx < S.sweep; idx++) if (mirror(idx >> 5) * N + mirror(idx & 31) >= idx) n++;
+      return n;
     }
 
-    function draw() {
-      rowIn.value = selR;
-      colIn.value = selC;
-      const pr = (32 - selR) % 32;
-      const pc = (32 - selC) % 32;
-      const wr = 31 - selR;
-      const wc = 31 - selC;
-      const showHalf = toggleHalf.checked;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      for (let i = 0; i < N; i++) {
-        for (let j = 0; j < N; j++) {
-          const x = pad + j * cell;
-          const y = pad + i * cell;
-          ctx.fillStyle = (showHalf && isIndependent(i, j)) ? "#e3effc" : "#fafbfd";
-          ctx.fillRect(x, y, cell, cell);
-          ctx.strokeStyle = "#e3e8f0";
-          ctx.lineWidth = 0.6;
-          ctx.strokeRect(x, y, cell, cell);
-        }
+    function renderOverlay() {
+      over.textContent = "";
+      const i = S.r, j = S.c;
+      const ti = N - i, tj = N - j;              // reflection through the centre of pixel (16, 16)
+      const pi = ti % N, pj = tj % N;            // wrapped back onto the grid
+      const wi = 31 - i, wj = 31 - j;            // plain 180° turn about (15.5, 15.5)
+      w3El("line", { x1: GX, x2: GX + N * C, y1: py(16), y2: py(16), class: "sp-guide" }, over);
+      w3El("line", { x1: px(16), x2: px(16), y1: GY, y2: GY + N * C, class: "sp-guide" }, over);
+      w3El("line", { x1: px(j), y1: py(i), x2: px(wj), y2: py(wi), class: "sp-wrong-line" }, over);
+      w3El("rect", { x: GX + wj * C + 1, y: GY + wi * C + 1, width: C - 2, height: C - 2, class: "sp-wrong" }, over);
+      w3El("line", { x1: px(j), y1: py(i), x2: px(tj), y2: py(ti), class: "sp-exact-line" }, over);
+      if (ti !== pi || tj !== pj) {
+        w3El("rect", { x: GX + tj * C + 1, y: GY + ti * C + 1, width: C - 2, height: C - 2, class: "sp-ghost" }, over);
+        w3El("line", { x1: px(tj), y1: py(ti), x2: px(pj), y2: py(pi), class: "sp-wrap-line" }, over);
       }
+      w3El("rect", { x: GX + pj * C, y: GY + pi * C, width: C, height: C, class: "sp-partner" }, over);
+      w3El("rect", { x: GX + j * C, y: GY + i * C, width: C, height: C, class: "sp-sel" }, over);
+      const qx = GX + 16 * C, qy = GY + 16 * C;
+      w3El("path", { d: "M" + qx + "," + (qy - 4) + " L" + (qx + 4) + "," + qy + " L" + qx + "," + (qy + 4) + " L" + (qx - 4) + "," + qy + " Z", class: "sp-pivot-wrong" }, over);
+      w3El("circle", { cx: px(16), cy: py(16), r: 3, class: "sp-pivot" }, over);
+      if (S.sweep >= 0 && S.sweep < TOTAL) {
+        const ci = S.sweep >> 5;
+        w3El("rect", { x: GX - 1, y: GY + ci * C - 1, width: N * C + 2, height: C + 2, class: "sp-row-cursor" }, over);
+      }
+    }
 
-      // Crosshairs through (16, 16)
-      const cx = pad + 16 * cell + cell / 2;
-      const cy = pad + 16 * cell + cell / 2;
-      ctx.strokeStyle = "#8a94a6";
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(pad, cy); ctx.lineTo(pad + N * cell, cy);
-      ctx.moveTo(cx, pad); ctx.lineTo(cx, pad + N * cell);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Line joining selected and exact partner
-      const sx = pad + selC * cell + cell / 2, sy = pad + selR * cell + cell / 2;
-      const px = pad + pc * cell + cell / 2,   py = pad + pr * cell + cell / 2;
-      ctx.strokeStyle = "#1e6b43";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy); ctx.lineTo(px, py);
-      ctx.stroke();
-
-      // Wrong 180-deg pixel (31-i, 31-j) in orange dashed box
-      ctx.fillStyle = "rgba(230, 159, 0, 0.38)";
-      ctx.fillRect(pad + wc * cell, pad + wr * cell, cell, cell);
-      ctx.strokeStyle = "#a85400";
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(pad + wc * cell, pad + wr * cell, cell, cell);
-
-      // Partner pixel in green
-      ctx.fillStyle = "#1e6b43";
-      ctx.fillRect(pad + pc * cell, pad + pr * cell, cell, cell);
-
-      // Selected pixel in blue
-      ctx.fillStyle = "#005ab5";
-      ctx.fillRect(pad + selC * cell, pad + selR * cell, cell, cell);
-
-      // Centre (16, 16) in red
-      ctx.fillStyle = "#c8102e";
-      ctx.fillRect(pad + 16 * cell, pad + 16 * cell, cell, cell);
-
-      // Axis labels
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.fillText("col 0", pad, 13);
-      ctx.fillText("col 16", pad + 16 * cell - 14, 13);
-      ctx.fillText("31", pad + 31 * cell - 4, 13);
-      ctx.fillText("r=16", 1, cy + 4);
-
-      const isFixed = (selR === pr && selC === pc);
+    function renderText() {
+      const i = S.r, j = S.c, pi = mirror(i), pj = mirror(j), wi = 31 - i, wj = 31 - j;
+      const wraps = [N - i === N ? "row 32" : "", N - j === N ? "column 32" : ""].filter(Boolean);
+      const self = pi === i && pj === j;
       readout.innerHTML =
-        "<div><span class='tag tag-train'>Selected</span> <code>(" + selR + ", " + selC + ")</code></div>" +
-        "<div style='margin-top:5px'><span class='tag' style='background:#e8f6ee;color:#1e6b43;border-color:#9bd1b2'>Exact Fourier partner</span> <code>(" + pr + ", " + pc + ")</code>" +
-        (isFixed ? " — <b>self-paired fixed point!</b>" : " — guaranteed identical pixel value (max diff <code>2.38e-15</code>)") + "</div>" +
-        "<div style='margin-top:5px'><span class='tag tag-val'>Plain 180° turn about (15.5, 15.5)</span> <code>(" + wr + ", " + wc + ")</code> — misses the true partner! (Median r = <code>0.7497</code>, not <code>1.0000</code>)</div>" +
-        "<div style='margin-top:5px'><span class='tag tag-noise'>Centre (16, 16)</span> always equals <code>1.0</code>. Shaded blue zone = <b>514 independent pixels</b> (4 fixed points + 510 mirrored pairs).</div>";
+        "<div><span class='tag sp-tag-sel'>Selected</span> <code>(" + i + ", " + j + ")</code>" +
+        (isRep(i, j) ? " · holds its pair's slot in the shaded 514" : " · its partner holds the pair's slot in the shaded 514") + "</div>" +
+        "<div class='sp-line'><span class='tag sp-tag-exact'>Exact partner</span> <code>((32 − " + i + ") mod 32, (32 − " + j + ") mod 32) = (" + pi + ", " + pj + ")</code>" +
+        (wraps.length ? ": the reflection lands on " + wraps.join(" and ") + ", which wraps to 0" : "") +
+        (self ? ". <b>Its own partner</b>, one of the 4 self-paired pixels." : ". Same value in every image (max difference <code>2.38e-15</code>).") + "</div>" +
+        "<div class='sp-line'><span class='tag sp-tag-wrong'>Plain 180° turn</span> <code>(31 − " + i + ", 31 − " + j + ") = (" + wi + ", " + wj + ")</code>: lands on <code>(" + wi + ", " + wj + ")</code> instead of <code>(" + pi + ", " + pj + ")</code>, because it pivots on <code>(15.5, 15.5)</code>. Over all images it scores median <code>r = 0.7497</code>, not <code>1.0000</code>.</div>";
+      if (S.sweep < 0) {
+        countOut.innerHTML = "Press <b>Play</b> or <b>Next row</b> to visit the pixels in reading order: each pixel either starts a new value or finds its partner already counted.";
+        return;
+      }
+      const n = sweepCount();
+      const rowsDone = Math.floor(S.sweep / N);
+      countOut.innerHTML = "Visited <code>" + S.sweep.toLocaleString("en-US") + "</code> of <code>1,024</code>" +
+        (rowsDone > 0 ? " (rows 0–" + (rowsDone - 1) + ")" : "") + ": <b class='sp-new-t'>" + n + " new values</b>, <b class='sp-dup-t'>" +
+        (S.sweep - n) + " already counted</b> by their partner." +
+        (S.sweep === TOTAL ? " Total <b>514 = 4 self-paired + 510 pairs</b>; pixel <code>(16, 16)</code> is 1.0 in every image, so 513 vary." : "");
     }
 
-    canvas.addEventListener("click", (e) => {
-      const r = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / r.width;
-      const scaleY = canvas.height / r.height;
-      const c = Math.floor(((e.clientX - r.left) * scaleX - pad) / cell);
-      const row = Math.floor(((e.clientY - r.top) * scaleY - pad) / cell);
-      if (row >= 0 && row < N && c >= 0 && c < N) {
-        selR = row; selC = c; draw();
-      }
-    });
-    canvas.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp")    { e.preventDefault(); selR = (selR + 31) % 32; draw(); }
-      if (e.key === "ArrowDown")  { e.preventDefault(); selR = (selR + 1) % 32;  draw(); }
-      if (e.key === "ArrowLeft")  { e.preventDefault(); selC = (selC + 31) % 32; draw(); }
-      if (e.key === "ArrowRight") { e.preventDefault(); selC = (selC + 1) % 32;  draw(); }
-    });
-    rowIn.addEventListener("input", () => { selR = Math.max(0, Math.min(31, parseInt(rowIn.value, 10) || 0)); draw(); });
-    colIn.addEventListener("input", () => { selC = Math.max(0, Math.min(31, parseInt(colIn.value, 10) || 0)); draw(); });
-    toggleHalf.addEventListener("change", draw);
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => { selR = 6; selC = 10; toggleHalf.checked = true; draw(); });
+    function syncControls() {
+      rowIn.value = S.r;
+      colIn.value = S.c;
+      pickBtns.forEach(b => {
+        const [r, c] = b.dataset.spPick.split(",").map(Number);
+        const on = r === S.r && c === S.c;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = W3_REDUCED.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
     }
-    draw();
+    function render() {
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const el = cells[i * N + j], cls = cellClass(i, j);
+        if (el.getAttribute("class") !== cls) el.setAttribute("class", cls);
+      }
+      renderOverlay(); renderText(); syncControls();
+    }
+
+    function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; }
+    function select(r, c) { stopPlay(); S.r = Math.max(0, Math.min(31, r)); S.c = Math.max(0, Math.min(31, c)); render(); }
+    function startPlay() {
+      if (W3_REDUCED.matches) return;
+      if (S.sweep < 0 || S.sweep >= TOTAL) S.sweep = 0;
+      S.playing = true;
+      let acc = S.sweep, last = performance.now();
+      const tick = now => {
+        if (!S.playing) return;
+        acc = Math.min(TOTAL, acc + (now - last) * 0.128);   // 1,024 pixels in 8 s
+        last = now;
+        const v = Math.floor(acc);
+        if (v !== S.sweep) { S.sweep = v; if (v > 0) { S.r = (v - 1) >> 5; S.c = (v - 1) & 31; } render(); }
+        if (v < TOTAL) raf = requestAnimationFrame(tick);
+        else { S.playing = false; raf = 0; syncControls(); }
+      };
+      raf = requestAnimationFrame(tick);
+      syncControls();
+    }
+    function stepRow(dir) {
+      stopPlay();
+      const cur = Math.max(0, S.sweep);
+      S.sweep = dir > 0 ? Math.min(TOTAL, (Math.floor(cur / N) + 1) * N) : Math.max(0, (Math.ceil(cur / N) - 1) * N);
+      if (S.sweep > 0) { S.r = (S.sweep - 1) >> 5; S.c = (S.sweep - 1) & 31; }
+      render();
+    }
+
+    svg.addEventListener("click", ev => {
+      const p = w3Point(svg, ev);
+      const c = Math.floor((p.x - GX) / C), r = Math.floor((p.y - GY) / C);
+      if (r >= 0 && r < N && c >= 0 && c < N) select(r, c);
+    });
+    host.addEventListener("keydown", ev => {
+      const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      const m = moves[ev.key];
+      if (!m) return;
+      ev.preventDefault();
+      select((S.r + m[0] + N) % N, (S.c + m[1] + N) % N);
+    });
+    rowIn.addEventListener("input", () => select(parseInt(rowIn.value, 10) || 0, S.c));
+    colIn.addEventListener("input", () => select(S.r, parseInt(colIn.value, 10) || 0));
+    toggleHalf.addEventListener("change", render);
+    pickBtns.forEach(b => b.addEventListener("click", () => { const [r, c] = b.dataset.spPick.split(",").map(Number); select(r, c); }));
+    root.querySelectorAll("[data-sp-step]").forEach(b => b.addEventListener("click", () => stepRow(Number(b.dataset.spStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); syncControls(); } else startPlay(); });
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stopPlay(); syncControls(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      stopPlay();
+      S.r = BASE.r; S.c = BASE.c; S.sweep = -1;
+      toggleHalf.checked = true;
+      render();
+    });
+    root.spState = S;
+    render();
   }
 
   /* =====================================================================
-     10. WIDGET 4 (STEP 1): FLIP / ROTATE ANGLE DEMO
+     10. WIDGET 4 (STEP 1): FLIP / ROTATE AUGMENTATION SAFETY
+     When the reader applies a transform, the class's streak angle θ moves to 180° − θ (either
+     flip) or θ + 90° (quarter turn), because a mirror reverses one coordinate of the streak's
+     direction; most classes then land in the 15°–75° zone that holds only 1.4–7.0% of each
+     class's real images. The point reflection about (16, 16) maps every streak onto itself.
      ===================================================================== */
   function initAngleDemo(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const dial = root.querySelector(".ad-dial");
+    const tile = root.querySelector(".ad-tile");
     const clsSelect = root.querySelector("select");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
-    const actionBtns = root.querySelectorAll("[data-transform]");
+    const replayBtn = root.querySelector("[data-ad-replay]");
+    const actionBtns = Array.from(root.querySelectorAll("[data-transform]"));
+    const S = { tf: "none", t: 1 };
+    let raf = 0;
+    const RAD = Math.PI / 180;
 
-    let transform = "none";
-
-    function computeAngle(orig, tf) {
-      if (tf === "lr" || tf === "ud") return (180 - orig) % 180;
-      if (tf === "rot90") return (orig + 90) % 180;
-      if (tf === "rot180") return orig;
-      return orig;
+    function dirAt(theta, tf, t) {
+      let x = Math.cos(theta * RAD), y = Math.sin(theta * RAD);
+      if (tf === "lr") x *= 1 - 2 * t;                       // mirror the column axis: x → −x
+      else if (tf === "ud") y *= 1 - 2 * t;                  // mirror the row axis: y → −y
+      else if (tf === "rot90" || tf === "rot180") {
+        const a = theta * RAD + (tf === "rot90" ? 90 : 180) * RAD * t;
+        x = Math.cos(a); y = Math.sin(a);
+      }
+      return [x, y];
+    }
+    const lineAngle = d => (((Math.atan2(d[1], d[0]) / RAD) % 180) + 180) % 180;
+    function finalAngle(theta, tf) {
+      if (tf === "lr" || tf === "ud") return (180 - theta) % 180;
+      if (tf === "rot90") return (theta + 90) % 180;
+      return theta;
     }
 
-    function draw() {
-      const clsObj = CLASS_MEDIANS.find(c => c.cls === clsSelect.value) || CLASS_MEDIANS[6];
-      const orig = clsObj.median;
-      const next = computeAngle(orig, transform);
-      const W = canvas.width, H = canvas.height;
-      const cx = W / 2, cy = H - 34, R = 172;
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Helper: angle in [0, 180] where 0 is right (east), 90 is up (north), 180 is left (west)
-      const toRad = deg => -deg * Math.PI / 180;
-
-      // Sparse quadrant 15..75 deg (shaded red)
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, R, toRad(75), toRad(15), false);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(200, 16, 46, 0.13)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(200, 16, 46, 0.45)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // Label sparse quadrant directly inside arc
-      ctx.fillStyle = "#c8102e";
-      ctx.font = "700 12px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Sparse quadrant", cx + Math.cos(toRad(45)) * 102, cy + Math.sin(toRad(45)) * 102);
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.fillText("15°–75° (only 1.4–7.0%)", cx + Math.cos(toRad(45)) * 102, cy + Math.sin(toRad(45)) * 102 + 15);
-
-      // Outer semicircle
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, Math.PI, 0, false);
-      ctx.strokeStyle = "#8a94a6";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - R - 10, cy);
-      ctx.lineTo(cx + R + 10, cy);
-      ctx.stroke();
-
-      // Subtle vertical dashed guide at 90 deg
-      ctx.strokeStyle = "#d6dce6";
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx, cy - R - 28);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Cardinal ticks
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 12px system-ui, sans-serif";
-      ctx.fillText("0° (horizontal)", cx + R - 18, cy + 20);
-      ctx.fillText("90° (vertical)", cx + 38, cy - R - 34);
-      ctx.fillText("180°", cx - R, cy + 20);
-
-      // Nine class median ticks labelled directly along rim
+    function renderDial(cls, cur) {
+      dial.textContent = "";
+      const cx = 190, cy = 196, R = 146;
+      const P = (deg, r) => [cx + r * Math.cos(deg * RAD), cy - r * Math.sin(deg * RAD)];
+      const xy = p => p[0].toFixed(1) + "," + p[1].toFixed(1);
+      w3El("path", { d: "M" + cx + "," + cy + " L" + xy(P(15, R)) + " A" + R + "," + R + " 0 0 0 " + xy(P(75, R)) + " Z", class: "ad-sparse" }, dial);
+      const lp = P(55, R - 4);
+      w3El("line", { x1: 318, y1: 44, x2: lp[0].toFixed(1), y2: lp[1].toFixed(1), class: "ad-leader" }, dial);
+      w3Text(dial, 374, 20, "sparse zone 15°–75°", { class: "ad-sparse-lab", "text-anchor": "end" });
+      w3Text(dial, 374, 36, "1.4–7.0% of each class", { class: "ad-sparse-sub", "text-anchor": "end" });
+      w3El("path", { d: "M" + (cx - R) + "," + cy + " A" + R + "," + R + " 0 0 1 " + (cx + R) + "," + cy, class: "ad-rim" }, dial);
+      w3El("line", { x1: cx - R - 8, x2: cx + R + 8, y1: cy, y2: cy, class: "ad-rim" }, dial);
+      w3Text(dial, cx + R, cy + 16, "0°", { class: "ad-tick", "text-anchor": "middle" });
+      w3Text(dial, cx - R, cy + 16, "180°", { class: "ad-tick", "text-anchor": "middle" });
+      w3El("line", { x1: cx, y1: cy, x2: cx, y2: cy - R, class: "ad-mirror" + (S.tf === "lr" || S.tf === "ud" ? " on" : "") }, dial);
+      w3Text(dial, cx, cy + 16, "90°", { class: "ad-tick", "text-anchor": "middle" });
       CLASS_MEDIANS.forEach((c, idx) => {
-        const rad = toRad(c.median);
-        const x1 = cx + Math.cos(rad) * (R - 8);
-        const y1 = cy + Math.sin(rad) * (R - 8);
-        const x2 = cx + Math.cos(rad) * (R + 6);
-        const y2 = cy + Math.sin(rad) * (R + 6);
-        ctx.strokeStyle = c.cls === clsObj.cls ? "#005ab5" : "#647084";
-        ctx.lineWidth = c.cls === clsObj.cls ? 2.5 : 1.3;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-
-        // Stagger closely spaced diagonal labels slightly so none overlap
-        const rLab = R + ((idx % 2 === 0) ? 18 : 30);
-        ctx.fillStyle = c.cls === clsObj.cls ? "#005ab5" : "#4a5263";
-        ctx.font = (c.cls === clsObj.cls ? "700 " : "600 ") + "12px system-ui, sans-serif";
-        ctx.fillText(c.cls, cx + Math.cos(rad) * rLab, cy + Math.sin(rad) * rLab + 4);
+        const on = c.cls === cls.cls;
+        const a = P(c.median, R - 6), b = P(c.median, R + 6), l = P(c.median, R + (idx % 2 === 0 ? 15 : 29));
+        w3El("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "ad-ctick" + (on ? " on" : "") }, dial);
+        w3Text(dial, l[0], l[1] + 4, c.cls, { class: "ad-clab" + (on ? " on" : ""), "text-anchor": "middle" });
       });
-
-      // Original streak ray (Blue)
-      const rOrig = toRad(orig);
-      ctx.strokeStyle = "#005ab5";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(rOrig) * (R - 14), cy + Math.sin(rOrig) * (R - 14));
-      ctx.stroke();
-
-      // Transformed streak ray (Red)
-      if (transform !== "none") {
-        const rNew = toRad(next);
-        ctx.strokeStyle = transform === "rot180" ? "#1e6b43" : "#c8102e";
-        ctx.lineWidth = 3.5;
-        ctx.setLineDash(transform === "rot180" ? [6, 4] : []);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(rNew) * (R - 22), cy + Math.sin(rNew) * (R - 22));
-        ctx.stroke();
-        ctx.setLineDash([]);
+      const theta = cls.median;
+      if (S.tf === "lr" || S.tf === "ud") {
+        const r = 54, a = P(theta, r), b = P(cur, r);
+        if (Math.abs(cur - theta) > 1) w3El("path", { d: "M" + xy(a) + " A" + r + "," + r + " 0 0 " + (cur < theta ? 1 : 0) + " " + xy(b), class: "ad-move" }, dial);
       }
+      const o = P(theta, R - 10);
+      w3El("line", { x1: cx, y1: cy, x2: o[0], y2: o[1], class: "ad-ray-orig" }, dial);
+      if (S.tf !== "none") {
+        const n = P(cur, R - 22);
+        w3El("line", { x1: cx, y1: cy, x2: n[0], y2: n[1], class: S.tf === "rot180" ? "ad-ray-same" : "ad-ray-new" }, dial);
+      }
+      w3El("circle", { cx, cy, r: 4, class: "ad-hub" }, dial);
+    }
 
-      // Origin dot
-      ctx.fillStyle = "#1b202b";
-      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 2 * Math.PI); ctx.fill();
-      ctx.textAlign = "left";
+    function renderTile(cls, d) {
+      tile.textContent = "";
+      const x0 = 14, size = 196, c = x0 + size / 2, L = 90;
+      w3Text(tile, x0, 12, "streak on the 32 × 32 spectrum", { class: "ad-tile-title" });
+      w3El("rect", { x: x0, y: 20, width: size, height: size, rx: 4, class: "ad-tile-bg" }, tile);
+      const cy = 20 + size / 2;
+      if (S.tf === "lr") w3El("line", { x1: c, x2: c, y1: 24, y2: 20 + size - 4, class: "ad-axis-on" }, tile);
+      if (S.tf === "ud") w3El("line", { x1: x0 + 4, x2: x0 + size - 4, y1: cy, y2: cy, class: "ad-axis-on" }, tile);
+      const o = dirAt(cls.median, "none", 0);
+      if (S.tf !== "none") w3El("line", { x1: c - L * o[0], y1: cy + L * o[1], x2: c + L * o[0], y2: cy - L * o[1], class: "ad-streak-orig" }, tile);
+      w3El("line", { x1: c - L * d[0], y1: cy + L * d[1], x2: c + L * d[0], y2: cy - L * d[1], class: "ad-streak-glow" }, tile);
+      w3El("line", { x1: c - L * d[0], y1: cy + L * d[1], x2: c + L * d[0], y2: cy - L * d[1], class: "ad-streak" }, tile);
+      w3El("circle", { cx: c, cy, r: 5, class: "ad-dc" }, tile);
+      const label = S.tf === "lr" ? "mirror: left ↔ right" : S.tf === "ud" ? "mirror: up ↔ down" : S.tf === "rot90" ? "turn 90° about (16, 16)" : S.tf === "rot180" ? "turn 180° about (16, 16)" : "class " + cls.cls + " median streak";
+      w3Text(tile, x0, 20 + size + 16, label, { class: "ad-tile-sub" });
+    }
 
-      actionBtns.forEach(b => b.classList.toggle("active", b.dataset.transform === transform));
-
-      let msg = "<b>Original class <code>" + clsObj.cls + "</code></b> (" + clsObj.group + "): median streak angle <b>" + orig.toFixed(1) + "°</b>. Pick a transform above to see where it lands.";
-      if (transform === "lr" || transform === "ud") {
+    function render() {
+      const cls = CLASS_MEDIANS.find(c => c.cls === clsSelect.value) || CLASS_MEDIANS[6];
+      const theta = cls.median;
+      const d = dirAt(theta, S.tf, S.t);
+      const cur = S.tf === "none" ? theta : lineAngle(d);
+      renderDial(cls, cur);
+      renderTile(cls, d);
+      actionBtns.forEach(b => {
+        const on = b.dataset.transform === S.tf;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      if (replayBtn) replayBtn.disabled = S.tf === "none" || W3_REDUCED.matches;
+      const next = finalAngle(theta, S.tf);
+      let msg = "<b>Class <code>" + cls.cls + "</code></b> (" + cls.group + "): median streak angle <b>" + theta.toFixed(1) + "°</b>; only <b>" + cls.inMirror.toFixed(1) + "%</b> of its images lie in <code>15°–75°</code>. Pick a transform to see where the streak goes.";
+      if (S.tf === "lr" || S.tf === "ud") {
         const inSparse = next >= 15 && next <= 75;
-        msg = "<b>" + (transform === "lr" ? "Left–right flip" : "Up–down flip") + " (180° − θ):</b> class <code>" + clsObj.cls + "</code> moves from <b>" + orig.toFixed(1) + "° → " + next.toFixed(1) + "°</b>. " +
+        msg = "<b>" + (S.tf === "lr" ? "Left–right flip" : "Up–down flip") + " (θ → 180° − θ):</b> class <code>" + cls.cls + "</code> moves from <b>" + theta.toFixed(1) + "° to " + next.toFixed(1) + "°</b>. " +
           (inSparse
-            ? "<span class='tag tag-noise'>UNSAFE</span> Lands squarely inside the almost empty <code>15°–75°</code> quadrant (only 1.4%–7.0% of real images)!"
-            : "<span class='tag tag-noise'>UNSAFE</span> Shifts near-vertical <code>" + clsObj.cls + "</code> to <code>" + next.toFixed(1) + "°</code>, across the 90° mirror line away from the class's true distribution.");
-      } else if (transform === "rot90") {
-        msg = "<b>90° rotation ((θ + 90°) mod 180°):</b> class <code>" + clsObj.cls + "</code> moves from <b>" + orig.toFixed(1) + "° → " + next.toFixed(1) + "°</b>. " +
-          "<span class='tag tag-noise'>UNSAFE</span> Turns streaks into unseen horizontal or sparse-quadrant angles far from any real class.";
-      } else if (transform === "rot180") {
-        msg = "<b>180° point reflection about (16, 16):</b> angle stays <b>" + orig.toFixed(1) + "°</b>. " +
-          "<span class='tag tag-test'>NO-OP (skip)</span> Every spectrum is already point-symmetric, so this creates an exact duplicate pixel for pixel.";
+            ? "<span class='tag tag-noise'>UNSAFE</span> It lands inside the almost empty <code>15°–75°</code> zone, where only " + cls.inMirror.toFixed(1) + "% of real class <code>" + cls.cls + "</code> images lie."
+            : "<span class='tag tag-noise'>UNSAFE</span> It moves near-vertical <code>" + cls.cls + "</code> to <code>" + next.toFixed(1) + "°</code>, across the 90° mirror line, away from the class's real angles.");
+      } else if (S.tf === "rot90") {
+        msg = "<b>90° rotation (θ → θ + 90°, mod 180°):</b> class <code>" + cls.cls + "</code> moves from <b>" + theta.toFixed(1) + "° to " + next.toFixed(1) + "°</b>. " +
+          "<span class='tag tag-noise'>UNSAFE</span> The streak turns to a near-horizontal or sparse-zone angle far from every real class.";
+      } else if (S.tf === "rot180") {
+        msg = "<b>180° point reflection about (16, 16):</b> the angle stays <b>" + theta.toFixed(1) + "°</b>. " +
+          "<span class='tag tag-test'>NO-OP (skip)</span> A line through the centre maps onto itself, and every spectrum is already point-symmetric, so the copy is identical pixel for pixel.";
       }
       readout.innerHTML = msg;
     }
 
-    clsSelect.addEventListener("change", draw);
-    actionBtns.forEach(b => b.addEventListener("click", () => { transform = b.dataset.transform; draw(); }));
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => { clsSelect.value = "f"; transform = "none"; draw(); });
+    function animate() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (S.tf === "none" || W3_REDUCED.matches) { S.t = 1; render(); return; }
+      const t0 = performance.now(), dur = 900;
+      S.t = 0;
+      const tick = now => {
+        const u = Math.min(1, (now - t0) / dur);
+        S.t = 0.5 - 0.5 * Math.cos(Math.PI * u);
+        render();
+        raf = u < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      raf = requestAnimationFrame(tick);
     }
-    draw();
+
+    clsSelect.addEventListener("change", () => { S.t = 1; animate(); });
+    actionBtns.forEach(b => b.addEventListener("click", () => { S.tf = b.dataset.transform; animate(); }));
+    if (replayBtn) replayBtn.addEventListener("click", animate);
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) { if (raf) cancelAnimationFrame(raf); raf = 0; S.t = 1; } render(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      clsSelect.value = "f"; S.tf = "none"; S.t = 1;
+      render();
+    });
+    render();
   }
 
   /* =====================================================================
@@ -2579,97 +2657,238 @@
     return mags;
   }
 
+  // When the reader drags any sample, |X[k]| and |X[8 − k]| move together, because x[n] is real:
+  // every term x[n]·e^(−i2π(8 − k)n/8) is the complex conjugate of the matching term for k, so the
+  // two running sums are mirror images across the real axis. One state object (S) drives the three
+  // SVG panels, the term check, and the readout.
+  let dftUid = 0;
   function initDft1d(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
-    const sliders = Array.from(root.querySelectorAll('[data-dft-i]'));
+    const sigSvg = root.querySelector(".dft-sig");
+    const magSvg = root.querySelector(".dft-mag");
+    const planeSvg = root.querySelector(".dft-plane");
     const readout = root.querySelector(".widget-readout");
+    const checkOut = root.querySelector(".dft-check");
+    const playBtn = root.querySelector("[data-dft-play]");
     const resetBtn = root.querySelector(".btn-reset");
-
-    function draw() {
-      const x = sliders.map(s => parseFloat(s.value));
-      const mags = dft1dMag(x);
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Left: 8 time-domain samples
-      const lX = 44, lW = 330, midY = 128, scaleY = 64;
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "700 13px system-ui, sans-serif";
-      ctx.fillText("Real signal x[n] (N = 8 samples)", lX, 22);
-      ctx.strokeStyle = "#8a94a6";
-      ctx.beginPath(); ctx.moveTo(lX, midY); ctx.lineTo(lX + lW, midY); ctx.stroke();
-
-      x.forEach((v, i) => {
-        const px = lX + (i + 0.5) * (lW / 8);
-        const py = midY - v * scaleY;
-        ctx.strokeStyle = "#005ab5";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(px, midY); ctx.lineTo(px, py); ctx.stroke();
-        ctx.fillStyle = "#005ab5";
-        ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill();
-        ctx.fillStyle = "#4a5263";
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("n=" + i, px, H - 14);
-      });
-
-      // Divider
-      ctx.strokeStyle = "#d6dce6";
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(405, 14); ctx.lineTo(405, H - 14); ctx.stroke();
-
-      // Right: 8 magnitude bars colour-coded by symmetric pairs
-      const rX = 432, rW = W - rX - 20, baseY = H - 36, maxM = Math.max(4, ...mags);
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#1b202b";
-      ctx.font = "700 13px system-ui, sans-serif";
-      ctx.fillText("DFT Magnitude |X[k]| (pair colours match!)", rX, 22);
-      ctx.strokeStyle = "#8a94a6";
-      ctx.beginPath(); ctx.moveTo(rX, baseY); ctx.lineTo(rX + rW, baseY); ctx.stroke();
-
-      const pairCols = ["#4a5568", "#005ab5", "#e69f00", "#1e6b43", "#c8102e", "#1e6b43", "#e69f00", "#005ab5"];
-      const bw = rW / 8;
-      mags.forEach((m, k) => {
-        const h = (m / maxM) * (baseY - 48);
-        const bx = rX + k * bw + 6;
-        ctx.fillStyle = pairCols[k];
-        ctx.fillRect(bx, baseY - h, bw - 12, h);
-        ctx.fillStyle = "#1b202b";
-        ctx.font = "600 11px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(m.toFixed(1), bx + (bw - 12) / 2, baseY - h - 6);
-        ctx.fillStyle = "#4a5263";
-        ctx.fillText("k=" + k, bx + (bw - 12) / 2, H - 14);
-      });
-      ctx.textAlign = "left";
-
-      readout.innerHTML =
-        "<b>Mirrored pairs match identically:</b> " +
-        "<code>|X[1]| = |X[7]| = " + mags[1].toFixed(2) + "</code> · " +
-        "<code>|X[2]| = |X[6]| = " + mags[2].toFixed(2) + "</code> · " +
-        "<code>|X[3]| = |X[5]| = " + mags[3].toFixed(2) + "</code>. " +
-        "Only <code>k = 0..4</code> (<b>5 of 8</b> bins) are independent; on a 32×32 image, this exact rule gives <b>514 of 1,024</b> independent pixels.";
+    const presetBtns = Array.from(root.querySelectorAll("[data-dft-preset]"));
+    const kBtns = Array.from(root.querySelectorAll("[data-dft-k]"));
+    const N = 8, H = Math.SQRT1_2;
+    const PRESETS = {
+      cos1: [1, H, 0, -H, -1, -H, 0, H],
+      dc: [1, 1, 1, 1, 1, 1, 1, 1],
+      cos2: [1, 0, -1, 0, 1, 0, -1, 0],
+      spike: [1, 0, 0, 0, 0, 0, 0, 0],
+      nyquist: [1, -1, 1, -1, 1, -1, 1, -1]
+    };
+    const S = { x: PRESETS.cos1.slice(), preset: "cos1", k: 1, step: N, frac: 0, playing: false };
+    const uid = "dft" + (++dftUid);
+    let raf = 0, seed = 3007;
+    const pairOf = k => Math.min(k, N - k);
+    const term = (n, k) => { const a = -2 * Math.PI * k * n / N; return [S.x[n] * Math.cos(a), S.x[n] * Math.sin(a)]; };
+    function chain(k) {
+      const pts = [[0, 0]];
+      for (let n = 0; n < N; n++) { const t = term(n, k), p = pts[n]; pts.push([p[0] + t[0], p[1] + t[1]]); }
+      return pts;
     }
+    const cplx = p => w3Num(p[0], 2) + (p[1] < -0.005 ? " − " : " + ") + Math.abs(p[1]).toFixed(2) + "i";
+    const mX = (k, abs) => w3Math((abs ? "<mo>|</mo>" : "") + "<mi>X</mi><mo>[</mo><mn>" + k + "</mn><mo>]</mo>" + (abs ? "<mo>|</mo>" : ""));
 
-    sliders.forEach(s => s.addEventListener("input", draw));
-    root.querySelectorAll("[data-dft-preset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const vals = btn.dataset.dftPreset.split(",");
-        sliders.forEach((s, i) => { s.value = vals[i]; });
-        draw();
-      });
+    // Signal panel: persistent stems and dots so a focused dot keeps focus while it moves.
+    const SL = 40, SR = 332, STOP = 44, SMID = 104, SBOT = 164;
+    const slot = (SR - SL) / N;
+    const sx = n => SL + (n + 0.5) * slot;
+    const sy = v => SMID - v * (SMID - STOP);
+    w3Text(sigSvg, 8, 18, ["Real signal ", ["x", "it"], "[", ["n", "it"], "]: drag a dot"], { class: "dft-title" });
+    [1, 0, -1].forEach(v => {
+      w3El("line", { x1: SL, x2: SR, y1: sy(v), y2: sy(v), class: v === 0 ? "dft-axis" : "dft-guide" }, sigSvg);
+      w3Text(sigSvg, SL - 8, sy(v) + 4, w3Num(v, 0), { class: "dft-tick", "text-anchor": "end" });
     });
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        const def = [1, 0.7, 0, -0.7, -1, -0.7, 0, 0.7];
-        sliders.forEach((s, i) => { s.value = String(def[i]); });
-        draw();
+    const stems = [], dots = [], vals = [];
+    for (let n = 0; n < N; n++) {
+      w3Text(sigSvg, sx(n), SBOT + 42, [["n", "it"], "=" + n], { class: "dft-tick", "text-anchor": "middle" });
+      stems.push(w3El("line", { x1: sx(n), x2: sx(n), y1: sy(0), y2: sy(0), class: "dft-stem" }, sigSvg));
+      vals.push(w3El("text", { x: sx(n), y: 0, class: "dft-val", "text-anchor": "middle" }, sigSvg));
+      dots.push(w3El("circle", { cx: sx(n), cy: sy(0), r: 7, class: "dft-dot", tabindex: 0, role: "slider", "data-n": n, "aria-label": "Sample x[" + n + "]", "aria-valuemin": -1, "aria-valuemax": 1 }, sigSvg));
+    }
+
+    function renderSig() {
+      S.x.forEach((v, n) => {
+        const y = sy(v);
+        stems[n].setAttribute("y2", y.toFixed(1));
+        dots[n].setAttribute("cy", y.toFixed(1));
+        dots[n].setAttribute("aria-valuenow", v.toFixed(2));
+        vals[n].setAttribute("y", (v >= 0 ? y - 11 : y + 20).toFixed(1));
+        vals[n].textContent = w3Num(v, 2);
       });
     }
-    draw();
+
+    function renderMag(mags) {
+      magSvg.textContent = "";
+      w3Text(magSvg, 8, 18, ["|", ["X", "it"], "[", ["k", "it"], "]|: mirror pairs always match"], { class: "dft-title" });
+      const L = 40, R = 332, base = 146, top = 46, sw = (R - L) / N, scale = (base - top) / 8;
+      const bx = k => L + (k + 0.5) * sw;
+      [4, 8].forEach(v => {
+        w3El("line", { x1: L, x2: R, y1: base - v * scale, y2: base - v * scale, class: "dft-guide" }, magSvg);
+        w3Text(magSvg, L - 8, base - v * scale + 4, String(v), { class: "dft-tick", "text-anchor": "end" });
+      });
+      w3El("line", { x1: L, x2: R, y1: base, y2: base, class: "dft-axis" }, magSvg);
+      const sel = [S.k, (N - S.k) % N];
+      mags.forEach((m, k) => {
+        const h = m * scale, on = sel.includes(k);
+        w3El("rect", { x: bx(k) - 11, y: base - h, width: 22, height: Math.max(h, 0.01), class: "dft-bar dft-p" + pairOf(k) + (on ? " on" : "") }, magSvg);
+        w3Text(magSvg, bx(k), base - h - 5, m.toFixed(2), { class: "dft-val" + (on ? " on" : ""), "text-anchor": "middle" });
+        w3Text(magSvg, bx(k), base + 16, [["k", "it"], "=" + k], { class: "dft-tick" + (on ? " on" : ""), "text-anchor": "middle" });
+        w3El("rect", { x: L + k * sw, y: top - 10, width: sw, height: base - top + 30, class: "dft-hit", "data-k": k }, magSvg);
+      });
+      [1, 2, 3].forEach(p => {
+        const y0 = base + 24, d = 8 + 7 * (4 - p);
+        w3El("path", { d: "M" + bx(p) + "," + y0 + " C" + bx(p) + "," + (y0 + d) + " " + bx(N - p) + "," + (y0 + d) + " " + bx(N - p) + "," + y0, class: "dft-arc dft-s" + p }, magSvg);
+      });
+      [0, 4].forEach(k => w3Text(magSvg, bx(k), base + 64, "self", { class: "dft-self", "text-anchor": "middle" }));
+    }
+
+    function renderPlane() {
+      planeSvg.textContent = "";
+      const k = S.k, kk = (N - k) % N, self = k === kk, p = pairOf(k);
+      const defs = w3El("defs", null, planeSvg);
+      const mk = w3El("marker", { id: uid + "-arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+      w3El("path", { d: "M0,0 L10,5 L0,10 z", class: "dft-head dft-p" + p }, mk);
+      w3Text(planeSvg, 8, 18, ["Running sums: ", ["X", "it"], "[" + k + "] solid"].concat(self ? [] : [", ", ["X", "it"], "[" + kk + "] dashed"]), { class: "dft-title" });
+      const A = chain(k), B = chain(kk);
+      const Rm = Math.max(1, ...A.map(q => Math.hypot(q[0], q[1])));
+      const cx = 170, cy = 136, R = 88, sc = R / Rm;
+      const P = q => [cx + q[0] * sc, cy - q[1] * sc];
+      w3El("line", { x1: cx - R - 22, x2: cx + R + 22, y1: cy, y2: cy, class: "dft-axis" }, planeSvg);
+      w3El("line", { x1: cx, x2: cx, y1: cy - R - 12, y2: cy + R + 12, class: "dft-axis" }, planeSvg);
+      w3Text(planeSvg, cx + R + 22, cy + 16, "Re", { class: "dft-tick", "text-anchor": "end" });
+      w3Text(planeSvg, cx + 6, cy - R - 2, "Im", { class: "dft-tick" });
+      w3Text(planeSvg, 8, 244, "axis scale: ±" + Rm.toFixed(2), { class: "dft-tick" });
+      if (S.step === N) {
+        const r = Math.hypot(A[N][0], A[N][1]) * sc;
+        if (r > 0.5) w3El("circle", { cx, cy, r: r.toFixed(1), class: "dft-radius" }, planeSvg);
+      }
+      const draw = (pts, cls) => {
+        for (let n = 0; n <= Math.min(S.step, N - 1); n++) {
+          const f = n < S.step ? 1 : S.frac;
+          const a = pts[n], b = pts[n + 1];
+          if (f <= 0 || Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-9) continue;
+          const e = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+          const pa = P(a), pe = P(e);
+          w3El("line", { x1: pa[0].toFixed(1), y1: pa[1].toFixed(1), x2: pe[0].toFixed(1), y2: pe[1].toFixed(1), class: cls + (n === S.step - 1 ? " cur" : ""), "marker-end": "url(#" + uid + "-arr)" }, planeSvg);
+        }
+      };
+      if (!self) draw(B, "dft-chain dft-chain-b dft-s" + p);
+      draw(A, "dft-chain dft-chain-a dft-s" + p);
+      const ea = P(A[S.step]), eb = P(B[S.step]);
+      const flat = Math.abs(A[S.step][1]) < 1e-9;
+      if (!self) w3El("circle", { cx: eb[0], cy: eb[1], r: 4, class: "dft-end-b dft-s" + p }, planeSvg);
+      w3El("circle", { cx: ea[0], cy: ea[1], r: 4.5, class: "dft-end dft-p" + p }, planeSvg);
+      const lab = (q, kq, below) => w3Text(planeSvg, q[0] + 7, q[1] + (below ? 16 : -7), [["X", "it"], "[" + kq + "]"], { class: "dft-endlab dft-t" + p });
+      lab(ea, k, !flat && A[S.step][1] < 0);
+      if (!self) lab(eb, kk, flat || B[S.step][1] < 0);
+    }
+
+    function renderCheck() {
+      const k = S.k, kk = (N - k) % N;
+      if (S.step === 0) { checkOut.innerHTML = "Press <b>Play</b> or <b>Next term</b> to add the 8 terms one at a time."; return; }
+      const n = S.step - 1, a = term(n, k), b = term(n, kk), A = chain(k)[S.step], B = chain(kk)[S.step];
+      const ex = kq => w3Math("<mi>x</mi><mo>[</mo><mn>" + n + "</mn><mo>]</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mo>·</mo><mn>" + kq + "</mn><mo>·</mo><mn>" + n + "</mn><mo>/</mo><mn>8</mn></mrow></msup>");
+      const head = "After term " + w3Math("<mi>n</mi><mo>=</mo><mn>" + n + "</mn>") + ": " + ex(k) + " = <code>" + cplx(a) + "</code>";
+      checkOut.innerHTML = k === kk
+        ? head + ". For " + w3Math("<mi>k</mi><mo>=</mo><mn>" + k + "</mn>") + " every term is real, so " + mX(k) + " is its own partner. Running sum: <code>" + cplx(A) + "</code>."
+        : head + "; for " + w3Math("<mi>k</mi><mo>=</mo><mn>" + kk + "</mn>") + " the term is <code>" + cplx(b) + "</code>, its complex conjugate. Running sums: " + mX(k) + " = <code>" + cplx(A) + "</code>, " + mX(kk) + " = <code>" + cplx(B) + "</code>" + (S.step === N ? ", equal in length." : ".");
+    }
+
+    function renderReadout(mags) {
+      const X0 = chain(0)[N][0], X4 = chain(4)[N][0];
+      readout.innerHTML = "<b>Mirror pairs:</b> " +
+        [1, 2, 3].map(q => mX(q, true) + " = <code>" + mags[q].toFixed(2) + "</code> and " + mX(N - q, true) + " = <code>" + mags[N - q].toFixed(2) + "</code>").join(" · ") +
+        ". <b>Self-paired:</b> " + mX(0) + " = <code>" + w3Num(X0, 2) + "</code> (sum of the samples) and " + mX(4) + " = <code>" + w3Num(X4, 2) + "</code> (alternating sum), both real. " +
+        "Only " + w3Math("<mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>4</mn>") + " (5 of 8 bins) are free; on a 32 × 32 spectrum the same rule leaves <b>514 of 1,024</b> pixels.";
+    }
+
+    function syncControls() {
+      presetBtns.forEach(b => { const on = b.dataset.dftPreset === S.preset; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+      kBtns.forEach(b => { const on = Number(b.dataset.dftK) === S.k; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+      playBtn.disabled = W3_REDUCED.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function render() {
+      const mags = dft1dMag(S.x);
+      renderSig(); renderMag(mags); renderPlane(); renderCheck(); renderReadout(mags); syncControls();
+    }
+
+    function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; S.frac = 0; }
+    function startPlay() {
+      if (W3_REDUCED.matches) return;
+      if (S.step >= N) S.step = 0;
+      S.playing = true; S.frac = 0;
+      let t0 = performance.now();
+      const per = 650;
+      const tick = now => {
+        if (!S.playing) return;
+        let u = (now - t0) / per;
+        let advanced = false;
+        while (u >= 1 && S.step < N) { S.step++; t0 += per; u -= 1; advanced = true; }
+        if (S.step >= N) { stopPlay(); render(); return; }
+        S.frac = u;
+        renderPlane();
+        if (advanced) renderCheck();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      render();
+    }
+    function setSamples(x, preset) { stopPlay(); S.x = x; S.preset = preset; S.step = N; render(); }
+    function setSample(n, v) {
+      const x = S.x.slice();
+      x[n] = Math.max(-1, Math.min(1, Math.round(v * 20) / 20));
+      setSamples(x, null);
+    }
+
+    let drag = -1;
+    sigSvg.addEventListener("pointerdown", ev => {
+      const p = w3Point(sigSvg, ev);
+      const n = Math.floor((p.x - SL) / slot);
+      if (n < 0 || n >= N) return;
+      drag = n;
+      sigSvg.setPointerCapture(ev.pointerId);
+      setSample(n, (SMID - p.y) / (SMID - STOP));
+    });
+    sigSvg.addEventListener("pointermove", ev => { if (drag >= 0) setSample(drag, (SMID - w3Point(sigSvg, ev).y) / (SMID - STOP)); });
+    sigSvg.addEventListener("pointerup", () => { drag = -1; });
+    sigSvg.addEventListener("pointercancel", () => { drag = -1; });
+    sigSvg.addEventListener("keydown", ev => {
+      const n = Number(ev.target.getAttribute && ev.target.getAttribute("data-n"));
+      if (!(n >= 0)) return;
+      const d = { ArrowUp: 0.05, ArrowDown: -0.05, PageUp: 0.25, PageDown: -0.25 }[ev.key];
+      if (d !== undefined) { ev.preventDefault(); setSample(n, S.x[n] + d); return; }
+      const m = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+      if (m !== undefined) { ev.preventDefault(); dots[(n + m + N) % N].focus(); }
+    });
+    magSvg.addEventListener("click", ev => {
+      const k = ev.target.getAttribute && ev.target.getAttribute("data-k");
+      if (k !== null && k !== undefined) { stopPlay(); S.k = Number(k); S.step = N; render(); }
+    });
+    kBtns.forEach(b => b.addEventListener("click", () => { stopPlay(); S.k = Number(b.dataset.dftK); S.step = N; render(); }));
+    presetBtns.forEach(b => b.addEventListener("click", () => {
+      const key = b.dataset.dftPreset;
+      if (key === "random") {
+        const rng = mulberry32(seed++);
+        setSamples(Array.from({ length: N }, () => Math.round((rng() * 2 - 1) * 20) / 20), "random");
+      } else setSamples(PRESETS[key].slice(), key);
+    }));
+    root.querySelectorAll("[data-dft-step]").forEach(b => b.addEventListener("click", () => {
+      stopPlay();
+      S.step = Math.max(0, Math.min(N, S.step + Number(b.dataset.dftStep)));
+      render();
+    }));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); render(); } else startPlay(); });
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stopPlay(); render(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { seed = 3007; S.k = 1; setSamples(PRESETS.cos1.slice(), "cos1"); });
+    root.dftState = S;
+    render();
   }
 
   // Concept Widget 4: 2-D PCA Demo (point cloud + exact covariance & eigenvectors)
@@ -2695,16 +2914,31 @@
     return { mx, my, sxx, syy, sxy, l1, l2, v1: [v1x, v1y], v2: [v2x, v2y], share1: l1 / (l1 + l2) };
   }
 
+  // When the reader turns the candidate line w, the spread of the projected points traces wᵀSw:
+  // it peaks at λ1 exactly when w lies along PC1 and bottoms out at λ2 along PC2, because PC1 is
+  // defined as the unit direction of largest projected variance. w and −w are the same line, so
+  // the curve repeats every 180° and an eigenvector's sign cannot matter.
+  let pcaUid = 0;
   function initPca2d(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const scat = root.querySelector(".pca-scatter");
+    const curve = root.querySelector(".pca-curve");
     const angSlider = root.querySelector('[data-pca="angle"]');
     const spreadSlider = root.querySelector('[data-pca="spread"]');
-    const projBox = root.querySelector('[data-pca="project"]');
+    const candSlider = root.querySelector('[data-pca="cand"]');
     const angOut = root.querySelector('[data-pca-out="angle"]');
     const spreadOut = root.querySelector('[data-pca-out="spread"]');
+    const candOut = root.querySelector('[data-pca-out="cand"]');
+    const presetBtns = Array.from(root.querySelectorAll("[data-pca-preset]"));
+    const playBtn = root.querySelector("[data-pca-play]");
+    const checkOut = root.querySelector(".pca-check");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const RAD = Math.PI / 180;
+    const uid = "pca" + (++pcaUid);
+    const HAND = [[-2, -1], [-1, -1], [1, 1], [2, 1]];        // Section 7 of the Matrices & SVD page
+    const PRE = { base: { tilt: 35, ratio: 3.5, mode: "cloud" }, round: { tilt: 35, ratio: 1, mode: "cloud" }, cigar: { tilt: 35, ratio: 6, mode: "cloud" }, hand: { tilt: 35, ratio: 3.5, mode: "hand" } };
+    const S = { tilt: 35, ratio: 3.5, mode: "cloud", phi: 0, sweepFrom: null, playing: false };
+    let raf = 0;
 
     // Fixed 60 standard normal 2-D base points (seeded once)
     const rng = mulberry32(3007);
@@ -2713,77 +2947,182 @@
       const g = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, rng()))) * Math.cos(2 * Math.PI * rng());
       basePts.push([g(), g()]);
     }
-
-    function draw() {
-      const deg = parseInt(angSlider.value, 10);
-      const ratio = parseFloat(spreadSlider.value);
-      angOut.textContent = deg + "°";
-      spreadOut.textContent = ratio.toFixed(1) + "×";
-      const rad = deg * Math.PI / 180;
-      const c = Math.cos(rad), s = Math.sin(rad);
-
-      const pts = basePts.map(([u, v]) => {
-        const su = u * 1.6, sv = v * (1.6 / ratio);
-        return [c * su - s * sv, s * su + c * sv];
-      });
-      const st = pca2dStats(pts);
-
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      const cx = W / 2, cy = H / 2, sc = 46;
-      // Axes
-      ctx.strokeStyle = "#e3e8f0";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(20, cy); ctx.lineTo(W - 20, cy);
-      ctx.moveTo(cx, 16); ctx.lineTo(cx, H - 16);
-      ctx.stroke();
-
-      const project = projBox.checked;
-      pts.forEach(([x, y]) => {
-        const px = cx + x * sc, py = cy - y * sc;
-        if (project) {
-          const t = (x - st.mx) * st.v1[0] + (y - st.my) * st.v1[1];
-          const qx = cx + (st.mx + t * st.v1[0]) * sc;
-          const qy = cy - (st.my + t * st.v1[1]) * sc;
-          ctx.strokeStyle = "rgba(200, 16, 46, 0.35)";
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke();
-          ctx.fillStyle = "#005ab5";
-          ctx.beginPath(); ctx.arc(qx, qy, 3.2, 0, 2 * Math.PI); ctx.fill();
-        }
-        ctx.fillStyle = project ? "rgba(74, 85, 104, 0.4)" : "#4a5568";
-        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, 2 * Math.PI); ctx.fill();
-      });
-
-      // Draw PC1 (Blue) and PC2 (Orange)
-      const drawVec = (v, lam, col, label) => {
-        const len = Math.sqrt(lam) * 2.1 * sc;
-        const ox = cx + st.mx * sc, oy = cy - st.my * sc;
-        const ex = ox + v[0] * len, ey = oy - v[1] * len;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.fillStyle = col;
-        ctx.font = "700 12.5px system-ui, sans-serif";
-        ctx.fillText(label, ex + (v[0] >= 0 ? 6 : -34), ey + (v[1] >= 0 ? -4 : 14));
-      };
-      drawVec(st.v1, st.l1, "#005ab5", "PC1");
-      drawVec(st.v2, st.l2, "#a85400", "PC2");
-
-      readout.innerHTML =
-        "<b>Eigenvalues:</b> <code>λ₁ = " + st.l1.toFixed(2) + "</code>, <code>λ₂ = " + st.l2.toFixed(2) + "</code> · " +
-        "<b>PC1 explains:</b> <span class='tag tag-train'>" + (st.share1 * 100).toFixed(1) + "% of total variance</span> · " +
-        "<b>PC2 explains:</b> <span class='tag tag-val'>" + ((1 - st.share1) * 100).toFixed(1) + "%</span> · " +
-        "<code>v₁ · v₂ = 0.00</code> (always orthogonal).";
+    function points() {
+      if (S.mode === "hand") return HAND;
+      const c = Math.cos(S.tilt * RAD), s = Math.sin(S.tilt * RAD);
+      return basePts.map(([u, v]) => { const su = u * 1.6, sv = v * (1.6 / S.ratio); return [c * su - s * sv, s * su + c * sv]; });
+    }
+    const varAt = (st, deg) => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return st.sxx * c * c + 2 * st.sxy * c * s + st.syy * s * s; };
+    const angOf = v => (((Math.atan2(v[1], v[0]) / RAD) % 180) + 180) % 180;
+    const signFix = v => (Math.abs(v[0]) > 1e-12 ? (v[0] < 0 ? [-v[0], -v[1]] : v) : [0, Math.abs(v[1])]);
+    function niceUp(v) {
+      const e = Math.pow(10, Math.floor(Math.log10(v)));
+      for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * e >= v) return m * e;
+      return 10 * e;
     }
 
-    [angSlider, spreadSlider, projBox].forEach(el => el.addEventListener("input", draw));
-    if (resetBtn) resetBtn.addEventListener("click", () => { angSlider.value = "35"; spreadSlider.value = "3.5"; projBox.checked = false; draw(); });
-    draw();
+    const SC = { cx: 170, cy: 158, s: 32 };
+    function renderScatter(P, st) {
+      scat.textContent = "";
+      const defs = w3El("defs", null, scat);
+      const clip = w3El("clipPath", { id: uid + "-clip" }, defs);
+      w3El("rect", { x: 1, y: 28, width: 338, height: 270 }, clip);
+      [["b", "pca-head1"], ["o", "pca-head2"]].forEach(([id, cls]) => {
+        const m = w3El("marker", { id: uid + "-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+        w3El("path", { d: "M0,0 L10,5 L0,10 z", class: cls }, m);
+      });
+      w3Text(scat, 8, 18, ["Project every point onto the line ", ["w", "b"]], { class: "pca-title" });
+      const g = w3El("g", { "clip-path": "url(#" + uid + "-clip)" }, scat);
+      const toS = q => [SC.cx + q[0] * SC.s, SC.cy - q[1] * SC.s];
+      w3El("line", { x1: 0, x2: 340, y1: SC.cy, y2: SC.cy, class: "pca-grid" }, g);
+      w3El("line", { x1: SC.cx, x2: SC.cx, y1: 28, y2: 300, class: "pca-grid" }, g);
+      const m = [st.mx, st.my], ms = toS(m);
+      [[st.v1, st.l1, "pca-pc1", "b", "1"], [st.v2, st.l2, "pca-pc2", "o", "2"]].forEach(([v, lam, cls, mid, sub]) => {
+        const half = Math.min(128, 2 * Math.sqrt(lam) * SC.s + 10) / SC.s;
+        const a = toS([m[0] - half * v[0], m[1] - half * v[1]]), b = toS([m[0] + half * v[0], m[1] + half * v[1]]);
+        w3El("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, "marker-start": "url(#" + uid + "-" + mid + ")", "marker-end": "url(#" + uid + "-" + mid + ")" }, g);
+        w3Text(scat, b[0] + (v[0] >= 0 ? 6 : -6), b[1] + (v[1] >= 0 ? -6 : 14), ["±", ["v", "b"], [sub, "sub"]], { class: cls + "-lab", "text-anchor": v[0] >= 0 ? "start" : "end" });
+      });
+      const w = [Math.cos(S.phi * RAD), Math.sin(S.phi * RAD)];
+      const c0 = toS([m[0] - 12 * w[0], m[1] - 12 * w[1]]), c1 = toS([m[0] + 12 * w[0], m[1] + 12 * w[1]]);
+      w3El("line", { x1: c0[0], y1: c0[1], x2: c1[0], y2: c1[1], class: "pca-cand" }, g);
+      P.forEach(q => {
+        const t = (q[0] - m[0]) * w[0] + (q[1] - m[1]) * w[1];
+        const f = toS([m[0] + t * w[0], m[1] + t * w[1]]), qs = toS(q);
+        w3El("line", { x1: qs[0], y1: qs[1], x2: f[0], y2: f[1], class: "pca-res" }, g);
+        w3El("circle", { cx: f[0], cy: f[1], r: 2.6, class: "pca-foot" }, g);
+      });
+      P.forEach(q => { const qs = toS(q); w3El("circle", { cx: qs[0], cy: qs[1], r: S.mode === "hand" ? 5 : 3.4, class: "pca-pt" }, g); });
+      w3El("circle", { cx: ms[0], cy: ms[1], r: 3.5, class: "pca-mean" }, g);
+      const hd = toS([m[0] + 116 / SC.s * w[0], m[1] + 116 / SC.s * w[1]]);
+      w3El("circle", { cx: hd[0], cy: hd[1], r: 8, class: "pca-handle" }, g);
+      w3Text(scat, hd[0] + (w[0] >= 0 ? -10 : 10), hd[1] - 12, [["w", "b"]], { class: "pca-cand-lab", "text-anchor": "middle" });
+    }
+
+    function renderCurve(st) {
+      curve.textContent = "";
+      w3Text(curve, 8, 18, ["Spread of the projections: ", ["w", "b"], ["⊤", "sup"], ["S", "it"], ["w", "b"]], { class: "pca-title" });
+      const L = 50, R = 326, T = 46, B = 250, ymax = niceUp(st.l1 * 1.12);
+      const X = d => L + d / 180 * (R - L), Y = v => B - v / ymax * (B - T);
+      [0, ymax / 2, ymax].forEach(v => {
+        w3El("line", { x1: L, x2: R, y1: Y(v), y2: Y(v), class: "pca-grid" }, curve);
+        w3Text(curve, L - 6, Y(v) + 4, v.toFixed(ymax < 1 ? 2 : 1), { class: "pca-tick", "text-anchor": "end" });
+      });
+      [0, 45, 90, 135, 180].forEach(d => {
+        w3El("line", { x1: X(d), x2: X(d), y1: B, y2: B + 4, class: "pca-axis" }, curve);
+        w3Text(curve, X(d), B + 17, d + "°", { class: "pca-tick", "text-anchor": "middle" });
+      });
+      w3El("line", { x1: L, x2: R, y1: B, y2: B, class: "pca-axis" }, curve);
+      w3Text(curve, R, B + 34, ["angle ", ["φ", "it"], " of the line ", ["w", "b"], " (0° and 180°: same line)"], { class: "pca-tick", "text-anchor": "end" });
+      const phi1 = angOf(st.v1), phi2 = (phi1 + 90) % 180;
+      w3El("line", { x1: L, x2: R, y1: Y(st.l1), y2: Y(st.l1), class: "pca-guide1" }, curve);
+      w3El("line", { x1: L, x2: R, y1: Y(st.l2), y2: Y(st.l2), class: "pca-guide2" }, curve);
+      const pts = [];
+      for (let d = 0; d <= 180; d++) pts.push(X(d).toFixed(1) + "," + Y(varAt(st, d)).toFixed(1));
+      w3El("polyline", { points: pts.join(" "), class: "pca-curve-line" }, curve);
+      if (S.sweepFrom !== null && S.phi > S.sweepFrom) {
+        const tr = [];
+        for (let d = S.sweepFrom; d <= S.phi; d += 1) tr.push(X(d).toFixed(1) + "," + Y(varAt(st, d)).toFixed(1));
+        tr.push(X(S.phi).toFixed(1) + "," + Y(varAt(st, S.phi)).toFixed(1));
+        w3El("polyline", { points: tr.join(" "), class: "pca-trace" }, curve);
+      }
+      w3El("circle", { cx: X(phi1), cy: Y(st.l1), r: 5, class: "pca-max" }, curve);
+      w3El("circle", { cx: X(phi2), cy: Y(st.l2), r: 5, class: "pca-min" }, curve);
+      const lx = X(phi1) > (L + R) / 2 ? X(phi1) - 8 : X(phi1) + 8, la = X(phi1) > (L + R) / 2 ? "end" : "start";
+      w3Text(curve, lx, Y(st.l1) - 8, ["PC1: ", ["λ", "it"], ["1", "sub"], " = " + st.l1.toFixed(4)], { class: "pca-pc1-lab", "text-anchor": la });
+      const lx2 = X(phi2) > (L + R) / 2 ? X(phi2) - 8 : X(phi2) + 8, la2 = X(phi2) > (L + R) / 2 ? "end" : "start";
+      w3Text(curve, lx2, Y(st.l2) - 8, ["PC2: ", ["λ", "it"], ["2", "sub"], " = " + st.l2.toFixed(4)], { class: "pca-pc2-lab", "text-anchor": la2 });
+      const v = varAt(st, S.phi);
+      w3El("line", { x1: X(S.phi), x2: X(S.phi), y1: T - 6, y2: B, class: "pca-cursor" }, curve);
+      w3El("circle", { cx: X(S.phi), cy: Y(v), r: 4.5, class: "pca-now" }, curve);
+    }
+
+    function renderText(st) {
+      const total = st.l1 + st.l2, v = varAt(st, S.phi), phi1 = angOf(st.v1);
+      const w = [Math.cos(S.phi * RAD), Math.sin(S.phi * RAD)], v1 = signFix(st.v1);
+      const mn = x => "<mn>" + w3Num(x, 4) + "</mn>";
+      const wSw = w3Math("<msup><mi mathvariant='bold'>w</mi><mo>⊤</mo></msup><mi>S</mi><mi mathvariant='bold'>w</mi>");
+      checkOut.innerHTML = "Line at " + w3Math("<mi>φ</mi>") + " = <code>" + S.phi.toFixed(Number.isInteger(S.phi) ? 0 : 1) + "°</code>: " + w3Math("<mi mathvariant='bold'>w</mi>") +
+        " = <code>(" + w3Num(w[0], 3) + ", " + w3Num(w[1], 3) + ")</code>, spread " + wSw + " = <code>" + v.toFixed(4) + "</code>, which is <code>" + (100 * v / total).toFixed(2) +
+        "%</code> of the total. The largest spread, " + w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>, is at <code>" + phi1.toFixed(1) + "°</code>.";
+      const ratio = st.l2 > 0 ? st.l1 / st.l2 : Infinity;
+      readout.innerHTML = "<b>Sample covariance</b> " + w3Math("<mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd>" + mn(st.sxx) + "</mtd><mtd>" + mn(st.sxy) + "</mtd></mtr><mtr><mtd>" + mn(st.sxy) + "</mtd><mtd>" + mn(st.syy) + "</mtd></mtr></mtable><mo>]</mo></mrow>") +
+        " from " + (S.mode === "hand" ? "the 4 points of the Section 7 hand check" : "60 points") + ". " +
+        w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>, " + w3Math("<msub><mi>λ</mi><mn>2</mn></msub>") + " = <code>" + st.l2.toFixed(4) + "</code>; PC1 keeps <b>" + (100 * st.share1).toFixed(2) + "%</b> of the variance. " +
+        w3Math("<msub><mi mathvariant='bold'>v</mi><mn>1</mn></msub>") + " = <code>±(" + w3Num(v1[0], 4) + ", " + w3Num(v1[1], 4) + ")</code>: either sign spans the same axis, and " +
+        w3Math("<msub><mi mathvariant='bold'>v</mi><mn>1</mn></msub><mo>·</mo><msub><mi mathvariant='bold'>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn>") + "." +
+        (ratio < 2 ? " <b>Nearly round:</b> the two eigenvalues are close, so the curve is almost flat and PC1's direction is set by which points happened to be sampled." : "");
+    }
+
+    function syncControls() {
+      angSlider.value = String(S.tilt); spreadSlider.value = String(S.ratio); candSlider.value = String(Math.round(S.phi));
+      angOut.textContent = S.tilt + "°";
+      spreadOut.textContent = S.ratio.toFixed(1) + "×";
+      candOut.textContent = S.phi.toFixed(Number.isInteger(S.phi) ? 0 : 1) + "°";
+      presetBtns.forEach(b => {
+        const p = PRE[b.dataset.pcaPreset];
+        const on = p.mode === S.mode && (S.mode === "hand" || (p.tilt === S.tilt && p.ratio === S.ratio));
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = W3_REDUCED.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function render() {
+      const P = points(), st = pca2dStats(P);
+      renderScatter(P, st); renderCurve(st); renderText(st); syncControls();
+    }
+    function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; }
+    function setPhi(d) { stopPlay(); S.sweepFrom = null; S.phi = Math.max(0, Math.min(180, d)); render(); }
+    function startPlay() {
+      if (W3_REDUCED.matches) return;
+      S.playing = true; S.sweepFrom = 0; S.phi = 0;
+      const t0 = performance.now(), dur = 4500;
+      const tick = now => {
+        if (!S.playing) return;
+        const u = Math.min(1, (now - t0) / dur);
+        S.phi = 180 * u;
+        render();
+        if (u < 1) raf = requestAnimationFrame(tick); else { S.playing = false; raf = 0; syncControls(); }
+      };
+      raf = requestAnimationFrame(tick);
+      syncControls();
+    }
+    function stepLandmark(dir) {
+      const st = pca2dStats(points()), p1 = angOf(st.v1), p2 = (p1 + 90) % 180;
+      const lm = Array.from(new Set([0, 45, 90, 135, 180, p1, p2].map(v => +v.toFixed(6)))).sort((a, b) => a - b);
+      const nx = dir > 0 ? lm.find(v => v > S.phi + 1e-6) : lm.slice().reverse().find(v => v < S.phi - 1e-6);
+      if (nx !== undefined) setPhi(nx);
+    }
+    function applyPreset(key) {
+      stopPlay();
+      const p = PRE[key];
+      S.tilt = p.tilt; S.ratio = p.ratio; S.mode = p.mode; S.phi = 0; S.sweepFrom = null;
+      render();
+    }
+
+    angSlider.addEventListener("input", () => { stopPlay(); S.mode = "cloud"; S.tilt = parseInt(angSlider.value, 10); S.sweepFrom = null; render(); });
+    spreadSlider.addEventListener("input", () => { stopPlay(); S.mode = "cloud"; S.ratio = parseFloat(spreadSlider.value); S.sweepFrom = null; render(); });
+    candSlider.addEventListener("input", () => setPhi(parseFloat(candSlider.value)));
+    presetBtns.forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.pcaPreset)));
+    root.querySelectorAll("[data-pca-step]").forEach(b => b.addEventListener("click", () => stepLandmark(Number(b.dataset.pcaStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); syncControls(); } else startPlay(); });
+    let dragging = false;
+    const fromPointer = ev => {
+      const p = w3Point(scat, ev), st = pca2dStats(points());
+      const dx = p.x - (SC.cx + st.mx * SC.s), dy = (SC.cy - st.my * SC.s) - p.y;
+      if (Math.hypot(dx, dy) < 6) return;
+      setPhi(Math.round((((Math.atan2(dy, dx) / RAD) % 180) + 180) % 180));
+    };
+    scat.addEventListener("pointerdown", ev => { dragging = true; scat.setPointerCapture(ev.pointerId); fromPointer(ev); });
+    scat.addEventListener("pointermove", ev => { if (dragging) fromPointer(ev); });
+    scat.addEventListener("pointerup", () => { dragging = false; });
+    scat.addEventListener("pointercancel", () => { dragging = false; });
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stopPlay(); syncControls(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => applyPreset("base"));
+    root.pcaState = S;
+    render();
   }
 
   // Concept Widget 5: Confusion Matrix -> Accuracy vs Macro-F1 Calculator
