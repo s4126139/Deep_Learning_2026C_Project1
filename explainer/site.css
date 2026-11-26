@@ -787,13 +787,116 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 .tau-bin-hit { cursor: pointer; }
 .tau-bin-hit:focus-visible { outline: 2px solid var(--train); }
 
-/* Symmetry pixel picker layout */
+/* SVG widgets of Step 1 (fourier-mixer, symmetry-picker, angle-demo) and the dft-1d and pca-2d
+   concept widgets: panels are separate SVGs that wrap on narrow screens, so labels stay >= 10 px. */
+.w3-svg { display: block; width: 100%; height: auto; max-width: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.w3-svg text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.w3-svg .w3-it { font-family: "STIX Two Math", Georgia, serif; font-style: italic; }
+:is([data-widget="symmetry-picker"], [data-widget="angle-demo"], [data-widget="dft-1d"], [data-widget="pca-2d"]) .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.tier-svg { display: block; width: 100%; max-width: 440px; height: auto; }
+
+/* Step 1 Lab 1: Fourier wave mixer */
+.fm-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; align-items: start; }
+.w3-svg .fm-title { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+.w3-svg .fm-lab { font-weight: 700; fill: var(--ink); }
+.w3-svg .fm-op { font-size: 15px; font-weight: 700; }
+.w3-svg .fm-axis { stroke: #e6eaf0; }
+.w3-svg .fm-axis-dark { stroke: #8a94a6; }
+.w3-svg .fm-zero { stroke: #8a94a6; stroke-dasharray: 3 3; }
+.w3-svg .fm-comp { fill: none; stroke-width: 1.8; }
+.w3-svg .fm-sum { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.w3-svg .fm-sample { fill: var(--ink); }
+.w3-svg .fm-s1 { stroke: var(--train); }
+.w3-svg .fm-s2 { stroke: var(--val-chart); }
+.w3-svg .fm-s3 { stroke: var(--done); }
+.w3-svg .fm-f1 { fill: var(--train); }
+.w3-svg .fm-f2 { fill: var(--val-chart); }
+.w3-svg .fm-f3 { fill: var(--done); }
+.w3-svg .fm-t1, .fm-key.fm-t1 { fill: var(--train); color: var(--train); }
+.w3-svg .fm-t2, .fm-key.fm-t2 { fill: var(--val); color: var(--val); }
+.w3-svg .fm-t3, .fm-key.fm-t3 { fill: var(--done); color: var(--done); }
+.w3-svg .fm-lab.fm-t1 { fill: var(--train); }
+.w3-svg .fm-lab.fm-t2 { fill: var(--val); }
+.w3-svg .fm-lab.fm-t3 { fill: var(--done); }
+.w3-svg .fm-val { font-weight: 700; }
+.w3-svg .fm-cell { stroke: #fff; stroke-width: 0.6; }
+.w3-svg .fm-tile-frame { fill: none; stroke: var(--line); }
+.w3-svg .fm-tile-dark { fill: #10151d; }
+.w3-svg .fm-centre-cell { fill: none; stroke: #8a94a6; stroke-width: 1; }
+.fm-key { font-weight: 700; }
+
+/* Step 1 Lab 2: symmetry pixel picker */
 .sym-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
+.sp-grid { min-width: 0; border-radius: 8px; }
+.sp-grid:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sp-svg { cursor: pointer; }
+.w3-svg .sp-cell { fill: #fafbfd; stroke: #e3e8f0; stroke-width: 0.6; }
+.w3-svg .sp-cell.sp-ind { fill: #d7e7f8; }
+.w3-svg .sp-cell.sp-new { fill: #cfe8d9; }
+.w3-svg .sp-cell.sp-dup { fill: #dde1e7; }
+.w3-svg .sp-frame { fill: none; stroke: var(--test); stroke-width: 1.2; }
+.w3-svg .sp-guide { stroke: #8a94a6; stroke-width: 0.8; stroke-dasharray: 3 3; }
+.w3-svg .sp-exact-line { stroke: var(--done); stroke-width: 1.8; }
+.w3-svg .sp-wrap-line { stroke: var(--done); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.w3-svg .sp-ghost { fill: #fff; stroke: var(--done); stroke-width: 1.2; stroke-dasharray: 2 1.5; }
+.w3-svg .sp-partner { fill: var(--done); }
+.w3-svg .sp-sel { fill: var(--train); }
+.w3-svg .sp-wrong { fill: rgba(230, 159, 0, .35); stroke: var(--val); stroke-width: 1.6; }
+.w3-svg .sp-wrong-line { stroke: var(--val-chart); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.w3-svg .sp-pivot { fill: var(--ink); stroke: #fff; stroke-width: 1; }
+.w3-svg .sp-pivot-wrong { fill: var(--val-chart); stroke: #fff; stroke-width: 1; }
+.w3-svg .sp-row-cursor { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.sp-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+.sp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sp-sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+.sp-sw-sel { background: var(--train); }
+.sp-sw-exact { background: var(--done); }
+.sp-sw-wrong { background: rgba(230, 159, 0, .35); border: 1.5px solid var(--val); }
+.sp-sw-ghost { border: 1.5px dashed var(--done); }
+.sp-sw-pivot { background: var(--ink); border-radius: 50%; }
+.sp-sw-pivot-wrong { background: var(--val-chart); transform: rotate(45deg) scale(.8); }
+.tag.sp-tag-sel { background: var(--train-bg); color: var(--train); border-color: var(--train-bd); }
+.tag.sp-tag-exact { background: #e8f6ee; color: var(--done); border-color: #9bd1b2; }
+.tag.sp-tag-wrong { background: var(--val-bg); color: var(--val); border-color: var(--val-bd); }
+.sp-line { margin-top: 5px; }
+.sp-count { font-size: .9rem; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.sp-new-t { color: var(--done); }
+.sp-dup-t { color: var(--test); }
+.sp-tip { font-size: .86rem; color: var(--muted); margin-top: 8px; }
+
+/* Step 1 Lab 3: flip / rotate angle demo */
+.ad-panels { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; align-items: start; max-width: 780px; }
+.ad-tile { max-width: 300px; }
+@media (max-width: 600px) { .ad-panels { grid-template-columns: 1fr; } }
+.w3-svg .ad-sparse { fill: rgba(200, 16, 46, .12); stroke: rgba(200, 16, 46, .45); stroke-width: 1.2; }
+.w3-svg .ad-sparse-lab { font-weight: 700; fill: var(--noise); }
+.w3-svg .ad-sparse-sub { fill: var(--noise); }
+.w3-svg .ad-leader { stroke: var(--noise); stroke-width: 1; }
+.w3-svg .ad-rim { fill: none; stroke: #8a94a6; stroke-width: 1.4; }
+.w3-svg .ad-mirror { stroke: #d6dce6; stroke-dasharray: 3 3; }
+.w3-svg .ad-mirror.on { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 6 3; }
+.w3-svg .ad-ctick { stroke: #647084; stroke-width: 1.3; }
+.w3-svg .ad-ctick.on { stroke: var(--train); stroke-width: 2.6; }
+.w3-svg .ad-clab { font-size: 13px; font-weight: 600; }
+.w3-svg .ad-clab.on { font-weight: 800; fill: var(--train); }
+.w3-svg .ad-move { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.w3-svg .ad-ray-orig { stroke: var(--train); stroke-width: 3.5; stroke-linecap: round; }
+.w3-svg .ad-ray-new { stroke: var(--noise); stroke-width: 3.5; stroke-linecap: round; }
+.w3-svg .ad-ray-same { stroke: var(--done); stroke-width: 3.5; stroke-dasharray: 7 5; stroke-linecap: round; }
+.w3-svg .ad-hub { fill: var(--ink); }
+.w3-svg .ad-tile-title { font-weight: 700; fill: var(--ink); }
+.w3-svg .ad-tile-bg { fill: #10151d; }
+.w3-svg .ad-axis-on { stroke: #fff; stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .7; }
+.w3-svg .ad-streak-orig { stroke: var(--train-bd); stroke-width: 2.2; stroke-dasharray: 5 4; }
+.w3-svg .ad-streak-glow { stroke: #fff; stroke-width: 9; stroke-linecap: round; opacity: .18; }
+.w3-svg .ad-streak { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.w3-svg .ad-dc { fill: #fff; }
+.w3-svg .ad-tile-sub { fill: var(--ink); }
 
 /* Responsive */
 @media (max-width: 780px) {
@@ -1066,6 +1169,72 @@ math[display="block"] {
 [data-widget="wald-wilson"] .ww-out { color: var(--val); }
 [data-widget="wald-wilson"] .ww-note { font-size: .86rem; color: var(--muted); margin: 8px 0 0; }
 [data-widget="wald-wilson"] .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* DFT symmetry explorer (concepts/fourier-transform.html): signal, |X[k]| bars, complex-plane sums */
+.dft-panels, .pca-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; margin: 4px 0 6px; }
+.dft-sig, .pca-scatter { touch-action: none; }
+.dft-sig { cursor: ns-resize; }
+.w3-svg .dft-title, .w3-svg .pca-title { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+.w3-svg .dft-axis, .w3-svg .pca-axis { stroke: #8a94a6; stroke-width: 1; }
+.w3-svg .dft-guide, .w3-svg .pca-grid { stroke: #e6eaf0; stroke-width: 1; }
+.w3-svg .dft-tick.on, .w3-svg .dft-val.on { font-weight: 700; fill: var(--ink); }
+.w3-svg .dft-stem { stroke: var(--train); stroke-width: 2.5; }
+.w3-svg .dft-val { fill: var(--ink); }
+.w3-svg .dft-dot { fill: var(--train); stroke: #fff; stroke-width: 2; cursor: ns-resize; }
+.w3-svg .dft-dot:focus { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+.w3-svg .dft-hit { fill: transparent; cursor: pointer; }
+.w3-svg .dft-bar { stroke: none; }
+.w3-svg .dft-bar.on { stroke: var(--ink); stroke-width: 2; }
+.w3-svg .dft-p0 { fill: var(--test); }
+.w3-svg .dft-p1 { fill: var(--train); }
+.w3-svg .dft-p2 { fill: var(--val-chart); }
+.w3-svg .dft-p3 { fill: var(--done); }
+.w3-svg .dft-p4 { fill: #8a94a6; }
+.w3-svg .dft-s0 { stroke: var(--test); }
+.w3-svg .dft-s1 { stroke: var(--train); }
+.w3-svg .dft-s2 { stroke: var(--val-chart); }
+.w3-svg .dft-s3 { stroke: var(--done); }
+.w3-svg .dft-s4 { stroke: #8a94a6; }
+.w3-svg .dft-t0 { fill: var(--test); }
+.w3-svg .dft-t1 { fill: var(--train); }
+.w3-svg .dft-t2 { fill: var(--val); }
+.w3-svg .dft-t3 { fill: var(--done); }
+.w3-svg .dft-t4 { fill: var(--test); }
+.w3-svg .dft-arc { fill: none; stroke-width: 1.6; }
+.w3-svg .dft-self { font-style: italic; }
+.w3-svg .dft-radius { fill: none; stroke: #8a94a6; stroke-dasharray: 3 3; }
+.w3-svg .dft-chain { stroke-width: 2.2; stroke-linecap: round; }
+.w3-svg .dft-chain.cur { stroke-width: 3.4; }
+.w3-svg .dft-chain-b { stroke-dasharray: 5 3; opacity: .75; }
+.w3-svg .dft-end { stroke: #fff; stroke-width: 1.5; }
+.w3-svg .dft-end-b { fill: #fff; stroke-width: 2; }
+.w3-svg .dft-endlab { font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.dft-klab { font-size: .88rem; font-weight: 600; }
+.dft-check, .pca-check { font-size: .9rem; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+
+/* PCA projection explorer (concepts/pca.html): candidate line w and the spread curve wᵀSw */
+.pca-scatter { cursor: crosshair; }
+.w3-svg .pca-pc1 { stroke: var(--train); stroke-width: 2; opacity: .8; }
+.w3-svg .pca-pc2 { stroke: var(--val-chart); stroke-width: 2; opacity: .8; }
+.w3-svg .pca-head1 { fill: var(--train); }
+.w3-svg .pca-head2 { fill: var(--val-chart); }
+.w3-svg .pca-pc1-lab { font-weight: 700; fill: var(--train); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.w3-svg .pca-pc2-lab { font-weight: 700; fill: var(--val); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.w3-svg .pca-cand { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.w3-svg .pca-res { stroke: var(--noise); stroke-width: 1; opacity: .35; }
+.w3-svg .pca-foot { fill: var(--ink); }
+.w3-svg .pca-pt { fill: var(--test); opacity: .75; }
+.w3-svg .pca-mean { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.w3-svg .pca-handle { fill: #fff; stroke: var(--ink); stroke-width: 2; cursor: grab; }
+.w3-svg .pca-cand-lab { font-size: 13px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.w3-svg .pca-guide1 { stroke: var(--train); stroke-dasharray: 4 3; opacity: .6; }
+.w3-svg .pca-guide2 { stroke: var(--val-chart); stroke-dasharray: 4 3; opacity: .8; }
+.w3-svg .pca-curve-line { fill: none; stroke: var(--ink); stroke-width: 2; }
+.w3-svg .pca-trace { fill: none; stroke: var(--done); stroke-width: 4.5; opacity: .55; }
+.w3-svg .pca-max { fill: var(--train); stroke: #fff; stroke-width: 1.5; }
+.w3-svg .pca-min { fill: var(--val-chart); stroke: #fff; stroke-width: 1.5; }
+.w3-svg .pca-cursor { stroke: var(--ink); stroke-dasharray: 3 3; opacity: .6; }
+.w3-svg .pca-now { fill: var(--ink); stroke: #fff; stroke-width: 1.5; }
 @media (max-width: 780px) {
   .concept-article { padding: 15px 14px; }
   .concept-article p,

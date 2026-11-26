@@ -81,32 +81,70 @@ tilts the point cloud diagonally. Finding the direction
 of maximum stretch turns a tilted ellipse into an upright one.</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 175" role="img" aria-label="Diagonal data cloud transformed by eigenvectors v1 and v2 into orthogonal uncorrelated axes with variances lambda1 and lambda2">
-  <rect x="12" y="14" width="245" height="148" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
-  <text x="134" y="34" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">Original axes (correlated, S<tspan baseline-shift="sub" font-size="75%">12</tspan> &gt; 0)</text>
-  <ellipse cx="134" cy="96" rx="70" ry="22" transform="rotate(-32 134 96)" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-  <line x1="134" y1="96" x2="192" y2="60" stroke="#005ab5" stroke-width="2.6"/>
-  <text x="195" y="58" font-size="11.5" font-weight="700" fill="#005ab5">v<tspan baseline-shift="sub" font-size="75%">1</tspan></text>
-  <line x1="134" y1="96" x2="119" y2="73" stroke="#a85400" stroke-width="2.4"/>
-  <text x="104" y="70" font-size="11.5" font-weight="700" fill="#a85400">v<tspan baseline-shift="sub" font-size="75%">2</tspan></text>
-
-  <line x1="264" y1="88" x2="322" y2="88" stroke="#4a5263" stroke-width="2"/>
-  <polygon points="322,83 332,88 322,93" fill="#4a5263"/>
-  <text x="294" y="78" text-anchor="middle" font-size="11" fill="#4a5263">Rotate by V</text>
-
-  <rect x="338" y="14" width="248" height="148" rx="8" fill="#eef7f1" stroke="#1e6b43"/>
-  <text x="462" y="34" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Eigenvector axes (diagonal Λ)</text>
-  <ellipse cx="462" cy="96" rx="70" ry="22" fill="#ffffff" stroke="#1e6b43" stroke-width="1.6"/>
-  <line x1="382" y1="96" x2="542" y2="96" stroke="#005ab5" stroke-width="2"/>
-  <line x1="462" y1="64" x2="462" y2="128" stroke="#a85400" stroke-width="2"/>
-  <text x="535" y="88" font-size="11" font-weight="700" fill="#005ab5">var = λ<tspan baseline-shift="sub" font-size="75%">1</tspan></text>
-  <text x="470" y="69" font-size="11" font-weight="700" fill="#a85400">var = λ<tspan baseline-shift="sub" font-size="75%">2</tspan></text>
+<svg viewBox="0 0 600 262" role="img" aria-label="The four centred points of Section 7 lie along a tilted line: covariance S has off-diagonal 2, so the cloud tilts 31.7 degrees along the axis ±v1. Rotating every point by V transpose puts the cloud on the eigenvector axes, where the covariance Λ is diagonal with variances 4.5694 and 0.0973.">
+<defs><marker id="md1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#005ab5"/></marker><marker id="md1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a85400"/></marker><marker id="md1-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5263"/></marker></defs>
+<text x="150" y="20" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle">Pixel axes: correlated</text>
+<line x1="38" y1="128" x2="262" y2="128" stroke="#e6eaf0" stroke-width="1"/>
+<line x1="150" y1="56" x2="150" y2="200" stroke="#e6eaf0" stroke-width="1"/>
+<text x="262" y="142" font-size="11.5" fill="#4a5263" text-anchor="end"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">x</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
+<text x="156" y="66" font-size="11.5" fill="#4a5263"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">x</tspan><tspan baseline-shift="sub" font-size="75%">2</tspan></text>
+<ellipse cx="150" cy="128" rx="85.5" ry="12.5" transform="rotate(-31.72 150 128)" fill="#eef5fc" stroke="#005ab5" stroke-width="1.2"/>
+<line x1="61.5" y1="182.7" x2="238.5" y2="73.3" stroke="#005ab5" stroke-width="2.2" marker-start="url(#md1-b)" marker-end="url(#md1-b)"/>
+<line x1="167.9" y1="156.9" x2="132.1" y2="99.1" stroke="#a85400" stroke-width="2.2" marker-start="url(#md1-o)" marker-end="url(#md1-o)"/>
+<circle cx="70" cy="168" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="110" cy="168" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="190" cy="88" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="230" cy="88" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<text x="242.5" y="69.3" font-size="12" fill="#005ab5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">±v<tspan baseline-shift="sub" font-size="75%">1</tspan></text>
+<text x="128.1" y="95.1" font-size="12" fill="#a85400" font-weight="700" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">±v<tspan baseline-shift="sub" font-size="75%">2</tspan></text>
+<text x="54" y="108" font-size="11" fill="#005ab5" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">tilt 31.7°</text>
+<text x="36" y="233" font-size="12.5" fill="#1b202b" font-family="STIX Two Math, Georgia, serif" font-style="italic">S =</text>
+<path d="M75,214 L70,214 L70,244 L75,244" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M169,214 L174,214 L174,244 L169,244" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<text x="98" y="226" font-size="11" fill="#1b202b" text-anchor="middle">3.3333</text>
+<text x="148" y="226" font-size="11" fill="#005ab5" font-weight="700" text-anchor="middle">2.0000</text>
+<text x="98" y="240" font-size="11" fill="#005ab5" font-weight="700" text-anchor="middle">2.0000</text>
+<text x="148" y="240" font-size="11" fill="#1b202b" text-anchor="middle">1.3333</text>
+<text x="180" y="226" font-size="11" fill="#005ab5">off-diagonal 2 &gt; 0:</text>
+<text x="180" y="240" font-size="11" fill="#005ab5">pixels rise together</text>
+<line x1="268" y1="128" x2="336" y2="128" stroke="#4a5263" stroke-width="1.6" marker-end="url(#md1-k)"/>
+<text x="302" y="116" font-size="11.5" fill="#1b202b" text-anchor="middle"><tspan font-weight="700">z</tspan> = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan><tspan font-weight="700">x</tspan></text>
+<text x="302" y="146" font-size="11" fill="#4a5263" text-anchor="middle">rotate −31.7°</text>
+<text x="470" y="20" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle">Eigenvector axes: uncorrelated</text>
+<ellipse cx="470" cy="128" rx="85.5" ry="12.5" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.2"/>
+<line x1="360" y1="128" x2="580" y2="128" stroke="#005ab5" stroke-width="2.2" marker-start="url(#md1-b)" marker-end="url(#md1-b)"/>
+<line x1="470" y1="88" x2="470" y2="168" stroke="#a85400" stroke-width="2.2" marker-start="url(#md1-o)" marker-end="url(#md1-o)"/>
+<circle cx="380.9" cy="120" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="414.9" cy="141" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="525.1" cy="115" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<circle cx="559.1" cy="136" r="4.5" fill="#1b202b" stroke="#fff" stroke-width="1.5"/>
+<text x="534" y="110" font-size="11.5" fill="#005ab5" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">PC1: var = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan></text>
+<text x="478" y="82" font-size="11.5" fill="#a85400" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">PC2: var = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">2</tspan></text>
+<text x="380" y="233" font-size="12.5" fill="#1b202b" font-family="STIX Two Math, Georgia, serif" font-style="italic">Λ =</text>
+<path d="M419,214 L414,214 L414,244 L419,244" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M513,214 L518,214 L518,244 L513,244" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<text x="442" y="226" font-size="11" fill="#1b202b" text-anchor="middle">4.5694</text>
+<text x="492" y="226" font-size="11" fill="#1e6b43" font-weight="700" text-anchor="middle">0</text>
+<text x="442" y="240" font-size="11" fill="#1e6b43" font-weight="700" text-anchor="middle">0</text>
+<text x="492" y="240" font-size="11" fill="#1b202b" text-anchor="middle">0.0973</text>
+<text x="524" y="226" font-size="11" fill="#1e6b43">zero: no</text>
+<text x="524" y="240" font-size="11" fill="#1e6b43">covariance</text>
+<text x="300" y="256" font-size="11" fill="#4a5263" text-anchor="middle"><tspan font-weight="700">v</tspan> and −<tspan font-weight="700">v</tspan> span the same axis: an eigenvector’s sign is arbitrary</text>
 </svg>
 </div>
 <figcaption>
-Symmetric eigen-decomposition rotates correlated features onto
-perpendicular axes whose variances are the eigenvalues
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_1, \lambda_2</annotation></semantics></math>.
+The four centred points of Section 7:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>12</mn></msub><mo>=</mo><mn>2</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{12} = 2 &gt; 0</annotation></semantics></math>
+tilts the cloud
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>31.7</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">31.7^\circ</annotation></semantics></math>
+along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\pm\mathbf{v}_1</annotation></semantics></math>.
+Rotating onto the eigenvector axes makes the covariance diagonal; its
+entries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>4.5694</mn></mrow><annotation encoding="application/x-tex">\lambda_1 = 4.5694</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mn>0.0973</mn></mrow><annotation encoding="application/x-tex">\lambda_2 = 0.0973</annotation></semantics></math>
+are the variances along each axis.
 </figcaption>
 </figure>
 <h2 id="schematic">4. Schematic</h2>
@@ -125,33 +163,87 @@ and feature directions
 matrix explicitly.</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 120" role="img" aria-label="Matrix SVD schematic X_c (n by d) equals U (n by r) times Sigma (r by r) times V transpose (r by d)">
-  <rect x="16" y="20" width="90" height="78" rx="6" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.5"/>
-  <text x="61" y="56" text-anchor="middle" font-weight="700" font-size="13" fill="#1b202b">X<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
-  <text x="61" y="76" text-anchor="middle" font-size="11" fill="#4a5263">n × d</text>
-
-  <text x="128" y="64" text-anchor="middle" font-weight="700" font-size="18" fill="#1b202b">=</text>
-
-  <rect x="150" y="20" width="70" height="78" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
-  <text x="185" y="56" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">U</text>
-  <text x="185" y="76" text-anchor="middle" font-size="11" fill="#4a5263">n × r (orth)</text>
-
-  <text x="238" y="64" text-anchor="middle" font-weight="700" font-size="16" fill="#1b202b">·</text>
-
-  <rect x="256" y="34" width="66" height="50" rx="6" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
-  <text x="289" y="57" text-anchor="middle" font-weight="700" font-size="13" fill="#a85400">Σ</text>
-  <text x="289" y="74" text-anchor="middle" font-size="10.5" fill="#4a5263">r × r diag</text>
-
-  <text x="340" y="64" text-anchor="middle" font-weight="700" font-size="16" fill="#1b202b">·</text>
-
-  <rect x="358" y="34" width="110" height="50" rx="6" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
-  <text x="413" y="57" text-anchor="middle" font-weight="700" font-size="13" fill="#1e6b43">V<tspan baseline-shift="super" font-size="75%">T</tspan></text>
-  <text x="413" y="74" text-anchor="middle" font-size="10.5" fill="#4a5263">r × d (PC axes)</text>
-
-  <text x="530" y="52" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b202b">Eigenvalues of S:</text>
-  <text x="530" y="72" text-anchor="middle" font-size="12" fill="#005ab5">λ<tspan baseline-shift="sub" font-size="75%">i</tspan> = σ<tspan baseline-shift="sub" font-size="75%">i</tspan>² / (n − 1)</text>
+<svg viewBox="0 0 600 236" role="img" aria-label="SVD of the four centred points of Section 7: X_c (4 by 2) equals U (4 by 2) times Sigma (diagonal 3.7025 and 0.5402) times V transpose (rows 0.8507, 0.5257 and −0.5257, 0.8507). Each eigenvalue is sigma squared over n − 1: 3.7025 squared over 3 is 4.5694 and 0.5402 squared over 3 is 0.0973.">
+<text x="59" y="59" font-size="11" fill="#1b202b" text-anchor="middle">−2</text>
+<text x="109" y="59" font-size="11" fill="#1b202b" text-anchor="middle">−1</text>
+<text x="59" y="81" font-size="11" fill="#1b202b" text-anchor="middle">−1</text>
+<text x="109" y="81" font-size="11" fill="#1b202b" text-anchor="middle">−1</text>
+<text x="59" y="103" font-size="11" fill="#1b202b" text-anchor="middle">1</text>
+<text x="109" y="103" font-size="11" fill="#1b202b" text-anchor="middle">1</text>
+<text x="59" y="125" font-size="11" fill="#1b202b" text-anchor="middle">2</text>
+<text x="109" y="125" font-size="11" fill="#1b202b" text-anchor="middle">1</text>
+<path d="M38,42 L32,42 L32,134 L38,134" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M130,42 L136,42 L136,134 L130,134" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<rect x="171" y="45" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="195" y="59" font-size="11" fill="#005ab5" text-anchor="middle">−0.6015</text>
+<rect x="221" y="45" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="245" y="59" font-size="11" fill="#a85400" text-anchor="middle">0.3717</text>
+<rect x="171" y="67" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="195" y="81" font-size="11" fill="#005ab5" text-anchor="middle">−0.3717</text>
+<rect x="221" y="67" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="245" y="81" font-size="11" fill="#a85400" text-anchor="middle">−0.6015</text>
+<rect x="171" y="89" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="195" y="103" font-size="11" fill="#005ab5" text-anchor="middle">0.3717</text>
+<rect x="221" y="89" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="245" y="103" font-size="11" fill="#a85400" text-anchor="middle">0.6015</text>
+<rect x="171" y="111" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="195" y="125" font-size="11" fill="#005ab5" text-anchor="middle">0.6015</text>
+<rect x="221" y="111" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="245" y="125" font-size="11" fill="#a85400" text-anchor="middle">−0.3717</text>
+<path d="M174,42 L168,42 L168,134 L174,134" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M266,42 L272,42 L272,134 L266,134" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<rect x="307" y="67" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="331" y="81" font-size="11" fill="#005ab5" font-weight="700" text-anchor="middle">3.7025</text>
+<text x="381" y="81" font-size="11" fill="#8a94a6" text-anchor="middle">0</text>
+<text x="331" y="103" font-size="11" fill="#8a94a6" text-anchor="middle">0</text>
+<rect x="357" y="89" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="381" y="103" font-size="11" fill="#a85400" font-weight="700" text-anchor="middle">0.5402</text>
+<path d="M310,64 L304,64 L304,112 L310,112" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M402,64 L408,64 L408,112 L402,112" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<rect x="437" y="67" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="461" y="81" font-size="11" fill="#005ab5" text-anchor="middle">0.8507</text>
+<rect x="487" y="67" width="48" height="20" rx="3" fill="#eef5fc"/>
+<text x="511" y="81" font-size="11" fill="#005ab5" text-anchor="middle">0.5257</text>
+<rect x="437" y="89" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="461" y="103" font-size="11" fill="#a85400" text-anchor="middle">−0.5257</text>
+<rect x="487" y="89" width="48" height="20" rx="3" fill="#fff6eb"/>
+<text x="511" y="103" font-size="11" fill="#a85400" text-anchor="middle">0.8507</text>
+<path d="M440,64 L434,64 L434,112 L440,112" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<path d="M532,64 L538,64 L538,112 L532,112" fill="none" stroke="#1b202b" stroke-width="1.1"/>
+<text x="84" y="34" font-size="13" fill="#1b202b" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">X</tspan><tspan baseline-shift="sub" font-size="75%">c</tspan></text>
+<text x="220" y="34" font-size="13" fill="#1b202b" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">U</tspan></text>
+<text x="356" y="56" font-size="13" fill="#1b202b" font-weight="700" text-anchor="middle">Σ</text>
+<text x="486" y="56" font-size="13" fill="#1b202b" font-weight="700" text-anchor="middle"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan></text>
+<text x="84" y="150" font-size="11" fill="#4a5263" text-anchor="middle">4 × 2 (<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan>)</text>
+<text x="84" y="164" font-size="11" fill="#4a5263" text-anchor="middle">centred data</text>
+<text x="220" y="150" font-size="11" fill="#4a5263" text-anchor="middle">4 × 2 (<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">r</tspan>)</text>
+<text x="220" y="164" font-size="11" fill="#4a5263" text-anchor="middle">sample coordinates</text>
+<text x="356" y="150" font-size="11" fill="#4a5263" text-anchor="middle">2 × 2 (<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">r</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">r</tspan>)</text>
+<text x="356" y="164" font-size="11" fill="#4a5263" text-anchor="middle">stretch factors</text>
+<text x="486" y="150" font-size="11" fill="#4a5263" text-anchor="middle">2 × 2 (<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">r</tspan> × <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan>)</text>
+<text x="486" y="164" font-size="11" fill="#4a5263" text-anchor="middle">feature directions</text>
+<text x="152" y="92" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">=</text>
+<text x="292" y="92" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">·</text>
+<text x="421" y="92" font-size="18" fill="#1b202b" font-weight="700" text-anchor="middle">·</text>
+<text x="34" y="192" font-size="11.5" fill="#005ab5" font-weight="700"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan> = <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">σ</tspan><tspan baseline-shift="sub" font-size="75%">1</tspan>² / (<tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> − 1) = 3.7025² / 3 = 4.5694</text>
+<text x="330" y="192" font-size="11.5" fill="#a85400" font-weight="700"><tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">λ</tspan><tspan baseline-shift="sub" font-size="75%">2</tspan> = 0.5402² / 3 = 0.0973</text>
+<text x="34" y="212" font-size="11" fill="#4a5263">Negating a column of <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">U</tspan> and the matching row of <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">V</tspan><tspan baseline-shift="super" font-size="75%">⊤</tspan> leaves the product unchanged.</text>
+<text x="34" y="228" font-size="11" fill="#4a5263">Project 1 scale: <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">n</tspan> = 30,000, <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">d</tspan> = 1,024, at most 513 non-zero <tspan font-style="italic" font-family="STIX Two Math, Georgia, serif">σ</tspan><tspan baseline-shift="sub" font-size="75%">k</tspan> (Exercise 2).</text>
 </svg>
 </div>
+<figcaption>
+SVD of the same four points. Each colour links a column of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
+a singular value in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>,
+and a row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>;
+squaring each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math>
+and dividing by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n - 1 = 3</annotation></semantics></math>
+gives the covariance eigenvalues.
+</figcaption>
 </figure>
 <h2 id="formal-definition">5. Formal definition</h2>
 <p>Let
