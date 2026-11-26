@@ -1571,113 +1571,331 @@
     draw();
   }
 
-  // Concept Widget 2: Wald vs Wilson Interval Explorer
+  // Concept Widget 2: Wald vs Wilson Interval Explorer.
+  // When n or k changes, the Wilson bounds move because they are the two values of p where the
+  // error |p̂ − p| meets the arch z·√(p(1−p)/n); Wald fixes the standard error at p̂, so its bounds
+  // come from a flat band, sit symmetrically around p̂, can leave [0, 1], and vanish at k = 0 or n.
+  // One state object (S) drives the SVG, the sliders, the candidate check, and the readout.
+  let wwUid = 0;
   function initWaldWilson(root) {
-    const canvas = root.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
+    const ns = "http://www.w3.org/2000/svg";
+    const uid = "ww" + (++wwUid);
+    const host = root.querySelector(".ww-plot");
+    const svg = root.querySelector("svg.ww-svg");
     const nSlider = root.querySelector('[data-ww="n"]');
     const kSlider = root.querySelector('[data-ww="k"]');
+    const pSlider = root.querySelector('[data-ww="p"]');
     const nOut = root.querySelector('[data-ww-out="n"]');
     const kOut = root.querySelector('[data-ww-out="k"]');
+    const pOut = root.querySelector('[data-ww-out="p"]');
+    const chanceOut = root.querySelector('[data-ww-out="chance"]');
+    const playBtn = root.querySelector("[data-ww-play]");
+    const checkOut = root.querySelector(".ww-check");
     const readout = root.querySelector(".widget-readout");
     const resetBtn = root.querySelector(".btn-reset");
+    const presetBtns = Array.from(root.querySelectorAll("[data-ww-preset]"));
+    const CHANCE = TAU_THRESHOLDS.chance;
+    const BASE = { n: 1050, k: 127 };
+    const N_MAX = parseInt(nSlider.max, 10);
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    function draw() {
-      const n = parseInt(nSlider.value, 10);
-      kSlider.max = String(n);
-      let k = Math.min(n, parseInt(kSlider.value, 10));
-      kSlider.value = String(k);
-      nOut.textContent = n.toLocaleString();
-      kOut.textContent = k.toLocaleString();
+    const S = { n: BASE.n, k: BASE.k, cand: CHANCE, sweepFrom: null, playing: false };
+    let raf = 0, pending = false;
 
-      const wa = waldInterval(k, n);
-      const wi = wilsonInterval(k, n);
+    const signed = s => (s === "-0.00" ? "0.00" : s).replace(/^-/, "−");
+    const pct = v => signed((v * 100).toFixed(2)) + "%";
+    const pp = v => signed((v * 100).toFixed(2)) + " pp";
+    const PHAT = '<math><mover accent="true"><mi>p</mi><mo>^</mo></mover></math>';
+    const MI = s => "<math><mi>" + s + "</mi></math>";
+    const seAt = (p, n) => Math.sqrt(Math.max(0, p * (1 - p)) / n);
 
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
+    function intervals() {
+      const wi = wilsonInterval(S.k, S.n), wa = waldInterval(S.k, S.n);
+      // Displayed Wilson bounds are clamped like wilson_ci in notebooks/02_split.ipynb (rounding only).
+      return { ph: S.k / S.n, wi, wa, waHalf: Z95 * wa.se, lo: Math.max(0, wi.lo), hi: Math.min(1, wi.hi) };
+    }
+    function domain() {
+      const I = intervals();
+      const lo = Math.min(I.wi.lo, I.wa.lo), hi = Math.max(I.wi.hi, I.wa.hi);
+      const span = Math.max(hi - lo, 1e-6);
+      return [Math.max(lo - 0.45 * span, -0.2), Math.min(hi + 0.45 * span, 1.2)];
+    }
+    function candRange() {
+      const [a, b] = domain();
+      return [Math.max(0, a), Math.min(1, b)];
+    }
+    function landmarks() {
+      const [c0, c1] = candRange();
+      const I = intervals();
+      const pts = [c0, c1, I.wi.lo, I.wi.hi, I.ph, I.wa.lo, I.wa.hi, CHANCE]
+        .filter(v => v >= c0 - 1e-15 && v <= c1 + 1e-15);
+      return Array.from(new Set(pts.map(v => +v.toPrecision(15)))).sort((a, b) => a - b);
+    }
+    function niceStep(span, target) {
+      const raw = span / Math.max(1, target);
+      const e = Math.pow(10, Math.floor(Math.log10(raw)));
+      for (const m of [1, 2, 2.5, 5, 10]) if (m * e >= raw) return m * e;
+      return 10 * e;
+    }
+    const decFor = step => Math.max(0, Math.ceil(-Math.log10(step * 100) - 1e-9));
 
-      // Axis spans -15% to 115% so illegal Wald spillouts are visibly obvious!
-      const padL = 104, padR = 26, minP = -0.15, maxP = 1.15;
-      const xOf = val => padL + ((val - minP) / (maxP - minP)) * (W - padL - padR);
-
-      // Shaded illegal regions (< 0% and > 100%)
-      ctx.fillStyle = "rgba(200, 16, 46, 0.10)";
-      ctx.fillRect(xOf(-0.15), 24, xOf(0) - xOf(-0.15), H - 64);
-      ctx.fillRect(xOf(1.0), 24, xOf(1.15) - xOf(1.0), H - 64);
-
-      ctx.strokeStyle = "#c8102e";
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(xOf(0), 24); ctx.lineTo(xOf(0), H - 40);
-      ctx.moveTo(xOf(1), 24); ctx.lineTo(xOf(1), H - 40);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Draw Wald bar (y = 58, Orange) and Wilson bar (y = 104, Blue) cleanly above axis
-      const yWa = 58, yWi = 104;
-      ctx.fillStyle = "#a85400";
-      ctx.font = "700 13px system-ui, sans-serif";
-      ctx.fillText("Wald 95% CI", 14, yWa + 5);
-      ctx.strokeStyle = "#e69f00";
-      ctx.lineWidth = 8;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(xOf(Math.max(minP, wa.lo)), yWa);
-      ctx.lineTo(xOf(Math.min(maxP, wa.hi)), yWa);
-      ctx.stroke();
-      ctx.fillStyle = "#1b202b";
-      ctx.beginPath(); ctx.arc(xOf(wa.p), yWa, 5.5, 0, 2 * Math.PI); ctx.fill();
-
-      // Draw Wilson bar (y = 132, Blue)
-      ctx.fillStyle = "#005ab5";
-      ctx.fillText("Wilson 95% CI", 14, yWi + 5);
-      ctx.strokeStyle = "#005ab5";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(xOf(wi.lo), yWi);
-      ctx.lineTo(xOf(wi.hi), yWi);
-      ctx.stroke();
-      ctx.fillStyle = "#1b202b";
-      ctx.beginPath(); ctx.arc(xOf(wi.p), yWi, 5.5, 0, 2 * Math.PI); ctx.fill();
-      ctx.lineCap = "butt";
-
-      // Axis ticks
-      ctx.strokeStyle = "#8a94a6";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(padL, H - 40); ctx.lineTo(W - padR, H - 40);
-      ctx.stroke();
-      ctx.fillStyle = "#4a5263";
-      ctx.font = "600 11px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      [-0.1, 0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.1].forEach(v => {
-        ctx.fillText(Math.round(v * 100) + "%", xOf(v), H - 22);
-      });
-      ctx.fillStyle = "#c8102e";
-      ctx.fillText("Impossible (<0%)", (xOf(-0.15) + xOf(0)) / 2, 17);
-      ctx.fillText("Impossible (>100%)", (xOf(1.0) + xOf(1.15)) / 2, 17);
-      ctx.textAlign = "left";
-
-      const spill = wa.lo < 0 || wa.hi > 1;
-      const collapsed = (k === 0 || k === n);
-      readout.innerHTML =
-        "<b>Observed proportion:</b> <code>" + k + " / " + n + " = " + (wa.p * 100).toFixed(2) + "%</code><br>" +
-        "<span class='tag tag-val'>Wald 95% CI</span> <code>[" + (wa.lo * 100).toFixed(2) + "%, " + (wa.hi * 100).toFixed(2) + "%]</code>" +
-        (collapsed ? " <span class='tag tag-noise'>Collapses to zero width!</span>" : spill ? " <span class='tag tag-noise'>Spills outside [0%, 100%]!</span>" : "") + "<br>" +
-        "<span class='tag tag-train'>Wilson 95% CI</span> <code>[" + (wi.lo * 100).toFixed(2) + "%, " + (wi.hi * 100).toFixed(2) + "%]</code> — always valid inside <code>[0%, 100%]</code>.";
+    function el(tag, attrs, parent, text) {
+      const node = document.createElementNS(ns, tag);
+      Object.keys(attrs || {}).forEach(a => node.setAttribute(a, attrs[a]));
+      if (text !== undefined) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    function hatP(parent, x, y) {
+      el("text", { x, y, class: "ww-it", "text-anchor": "middle" }, parent, "p");
+      el("path", { d: "M" + (x - 3) + "," + (y - 10) + " L" + x + "," + (y - 13) + " L" + (x + 3) + "," + (y - 10), class: "ww-hat" }, parent);
     }
 
-    [nSlider, kSlider].forEach(el => el.addEventListener("input", draw));
-    root.querySelectorAll("[data-ww-preset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [k, n] = btn.dataset.wwPreset.split(",");
-        nSlider.value = n; kSlider.max = n; kSlider.value = k; draw();
+    function renderSvg() {
+      const W = Math.max(280, Math.floor(host.clientWidth)), H = 300;
+      const T = 26, B = 196, L = 44, R = W - 12;
+      const rowWi = B + 58, rowWa = B + 84;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+
+      const I = intervals(), n = S.n, ph = I.ph;
+      const [x0, x1] = domain();
+      const xs = v => L + (v - x0) / (x1 - x0) * (R - L);
+      const yMax = 1.45 * Math.max(ph - I.wi.lo, I.wi.hi - ph, I.waHalf, 1e-9);
+      const ys = d => B - d / yMax * (B - T);
+
+      const defs = el("defs", null, svg);
+      const clip = el("clipPath", { id: uid + "-clip" }, defs);
+      el("rect", { x: L, y: T - 2, width: R - L, height: B - T + 2 }, clip);
+      const pat = el("pattern", { id: uid + "-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+      el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "ww-hatch" }, pat);
+
+      // Impossible rates
+      const imp = (a, b, label) => {
+        const xa = xs(a), xb = xs(b);
+        el("rect", { x: xa, y: T, width: xb - xa, height: rowWa + 12 - T, fill: "url(#" + uid + "-hatch)" }, svg);
+        if (xb - xa >= 44) el("text", { x: (xa + xb) / 2, y: T + 14, "text-anchor": "middle", class: "ww-imp-lab" }, svg, label);
+      };
+      if (x0 < 0) imp(x0, 0, "p < 0");
+      if (x1 > 1) imp(1, x1, "p > 1");
+
+      // Axes
+      const ystep = niceStep(yMax, 4), yd = decFor(ystep);
+      for (let v = 0; v <= yMax + 1e-12; v += ystep) {
+        el("line", { x1: L, x2: R, y1: ys(v), y2: ys(v), class: "ww-grid" }, svg);
+        el("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, (v * 100).toFixed(yd));
+      }
+      el("text", { x: 11, y: (T + B) / 2, "text-anchor": "middle", transform: "rotate(-90 11 " + (T + B) / 2 + ")" }, svg, "distance (pp)");
+      const xstep = niceStep(x1 - x0, Math.floor((R - L) / 62)), xd = decFor(xstep);
+      for (let v = Math.ceil(x0 / xstep - 1e-9) * xstep; v <= x1 + 1e-12; v += xstep) {
+        el("line", { x1: xs(v), x2: xs(v), y1: B, y2: B + 4, class: "ww-axis" }, svg);
+        el("text", { x: xs(v), y: B + 16, "text-anchor": "middle" }, svg, signed((v * 100).toFixed(xd)) + "%");
+      }
+      el("line", { x1: L, x2: R, y1: B, y2: B, class: "ww-axis" }, svg);
+      el("line", { x1: L, x2: L, y1: T, y2: B, class: "ww-axis" }, svg);
+      el("text", { x: R, y: B + 32, "text-anchor": "end" }, svg, "candidate true rate p");
+
+      // Curves, clipped to the plot
+      const g = el("g", { "clip-path": "url(#" + uid + "-clip)" }, svg);
+      const lens = [];
+      for (let i = 0; i <= 90; i++) {
+        const p = I.wi.lo + (I.wi.hi - I.wi.lo) * i / 90;
+        lens.push(xs(p) + "," + ys(Z95 * seAt(p, n)));
+      }
+      lens.push(xs(I.wi.hi) + "," + ys(I.wi.hi - ph), xs(ph) + "," + ys(0), xs(I.wi.lo) + "," + ys(ph - I.wi.lo));
+      el("polygon", { points: lens.join(" "), class: "ww-lens" }, g);
+      const d0 = Math.max(0, x0), d1 = Math.min(1, x1), arch = [];
+      for (let i = 0; i <= 200; i++) {
+        const p = d0 + (d1 - d0) * i / 200;
+        arch.push(xs(p).toFixed(2) + "," + ys(Z95 * seAt(p, n)).toFixed(2));
+      }
+      el("polyline", { points: arch.join(" "), class: "ww-arch" }, g);
+      el("line", { x1: L, x2: R, y1: ys(I.waHalf), y2: ys(I.waHalf), class: "ww-band" }, g);
+      el("polyline", { points: [[xs(x0), ys(Math.abs(ph - x0))], [xs(ph), ys(0)], [xs(x1), ys(Math.abs(x1 - ph))]].map(q => q.join(",")).join(" "), class: "ww-err" }, g);
+
+      // Chance line; its label sits on the side away from p̂, where the V is high above the axis
+      if (CHANCE >= x0 && CHANCE <= x1) {
+        const xc = xs(CHANCE);
+        el("line", { x1: xc, x2: xc, y1: T, y2: rowWa + 12, class: "ww-chance" }, svg);
+        let right = CHANCE >= ph;
+        if (right && R - xc < 48) right = false;
+        if (!right && xc - L < 48) right = true;
+        el("text", { x: xc + (right ? 4 : -4), y: B - 7, "text-anchor": right ? "start" : "end", class: "ww-chance-lab" }, svg, "chance");
+      }
+      const xph = xs(ph);
+      el("line", { x1: xph, x2: xph, y1: T - 4, y2: B, class: "ww-phat" }, svg);
+      hatP(svg, xph, T - 8);
+
+      // Interval rows
+      el("text", { x: 4, y: rowWi + 4, class: "ww-rowlab ww-rowlab-wi" }, svg, "Wilson");
+      el("text", { x: 4, y: rowWa + 4, class: "ww-rowlab ww-rowlab-wa" }, svg, "Wald");
+      const bar = (lo, hi, y, cls) => {
+        el("line", { x1: xs(lo), x2: xs(hi), y1: y, y2: y, class: "ww-bar " + cls }, svg);
+        el("line", { x1: xs(lo), x2: xs(lo), y1: y - 7, y2: y + 7, class: "ww-cap " + cls }, svg);
+        el("line", { x1: xs(hi), x2: xs(hi), y1: y - 7, y2: y + 7, class: "ww-cap " + cls }, svg);
+      };
+      bar(I.wi.lo, I.wi.hi, rowWi, "ww-wi");
+      if (I.waHalf > 0) bar(I.wa.lo, I.wa.hi, rowWa, "ww-wa");
+      else {
+        el("path", { d: "M" + (xph - 5) + "," + rowWa + " L" + xph + "," + (rowWa - 6) + " L" + (xph + 5) + "," + rowWa + " L" + xph + "," + (rowWa + 6) + " Z", class: "ww-zero" }, svg);
+        const right = xph < (L + R) / 2;
+        el("text", { x: xph + (right ? 10 : -10), y: rowWa + 4, "text-anchor": right ? "start" : "end", class: "ww-zero-lab" }, svg, "zero width");
+      }
+      if (S.sweepFrom !== null) {
+        const a = Math.max(S.sweepFrom, I.wi.lo), b = Math.min(S.cand, I.wi.hi);
+        if (b > a) el("line", { x1: xs(a), x2: xs(b), y1: rowWi - 10, y2: rowWi - 10, class: "ww-sweep" }, svg);
+      }
+
+      // Rays from the crossings down to the bars, then the crossing dots on top
+      [I.wi.lo, I.wi.hi].forEach(v => el("line", { x1: xs(v), x2: xs(v), y1: ys(Math.abs(ph - v)), y2: rowWi - 7, class: "ww-ray ww-wi" }, svg));
+      if (I.waHalf > 0) [I.wa.lo, I.wa.hi].forEach(v => el("line", { x1: xs(v), x2: xs(v), y1: ys(I.waHalf), y2: rowWa - 7, class: "ww-ray ww-wa" }, svg));
+      [I.wa.lo, I.wa.hi].forEach(v => el("circle", { cx: xs(v), cy: ys(Math.abs(ph - v)), r: 4, class: "ww-dot ww-wa" }, svg));
+      [I.wi.lo, I.wi.hi].forEach(v => el("circle", { cx: xs(v), cy: ys(Math.abs(ph - v)), r: 4.5, class: "ww-dot ww-wi" }, svg));
+
+      // Candidate p: the gap between the V and the arch decides whether p is kept
+      const c = S.cand, xc = xs(c), err = Math.abs(ph - c), archC = Z95 * seAt(c, n);
+      el("line", { x1: xc, x2: xc, y1: T, y2: rowWa + 12, class: "ww-cursor" }, svg);
+      el("line", { x1: xc, x2: xc, y1: Math.max(T, ys(err)), y2: Math.max(T, ys(archC)), class: err <= archC ? "ww-gap-in" : "ww-gap-out" }, svg);
+      if (ys(err) >= T) el("circle", { cx: xc, cy: ys(err), r: 3.5, class: "ww-dot ww-ink" }, svg);
+      if (ys(archC) >= T) el("circle", { cx: xc, cy: ys(archC), r: 3.5, class: "ww-dot ww-wi" }, svg);
+    }
+
+    function renderText() {
+      const I = intervals(), c = S.cand;
+      const err = Math.abs(I.ph - c), archC = Z95 * seAt(c, S.n);
+      const inWi = err <= archC, inWa = err <= I.waHalf;
+      pOut.textContent = pct(c);
+      const [c0, c1] = candRange();
+      pSlider.value = String(Math.round((c - c0) / (c1 - c0) * 1000));
+      checkOut.innerHTML =
+        MI("p") + " = " + pct(c) + ": error " + pp(err) + " vs " + MI("z") + "·SE(" + MI("p") + ") = " + pp(archC) + " → " +
+        (inWi ? "<b class='ww-in'>inside Wilson</b>" : "<b class='ww-out'>outside Wilson</b>") +
+        ". Wald compares the same error with " + MI("z") + "·SE(" + PHAT + ") = " + pp(I.waHalf) + " → " +
+        (inWa ? "<b class='ww-in'>inside Wald</b>." : "<b class='ww-out'>outside Wald</b>.");
+    }
+
+    function renderReadout() {
+      const I = intervals();
+      const spill = I.wa.lo < 0 || I.wa.hi > 1;
+      const collapsed = I.waHalf === 0;
+      const has = (lo, hi) => (lo <= CHANCE && CHANCE <= hi ? "contains" : "excludes") + " chance " + pct(CHANCE);
+      readout.innerHTML =
+        "<b>Observed proportion:</b> <code>" + S.k.toLocaleString("en-US") + " / " + S.n.toLocaleString("en-US") + " = " + pct(I.ph) + "</code><br>" +
+        "<span class='tag tag-train'>Wilson 95% CI</span> <code>[" + pct(I.lo) + ", " + pct(I.hi) + "]</code>, width " + pp(I.hi - I.lo) + ", " + has(I.lo, I.hi) + "<br>" +
+        "<span class='tag tag-val'>Wald 95% CI</span> <code>[" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]</code>, width " + pp(I.wa.hi - I.wa.lo) + ", " + has(I.wa.lo, I.wa.hi) +
+        (collapsed ? " <span class='tag tag-noise'>Collapses to zero width</span>" : spill ? " <span class='tag tag-noise'>Spills outside [0%, 100%]</span>" : "");
+    }
+
+    function syncControls() {
+      nSlider.value = String(S.n);
+      kSlider.max = String(S.n);
+      kSlider.value = String(S.k);
+      nOut.textContent = S.n.toLocaleString("en-US");
+      kOut.textContent = S.k.toLocaleString("en-US");
+      presetBtns.forEach(btn => {
+        const [k, n] = btn.dataset.wwPreset.split(",").map(Number);
+        const on = k === S.k && n === S.n;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
       });
+      playBtn.disabled = reduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+
+    function renderAll() {
+      renderSvg(); renderText(); renderReadout(); syncControls();
+    }
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; renderAll(); });
+    }
+
+    function stopSweep() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      S.playing = false;
+    }
+    function setNK(n, k, cand) {
+      stopSweep();
+      S.n = Math.min(N_MAX, Math.max(1, Math.round(n) || 1));
+      S.k = Math.min(S.n, Math.max(0, Math.round(k) || 0));
+      S.sweepFrom = null;
+      const [c0, c1] = candRange();
+      if (cand !== undefined) S.cand = cand;
+      if (!(S.cand >= c0 && S.cand <= c1)) S.cand = S.k / S.n;
+      schedule();
+    }
+    function startSweep() {
+      if (reduceMQ.matches) return;
+      const [c0, c1] = candRange();
+      S.playing = true; S.sweepFrom = c0; S.cand = c0;
+      const t0 = performance.now(), dur = 4000;
+      const step = t => {
+        if (!S.playing) return;
+        const u = Math.min(1, Math.max(0, (t - t0) / dur));
+        S.cand = c0 + (c1 - c0) * u;
+        renderSvg(); renderText();
+        if (u < 1) raf = requestAnimationFrame(step);
+        else { S.playing = false; raf = 0; syncControls(); }
+      };
+      raf = requestAnimationFrame(step);
+      syncControls();
+    }
+    function stepCand(dir) {
+      stopSweep();
+      const lm = landmarks();
+      if (dir > 0) { const nx = lm.find(v => v > S.cand + 1e-12); if (nx !== undefined) S.cand = nx; }
+      else { const pv = lm.slice().reverse().find(v => v < S.cand - 1e-12); if (pv !== undefined) S.cand = pv; }
+      schedule();
+    }
+    function candFromPointer(ev) {
+      const r = svg.getBoundingClientRect();
+      const [x0, x1] = domain(), [c0, c1] = candRange();
+      const L = 44, R = r.width - 12;
+      const v = x0 + (ev.clientX - r.left - L) / (R - L) * (x1 - x0);
+      S.cand = Math.min(c1, Math.max(c0, v));
+      schedule();
+    }
+
+    nSlider.addEventListener("input", () => setNK(parseInt(nSlider.value, 10), S.k));
+    kSlider.addEventListener("input", () => setNK(S.n, parseInt(kSlider.value, 10)));
+    pSlider.addEventListener("input", () => {
+      stopSweep();
+      const [c0, c1] = candRange();
+      S.cand = c0 + (c1 - c0) * parseInt(pSlider.value, 10) / 1000;
+      schedule();
     });
-    if (resetBtn) resetBtn.addEventListener("click", () => { nSlider.value = "1050"; kSlider.max = "1050"; kSlider.value = "127"; draw(); });
-    draw();
+    presetBtns.forEach(btn => btn.addEventListener("click", () => {
+      const [k, n] = btn.dataset.wwPreset.split(",").map(Number);
+      setNK(n, k, CHANCE);
+    }));
+    root.querySelectorAll("[data-ww-step]").forEach(btn => btn.addEventListener("click", () => stepCand(Number(btn.dataset.wwStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stopSweep(); syncControls(); } else startSweep(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => setNK(BASE.n, BASE.k, CHANCE));
+
+    let dragging = false;
+    host.addEventListener("pointerdown", ev => { stopSweep(); dragging = true; host.setPointerCapture(ev.pointerId); candFromPointer(ev); });
+    host.addEventListener("pointermove", ev => { if (dragging) candFromPointer(ev); });
+    host.addEventListener("pointerup", () => { dragging = false; });
+    host.addEventListener("pointercancel", () => { dragging = false; });
+    host.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      stopSweep();
+      const [c0, c1] = candRange();
+      S.cand = Math.min(c1, Math.max(c0, S.cand + (ev.key === "ArrowRight" ? 1 : -1) * (c1 - c0) / 100));
+      schedule();
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) stopSweep(); syncControls(); });
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => schedule()).observe(host);
+
+    if (chanceOut) chanceOut.textContent = pct(CHANCE);
+    root.wwState = S;
+    renderAll();
   }
 
   // Concept Widget 3: Small 1-D DFT Explorer (N = 8 real signal -> conjugate symmetric |X[k]|)

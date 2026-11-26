@@ -994,6 +994,85 @@ math[display="block"] {
 .av-same { background: #e8edf4; color: #4a5568; }
 .av-flip { background: #c8102e; color: #ffffff; }
 
+/* Wald vs Wilson explorer (concepts/wilson-interval.html): error V, Wilson arch, flat Wald band */
+[data-widget="wald-wilson"] .ww-plot {
+  margin: 4px 0 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  min-width: 0;
+}
+[data-widget="wald-wilson"] .ww-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-widget="wald-wilson"] .ww-svg { display: block; max-width: none; }
+.ww-svg text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ww-svg .ww-it { font: italic 13px "STIX Two Math", Georgia, serif; fill: var(--ink); }
+.ww-svg .ww-hat { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.ww-svg .ww-hatch { stroke: var(--test-bd); stroke-width: 1.2; }
+.ww-svg .ww-imp-lab { fill: var(--test); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.ww-svg .ww-grid { stroke: #e6eaf0; stroke-width: 1; }
+.ww-svg .ww-axis { stroke: #8a94a6; stroke-width: 1; }
+.ww-svg .ww-lens { fill: var(--train); fill-opacity: 0.14; }
+.ww-svg .ww-arch { fill: none; stroke: var(--train); stroke-width: 2.2; }
+.ww-svg .ww-band { stroke: var(--val-chart); stroke-width: 2; stroke-dasharray: 6 4; }
+.ww-svg .ww-err { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.ww-svg .ww-chance { stroke: var(--noise); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.ww-svg .ww-chance-lab { fill: var(--noise); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.ww-svg .ww-phat { stroke: var(--ink); stroke-width: 1; opacity: 0.45; }
+.ww-svg .ww-rowlab { font-size: 11.5px; font-weight: 700; }
+.ww-svg .ww-rowlab-wi { fill: var(--train); }
+.ww-svg .ww-rowlab-wa { fill: var(--val); }
+.ww-svg .ww-bar { stroke-width: 7; }
+.ww-svg .ww-cap { stroke-width: 2; }
+.ww-svg .ww-bar.ww-wi, .ww-svg .ww-cap.ww-wi, .ww-svg .ww-ray.ww-wi { stroke: var(--train); }
+.ww-svg .ww-bar.ww-wa, .ww-svg .ww-cap.ww-wa, .ww-svg .ww-ray.ww-wa { stroke: var(--val-chart); }
+.ww-svg .ww-ray { stroke-width: 1; stroke-dasharray: 2 3; }
+.ww-svg .ww-dot { stroke: #fff; stroke-width: 1.5; }
+.ww-svg .ww-dot.ww-wi { fill: var(--train); }
+.ww-svg .ww-dot.ww-wa { fill: var(--val-chart); }
+.ww-svg .ww-dot.ww-ink { fill: var(--ink); }
+.ww-svg .ww-zero { fill: var(--val-chart); }
+.ww-svg .ww-zero-lab { fill: var(--val); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.ww-svg .ww-sweep { stroke: var(--done); stroke-width: 3; }
+.ww-svg .ww-cursor { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+.ww-svg .ww-gap-in { stroke: var(--done); stroke-width: 3.5; }
+.ww-svg .ww-gap-out { stroke: #8a94a6; stroke-width: 3.5; }
+[data-widget="wald-wilson"] .ww-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: .84rem;
+  color: var(--muted);
+  margin: 4px 0 2px;
+}
+[data-widget="wald-wilson"] .ww-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.ww-sw { display: inline-block; width: 20px; height: 0; border-top: 2.5px solid; }
+.ww-sw-err { border-color: var(--ink); }
+.ww-sw-wi { border-color: var(--train); }
+.ww-sw-wa { border-color: var(--val-chart); border-top-style: dashed; }
+.ww-sw-ch { border-color: var(--noise); border-top-style: dashed; }
+.ww-sw-imp {
+  height: 11px;
+  border: 1px solid var(--test-bd);
+  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--test-bd) 3px 4px);
+}
+[data-widget="wald-wilson"] .ww-check {
+  font-size: .9rem;
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+[data-widget="wald-wilson"] .ww-in { color: var(--done); }
+[data-widget="wald-wilson"] .ww-out { color: var(--val); }
+[data-widget="wald-wilson"] .ww-note { font-size: .86rem; color: var(--muted); margin: 8px 0 0; }
+[data-widget="wald-wilson"] .btn[disabled] { opacity: .45; cursor: not-allowed; }
+/* Wilson concept figures (sections 3 and 4): on phones the diagram keeps its labels at about 10 px
+   and scrolls sideways; the build wraps each inline SVG in a <div>, so figure > svg does not match. */
+@media (max-width: 600px) {
+  .ww-figure { overflow-x: auto; }
+  .ww-figure svg { min-width: 560px; }
+}
+
 @media (max-width: 780px) {
   .concept-article { padding: 15px 14px; }
   .concept-article p,
