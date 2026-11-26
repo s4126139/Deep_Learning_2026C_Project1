@@ -782,10 +782,147 @@ aside.concept dd { margin: 2px 0 0 0; overflow-wrap: anywhere; }
 ol.refs { padding-left: 1.4em; font-size: .93rem; max-width: 78ch; }
 ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 
-/* Tau chart SVG buttons */
-.tau-svg { width: 100%; height: auto; display: block; }
+/* Clickable SVG marks (Pareto scatter) */
 .tau-bin-hit { cursor: pointer; }
 .tau-bin-hit:focus-visible { outline: 2px solid var(--train); }
+
+/* Step 2 widgets (split-sim, ci-calc, sha256-order, tau-explorer, mcnemar-demo): each SVG is drawn
+   at 1 unit = 1 CSS px of .s2-plot, so 11 px labels stay 11 px; narrow screens scroll sideways. */
+.s2-plot {
+  margin: 6px 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto;
+  min-width: 0;
+}
+.s2-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.s2-plot > svg { display: block; max-width: none; }
+.s2-plot text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.s2-plot .s2-title { fill: var(--ink); font-weight: 600; }
+.s2-plot .s2-it, .s2-fig .s2-it { font-family: "STIX Two Math", Georgia, serif; font-style: italic; font-size: 13px; }
+.s2-plot .s2-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+.s2-plot .s2-axis { stroke: #8a94a6; stroke-width: 1; fill: none; }
+.s2-plot .s2-grid { stroke: #e6eaf0; stroke-width: 1; }
+.s2-row-label { font-size: .86rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.widget-card .btn[disabled] { opacity: .45; cursor: not-allowed; }
+/* split-sim */
+.ss-svg .ss-sd { fill: var(--test-bg); }
+.ss-svg .ss-sd-lab { fill: var(--ink); font-weight: 600; }
+.ss-svg .ss-bar { fill: var(--noise-bd); stroke: var(--noise); stroke-width: 0.8; }
+.ss-svg .ss-exp { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ss-svg .ss-ten { stroke: var(--ink); stroke-width: 1; opacity: 0.5; }
+.ss-svg .ss-last { fill: var(--ink); }
+.ss-svg .ss-pct { fill: #6b7383; }
+.ss-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .84rem; color: var(--muted); margin: 2px 0; }
+.ss-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.ss-sw { display: inline-block; width: 14px; height: 11px; }
+.ss-sw-bar { background: var(--noise-bd); border: 1px solid var(--noise); }
+.ss-sw-exp { height: 0; width: 20px; border-top: 2px dashed var(--ink); }
+.ss-sw-sd { background: var(--test-bg); border: 1px solid var(--line); }
+.ss-sw-last { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid var(--ink); }
+/* ci-calc */
+.ci-svg .ci-train { fill: var(--train); }
+.ci-svg .ci-val { fill: var(--val-chart); }
+.ci-svg .ci-test { fill: var(--test); }
+.ci-svg .ci-lab-train { fill: var(--train); font-weight: 700; }
+.ci-svg .ci-lab-val { fill: var(--val); font-weight: 700; }
+.ci-svg .ci-lab-test { fill: var(--test); font-weight: 700; }
+.ci-svg .ci-curve { fill: none; stroke: var(--train); stroke-width: 2.2; }
+.ci-svg .ci-guide { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.55; }
+.ci-svg .ci-pin { fill: #fff; stroke: var(--test); stroke-width: 1.6; }
+.ci-svg .ci-pin.ci-chosen { stroke: var(--train); stroke-width: 2.2; }
+.ci-svg .ci-pin-lab { fill: var(--test); font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.ci-svg .ci-pin-lab.ci-chosen { fill: var(--train); font-weight: 700; }
+.ci-svg .ci-now { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.ci-svg .ci-now-lab { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.ci-svg .ci-int, .ci-svg .ci-cap { stroke: var(--train); }
+.ci-svg .ci-int { stroke-width: 7; }
+.ci-svg .ci-cap { stroke-width: 2; }
+.ci-svg .ci-mid { fill: var(--ink); stroke: #fff; stroke-width: 1.5; }
+/* sha256-order */
+.sh-svg .sh-slot { fill: var(--surface); stroke: #8a94a6; stroke-width: 1.2; }
+.sh-svg .sh-slot.sh-empty { fill: none; stroke-dasharray: 3 3; }
+.sh-svg .sh-slot.sh-test { fill: var(--test-bg); stroke: var(--test); }
+.sh-svg .sh-slot.sh-val { fill: var(--val-bg); stroke: var(--val); }
+.sh-svg .sh-slot.sh-train { fill: var(--train-bg); stroke: var(--train); }
+.sh-svg .sh-slot.sh-sel { stroke: var(--ink); stroke-width: 2.4; }
+.sh-svg .sh-slot-text { fill: var(--ink); font-weight: 600; pointer-events: none; }
+.sh-svg .sh-ray { stroke: #8a94a6; stroke-width: 1.2; }
+.sh-svg .sh-ray.sh-sel { stroke: var(--ink); stroke-width: 2.2; }
+.sh-svg .sh-pt { fill: #8a94a6; stroke: #fff; stroke-width: 1.5; }
+.sh-svg .sh-pt.sh-sel { fill: var(--ink); }
+.sh-svg .sh-dim { opacity: 0.22; }
+.sh-svg .sh-tick { paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.sh-svg .sh-lab-test { fill: var(--test); font-weight: 700; }
+.sh-svg .sh-lab-val { fill: var(--val); font-weight: 700; }
+.sh-svg .sh-lab-train { fill: var(--train); font-weight: 700; }
+.sh-svg .sh-bracket { fill: none; stroke: var(--train); stroke-width: 1.2; }
+.sh-svg [data-i] { cursor: pointer; }
+[data-widget="sha256-order"] .sh-stage { font-size: .9rem; margin: 6px 0 0; min-height: 2.9em; }
+/* tau-explorer */
+.tau-svg .tx-band-clean { fill: var(--train-bg); }
+.tau-svg .tx-band-trans { fill: var(--val-bg); }
+.tau-svg .tx-band-streak { fill: var(--noise-bg); }
+.tau-svg .tx-lab-clean { fill: var(--train); font-weight: 700; }
+.tau-svg .tx-lab-trans { fill: var(--val); font-weight: 700; }
+.tau-svg .tx-lab-streak { fill: var(--noise); font-weight: 700; }
+.tau-svg .tx-sel-col { fill: var(--ink); fill-opacity: 0.07; }
+.tau-svg .tx-head { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.tau-svg .tx-anchor { stroke: var(--train); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.tau-svg .tx-anchor-lab { fill: var(--train); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tau-svg .tx-chance { stroke: var(--noise); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.tau-svg .tx-chance-lab { fill: var(--noise); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tau-svg .tx-path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.tau-svg .tx-ci { stroke-width: 2; }
+.tau-svg .tx-ci.tx-clean { stroke: var(--train); }
+.tau-svg .tx-ci.tx-trans { stroke: var(--val); }
+.tau-svg .tx-ci.tx-streak { stroke: var(--noise); }
+.tau-svg .tx-dot { stroke: #fff; stroke-width: 1.2; }
+.tau-svg .tx-dot.tx-clean { fill: var(--train); }
+.tau-svg .tx-dot.tx-trans { fill: var(--val); }
+.tau-svg .tx-dot.tx-streak { fill: var(--noise); }
+.tau-svg .tx-thr { stroke-width: 1.4; opacity: 0.55; }
+.tau-svg .tx-thr-on { stroke-width: 2.2; opacity: 1; }
+.tau-svg .tx-thr-cand { stroke-dasharray: 5 3; }
+.tau-svg .tx-thr-trans { stroke: var(--val); }
+.tau-svg .tx-thr-tau { stroke: var(--noise); }
+.tau-svg .tx-thr-lab-trans { fill: var(--val); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tau-svg .tx-thr-lab-tau { fill: var(--noise); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tau-svg .tx-num { fill: #fff; stroke: #b8c1ce; stroke-width: 1; }
+.tau-svg .tx-num.tx-ok { fill: var(--done); stroke: var(--done); }
+.tau-svg .tx-num.tx-fail { fill: var(--noise); stroke: var(--noise); }
+.tau-svg .tx-num-sel { stroke: var(--ink); stroke-width: 2; }
+.tau-svg .tx-num-text { fill: var(--ink); font-weight: 600; }
+.tau-svg .tx-num-text.tx-ok, .tau-svg .tx-num-text.tx-fail { fill: #fff; }
+.tau-svg .tx-bracket { fill: none; stroke: var(--train); stroke-width: 1.2; }
+.tau-svg .s2-code { fill: var(--ink); }
+[data-widget="tau-explorer"] .s2-plot { cursor: crosshair; }
+[data-widget="tau-explorer"] .tx-rules { font-size: .88rem; margin: 6px 0; }
+[data-widget="tau-explorer"] .tx-rules p { margin: 4px 0; padding: 5px 10px; border-left: 3px solid var(--line); border-radius: 4px; }
+[data-widget="tau-explorer"] .tx-rules p.active { border-left-color: var(--ink); background: var(--surface); }
+[data-widget="tau-explorer"] .tx-scan { font-size: .9rem; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+[data-widget="tau-explorer"] .tx-yes { color: var(--done); }
+[data-widget="tau-explorer"] .tx-no { color: var(--noise); }
+/* mcnemar-demo */
+.mc-svg .mc-mid { fill: var(--train-bd); }
+.mc-svg .mc-tail { fill: var(--noise-bg); stroke: var(--noise); stroke-width: 0.8; }
+.mc-svg .mc-in { fill: var(--noise); }
+.mc-svg .mc-centre { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+.mc-svg .mc-tail-lab { fill: var(--noise); font-weight: 700; }
+.mc-svg .mc-mark { fill: var(--ink); }
+.mc-svg .mc-mark-lab { fill: var(--ink); font-weight: 700; }
+.mc-svg .mc-pbar { fill: var(--test); }
+.mc-svg .mc-pbar.mc-sig { fill: var(--noise); }
+.mc-svg .mc-alpha { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.mc-svg .mc-alpha-lab { fill: var(--ink); font-weight: 700; }
+.mc-svg .mc-p-lab { fill: var(--ink); font-weight: 700; }
+[data-widget="mcnemar-demo"] .mc-note { color: var(--muted); }
+/* Step 2 page figures: the 430-unit figures scroll on phones instead of shrinking their labels */
+.s2-fig { overflow-x: auto; }
+@media (max-width: 600px) {
+  .s2-fig svg { min-width: 430px; }
+}
 
 /* Symmetry pixel picker layout */
 .sym-wrap {

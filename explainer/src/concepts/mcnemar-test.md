@@ -31,21 +31,50 @@ Both models agree on $3{,}880 + 508 = 4{,}388$ images (the easy clean spectra an
 Throw away the ties ($a$ and $d$). Under the null hypothesis of equal error rates, every remaining disagreement is an independent fair coin flip deciding whether Model 1 or Model 2 wins that image.
 
 <figure>
-<svg viewBox="0 0 600 106" role="img" aria-label="Schematic: 2x2 table keeps only discordant cells b and c, tested against Binomial(b+c, 0.5) two-sided">
-  <rect x="10" y="18" width="160" height="68" rx="8" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="90" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">n = 4,502 images</text>
-  <text x="90" y="66" text-anchor="middle" font-size="11" fill="#4a5263">a, d ties cancel out</text>
-
-  <line x1="170" y1="52" x2="206" y2="52" stroke="#4a5263" stroke-width="1.8"/>
-  <rect x="210" y="18" width="174" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="297" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Discordant m = b + c</text>
-  <text x="297" y="66" text-anchor="middle" font-size="11" fill="#1b202b">Under H₀: b ~ Bin(m, 0.5)</text>
-
-  <line x1="384" y1="52" x2="418" y2="52" stroke="#c8102e" stroke-width="1.8"/>
-  <rect x="422" y="18" width="168" height="68" rx="8" fill="#fdf1f3" stroke="#c8102e"/>
-  <text x="506" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">Exact two-sided p</text>
-  <text x="506" y="66" text-anchor="middle" font-size="11" fill="#1b202b">2 · P(X ≤ min(b, c))</text>
+<svg viewBox="0 0 600 198" role="img" aria-label="The 2 by 2 table for the illustrative example: ties a = 3,880 and d = 508 are discarded, the m = b + c = 114 disagreements become fair coin flips under H0 so b follows Binomial(114, one half), and the exact two-sided p-value is the mass of both tails, at most 46 and at least 68, which is 0.0487">
+  <defs><marker id="mcs-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+  <g font-size="11" fill="#4a5263">
+    <text x="105" y="30" text-anchor="middle" font-weight="700" fill="#1b202b">M2 right</text>
+    <text x="195" y="30" text-anchor="middle" font-weight="700" fill="#1b202b">M2 wrong</text>
+    <text x="54" y="70" text-anchor="end" font-weight="700" fill="#1b202b">M1 right</text>
+    <text x="54" y="128" text-anchor="end" font-weight="700" fill="#1b202b">M1 wrong</text>
+  </g>
+  <rect x="60" y="38" width="90" height="58" fill="#f0f2f5" stroke="#b8c1ce"/>
+  <rect x="150" y="96" width="90" height="58" fill="#f0f2f5" stroke="#b8c1ce"/>
+  <line x1="64" y1="92" x2="146" y2="42" stroke="#b8c1ce" stroke-width="1.2"/>
+  <line x1="154" y1="150" x2="236" y2="100" stroke="#b8c1ce" stroke-width="1.2"/>
+  <rect x="151" y="39" width="88" height="56" fill="#fdf1f3" stroke="#c8102e" stroke-width="2"/>
+  <rect x="61" y="97" width="88" height="56" fill="#fdf1f3" stroke="#c8102e" stroke-width="2"/>
+  <g font-size="11" text-anchor="middle">
+    <text x="105" y="64" fill="#4a5568">a = 3,880</text><text x="105" y="80" fill="#4a5263">both right</text>
+    <text x="195" y="64" font-weight="700" fill="#c8102e">b = 46</text><text x="195" y="80" fill="#1b202b">only M1 right</text>
+    <text x="105" y="122" font-weight="700" fill="#c8102e">c = 68</text><text x="105" y="138" fill="#1b202b">only M2 right</text>
+    <text x="195" y="122" fill="#4a5568">d = 508</text><text x="195" y="138" fill="#4a5263">both wrong</text>
+  </g>
+  <text x="150" y="190" text-anchor="middle" font-size="11" fill="#4a5263">ties a + d = 4,388 carry no information</text>
+  <path d="M240,67 C256,67 258,84 272,86" fill="none" stroke="#4a5263" stroke-width="1.4" marker-end="url(#mcs-arr)"/>
+  <path d="M105,153 C112,182 250,178 272,114" fill="none" stroke="#4a5263" stroke-width="1.4" marker-end="url(#mcs-arr)"/>
+  <g font-size="11" fill="#1b202b">
+    <text x="278" y="80" font-weight="700" font-size="12">m = b + c = 114</text>
+    <text x="278" y="98">If H<tspan baseline-shift="sub" font-size="75%">0</tspan> holds, each one</text>
+    <text x="278" y="113">is a fair coin flip:</text>
+    <text x="278" y="131" font-weight="700" fill="#005ab5">b ~ Binomial(114, ½)</text>
+  </g>
+  <line x1="410" y1="104" x2="434" y2="104" stroke="#4a5263" stroke-width="1.4" marker-end="url(#mcs-arr)"/>
+  <path d="M440.3 150v-0.0h2.89v0.0zM443.8 150v-0.1h2.89v0.1zM447.3 150v-0.1h2.89v0.1zM450.8 150v-0.2h2.89v0.2zM454.3 150v-0.4h2.89v0.4zM457.7 150v-0.8h2.89v0.8zM461.2 150v-1.3h2.89v1.3zM464.7 150v-2.2h2.89v2.2zM468.2 150v-3.6h2.89v3.6zM471.7 150v-5.6h2.89v5.6zM475.2 150v-8.4h2.89v8.4z" fill="#c8102e"/>
+  <path d="M478.7 150v-12.2h2.89v12.2zM482.2 150v-17.0h2.89v17.0zM485.6 150v-22.9h2.89v22.9zM489.1 150v-29.8h2.89v29.8zM492.6 150v-37.4h2.89v37.4zM496.1 150v-45.3h2.89v45.3zM499.6 150v-53.0h2.89v53.0zM503.1 150v-59.9h2.89v59.9zM506.6 150v-65.3h2.89v65.3zM510.1 150v-68.8h2.89v68.8zM513.6 150v-70.0h2.89v70.0zM517.0 150v-68.8h2.89v68.8zM520.5 150v-65.3h2.89v65.3zM524.0 150v-59.9h2.89v59.9zM527.5 150v-53.0h2.89v53.0zM531.0 150v-45.3h2.89v45.3zM534.5 150v-37.4h2.89v37.4zM538.0 150v-29.8h2.89v29.8zM541.5 150v-22.9h2.89v22.9zM545.0 150v-17.0h2.89v17.0zM548.4 150v-12.2h2.89v12.2z" fill="#9bc0e6"/>
+  <path d="M551.9 150v-8.4h2.89v8.4zM555.4 150v-5.6h2.89v5.6zM558.9 150v-3.6h2.89v3.6zM562.4 150v-2.2h2.89v2.2zM565.9 150v-1.3h2.89v1.3zM569.4 150v-0.8h2.89v0.8zM572.9 150v-0.4h2.89v0.4zM576.3 150v-0.2h2.89v0.2zM579.8 150v-0.1h2.89v0.1zM583.3 150v-0.1h2.89v0.1zM586.8 150v-0.0h2.89v0.0z" fill="#c8102e"/>
+  <line x1="440" y1="150" x2="590" y2="150" stroke="#8a94a6"/>
+  <g font-size="11" text-anchor="middle">
+    <text x="476.6" y="164" font-weight="700" fill="#c8102e">≤ 46</text>
+    <text x="515" y="164" fill="#4a5263">57</text>
+    <text x="553.4" y="164" font-weight="700" fill="#c8102e">≥ 68</text>
+    <text x="515" y="56" font-weight="700" font-size="12" fill="#c8102e">p = 2 · P(X ≤ 46)</text>
+    <text x="515" y="72" font-weight="700" fill="#c8102e">= 0.0487</text>
+    <text x="515" y="182" fill="#4a5263">both tails count</text>
+  </g>
 </svg>
+<figcaption>The illustrative table from section 3: the ties $a$ and $d$ drop out, the $114$ disagreements become fair coin flips under $H_0$, and $p$ is the red mass in both tails of $\operatorname{Binomial}(114, \tfrac{1}{2})$.</figcaption>
 </figure>
 
 ## 5. Formal definition
@@ -92,7 +121,21 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
       <input id="mc-c-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
     </div>
   </div>
-  <canvas class="widget-canvas" width="820" height="225" role="img" aria-label="Exact binomial distribution for b plus c fair coin flips with both tails shaded red"></canvas>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
+    <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
+    <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
+    <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
+    <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
+  </div>
+  <div class="s2-plot" tabindex="0" aria-label="Binomial distribution of b under a fair coin with both tails shaded. Left and right arrow keys remove or add one tail term.">
+    <svg class="mc-svg" role="img" aria-label="Exact Binomial(b + c, one half) distribution with both tails at least as lopsided as the observed b and c shaded red, and a p-value gauge against alpha 0.05"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Tail sum">
+    <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
+    <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
+  </div>
   <div class="widget-readout" aria-live="polite"></div>
   <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails ($\le \min(b, c)$ and $\ge \max(b, c)$). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
 </section>

@@ -88,34 +88,29 @@
   <h2 class="section-head">Key Ideas &amp; Evidence</h2>
 
   <article class="idea-card">
-    <div class="idea-visual">
-      <svg viewBox="0 0 430 225" role="img" aria-label="70/15/15 split pipeline into Train 20,996 blue, Val 4,502 orange, and locked Test 4,502 grey with 18 strata and SHA-256 ordering">
-        <defs>
-          <marker id="s2a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/>
-          </marker>
-        </defs>
-        <rect x="8" y="68" width="144" height="84" rx="8" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
-        <text x="80" y="92" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">30,000 images</text>
-        <text x="80" y="110" text-anchor="middle" font-size="10.5" fill="#4a5263">18 strata (class × flag)</text>
-        <text x="80" y="126" text-anchor="middle" font-size="10.5" fill="#4a5263">Sort each stratum by</text>
-        <text x="80" y="141" text-anchor="middle" font-size="10.5" fill="#005ab5" font-weight="600">SHA-256("3007:i")[:8]</text>
-
-        <rect x="200" y="14" width="220" height="54" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-        <text x="310" y="37" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Train · 20,996 (70%)</text>
-        <text x="310" y="55" text-anchor="middle" font-size="10.5" fill="#4a5263">Fits weights, Normalization, &amp; τ</text>
-
-        <rect x="200" y="84" width="220" height="54" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.6"/>
-        <text x="310" y="107" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">Val · 4,502 (15%)</text>
-        <text x="310" y="125" text-anchor="middle" font-size="10.5" fill="#4a5263">Early stopping, tuning, McNemar</text>
-
-        <rect x="200" y="154" width="220" height="54" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.6"/>
-        <text x="310" y="177" text-anchor="middle" font-weight="700" font-size="12.5" fill="#4a5568">🔒 Test · 4,502 (15%)</text>
-        <text x="310" y="195" text-anchor="middle" font-size="10.5" fill="#4a5263">Locked; opened once in Step 6</text>
-
-        <line x1="152" y1="95" x2="196" y2="42" stroke="#005ab5" stroke-width="1.7" marker-end="url(#s2a)"/>
-        <line x1="152" y1="110" x2="196" y2="110" stroke="#a85400" stroke-width="1.7" marker-end="url(#s2a)"/>
-        <line x1="152" y1="125" x2="196" y2="180" stroke="#4a5568" stroke-width="1.7" marker-end="url(#s2a)"/>
+    <div class="idea-visual s2-fig">
+      <svg viewBox="0 0 430 200" role="img" aria-label="Inside each of the 18 class by flag strata, images are sorted by their SHA-256 key and the first 15 percent go to Test, the next 15 percent to Val and the rest to Train. Summed over the strata, the bar to scale shows Train 20,996, Val 4,502 and locked Test 4,502.">
+        <text x="12" y="14" font-size="12" font-weight="700" fill="#1b202b">30,000 images → 18 strata (class × flag)</text>
+        <text x="12" y="32" font-size="11" fill="#4a5263">Inside each stratum, sorted by SHA-256("3007:i")[:8], smallest key first:</text>
+        <g fill="#4a5568"><rect x="12" y="40" width="18.3" height="20" rx="2"/><rect x="32.3" y="40" width="18.3" height="20" rx="2"/><rect x="52.6" y="40" width="18.3" height="20" rx="2"/></g>
+        <g fill="#e69f00"><rect x="72.9" y="40" width="18.3" height="20" rx="2"/><rect x="93.2" y="40" width="18.3" height="20" rx="2"/><rect x="113.5" y="40" width="18.3" height="20" rx="2"/></g>
+        <g fill="#005ab5"><rect x="133.8" y="40" width="18.3" height="20" rx="2"/><rect x="154.1" y="40" width="18.3" height="20" rx="2"/><rect x="174.4" y="40" width="18.3" height="20" rx="2"/><rect x="194.7" y="40" width="18.3" height="20" rx="2"/><rect x="215" y="40" width="18.3" height="20" rx="2"/><rect x="235.3" y="40" width="18.3" height="20" rx="2"/><rect x="255.6" y="40" width="18.3" height="20" rx="2"/><rect x="275.9" y="40" width="18.3" height="20" rx="2"/><rect x="296.2" y="40" width="18.3" height="20" rx="2"/><rect x="316.5" y="40" width="18.3" height="20" rx="2"/><rect x="336.8" y="40" width="18.3" height="20" rx="2"/><rect x="357.1" y="40" width="18.3" height="20" rx="2"/><rect x="377.4" y="40" width="18.3" height="20" rx="2"/><rect x="397.7" y="40" width="18.3" height="20" rx="2"/></g>
+        <text x="41.5" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#4a5568">🔒 Test 15%</text>
+        <text x="102.4" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#a85400">Val 15%</text>
+        <text x="275" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#005ab5">Train: the rest (≈ 70%)</text>
+        <text x="12" y="102" font-size="11" fill="#4a5263">Summed over the 18 strata (bar to scale):</text>
+        <rect x="12" y="110" width="284.15" height="24" fill="#005ab5"/>
+        <rect x="296.15" y="110" width="60.93" height="24" fill="#e69f00"/>
+        <rect x="357.08" y="110" width="60.92" height="24" fill="#4a5568"/>
+        <text x="154" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Train 20,996</text>
+        <text x="326.6" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#1b202b">Val</text>
+        <text x="387.5" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">🔒 Test</text>
+        <rect x="12" y="146" width="10" height="10" fill="#005ab5"/>
+        <text x="28" y="155" font-size="11" fill="#1b202b"><tspan font-weight="700" fill="#005ab5">Train 20,996 (70%)</tspan>: fits weights, Normalization &amp; τ</text>
+        <rect x="12" y="164" width="10" height="10" fill="#e69f00"/>
+        <text x="28" y="173" font-size="11" fill="#1b202b"><tspan font-weight="700" fill="#a85400">Val 4,502 (15%)</tspan>: early stopping, tuning, McNemar</text>
+        <rect x="12" y="182" width="10" height="10" fill="#4a5568"/>
+        <text x="28" y="191" font-size="11" fill="#1b202b"><tspan font-weight="700" fill="#4a5568">🔒 Test 4,502 (15%)</tspan>: locked; opened once in Step 6</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -137,19 +132,33 @@
   </article>
 
   <article class="idea-card">
-    <div class="idea-visual">
-      <svg viewBox="0 0 430 205" role="img" aria-label="Comparison of float32 strict boundary dropping pixels at 90 degrees versus exact float64 with 1e-9 tolerance giving symmetric counts">
-        <rect x="10" y="10" width="410" height="86" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
-        <text x="24" y="32" font-weight="700" font-size="12.5" fill="#c8102e">Old float32 strict test (d ≤ 1.0)</text>
-        <text x="24" y="52" font-size="11.2" fill="#1b202b">cos(90°) = −4.37 × 10⁻⁸ (not exact 0!)</text>
-        <text x="24" y="70" font-size="11.2" fill="#4a5263">Drops 24 boundary pixels at 90°: 50 on-pixels vs 74 at 0°</text>
-        <text x="24" y="86" font-size="11.2" fill="#4a5263">Risk: could flip on another machine's math library (libm)</text>
-
-        <rect x="10" y="108" width="410" height="88" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.6"/>
-        <text x="24" y="130" font-weight="700" font-size="12.5" fill="#1e6b43">Step 2 exact float64 + 10⁻⁹ boundary tolerance</text>
-        <text x="24" y="150" font-size="11.2" fill="#1b202b">Integer ring 4 ≤ dx² + dy² ≤ 196 · margin ≥ 7.66 × 10⁻⁴</text>
-        <text x="24" y="168" font-size="11.2" fill="#1b202b">Symmetric counts: 0° &amp; 90° both (74, 476); 30°/60° (50, 446)</text>
-        <text x="24" y="185" font-size="11.2" fill="#4a5263">2,128 &gt; 2.6 (vs 2,124); top-3,000 cut 2.399350 (gap 2.78e-4)</text>
+    <div class="idea-visual s2-fig">
+      <svg viewBox="0 0 430 300" role="img" aria-label="The ring of pixels used by line_ratio, with the on-line mask for three cases: at 0 degrees 74 pixels; at 90 degrees with float32 and the strict test d at most 1, only 50 pixels because 24 boundary pixels on one side of each neighbouring column are dropped; at 90 degrees with float64 and a 1e-9 tolerance, all 74 pixels, matching 0 degrees">
+        <g font-size="11" text-anchor="middle">
+          <text x="72.9" y="28" font-weight="700" fill="#1b202b">0°, either test</text>
+          <text x="72.9" y="43" fill="#1b202b">d ≤ 1: 74 on-pixels</text>
+          <text x="214.9" y="28" font-weight="700" fill="#c8102e">90°, float32</text>
+          <text x="214.9" y="43" fill="#c8102e">d ≤ 1: 50 (24 lost)</text>
+          <text x="356.9" y="28" font-weight="700" fill="#1e6b43">90°, float64</text>
+          <text x="356.9" y="43" fill="#1e6b43">d ≤ 1 + 10<tspan baseline-shift="super" font-size="75%">−9</tspan>: 74</text>
+        </g>
+        <text x="12" y="12" font-size="11" fill="#4a5263">ring 4 ≤ dx<tspan baseline-shift="super" font-size="75%">2</tspan> + dy<tspan baseline-shift="super" font-size="75%">2</tspan> ≤ 196 (grey) and on-line pixels (black)</text>
+        <path d="M12 112.9a60.9 60.9 0 1 0 121.8 0a60.9 60.9 0 1 0 -121.8 0zM66.6 112.9a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0z" fill="#e6ebf2" fill-rule="evenodd"/>
+        <path d="M16.2 106.6h49.8v3.6h-49.8zM79.2 106.6h49.8v3.6h-49.8zM12 110.8h54v3.6h-54zM79.2 110.8h54v3.6h-54zM16.2 115h49.8v3.6h-49.8zM79.2 115h49.8v3.6h-49.8z" fill="#1b202b"/>
+        <path d="M154 112.9a60.9 60.9 0 1 0 121.8 0a60.9 60.9 0 1 0 -121.8 0zM208.6 112.9a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0z" fill="#e6ebf2" fill-rule="evenodd"/>
+        <path d="M208.6 56.2h3.6v49.8h-3.6zM212.8 52h3.6v54h-3.6zM212.8 119.2h3.6v54h-3.6zM217 119.2h3.6v49.8h-3.6z" fill="#1b202b"/>
+        <path d="M208.6 119.2h3.6v49.8h-3.6zM217 56.2h3.6v49.8h-3.6z" fill="#c8102e"/>
+        <path d="M296 112.9a60.9 60.9 0 1 0 121.8 0a60.9 60.9 0 1 0 -121.8 0zM350.6 112.9a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0z" fill="#e6ebf2" fill-rule="evenodd"/>
+        <path d="M350.6 56.2h3.6v49.8h-3.6zM350.6 119.2h3.6v49.8h-3.6zM354.8 52h3.6v54h-3.6zM354.8 119.2h3.6v54h-3.6zM359 56.2h3.6v49.8h-3.6zM359 119.2h3.6v49.8h-3.6z" fill="#1b202b"/>
+        <g font-size="11" fill="#1b202b">
+          <text x="12" y="196">In float32, cos 90° = −4.37 × 10<tspan baseline-shift="super" font-size="75%">−8</tspan>, not 0, so pixels exactly 1 from</text>
+          <text x="12" y="211">the line sit at d = 1 ± tiny and half of them (red) fail d ≤ 1;</text>
+          <text x="12" y="226" fill="#4a5263">the outcome could flip with another machine's math library (libm).</text>
+          <text x="12" y="245">float64 with a 10<tspan baseline-shift="super" font-size="75%">−9</tspan> tolerance: every other ring pixel is at least</text>
+          <text x="12" y="260">7.66 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> from a boundary. (on, off) pixels: 0° and 90° (74, 476),</text>
+          <text x="12" y="275">30° and 60° (50, 446). 2,128 images exceed 2.6 (float32: 2,124);</text>
+          <text x="12" y="290">the top-3,000 cut is 2.399350, 2.78 × 10<tspan baseline-shift="super" font-size="75%">−4</tspan> above the next image.</text>
+        </g>
       </svg>
     </div>
     <div class="idea-body">
@@ -195,19 +204,38 @@
   </article>
 
   <article class="idea-card">
-    <div class="idea-visual">
-      <svg viewBox="0 0 430 220" role="img" aria-label="Five planned cleaning arms A through E evaluated across 5 paired seeds against a 2 SE decision gate, with Val and Test untouched">
-        <rect x="10" y="10" width="410" height="148" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-        <text x="24" y="32" font-weight="700" font-size="12.5" fill="#005ab5">Planned Cleaning Arms (Steps 3–5 · 5 paired seeds)</text>
-        <text x="24" y="53" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm A:</tspan> Keep all train images + early stopping (starting point)</text>
-        <text x="24" y="72" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm B:</tspan> Drop train images with line_ratio &gt; τ (2.7595)</text>
-        <text x="24" y="91" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm C:</tspan> Arm B + weight 0.5 on transition (2.1633, 2.7595]</text>
-        <text x="24" y="110" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm D:</tspan> Keep all + label smoothing 0.1</text>
-        <text x="24" y="129" font-size="11.5" fill="#1b202b"><tspan font-weight="700">Arm E:</tspan> Arm B + Arm D (drop &gt; τ + label smoothing 0.1)</text>
-        <text x="24" y="148" font-size="11" font-weight="700" fill="#1e6b43">Rule: Adopt cleaning ONLY if mean paired gain &gt; 2 SE over Arm A</text>
-
-        <rect x="10" y="168" width="410" height="42" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
-        <text x="215" y="193" text-anchor="middle" font-weight="700" font-size="11.5" fill="#c8102e">Never clean Val or Test · Never relabel open-set noise</text>
+    <div class="idea-visual s2-fig">
+      <svg viewBox="0 0 430 268" role="img" aria-label="What each planned cleaning arm does to the 20,996 training images in the three line_ratio bands, clean 17,846, transition 2,100 and streak 1,050, drawn to scale: A keeps all, B drops the streak band, C drops the streak band and halves the weight of the transition band, D keeps all with label smoothing 0.1, E is B plus label smoothing. An arm is adopted only if its mean paired gain over A exceeds 2 SE across 5 seeds; Val and Test are never cleaned.">
+        <defs><pattern id="s2-drop" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#c8102e" stroke-width="1.2"/></pattern></defs>
+        <text x="12" y="14" font-size="12" font-weight="700" fill="#1b202b">Train images each arm uses (bands to scale, 20,996 in all)</text>
+        <rect x="12" y="24" width="10" height="10" fill="#005ab5"/>
+        <text x="27" y="33" font-size="11" fill="#1b202b">clean ≤ 2.1633: 17,846</text>
+        <rect x="168" y="24" width="10" height="10" fill="#e69f00"/>
+        <text x="183" y="33" font-size="11" fill="#1b202b">transition: 2,100</text>
+        <rect x="292" y="24" width="10" height="10" fill="#c8102e"/>
+        <text x="307" y="33" font-size="11" fill="#1b202b">streak &gt; 2.7595: 1,050</text>
+        <g font-size="11" fill="#1b202b">
+          <text x="12" y="60"><tspan font-weight="700">A</tspan> keep all + early stopping</text>
+          <text x="12" y="84"><tspan font-weight="700">B</tspan> drop the streak band</text>
+          <text x="12" y="108"><tspan font-weight="700">C</tspan> B + weight 0.5 on transition</text>
+          <text x="12" y="132"><tspan font-weight="700">D</tspan> keep all + label smoothing</text>
+          <text x="12" y="156"><tspan font-weight="700">E</tspan> B + D</text>
+        </g>
+        <g>
+          <rect x="196" y="49" width="153" height="14" fill="#005ab5"/><rect x="349" y="49" width="18" height="14" fill="#e69f00"/><rect x="367" y="49" width="9" height="14" fill="#c8102e"/>
+          <rect x="196" y="73" width="153" height="14" fill="#005ab5"/><rect x="349" y="73" width="18" height="14" fill="#e69f00"/><rect x="367" y="73" width="9" height="14" fill="url(#s2-drop)" stroke="#c8102e" stroke-width="0.8"/>
+          <rect x="196" y="97" width="153" height="14" fill="#005ab5"/><rect x="349" y="97" width="18" height="14" fill="#e69f00" fill-opacity="0.4" stroke="#e69f00" stroke-width="0.8"/><rect x="367" y="97" width="9" height="14" fill="url(#s2-drop)" stroke="#c8102e" stroke-width="0.8"/>
+          <rect x="196" y="121" width="153" height="14" fill="#005ab5"/><rect x="349" y="121" width="18" height="14" fill="#e69f00"/><rect x="367" y="121" width="9" height="14" fill="#c8102e"/>
+          <rect x="196" y="145" width="153" height="14" fill="#005ab5"/><rect x="349" y="145" width="18" height="14" fill="#e69f00"/><rect x="367" y="145" width="9" height="14" fill="url(#s2-drop)" stroke="#c8102e" stroke-width="0.8"/>
+        </g>
+        <g font-size="11" font-weight="700" fill="#1b202b">
+          <text x="384" y="132">LS 0.1</text>
+          <text x="384" y="156">LS 0.1</text>
+        </g>
+        <text x="12" y="182" font-size="11" fill="#4a5263">solid = weight 1 · pale = weight 0.5 · hatched = dropped · LS = label smoothing</text>
+        <text x="12" y="202" font-size="11" font-weight="700" fill="#1e6b43">Adopt an arm only if its mean paired gain over A &gt; 2 SE (5 seeds)</text>
+        <rect x="10" y="216" width="410" height="42" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
+        <text x="215" y="242" text-anchor="middle" font-weight="700" font-size="11" fill="#c8102e">Never clean Val or 🔒 Test · Never relabel open-set noise</text>
       </svg>
     </div>
     <div class="idea-body">
@@ -256,15 +284,32 @@
   <section class="widget-card" data-widget="split-sim">
     <div class="widget-head">
       <h3>Lab 1 · Split Simulator: Random vs 18-Stratum Stratified</h3>
-      <div>
-        <button type="button" class="btn" data-action="run100">Split 100 more times</button>
-        <button type="button" class="btn-reset">Reset</button>
-      </div>
+      <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> When you split our real 30,000 images 100 times randomly, how wide does the <span class="tag tag-test">🔒 Test</span> noise share wobble—compared with our stratified split?</p>
-    <canvas class="widget-canvas" width="820" height="245" role="img" aria-label="Histogram of test noise share over 100 random splits in orange versus the exact 9.996 percent stratified spike in blue"></canvas>
+    <p class="predict-prompt"><b>Predict:</b> Draw random 4,502-image hold-outs (the size of <span class="tag tag-val">Val</span> and of <span class="tag tag-test">🔒 Test</span>) from our real 30,000 images. How far does the flagged noise share wobble around 10%? Then switch to <i>9 class strata</i>: does stratifying on class alone stop the wobble?</p>
+    <div class="widget-controls" role="group" aria-label="Splitting method">
+      <span class="s2-row-label">Method:</span>
+      <button type="button" class="btn" data-ss-mode="random">Simple random</button>
+      <button type="button" class="btn" data-ss-mode="class">9 class strata</button>
+      <button type="button" class="btn" data-ss-mode="flag">18 class × flag strata (ours)</button>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Histogram of flagged images per simulated hold-out. Left and right arrow keys remove or add one draw.">
+      <svg class="ss-svg" role="img" aria-label="Histogram of the number of flagged images in each simulated 4,502-image hold-out, with the exact distribution and its one-SD band"></svg>
+    </div>
+    <div class="ss-legend">
+      <span><i class="ss-sw ss-sw-bar"></i>simulated draws</span>
+      <span><i class="ss-sw ss-sw-exp"></i>exact distribution (expected draws per bin)</span>
+      <span><i class="ss-sw ss-sw-sd"></i>±1 SD</span>
+      <span><i class="ss-sw ss-sw-last"></i>newest draw</span>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Draws">
+      <button type="button" class="btn" data-ss-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-ss-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-ss-step="1">Next ▶</button>
+      <button type="button" class="btn" data-ss-step="100">+100 draws</button>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Unstratified splitting lets test noise drift by ~±0.4 pp by luck alone; stratifying on <code>class × flag</code> locks the noise share at exactly <b>9.996%</b> (<code>450 / 4,502</code>) every single time.</p>
+    <p class="takeaway"><b>Takeaway:</b> Unstratified splitting lets the noise share drift by ~±0.4 pp by luck alone, and stratifying on class alone leaves that drift almost unchanged, because the flag is spread across all nine classes. Stratifying on <code>class × flag</code> locks the noise share at exactly <b>9.996%</b> (<code>450 / 4,502</code>) every single time.</p>
   </section>
 
   <!-- Widget 6: CI Calculator -->
@@ -289,8 +334,11 @@
       <button type="button" class="btn" data-ci-preset="4500,85">70/15/15 chosen (n = 4,500)</button>
       <button type="button" class="btn" data-ci-preset="6000,85">60/20/20 (n = 6,000)</button>
       <button type="button" class="btn" data-ci-preset="4500,90">At p = 90% (n = 4,500)</button>
+      <button type="button" class="btn" data-ci-preset="500,85">Tiny split (n = 500)</button>
     </div>
-    <canvas class="widget-canvas" width="820" height="245" role="img" aria-label="Curve of 95 percent confidence interval half-width versus validation size n with 3,000, 4,500, and 6,000 pinned"></canvas>
+    <div class="s2-plot">
+      <svg class="ci-svg" role="img" aria-label="Three linked panels: the 30,000-image budget split into Train, Val and Test; the 95 percent CI half-width against split size n with 3,000, 4,500 and 6,000 pinned; and the resulting interval on the accuracy axis"></svg>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
     <p class="takeaway"><b>Takeaway:</b> Because error shrinks only as <code>1 / sqrt(n)</code>, moving from 4,500 to 6,000 saves just <code>0.14 pp</code> while sacrificing 3,000 training images (both val and test grow)—making 70/15/15 the sweet spot.</p>
   </section>
@@ -308,6 +356,15 @@
       <button type="button" class="btn" data-sha-idx="0">Try 0</button>
       <button type="button" class="btn" data-sha-idx="1">Try 1</button>
       <button type="button" class="btn" data-sha-idx="29999">Try 29999</button>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Pipeline from index to SHA-256 key to rank and slice. Left and right arrow keys step through it; hover or tap an index to follow it.">
+      <svg class="sh-svg" role="img" aria-label="Eight inputs in index order, their SHA-256 keys on a line from 0 to 2 to the power 64, and their sorted ranks sliced into Test, Val and Train"></svg>
+    </div>
+    <p class="sh-stage" aria-live="polite"></p>
+    <div class="widget-controls" role="group" aria-label="Pipeline steps">
+      <button type="button" class="btn" data-sh-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-sh-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-sh-step="1">Next ▶</button>
     </div>
     <div class="widget-readout sha-single" aria-live="polite"></div>
     <p style="font-size:.86rem;color:var(--muted);margin:10px 0 4px"><b>Live 8-index mini-stratum sorted by first 8 bytes (exact Python <code>int.from_bytes(digest[:8], "big")</code>):</b></p>
@@ -328,10 +385,38 @@
       <h3>Lab 4 · Train-Only <code>τ</code> Explorer (20 Real Bins)</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> Hover or Tab across Bins 16, 17, 18, and 19. Which exact bin is the <i>first</i> whose 95% Wilson CI touches the <code>11.12%</code> chance line?</p>
-    <svg class="tau-svg" viewBox="0 0 820 265" role="img" aria-label="Interactive chart of 20 training quantile bins showing within-train 1-NN same-label rates and 95 percent Wilson confidence intervals"></svg>
+    <p class="predict-prompt"><b>Predict:</b> Hover, tap, or use the arrow keys across Bins 16, 17, 18, and 19. Which exact bin is the <i>first</i> whose 95% Wilson CI touches the <code>11.12%</code> chance line? Then press <i>Play</i> to watch the rule scan down from bin 19.</p>
+    <div class="tx-rules">
+      <p data-tx-quote="tau"><b><code>τ</code></b>: “the lowest bin lower edge such that every bin at or above it has a 95% Wilson CI containing <code>chance</code>.”</p>
+      <p data-tx-quote="trans"><b><code>transition_low</code></b>: “the lowest bin lower edge such that every bin at or above it has a 95% Wilson CI upper bound strictly below the clean anchor.”</p>
+      <p data-tx-quote="anchor"><b>Clean anchor</b>: “the pooled within-train 1-NN rate over all bins whose upper edge is at or below the training median <code>line_ratio</code>.” (Rules quoted from <code>notebooks/02_split.ipynb</code>, section 4.)</p>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Rule scan">
+      <span class="s2-row-label">Scan:</span>
+      <button type="button" class="btn" data-tx-rule="tau"><code>τ</code></button>
+      <button type="button" class="btn" data-tx-rule="trans"><code>transition_low</code></button>
+      <button type="button" class="btn" data-tx-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-tx-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-tx-step="1">Next ▶</button>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Twenty training bins with Wilson intervals. Hover or tap a bin, or use the left and right arrow keys, to inspect it.">
+      <svg class="tau-svg" role="img" aria-label="Within-train 1-NN same-label rate with Wilson confidence intervals for the 20 training bins, the 11.12 percent chance line, the 71.48 percent clean anchor, transition_low at the lower edge of bin 17 and tau at the lower edge of bin 19"></svg>
+    </div>
+    <p class="tx-scan" aria-live="polite"></p>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="tx-z"><span>Confidence of every Wilson CI:</span> <span data-tx-out="z">z = 1.96</span></label>
+        <input id="tx-z" type="range" min="0.5" max="9" step="0.01" value="1.96" data-tx="z">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Confidence presets">
+      <button type="button" class="btn" data-tx-z="1.959963984540054">95% (the project)</button>
+      <button type="button" class="btn" data-tx-z="0.95">z = 0.95: no <code>τ</code></button>
+      <button type="button" class="btn" data-tx-z="6">z = 6: bin 17 reaches the anchor</button>
+      <button type="button" class="btn" data-tx-z="8.5">z = 8.5: bin 18 reaches chance</button>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Bin 17 drops below the <code>71.5%</code> clean anchor (defining <code>transition_low = 2.1633</code>), Bin 18 still sits above chance at <code>19.0%</code>, and only Bin 19's CI includes <code>11.12%</code> chance—giving conservative <code>τ = 2.7595</code>.</p>
+    <p class="takeaway"><b>Takeaway:</b> Bin 17 drops below the <code>71.5%</code> clean anchor (defining <code>transition_low = 2.1633</code>), Bin 18 still sits above chance at <code>19.0%</code>, and only Bin 19's CI includes <code>11.12%</code> chance—giving conservative <code>τ = 2.7595</code>. Both thresholds stay put for any <code>z</code> from about 1.00 to 5.71, so they do not hinge on the 95% choice.</p>
   </section>
 
   <!-- Widget 8b: McNemar Coin Demo -->
@@ -351,7 +436,21 @@
         <input id="mc-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
       </div>
     </div>
-    <canvas class="widget-canvas" width="820" height="225" role="img" aria-label="Exact binomial distribution for b plus c fair coin flips with both extreme tails shaded red"></canvas>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
+      <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
+      <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (p = 0.0215)</button>
+      <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
+      <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Binomial distribution of b under a fair coin with both tails shaded. Left and right arrow keys remove or add one tail term.">
+      <svg class="mc-svg" role="img" aria-label="Exact Binomial(b + c, one half) distribution with both tails at least as lopsided as the observed b and c shaded red, and a p-value gauge against alpha 0.05"></svg>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Tail sum">
+      <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
+      <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
+    </div>
     <div class="widget-readout" aria-live="polite"></div>
     <p class="takeaway"><b>Takeaway:</b> McNemar is <b>two-sided</b>—it sums both tails (at least as lopsided as <code>b</code> vs <code>c</code> in <i>either</i> direction). Even when <code>p &lt; 0.05</code> on one seed, we still run 5 seeds for gaps under ~1 pp.</p>
   </section>

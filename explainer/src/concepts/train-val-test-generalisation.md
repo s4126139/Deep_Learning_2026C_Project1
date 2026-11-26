@@ -20,26 +20,43 @@ We have $30{,}000$ labelled spectra and will be graded on a private `instructor_
 Every decision you make based on validation scores — number of layers, dropout rate, learning rate, cleaning arm — leaks tiny bits of information about those $4{,}502$ validation images into your configuration. After 40 experiments, your chosen model fits validation slightly better than it will fit brand-new instructor images. Only a locked <span class="tag tag-test">🔒 Test</span> split that influenced *zero* decisions gives an unbiased estimate of out-of-sample risk.
 
 <figure>
-<svg viewBox="0 0 600 148" role="img" aria-label="Three-split firewall showing Train fitting weights, Validation choosing architecture and hyperparameters, and locked Test opened once in Step 6">
-  <rect x="10" y="18" width="182" height="110" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
-  <text x="101" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">Train · 20,996 (70%)</text>
-  <text x="101" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Optimises weights θ</text>
-  <text x="101" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Adapts Normalization</text>
-  <text x="101" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Derives τ = 2.7595</text>
-
-  <rect x="209" y="18" width="182" height="110" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.6"/>
-  <text x="300" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#a85400">Val · 4,502 (15%)</text>
-  <text x="300" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Early stopping</text>
-  <text x="300" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Hyperparameter tuning</text>
-  <text x="300" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Model selection (Steps 3–5)</text>
-
-  <rect x="408" y="18" width="182" height="110" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.6"/>
-  <text x="499" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#4a5568">🔒 Test · 4,502 (15%)</text>
-  <text x="499" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">ZERO tuning</text>
-  <text x="499" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Opened ONCE in Step 6</text>
-  <text x="499" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Stands in for grader</text>
+<svg viewBox="0 0 600 214" role="img" aria-label="The 30,000 images as one bar split in proportion into Train 20,996, Val 4,502 and locked Test 4,502. Train fits the weights, Normalization and tau; Val chooses when to stop, the hyperparameters and the model, and every such choice feeds back into the design; Test influences zero decisions and is opened once in Step 6, so its score is unbiased.">
+  <defs><marker id="tvt3-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a85400"/></marker></defs>
+  <text x="12" y="14" font-size="12" font-weight="700" fill="#1b202b">One frozen split of the 30,000 labelled images</text>
+  <rect x="12" y="24" width="403.1" height="34" fill="#005ab5"/>
+  <rect x="415.1" y="24" width="86.45" height="34" fill="#e69f00"/>
+  <rect x="501.55" y="24" width="86.45" height="34" fill="#4a5568"/>
+  <text x="213.5" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Train · 20,996 (70%)</text>
+  <text x="458.3" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#1b202b">Val</text>
+  <text x="458.3" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#1b202b">4,502</text>
+  <text x="544.8" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">🔒 Test</text>
+  <text x="544.8" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4,502</text>
+  <line x1="213.5" y1="58" x2="130" y2="78" stroke="#005ab5" stroke-width="1.2"/>
+  <line x1="458.3" y1="58" x2="340" y2="78" stroke="#a85400" stroke-width="1.2"/>
+  <line x1="544.8" y1="58" x2="510" y2="78" stroke="#4a5568" stroke-width="1.2"/>
+  <rect x="12" y="78" width="236" height="76" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <rect x="262" y="78" width="156" height="76" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <rect x="432" y="78" width="156" height="76" rx="7" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+  <g font-size="11" fill="#1b202b">
+    <text x="24" y="96" font-weight="700" font-size="12" fill="#005ab5">Train fits</text>
+    <text x="24" y="113">the weights θ</text>
+    <text x="24" y="129">Normalization (μ, σ)</text>
+    <text x="24" y="145">the threshold τ = 2.7595</text>
+    <text x="274" y="96" font-weight="700" font-size="12" fill="#a85400">Val chooses</text>
+    <text x="274" y="113">when to stop</text>
+    <text x="274" y="129">the hyperparameters</text>
+    <text x="274" y="145">the model (Steps 3–5)</text>
+    <text x="444" y="96" font-weight="700" font-size="12" fill="#4a5568">🔒 Test, once</text>
+    <text x="444" y="113">zero decisions</text>
+    <text x="444" y="129">opened in Step 6</text>
+    <text x="444" y="145">stands in for the grader</text>
+  </g>
+  <path d="M340,154 C340,192 130,192 130,160" fill="none" stroke="#a85400" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#tvt3-arr)"/>
+  <text x="235" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#a85400">each choice made on Val tunes the design a little to Val</text>
+  <text x="510" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#4a5568">influenced no decision</text>
+  <text x="510" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#4a5568">⇒ unbiased estimate</text>
 </svg>
-<figcaption>Each split owns strictly separate responsibilities so generalisation error is measured honestly.</figcaption>
+<figcaption>Each split owns strictly separate responsibilities so generalisation error is measured honestly. Bar widths are to scale; the dashed arrow is the slow leak of Val information into the design that the locked Test split never sees.</figcaption>
 </figure>
 
 ## 4. Schematic
@@ -47,23 +64,40 @@ Every decision you make based on validation scores — number of layers, dropout
 Think of two nested optimisation loops: the **inner loop** tunes millions of weights $\theta$ on Train; the **outer loop** tunes discrete design choices $\lambda$ (architecture, regularisation) on Val; Test sits completely outside both loops.
 
 <figure>
-<svg viewBox="0 0 600 100" role="img" aria-label="Nested loop schematic: inner loop fits theta on train, outer loop selects lambda on val, firewall separates locked test">
-  <rect x="10" y="16" width="166" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
-  <text x="93" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Inner loop (Train)</text>
-  <text x="93" y="64" text-anchor="middle" font-size="11" fill="#1b202b">θ* = argmin L_train(θ)</text>
-
-  <line x1="176" y1="50" x2="210" y2="50" stroke="#4a5263" stroke-width="1.6"/>
-  <rect x="214" y="16" width="176" height="68" rx="8" fill="#fff6eb" stroke="#a85400"/>
-  <text x="302" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Outer loop (Val)</text>
-  <text x="302" y="64" text-anchor="middle" font-size="11" fill="#1b202b">λ* = argmax Acc_val(λ)</text>
-
-  <line x1="406" y1="10" x2="406" y2="90" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="5,3"/>
-  <text x="406" y="10" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c8102e">FIREWALL</text>
-
-  <rect x="424" y="16" width="166" height="68" rx="8" fill="#f0f2f5" stroke="#4a5568"/>
-  <text x="507" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#4a5568">One-shot (🔒 Test)</text>
-  <text x="507" y="64" text-anchor="middle" font-size="11" fill="#1b202b">Unbiased risk estimate</text>
+<svg viewBox="0 0 600 208" role="img" aria-label="Nested loops: the inner loop on Train finds theta star of lambda by minimising the training loss; the outer loop on Val scores each design lambda and keeps the best, lambda star; a firewall separates both loops from the locked Test split, which scores the final model f star once in Step 6">
+  <defs><marker id="tvt4-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
+  <rect x="10" y="26" width="394" height="174" rx="12" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="24" y="46" font-size="12" font-weight="700" fill="#a85400">Outer loop on Val: choose the design λ</text>
+  <rect x="26" y="60" width="196" height="108" rx="10" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <g font-size="11" fill="#1b202b">
+    <text x="38" y="80" font-size="12" font-weight="700" fill="#005ab5">Inner loop on Train</text>
+    <text x="38" y="101">θ<tspan baseline-shift="super" font-size="75%">*</tspan>(λ) = argmin<tspan baseline-shift="sub" font-size="75%">θ</tspan> L<tspan baseline-shift="sub" font-size="75%">train</tspan>(θ; λ)</text>
+    <text x="38" y="121">gradient steps on</text>
+    <text x="38" y="137">20,996 images</text>
+  </g>
+  <path d="M196,128 a14,14 0 1 1 -10,24" fill="none" stroke="#005ab5" stroke-width="1.6" marker-end="url(#tvt4-arr)"/>
+  <rect x="250" y="60" width="142" height="108" rx="10" fill="#fff" stroke="#a85400" stroke-width="1.4"/>
+  <g font-size="11" fill="#1b202b">
+    <text x="260" y="80" font-size="12" font-weight="700" fill="#a85400">Score on Val</text>
+    <text x="260" y="101">Acc<tspan baseline-shift="sub" font-size="75%">val</tspan>(λ), 4,502 images</text>
+    <text x="260" y="125">keep the best:</text>
+    <text x="260" y="143">λ<tspan baseline-shift="super" font-size="75%">*</tspan> = argmax<tspan baseline-shift="sub" font-size="75%">λ</tspan> Acc<tspan baseline-shift="sub" font-size="75%">val</tspan>(λ)</text>
+  </g>
+  <line x1="222" y1="96" x2="248" y2="96" stroke="#4a5263" stroke-width="1.4" marker-end="url(#tvt4-arr)"/>
+  <path d="M321,168 V180 H124 V171" fill="none" stroke="#4a5263" stroke-width="1.4" marker-end="url(#tvt4-arr)"/>
+  <text x="222" y="194" text-anchor="middle" font-size="11" fill="#4a5263">try the next λ</text>
+  <line x1="420" y1="20" x2="420" y2="204" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="420" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#c8102e">firewall</text>
+  <line x1="404" y1="114" x2="434" y2="114" stroke="#4a5263" stroke-width="1.6" marker-end="url(#tvt4-arr)"/>
+  <rect x="436" y="60" width="154" height="108" rx="10" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+  <g font-size="11" fill="#1b202b" text-anchor="middle">
+    <text x="513" y="82" font-size="12" font-weight="700" fill="#4a5568">🔒 Test, Step 6</text>
+    <text x="513" y="104">the final model f<tspan baseline-shift="super" font-size="75%">*</tspan></text>
+    <text x="513" y="122">scored exactly once:</text>
+    <text x="513" y="144" font-weight="700">Acc<tspan baseline-shift="sub" font-size="75%">test</tspan>(f<tspan baseline-shift="super" font-size="75%">*</tspan>)</text>
+  </g>
 </svg>
+<figcaption>The inner loop fits the weights for one design; the outer loop compares designs on Val and keeps the best. Only the final model crosses the firewall, once, so the Test score has not been optimised against.</figcaption>
 </figure>
 
 ## 5. Formal definition
