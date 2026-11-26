@@ -68,7 +68,7 @@ clean images by inspecting <em>all 30,000 labels</em>. Reusing
 cutoff! Instead, Step 2 ignored <code>2.60</code> and re-derived
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
 strictly inside <code>train_idx</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
 images).</p>
 <figure>
 <div>
@@ -127,15 +127,15 @@ href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒜</mi><annotation encoding="application/x-tex">\mathcal{A}</annotation></semantics></math>
 be the entire training + preprocessing pipeline producing predictor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>f</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>.
 Data leakage occurs whenever
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>f</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>
 depends on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><annotation encoding="application/x-tex">S_{\text{test}}</annotation></semantics></math>
 (or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><annotation encoding="application/x-tex">S_{\text{val}}</annotation></semantics></math>
 during training), violating statistical independence
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo>⟂</mo><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mo>⟂</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{f} \perp\!\!\!\perp S_{\text{test}}</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo>⟂</mo><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mo>⟂</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{f} \perp\!\!\!\perp S_{\text{test}}</annotation></semantics></math>.
 Three main modes:</p>
 <ol type="1">
 <li><strong>Lack of clean train/test separation:</strong> Preprocessing
@@ -186,9 +186,9 @@ across all 28 unordered pairs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>),
 with <strong>0 same-label pairs</strong>.</li>
 <li><strong>Noise parity:</strong> All
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 Val and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 Test images remain unmodified
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>
 flag share), matching the overall

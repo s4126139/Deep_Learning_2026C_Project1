@@ -806,10 +806,20 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
   main { padding: 18px 12px 56px; }
 }
 
-/* Native MathML typography (local math fonts only) */
+/* Native MathML typography. The STIX Two Math font ships with the site (fonts/, SIL OFL), so
+   formulas render the same on machines without an installed OpenType MATH font (a fallback
+   such as Noto Sans Math draws radicals and fractions badly). */
+@font-face {
+  font-family: "STIX Two Math";
+  src: url("fonts/STIXTwoMath-Regular.otf") format("opentype");
+  font-display: block;
+}
 math {
-  font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", math;
-  font-size: 1.04em;
+  font-family: "STIX Two Math", math;
+  font-size: 1.08em;
+}
+math[display="block"] {
+  font-size: 1.18em;
 }
 .math-scroll {
   overflow-x: auto;
@@ -838,6 +848,15 @@ math[display="block"] {
   border: 1px solid var(--line);
   border-radius: 8px;
   text-align: center;
+}
+/* Phones: wide formulas scroll sideways; a smaller size keeps most of them on screen. */
+@media (max-width: 600px) {
+  math[display="block"] {
+    font-size: 1em;
+  }
+  .math-scroll {
+    padding: 8px 6px;
+  }
 }
 
 /* Concepts library & breadcrumb */

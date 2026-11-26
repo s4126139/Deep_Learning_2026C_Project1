@@ -67,7 +67,7 @@ Let $C \in \mathbb{Z}_{\ge 0}^{K \times K}$ be the confusion matrix over $N = \s
 - **Accuracy:**
   $$\operatorname{Acc} = \frac{1}{N}\sum_{c=1}^{K} \text{TP}_c.$$
 - **Per-class Precision, Recall, and $F_1$ (harmonic mean):**
-  $$\operatorname{Prec}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FP}_c}, \qquad \operatorname{Rec}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c}, \qquad F_{1,c} = \frac{2\,\operatorname{Prec}_c \operatorname{Rec}_c}{\operatorname{Prec}_c + \operatorname{Rec}_c} = \frac{2\,\text{TP}_c}{2\,\text{TP}_c + \text{FP}_c + \text{FN}_c}.$$
+  $$\begin{aligned} \operatorname{Prec}_c &= \frac{\text{TP}_c}{\text{TP}_c + \text{FP}_c}, \qquad \operatorname{Rec}_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c}, \\ F_{1,c} &= \frac{2\,\operatorname{Prec}_c \operatorname{Rec}_c}{\operatorname{Prec}_c + \operatorname{Rec}_c} = \frac{2\,\text{TP}_c}{2\,\text{TP}_c + \text{FP}_c + \text{FN}_c}. \end{aligned}$$
 - **Macro-F1:**
   $$\operatorname{Macro\text{-}F1} = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}.$$
 

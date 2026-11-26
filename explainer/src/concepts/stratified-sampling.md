@@ -66,7 +66,7 @@ Let a finite population of size $N$ contain $K$ flagged items ($p = K/N$).
 
 1. Without noise stratification, our Test split draws $n = 4{,}502$ images without replacement from $N = 30{,}000$ images containing $K = 3{,}000$ flagged images ($p = 0.10$).
 2. Plug into the hypergeometric standard deviation formula:
-   $$\operatorname{SD}\!\left(\frac{X}{n}\right) = \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} = \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122.$$
+   $$\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}$$
 3. In percentage points, that is **$0.412\text{ pp} \approx 0.41\text{ pp}$** — matching the exact number reported in `report/report.ipynb` Section 3.1!
 
 ## 7. Worked example (exact Project 1 stratum arithmetic)

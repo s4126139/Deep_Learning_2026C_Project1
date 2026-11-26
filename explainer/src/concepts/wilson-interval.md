@@ -98,7 +98,7 @@ In `notebooks/02_split.ipynb` (`artifacts/split.json`, Bin 19, `line_ratio > 2.7
 2. Compute $z^2 = 1.959964^2 = 3.841459$ and $1 + z^2 / n = 1 + 3.841459 / 1{,}050 = 1.003659$.
 3. Centre: $\tilde{p} = \dfrac{0.120952 + 3.841459 / 2{,}100}{1.003659} = \dfrac{0.122782}{1.003659} = 0.122334$.
 4. Half-width:
-   $$h = \frac{1.959964}{1.003659}\sqrt{\frac{0.120952 \times 0.879048}{1{,}050} + \frac{3.841459}{4 \times 1{,}050^2}} = 1.95282 \times 0.010106 = 0.019735.$$
+   $$\begin{aligned} h &= \frac{1.959964}{1.003659}\sqrt{\frac{0.120952 \times 0.879048}{1{,}050} + \frac{3.841459}{4 \times 1{,}050^2}} \\ &= 1.95282 \times 0.010106 = 0.019735. \end{aligned}$$
 5. **95% Wilson CI:** $[0.122334 - 0.019735,\; 0.122334 + 0.019735] = \mathbf{[10.26\%,\; 14.21\%]}$.
 
 Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$, Bin 19 defines our conservative threshold $\tau = 2.7595$.

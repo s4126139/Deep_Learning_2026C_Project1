@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 import pypandoc
 
 ROOT = Path(__file__).resolve().parent
@@ -517,7 +518,130 @@ def convert_markdown_to_html(md_body: str) -> str:
         flags=re.S,
     )
 
-    return html_body
+    return tidy_mathml(html_body)
+
+
+def tidy_mathml(html: str) -> str:
+    """Fix the MathML patterns that pandoc emits but Chromium typesets badly."""
+    html = merge_digit_groups(html)
+    html = fix_accents(html)
+    html = space_functions(html)
+    html = promote_operators(html)
+    html = tighten_delimiters(html)
+    html = display_aligned(html)
+    check_script_arity(html)
+    return html
+
+
+_ARITY = {"msub": 2, "msup": 2, "mfrac": 2, "mroot": 2, "munder": 2, "mover": 2, "msubsup": 3, "munderover": 3}
+
+
+def check_script_arity(html: str) -> None:
+    """Fail the build if a rewrite left a script or fraction with the wrong number of children."""
+    for block in re.findall(r"<math\b.*?</math>", html, flags=re.S):
+        for node in ET.fromstring(block).iter():
+            tag = node.tag.rsplit("}", 1)[-1]
+            if tag in _ARITY and len(node) != _ARITY[tag]:
+                raise ValueError(f"<{tag}> has {len(node)} children, expected {_ARITY[tag]}: {block[:300]}")
+
+
+def promote_operators(html: str) -> str:
+    """Pandoc sometimes tags +, −, ± and × as identifiers (<mi>), which drops their spacing
+    ("1+x"). After an operand they are binary, so make them <mo> to get operator spacing; a sign
+    after an opening bracket or operator ("(−u)") stays a tight <mi>."""
+    return re.sub(
+        r'(</m(?:n|i|text|sub|sup|subsup|frac|sqrt|row|over|under|underover)>|form="postfix"[^>]*>[^<]*</mo>)'
+        r"<mi>([+\u2212\u00b1\u00d7])</mi>",
+        r"\1<mo>\2</mo>",
+        html,
+    )
+
+
+def display_aligned(html: str) -> str:
+    """Typeset `aligned` rows in display style, as LaTeX does: browsers default table cells to
+    the compact inline style, which shrinks sums and fractions."""
+    return html.replace(
+        '<mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0">',
+        '<mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0">',
+    )
+
+
+def merge_digit_groups(html: str) -> str:
+    """Join numbers that pandoc splits at a thousands separator.
+
+    LaTeX `20{,}996` becomes `<mn>20</mn><mo>,</mo><mn>996</mn>`, and browsers space the
+    `<mo>,</mo>` like a list separator ("20, 996"). Merge such runs into one `<mn>20,996</mn>`;
+    when the last group carries a script (`1{,}050^2`), move the whole number into the base.
+    """
+    pattern = re.compile(r"<mn>(\d{1,3}(?:,\d{3})*)</mn><mo>,</mo><mn>(\d{3}(?:\.\d+)?)</mn>")
+    merged = pattern.sub(r"<mn>\1,\2</mn>", html)
+    while merged != html:
+        html, merged = merged, pattern.sub(r"<mn>\1,\2</mn>", merged)
+    return re.sub(
+        r"<mn>(\d{1,3}(?:,\d{3})*)</mn><mo>,</mo><(msup|msub|msubsup)><mn>(\d{3}(?:\.\d+)?)</mn>",
+        r"<\2><mn>\1,\3</mn>",
+        merged,
+    )
+
+
+# Pandoc writes \hat, \tilde and \bar as combining or overline characters marked as accents.
+# Over a single symbol, Chromium stretches those into wide arches or misplaces them, so use the
+# spacing forms (ˆ U+02C6, ˜ U+02DC, ¯ U+00AF) with stretchy="false". Over longer bases
+# (\widehat{SE}, \overline{F[u,v]}) keep a stretchy mark that spans the whole base.
+_ACCENTS = {"\u0302": "\u02c6", "\u0303": "\u02dc", "\u203e": "\u00af", "\u00af": "\u00af"}
+_ACCENT_RE = re.compile(
+    r'<mover><(mi|mn|mtext)((?: [^>]*)?)>([^<])</\1>'
+    r'<mo accent="true">([\u0302\u0303\u203e\u00af])</mo></mover>'
+)
+
+
+def fix_accents(html: str) -> str:
+    """Compact accents on single symbols; stretchy overlines on longer bases."""
+    html = _ACCENT_RE.sub(
+        lambda m: (
+            f'<mover accent="true"><{m.group(1)}{m.group(2)}>{m.group(3)}</{m.group(1)}>'
+            f'<mo stretchy="false">{_ACCENTS[m.group(4)]}</mo></mover>'
+        ),
+        html,
+    )
+    return re.sub(
+        r'<mo accent="true">[\u203e\u00af]</mo>', '<mo accent="true" stretchy="true">\u203e</mo>', html
+    )
+
+
+_THIN = '<mspace width="0.1667em"></mspace>'
+_FUNC = r'<mrow><mi mathvariant="normal">[A-Za-z]+</mi><mo>&#8289;</mo></mrow>'
+_NOT_SCRIPT_BASE = r"(?<!<msub>)(?<!<msup>)(?<!<msubsup>)(?<!<munder>)(?<!<mover>)(?<!<munderover>)"
+_OPERAND_NEXT = r"(?=<m(?:i|n|text|row|sub|sup|subsup|frac|sqrt|over|under)[ >])"
+
+
+def space_functions(html: str) -> str:
+    """Add LaTeX's thin spaces around function names: 2 cos θ, m ln 2, max_j r, Prec_c Rec_c.
+    No space goes before an operator or bracket, and none inside a script (which must keep
+    exactly its base and script children)."""
+    html = re.sub(
+        r'(<mi>[^</][^<]*</mi>|</mn>|</msub>|</msup>|</msubsup>|form="postfix"[^>]*>[^<]*</mo>)'
+        r'(?=<mrow><mi mathvariant="normal">[A-Za-z]+</mi><mo>&#8289;</mo>)',
+        rf"\1{_THIN}",
+        html,
+    )
+    html = re.sub(rf"({_NOT_SCRIPT_BASE}{_FUNC}){_OPERAND_NEXT}", rf"\1{_THIN}", html)
+    html = re.sub(rf"(<msub>{_FUNC}(?:(?!</?msub>).)*</msub>){_OPERAND_NEXT}", rf"\1{_THIN}", html)
+    return re.sub(
+        r'(<munder><mi mathvariant="normal">(?:max|min|sup|inf|lim)</mi>(?:(?!</?munder>).)*</munder>)'
+        rf"{_OPERAND_NEXT}",
+        rf"\1{_THIN}",
+        html,
+    )
+
+
+def tighten_delimiters(html: str) -> str:
+    """Typeset norms and absolute values tightly, like LaTeX's \\| x \\| and |x|."""
+    return re.sub(
+        r'<mo stretchy="(false|true)" form="(prefix|postfix)">([\u2225|])</mo>',
+        r'<mo stretchy="\1" form="\2" lspace="0" rspace="0">\3</mo>',
+        html,
+    )
 
 
 def main() -> None:

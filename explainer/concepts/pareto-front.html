@@ -168,13 +168,13 @@ set after Step 3 baseline):</strong> Among models on
 whose validation accuracy lies within
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
 percentage points of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow></msub><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow></msub><mspace width="0.1667em"></mspace><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)</annotation></semantics></math>,
 pick the smallest and fastest (breaking ties with Tiers 2 &amp; 3).</li>
 <li><strong>Step 2 tie rule (approved):</strong> Because <a
 href="../references.html#ref-picard2021">Picard (2021)</a> found a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math>
 range over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10,000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
 seeds on CIFAR-10, any accuracy gap
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.5\text{ pp}</annotation></semantics></math>
 is treated as a statistical tie — so the smaller, faster model wins

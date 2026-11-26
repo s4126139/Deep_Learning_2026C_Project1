@@ -46,7 +46,7 @@ Every image's deviation from the grand mean splits cleanly into two perpendicula
 Suppose $n$ observations $x_i$ fall into $K$ classes $C_1, \dots, C_K$ of sizes $n_c$, with class means $\bar{x}_c = \frac{1}{n_c}\sum_{i \in C_c} x_i$ and overall grand mean $\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$.
 
 - **Total, between-class, and within-class sums of squares:**
-  $$SS_T = \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x})^2, \qquad SS_B = \sum_{c=1}^{K} n_c (\bar{x}_c - \bar{x})^2, \qquad SS_W = \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x}_c)^2.$$
+  $$\begin{aligned} SS_T &= \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x})^2, \\ SS_B &= \sum_{c=1}^{K} n_c (\bar{x}_c - \bar{x})^2, \\ SS_W &= \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x}_c)^2. \end{aligned}$$
 - **Eta-squared ($\eta^2$):**
   $$\eta^2 = \frac{SS_B}{SS_T} = 1 - \frac{SS_W}{SS_T} \in [0, 1].$$
 
@@ -55,7 +55,7 @@ Suppose $n$ observations $x_i$ fall into $K$ classes $C_1, \dots, C_K$ of sizes 
 1. Rewrite each deviation by adding and subtracting its class mean $\bar{x}_c$:
    $$x_i - \bar{x} = (x_i - \bar{x}_c) + (\bar{x}_c - \bar{x}).$$
 2. Square both sides and sum over every observation $i \in C_c$ and every class $c = 1, \dots, K$:
-   $$SS_T = \sum_{c=1}^{K}\sum_{i \in C_c}(x_i - \bar{x}_c)^2 + \sum_{c=1}^{K}\sum_{i \in C_c}(\bar{x}_c - \bar{x})^2 + 2\sum_{c=1}^{K}(\bar{x}_c - \bar{x})\underbrace{\sum_{i \in C_c}(x_i - \bar{x}_c)}_{=\,0}.$$
+   $$\begin{aligned} SS_T &= \sum_{c=1}^{K}\sum_{i \in C_c}(x_i - \bar{x}_c)^2 + \sum_{c=1}^{K}\sum_{i \in C_c}(\bar{x}_c - \bar{x})^2 \\ &\quad + 2\sum_{c=1}^{K}(\bar{x}_c - \bar{x})\underbrace{\sum_{i \in C_c}(x_i - \bar{x}_c)}_{=\,0}. \end{aligned}$$
 3. Inside every class $c$, deviations from the class mean sum to zero ($\sum_{i \in C_c}(x_i - \bar{x}_c) = 0$), so the entire cross-term vanishes identically!
 4. The first sum is $SS_W$ and the second sum repeats $(\bar{x}_c - \bar{x})^2$ exactly $n_c$ times, giving $SS_B$. Thus $SS_T = SS_B + SS_W$, which guarantees $0 \le \eta^2 = SS_B / SS_T \le 1$.
 

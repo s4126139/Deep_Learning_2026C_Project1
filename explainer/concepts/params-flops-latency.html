@@ -71,13 +71,13 @@ spectrum image. It has <strong>only 160 trainable parameters</strong>,
 yet because those 16 tiny
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
 kernels slide across all
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">32 \times 32 = 1{,}024</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">32 \times 32 = 1{,}024</annotation></semantics></math>
 output positions, it performs
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>294</mn><mo>,</mo><mn>912</mn></mrow><annotation encoding="application/x-tex">294{,}912</annotation></semantics></math>
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>294,912</mn></mrow><annotation encoding="application/x-tex">294{,}912</annotation></semantics></math>
 multiply-add FLOPs</strong> (plus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">16{,}384</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16,384</mn></mrow><annotation encoding="application/x-tex">16{,}384</annotation></semantics></math>
 bias additions =
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>311</mn><mo>,</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">311{,}296</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>311,296</mn></mrow><annotation encoding="application/x-tex">311{,}296</annotation></semantics></math>
 total FLOPs)! Tiny parameter count does <em>not</em> automatically mean
 tiny compute.</p>
 <figure>
@@ -153,7 +153,7 @@ and bias enabled:</p>
 <li><strong>Multiply–Accumulate operations (MACs) and FLOPs
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> MAC</mtext></mrow><mo>=</mo><mn>2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> FLOPs</mtext></mrow></mrow><annotation encoding="application/x-tex">1\text{ MAC} = 2\text{ FLOPs}</annotation></semantics></math>,
 1 multiply + 1 add):</strong>
-<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">MACs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub><mo>=</mo><msub><mi>H</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub><mo>⋅</mo><msub><mi>k</mi><mi>h</mi></msub><msub><mi>k</mi><mi>w</mi></msub><msub><mi>C</mi><mtext mathvariant="normal">in</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mtext mathvariant="normal">FLOPs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">MACs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>+</mi><msub><mi>H</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for bias</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{MACs}_{\text{Conv2D}} = H_{\text{out}} W_{\text{out}} \cdot k_h k_w C_{\text{in}} C_{\text{out}}, \qquad \text{FLOPs}_{\text{Conv2D}} = 2\,\text{MACs}_{\text{Conv2D}} \; (+ H_{\text{out}} W_{\text{out}} C_{\text{out}} \text{ for bias}).</annotation></semantics></math></div></li>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mtext mathvariant="normal">MACs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>H</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub><mo>⋅</mo><msub><mi>k</mi><mi>h</mi></msub><msub><mi>k</mi><mi>w</mi></msub><msub><mi>C</mi><mtext mathvariant="normal">in</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mtext mathvariant="normal">FLOPs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">MACs</mtext><mtext mathvariant="normal">Conv2D</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>+</mi><msub><mi>H</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>C</mi><mtext mathvariant="normal">out</mtext></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for bias</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned} \text{MACs}_{\text{Conv2D}} &amp;= H_{\text{out}} W_{\text{out}} \cdot k_h k_w C_{\text{in}} C_{\text{out}}, \\ \text{FLOPs}_{\text{Conv2D}} &amp;= 2\,\text{MACs}_{\text{Conv2D}} \; (+ H_{\text{out}} W_{\text{out}} C_{\text{out}} \text{ for bias}). \end{aligned}</annotation></semantics></math></div></li>
 <li><strong>Depthwise separable convolution
 (<code>SeparableConv2D</code>):</strong> Splits the filter into a
 spatial
@@ -191,7 +191,7 @@ href="../references.html#ref-reddi2020">Reddi et al. (2020)</a> and
 <code>PROGRESS.md</code>, after a warm-up we log <strong>(a)</strong>
 whole-split <code>predict_fn</code> ms/image (CPU &amp; GPU, primary)
 and <strong>(b)</strong> batch-1 median and p90 latency over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">\ge 1{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1,000</mn></mrow><annotation encoding="application/x-tex">\ge 1{,}000</annotation></semantics></math>
 calls.</li>
 </ol>
 <h2 id="worked-example-by-hand-2-layer-toy-convnet">7. Worked example by
@@ -209,10 +209,10 @@ output
 <li>Params:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>16</mn><mo>=</mo><mn mathvariant="bold">𝟏𝟔𝟎</mn></mrow><annotation encoding="application/x-tex">(3 \times 3 \times 1 + 1) \times 16 = \mathbf{160}</annotation></semantics></math>.</li>
 <li>MACs:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>147</mn><mo>,</mo><mn>456</mn><mo>⟹</mo><mn>2</mn><mo>×</mo><mtext mathvariant="normal">MACs</mtext><mo>=</mo><mrow><mn mathvariant="bold">𝟐𝟗𝟒</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟗𝟏𝟐</mn></mrow></mrow><annotation encoding="application/x-tex">32 \times 32 \times 9 \times 1 \times 16 = 147{,}456 \implies 2\times\text{MACs} = \mathbf{294{,}912}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>=</mo><mn>147,456</mn><mo>⟹</mo><mn>2</mn><mo>×</mo><mtext mathvariant="normal">MACs</mtext><mo>=</mo><mrow><mn mathvariant="bold">𝟐𝟗𝟒</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟗𝟏𝟐</mn></mrow></mrow><annotation encoding="application/x-tex">32 \times 32 \times 9 \times 1 \times 16 = 147{,}456 \implies 2\times\text{MACs} = \mathbf{294{,}912}</annotation></semantics></math>
 FLOPs
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>311</mn><mo>,</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">311{,}296</annotation></semantics></math>
-incl. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>,</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">16{,}384</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>311,296</mn></mrow><annotation encoding="application/x-tex">311{,}296</annotation></semantics></math>
+incl. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16,384</mn></mrow><annotation encoding="application/x-tex">16{,}384</annotation></semantics></math>
 bias adds).</li>
 </ul></li>
 <li><strong>Layer 2:</strong> input
@@ -225,10 +225,10 @@ output
 <li>Params:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>16</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>32</mn><mo>=</mo><mn>145</mn><mo>×</mo><mn>32</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟒</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟔𝟒𝟎</mn></mrow></mrow><annotation encoding="application/x-tex">(3 \times 3 \times 16 + 1) \times 32 = 145 \times 32 = \mathbf{4{,}640}</annotation></semantics></math>.</li>
 <li>MACs:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>718</mn><mo>,</mo><mn>592</mn><mo>⟹</mo><mn>2</mn><mo>×</mo><mtext mathvariant="normal">MACs</mtext><mo>=</mo><mrow><mn mathvariant="bold">𝟗</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟒𝟑𝟕</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟏𝟖𝟒</mn></mrow></mrow><annotation encoding="application/x-tex">32 \times 32 \times 9 \times 16 \times 32 = 4{,}718{,}592 \implies 2\times\text{MACs} = \mathbf{9{,}437{,}184}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>16</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>4,718,592</mn><mo>⟹</mo><mn>2</mn><mo>×</mo><mtext mathvariant="normal">MACs</mtext><mo>=</mo><mrow><mn mathvariant="bold">𝟗</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟒𝟑𝟕</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟏𝟖𝟒</mn></mrow></mrow><annotation encoding="application/x-tex">32 \times 32 \times 9 \times 16 \times 32 = 4{,}718{,}592 \implies 2\times\text{MACs} = \mathbf{9{,}437{,}184}</annotation></semantics></math>
 FLOPs
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>,</mo><mn>469</mn><mo>,</mo><mn>952</mn></mrow><annotation encoding="application/x-tex">9{,}469{,}952</annotation></semantics></math>
-incl. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>,</mo><mn>768</mn></mrow><annotation encoding="application/x-tex">32{,}768</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9,469,952</mn></mrow><annotation encoding="application/x-tex">9{,}469{,}952</annotation></semantics></math>
+incl. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32,768</mn></mrow><annotation encoding="application/x-tex">32{,}768</annotation></semantics></math>
 bias adds).</li>
 </ul></li>
 <li>Notice <code>SeparableConv2D(32, 3)</code> for Layer 2 needs only

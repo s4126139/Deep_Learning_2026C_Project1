@@ -76,7 +76,7 @@ For a standard 2-D convolution (`Conv2D`) with kernel size $k_h \times k_w$, inp
 - **Trainable parameters:**
   $$P_{\text{Conv2D}} = \left(k_h k_w C_{\text{in}} + 1\right) C_{\text{out}}.$$
 - **Multiply–Accumulate operations (MACs) and FLOPs ($1\text{ MAC} = 2\text{ FLOPs}$, 1 multiply + 1 add):**
-  $$\text{MACs}_{\text{Conv2D}} = H_{\text{out}} W_{\text{out}} \cdot k_h k_w C_{\text{in}} C_{\text{out}}, \qquad \text{FLOPs}_{\text{Conv2D}} = 2\,\text{MACs}_{\text{Conv2D}} \; (+ H_{\text{out}} W_{\text{out}} C_{\text{out}} \text{ for bias}).$$
+  $$\begin{aligned} \text{MACs}_{\text{Conv2D}} &= H_{\text{out}} W_{\text{out}} \cdot k_h k_w C_{\text{in}} C_{\text{out}}, \\ \text{FLOPs}_{\text{Conv2D}} &= 2\,\text{MACs}_{\text{Conv2D}} \; (+ H_{\text{out}} W_{\text{out}} C_{\text{out}} \text{ for bias}). \end{aligned}$$
 - **Depthwise separable convolution (`SeparableConv2D`):** Splits the filter into a spatial $k_h \times k_w$ depthwise step plus a $1 \times 1$ pointwise step, cutting parameters and MACs by a factor of roughly $1/C_{\text{out}} + 1/(k_h k_w)$:
   $$P_{\text{Sep}} = k_h k_w C_{\text{in}} + C_{\text{in}} C_{\text{out}} + C_{\text{out}}.$$
 - **Dense layer** ($D_{\text{in}} \to D_{\text{out}}$): $P_{\text{Dense}} = (D_{\text{in}} + 1) D_{\text{out}}$, $\text{FLOPs}_{\text{Dense}} = 2 D_{\text{in}} D_{\text{out}}$ ($+ D_{\text{out}}$ bias).

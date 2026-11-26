@@ -51,7 +51,7 @@
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
 streak-dominated noise tail. In <a href="../step-2.html">Step 2</a>, a
 plain class-only split would let the noise share in our
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
 validation and test splits drift by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>0.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 0.4\text{ pp}</annotation></semantics></math>
 (finite-population SD
@@ -71,14 +71,14 @@ Interval</a> · <a href="probability-random-variables.html">Probability
 &amp; Random Variables</a>.</p>
 <h2 id="concrete-example">3. Concrete example</h2>
 <p>Imagine a jar of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
 marbles where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3,000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10\%</annotation></semantics></math>)
 are red (streak-flagged) and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">27{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27,000</mn></mrow><annotation encoding="application/x-tex">27{,}000</annotation></semantics></math>
 are blue (clean). If you scoop out
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 marbles blindly (simple random sampling without replacement), you expect
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>450</mn><annotation encoding="application/x-tex">450</annotation></semantics></math>
 red marbles, but by luck you might get
@@ -176,15 +176,15 @@ Derivation of the
 finite-population SD</h2>
 <ol type="1">
 <li>Without noise stratification, our Test split draws
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">n = 4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4,502</mn></mrow><annotation encoding="application/x-tex">n = 4{,}502</annotation></semantics></math>
 images without replacement from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30,000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
 images containing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">K = 3{,}000</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3,000</mn></mrow><annotation encoding="application/x-tex">K = 3{,}000</annotation></semantics></math>
 flagged images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">p = 0.10</annotation></semantics></math>).</li>
 <li>Plug into the hypergeometric standard deviation formula:
-<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>0.10</mn><mo>×</mo><mn>0.90</mn></mrow><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>30</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><mrow><mn>30</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.9991</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>×</mo><mn>0.84996</mn></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.6992</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.004122</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SD}\!\left(\frac{X}{n}\right) = \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} = \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122.</annotation></semantics></math></div></li>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>0.10</mn><mo>×</mo><mn>0.90</mn></mrow><mrow><mn>4,502</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>30,000</mn><mo>−</mo><mn>4,502</mn></mrow><mrow><mn>30,000</mn><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mn>1.9991</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>×</mo><mn>0.84996</mn></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.6992</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.004122</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &amp;= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &amp;= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}</annotation></semantics></math></div></li>
 <li>In percentage points, that is
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.412</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mo>≈</mo><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.412\text{ pp} \approx 0.41\text{ pp}</annotation></semantics></math></strong>
 — matching the exact number reported in <code>report/report.ipynb</code>
@@ -197,10 +197,10 @@ example (exact Project 1 stratum arithmetic)</h2>
 <code>flag1</code> in <code>artifacts/split.json</code>):</p>
 <ul>
 <li><code>g_flag0</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>087</mn></mrow><annotation encoding="application/x-tex">m = 3{,}087</annotation></semantics></math>):
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>087</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>463.55</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn mathvariant="bold">𝟒𝟔𝟑</mn></mrow><annotation encoding="application/x-tex">n_{\text{val}} = n_{\text{test}} = \lfloor(3{,}087 \times 15 + 50)/100\rfloor = \lfloor 463.55 \rfloor = \mathbf{463}</annotation></semantics></math>;
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3,087</mn></mrow><annotation encoding="application/x-tex">m = 3{,}087</annotation></semantics></math>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>3,087</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>463.55</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn mathvariant="bold">𝟒𝟔𝟑</mn></mrow><annotation encoding="application/x-tex">n_{\text{val}} = n_{\text{test}} = \lfloor(3{,}087 \times 15 + 50)/100\rfloor = \lfloor 463.55 \rfloor = \mathbf{463}</annotation></semantics></math>;
 train
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>3</mn><mo>,</mo><mn>087</mn><mo>−</mo><mn>926</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟐</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟏𝟔𝟏</mn></mrow></mrow><annotation encoding="application/x-tex">= 3{,}087 - 926 = \mathbf{2{,}161}</annotation></semantics></math>.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>3,087</mn><mo>−</mo><mn>926</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟐</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟏𝟔𝟏</mn></mrow></mrow><annotation encoding="application/x-tex">= 3{,}087 - 926 = \mathbf{2{,}161}</annotation></semantics></math>.</li>
 <li><code>g_flag1</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>405</mn></mrow><annotation encoding="application/x-tex">m = 405</annotation></semantics></math>):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>405</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>61.25</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn mathvariant="bold">𝟔𝟏</mn></mrow><annotation encoding="application/x-tex">n_{\text{val}} = n_{\text{test}} = \lfloor(405 \times 15 + 50)/100\rfloor = \lfloor 61.25 \rfloor = \mathbf{61}</annotation></semantics></math>;
@@ -209,7 +209,7 @@ train
 <li>Summing all 9 <code>*_flag1</code> strata gives
 <code>46+47+50+56+44+51+61+47+48 = 450</code> flagged images out of
 <code>4,502</code> in both Val and Test
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>502</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗.𝟗𝟗𝟔</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">450/4{,}502 = \mathbf{9.996\%}</annotation></semantics></math>).</li>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mi>/</mi><mn>4,502</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗.𝟗𝟗𝟔</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">450/4{,}502 = \mathbf{9.996\%}</annotation></semantics></math>).</li>
 </ul>
 <h2 id="try-it-split-simulator-100-random-vs-stratified">8. Try it:
 Split Simulator (100 Random vs Stratified)</h2>
@@ -251,9 +251,9 @@ label-free pixel function and is used solely to partition indices.</li>
 <details>
 <summary>Exercise 1: Why does <code>n_test = (m * 15 + 50) // 100</code> sum
 to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 instead of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">4{,}500</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,500</mn></mrow><annotation encoding="application/x-tex">4{,}500</annotation></semantics></math>
 across our 18 strata?</summary>
 <p>Each stratum rounds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><msub><mi>m</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">0.15 m_h</annotation></semantics></math>
@@ -262,11 +262,11 @@ to the nearest integer independently (using integer half-up rounding
 slightly more often than rounding down by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+2</annotation></semantics></math>
 images total, giving
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 Val,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 Test, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
 Train.</p>
 </details>
 <details>

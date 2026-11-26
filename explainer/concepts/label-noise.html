@@ -116,7 +116,7 @@ the ~91% conditional ceiling</h2>
 and truly label-independent open-set noise occur with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
 where a noisy image receives label
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Y</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{Y}</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>Y</mi><mo stretchy="false">˜</mo></mover><annotation encoding="application/x-tex">\tilde{Y}</annotation></semantics></math>
 independently of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
 with class shares
@@ -133,7 +133,7 @@ with frequency
 on noisy images:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>+</mo><mi>η</mi><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>q</mi><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Acc}(f) = (1 - \eta)\,A_{\text{clean}} + \eta \sum_{c=1}^{K} q_c p_c.</annotation></semantics></math></div>
 Because
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>q</mi><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\min_c p_c \le \sum_c q_c p_c \le \max_c p_c</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>q</mi><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\min_c p_c \le \sum_c q_c p_c \le \max_c p_c</annotation></semantics></math>,
 the noisy component scores strictly between
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.22</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.22\%</annotation></semantics></math>
 (<code>e</code>) and
