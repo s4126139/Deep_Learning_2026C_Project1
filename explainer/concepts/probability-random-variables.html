@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability &amp; Random Variables — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-maths">Maths Foundations</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Probability &amp; Random Variables</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Maths Foundations</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Probability &amp; Random Variables</h1>
+    <p class="hero-question">Formal rules for Bernoulli trials, binomial counts, expectation E[X], and variance Var(X).</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Every accuracy score, nearest-neighbour match rate, and split noise
+share in <a href="../step-1.html">Step 1</a> and <a
+href="../step-2.html">Step 2</a> is a random count divided by a sample
+size. Without Bernoulli and binomial random variables, you cannot
+compute how noisy a 4,502-image validation score is, why our 70/15/15
+split has a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.04</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.04\text{ pp}</annotation></semantics></math>
+margin of error, or why random labels score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
+in expectation.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p>None — this is the starting point of the probability track.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Pick one image from our validation split (<code>n = 4,502</code>) and
+ask: did our classifier predict the right letter? There are only two
+outcomes: <strong>correct</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math>,
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>)
+or <strong>wrong</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X = 0</annotation></semantics></math>,
+probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">1 - p</annotation></semantics></math>).
+Repeating this check across all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent images counts the total number of correct predictions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><msub><mi>X</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">K = X_1 + X_2 + \dots + X_n</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 640 160" role="img" aria-label="Concrete diagram of Bernoulli outcomes 0 and 1 summing over n images to form a binomial count K">
+  <rect x="14" y="20" width="165" height="118" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+  <text x="96" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">One image: Bernoulli(p)</text>
+  <text x="96" y="74" text-anchor="middle" font-size="12" fill="#1b202b">X = 1 (right), prob p</text>
+  <text x="96" y="98" text-anchor="middle" font-size="12" fill="#c8102e">X = 0 (wrong), prob 1 − p</text>
+  <text x="96" y="122" text-anchor="middle" font-size="11" fill="#4a5263">E[X] = p,  Var(X) = p(1−p)</text>
+
+  <line x1="184" y1="79" x2="226" y2="79" stroke="#4a5263" stroke-width="2"/>
+  <polygon points="226,74 236,79 226,84" fill="#4a5263"/>
+  <text x="208" y="68" text-anchor="middle" font-size="11" fill="#4a5263">sum n</text>
+
+  <rect x="240" y="20" width="185" height="118" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
+  <text x="332" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#a85400">n images: Binomial(n, p)</text>
+  <text x="332" y="74" text-anchor="middle" font-size="12" fill="#1b202b">K = X₁ + X₂ + … + Xₙ</text>
+  <text x="332" y="98" text-anchor="middle" font-size="12" fill="#1b202b">E[K] = np</text>
+  <text x="332" y="122" text-anchor="middle" font-size="11" fill="#4a5263">Var(K) = np(1−p)</text>
+
+  <line x1="430" y1="79" x2="466" y2="79" stroke="#4a5263" stroke-width="2"/>
+  <polygon points="466,74 476,79 466,84" fill="#4a5263"/>
+  <text x="451" y="68" text-anchor="middle" font-size="11" fill="#4a5263">÷ n</text>
+
+  <rect x="480" y="20" width="146" height="118" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.5"/>
+  <text x="553" y="45" text-anchor="middle" font-weight="700" font-size="13" fill="#1e6b43">Accuracy p̂ = K / n</text>
+  <text x="553" y="74" text-anchor="middle" font-size="12" fill="#1b202b">E[p̂] = p</text>
+  <text x="553" y="98" text-anchor="middle" font-size="12" fill="#1b202b">Var(p̂) = p(1−p) / n</text>
+  <text x="553" y="122" text-anchor="middle" font-size="11" fill="#4a5263">SD(p̂) = √(p(1−p)/n)</text>
+</svg>
+</div>
+<figcaption>
+From a single binary prediction to validation accuracy and its sampling
+spread.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Strip away images and labels: a discrete random variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+maps each random outcome
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
+in a sample space
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+to a real number
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+weighted by probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X = x)</annotation></semantics></math>
+summing to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.
+Expectation is the centre of mass; variance is the average squared
+distance from that centre.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 120" role="img" aria-label="Schematic showing sample space mapping to numbers, then expectation as centre of mass and variance as spread">
+  <rect x="12" y="20" width="150" height="78" rx="8" fill="#f8fafc" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="87" y="48" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Outcome ω ∈ Ω</text>
+  <text x="87" y="72" text-anchor="middle" font-size="11" fill="#4a5263">Random event</text>
+
+  <line x1="162" y1="59" x2="210" y2="59" stroke="#005ab5" stroke-width="1.8"/>
+  <polygon points="210,54 220,59 210,64" fill="#005ab5"/>
+  <text x="188" y="49" text-anchor="middle" font-size="11" fill="#005ab5">X(ω)</text>
+
+  <rect x="224" y="20" width="160" height="78" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <text x="304" y="48" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">Distribution P(X = x)</text>
+  <text x="304" y="72" text-anchor="middle" font-size="11" fill="#4a5263">Non-negative, sums to 1</text>
+
+  <line x1="384" y1="59" x2="424" y2="59" stroke="#1e6b43" stroke-width="1.8"/>
+  <polygon points="424,54 434,59 424,64" fill="#1e6b43"/>
+
+  <rect x="438" y="20" width="150" height="78" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+  <text x="513" y="46" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1e6b43">Summaries</text>
+  <text x="513" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Centre: E[X] = μ</text>
+  <text x="513" y="84" text-anchor="middle" font-size="11.5" fill="#1b202b">Spread: Var(X) = σ²</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+be a discrete random variable taking values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+with probability mass function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(X = x) \ge 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>x</mi></msub><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_x P(X = x) = 1</annotation></semantics></math>.</p>
+<ul>
+<li><strong>Expectation (mean):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>μ</mi><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>x</mi><mspace width="0.167em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[X] = \mu = \sum_{x} x \, P(X = x)</annotation></semantics></math></div>
+where each outcome value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is weighted by its probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(X = x)</annotation></semantics></math>.</li>
+<li><strong>Variance and standard deviation:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>σ</mi><mo>=</mo><msqrt><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X) = \sigma^2 = \mathbb{E}\!\left[(X - \mu)^2\right] = \mathbb{E}[X^2] - (\mathbb{E}[X])^2, \qquad \sigma = \sqrt{\operatorname{Var}(X)}</annotation></semantics></math></div>
+measuring the average squared deviation from the mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.</li>
+<li><strong>Bernoulli(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">X \in \{0, 1\}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">P(X = 1) = p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">P(X = 0) = 1 - p</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">p \in [0, 1]</annotation></semantics></math>
+is the success probability.</li>
+<li><strong>Binomial(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n, p</annotation></semantics></math>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">K = \sum_{i=1}^{n} X_i</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Bernoulli</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Bernoulli}(p)</annotation></semantics></math>
+trials:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mi>!</mi></mrow><mrow><mi>k</mi><mi>!</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>!</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(K = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad \binom{n}{k} = \frac{n!}{k!\,(n - k)!}, \quad k \in \{0, 1, \dots, n\}.</annotation></semantics></math></div></li>
+</ul>
+<h2 id="derivation-expectation-and-variance-of-hatp-k-n">6. Derivation:
+expectation and variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>K</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat{p} = K / n</annotation></semantics></math></h2>
+<ol type="1">
+<li><strong>Single Bernoulli mean:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>1</mn><mo>⋅</mo><mi>p</mi><mo>+</mo><mn>0</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[X] = 1 \cdot p + 0 \cdot (1 - p) = p</annotation></semantics></math>.</li>
+<li><strong>Single Bernoulli second moment:</strong> Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">X \in \{0, 1\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mn>2</mn></msup><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">X^2 = X</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[X^2] = \mathbb{E}[X] = p</annotation></semantics></math>.</li>
+<li><strong>Single Bernoulli variance:</strong> Subtract the squared
+mean:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msup><mi>X</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mi>p</mi><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = p - p^2 = p(1 - p).</annotation></semantics></math></div></li>
+<li><strong>Sum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent trials:</strong> Expectation always adds, and for
+independent variables variance also adds:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>K</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[K] = \sum_{i=1}^n \mathbb{E}[X_i] = np, \qquad \operatorname{Var}(K) = \sum_{i=1}^n \operatorname{Var}(X_i) = np(1 - p).</annotation></semantics></math></div></li>
+<li><strong>Divide by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+to get sample proportion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>K</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat{p} = K/n</annotation></semantics></math>:</strong>
+Scaling by a constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">c = 1/n</annotation></semantics></math>
+multiplies the mean by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and the variance by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mi>/</mi><msup><mi>n</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">c^2 = 1/n^2</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><mi>n</mi><mi>p</mi></mrow><mi>n</mi></mfrac><mo>=</mo><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><msup><mi>n</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[\hat{p}] = \frac{np}{n} = p, \qquad \operatorname{Var}(\hat{p}) = \frac{np(1 - p)}{n^2} = \frac{p(1 - p)}{n}.</annotation></semantics></math></div></li>
+</ol>
+<details>
+<summary>Go deeper: proof that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)</annotation></semantics></math>
+and variance adds under independence</summary>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>X</mi></msub><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mu_X = \mathbb{E}[X]</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>a</mi><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[aX + b] = a\mu_X + b</annotation></semantics></math>,
+so
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(aX + b) = \mathbb{E}\!\left[((aX + b) - (a\mu_X + b))^2\right] = \mathbb{E}\!\left[a^2(X - \mu_X)^2\right] = a^2 \operatorname{Var}(X).</annotation></semantics></math></div></p>
+<p>For two independent random variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X, Y</annotation></semantics></math>
+with means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>X</mi></msub><mo>,</mo><msub><mi>μ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">\mu_X, \mu_Y</annotation></semantics></math>,
+the cross-term factorises:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">]</mo><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn><mo>⋅</mo><mn>0</mn><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[X - \mu_X]\,\mathbb{E}[Y - \mu_Y] = 0 \cdot 0 = 0,</annotation></semantics></math></div>
+leaving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)</annotation></semantics></math>.
+Repeating by induction gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(K) = np(1 - p)</annotation></semantics></math>.</p>
+</details>
+<h2 id="worked-example-project-1-numbers">7. Worked example (Project 1
+numbers)</h2>
+<p><strong>1. Chance agreement on our training split
+(<code>n = 20,996</code>):</strong> Suppose we pick two independent
+training images at random (with class shares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>a</mi></msub><mo>,</mo><msub><mi>p</mi><mi>b</mi></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">p_a, p_b, \dots, p_k</annotation></semantics></math>
+from <code>artifacts/split.json</code>). The event “both have class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>”
+has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">p_c^2</annotation></semantics></math>.
+Because classes are mutually exclusive, the total chance-agreement
+probability is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">same class by chance</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>a</mi><mo>,</mo><mi>…</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">}</mo></mrow></munder><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>0.111237</mn><mo>≈</mo><mn>11.12</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\text{same class by chance}) = \sum_{c \in \{a,\dots,k\}} p_c^2 = 0.111237 \approx 11.12\%.</annotation></semantics></math></div>
+This exact number is the red dashed chance baseline in <a
+href="../step-2.html">Step 2</a>’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+analysis.</p>
+<p><strong>2. Expected correct count in a 4,500-image validation set at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p = 0.85</annotation></semantics></math>
+(illustrative accuracy):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>K</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn><mo>×</mo><mn>0.85</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>825</mn><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mfrac><mrow><mn>0.85</mn><mo>×</mo><mn>0.15</mn></mrow><mrow><mn>4</mn><mo>,</mo><mn>500</mn></mrow></mfrac></msqrt><mo>=</mo><mn>0.005323</mn><mo>=</mo><mn>0.5323</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[K] = 4{,}500 \times 0.85 = 3{,}825, \qquad \operatorname{SD}(\hat{p}) = \sqrt{\frac{0.85 \times 0.15}{4{,}500}} = 0.005323 = 0.5323\text{ pp}.</annotation></semantics></math></div></p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binom</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>n, p <span class="op">=</span> <span class="dv">4500</span>, <span class="fl">0.85</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mean_k, var_k <span class="op">=</span> binom.stats(n, p, moments<span class="op">=</span><span class="st">&quot;mv&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>se_pp <span class="op">=</span> np.sqrt(p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> n) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;E[K]=</span><span class="sc">{</span>mean_k<span class="sc">:.0f}</span><span class="ss">, SD(K)=</span><span class="sc">{</span>np<span class="sc">.</span>sqrt(var_k)<span class="sc">:.2f}</span><span class="ss">, SE(p_hat)=</span><span class="sc">{</span>se_pp<span class="sc">:.4f}</span><span class="ss"> pp&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># E[K]=3825, SD(K)=23.95, SE(p_hat)=0.5323 pp</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Standard deviation adds across independent
+variables.”</strong> Wrong — <strong>variances</strong> add, not
+standard deviations. Doubling
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+doubles
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(K)</annotation></semantics></math>
+and multiplies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SD}(K)</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>,
+which is why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SD}(\hat{p})</annotation></semantics></math>
+shrinks by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>.</li>
+<li><strong>“Random guessing across 9 classes always scores exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>.”</strong>
+Only if every class has equal share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">1/9</annotation></semantics></math>.
+With slightly uneven class shares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>c</mi></msub><annotation encoding="application/x-tex">p_c</annotation></semantics></math>,
+two independent draws match with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sum_c p_c^2 = 11.12\%</annotation></semantics></math>,
+while always predicting the majority class (<code>g</code>) scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.64</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.64\%</annotation></semantics></math>.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: What value of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">p \in [0, 1]</annotation></semantics></math>
+maximises the Bernoulli variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(1 - p)</annotation></semantics></math>?</summary>
+<p>Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(p) = p - p^2</annotation></semantics></math>.
+Differentiating gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>p</mi><mo>=</mo><mn>0</mn><mo>⟹</mo><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">f&#39;(p) = 1 - 2p = 0 \implies p = 0.5</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>2</mn><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f&#39;&#39;(p) = -2 &lt; 0</annotation></semantics></math>.
+The maximum variance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.25</mn><annotation encoding="application/x-tex">0.25</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p = 0.5</annotation></semantics></math>
+— a fair coin is the hardest binary outcome to predict.</p>
+</details>
+<details>
+<summary>Exercise 2: In a coin flip
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p = 0.5</annotation></semantics></math>)
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n = 4</annotation></semantics></math>
+flips, compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(K = 0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(K \in \{0, 4\})</annotation></semantics></math>
+by hand.</summary>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>4</mn><mn>0</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>4</mn></msup><mo>=</mo><mfrac><mn>1</mn><mn>16</mn></mfrac><mo>=</mo><mn>0.0625</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>1</mn></mrow><mn>16</mn></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>16</mn></mfrac><mo>=</mo><mn>0.125</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">P(K = 0) = \binom{4}{0}(0.5)^4 = \frac{1}{16} = 0.0625, \qquad P(K \in \{0, 4\}) = \frac{1 + 1}{16} = \frac{2}{16} = 0.125.</annotation></semantics></math></div>
+Notice this two-tail sum is the exact same idea behind <a
+href="mcnemar-test.html">McNemar’s test</a>.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p>Standard probability derivations above need no external citation; for
+how binomial accuracy uncertainty enters machine learning evaluation,
+see <a href="../references.html#ref-raschka2018">Raschka (2018)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="../concepts.html">← Back to Concept Map</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="vectors-dot-product-cosine.html">Next in Maths Foundations: Vectors, Dot Product, Norms &amp; Cosine →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

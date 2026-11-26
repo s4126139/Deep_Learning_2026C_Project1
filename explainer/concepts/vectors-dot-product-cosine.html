@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors, Dot Product, Norms &amp; Cosine — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-maths">Maths Foundations</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Vectors, Dot Product, Norms &amp; Cosine</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Maths Foundations</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Step 1</a>
+    </div>
+    <h1>Vectors, Dot Product, Norms &amp; Cosine</h1>
+    <p class="hero-question">Treating 32×32 images as 1,024-element vectors to measure length (norm), alignment (dot product), and brightness-free similarity (cosine).</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+spectrum in <code>student_dataset.npz</code> can be flattened into a
+vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>1024</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{x} \in \mathbb{R}^{1024}</annotation></semantics></math>.
+Our <a href="../step-1.html">Step 1</a> near-duplicate audit, class-mean
+comparisons (<code>r = 0.958–0.996</code>), and 1-NN checks all rely on
+dot products, Euclidean norms, and cosine similarity (Pearson
+correlation is literally cosine similarity after subtracting the
+mean!).</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p>None — school algebra and basic trigonometry suffice.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Take two tiny 2-pixel “images”:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u} = (3, 4)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v} = (6, 8)</annotation></semantics></math>.
+Notice
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn>2</mn><mi mathvariant="bold-italic">𝒖</mi></mrow><annotation encoding="application/x-tex">\mathbf{v} = 2\mathbf{u}</annotation></semantics></math>
+— it is the exact same pattern, just twice as bright. Their Euclidean
+distance is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒗</mi><mo>−</mo><mi mathvariant="bold-italic">𝒖</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\|\mathbf{v} - \mathbf{u}\|_2 = 5</annotation></semantics></math>,
+which makes them look far apart, yet their angle is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">0^\circ</annotation></semantics></math>
+so their cosine similarity is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1.000</mn></mrow><annotation encoding="application/x-tex">+1.000</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 185" role="img" aria-label="2-D vectors u=(3,4), v=(6,8) pointing in the same direction with cosine 1, and w=(-4,3) perpendicular with dot product 0">
+  <line x1="60" y1="150" x2="310" y2="150" stroke="#8a94a6" stroke-width="1.3"/>
+  <line x1="160" y1="168" x2="160" y2="18" stroke="#8a94a6" stroke-width="1.3"/>
+  <!-- u=(3,4) scaled by 15 -> (+45, -60) -->
+  <line x1="160" y1="150" x2="205" y2="90" stroke="#005ab5" stroke-width="3.2"/>
+  <circle cx="205" cy="90" r="4" fill="#005ab5"/>
+  <text x="212" y="96" font-size="12" font-weight="700" fill="#005ab5">u = (3, 4), ‖u‖ = 5</text>
+  <!-- v=(6,8) -> (+90, -120) -->
+  <line x1="160" y1="150" x2="250" y2="30" stroke="#005ab5" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <circle cx="250" cy="30" r="4" fill="#005ab5"/>
+  <text x="258" y="34" font-size="12" font-weight="600" fill="#005ab5">v = (6, 8), cos(u,v) = 1</text>
+  <!-- w=(-4,3) -> (-60, -45) -->
+  <line x1="160" y1="150" x2="100" y2="105" stroke="#c8102e" stroke-width="2.8"/>
+  <circle cx="100" cy="105" r="4" fill="#c8102e"/>
+  <text x="20" y="95" font-size="12" font-weight="700" fill="#c8102e">w = (−4, 3)</text>
+  <text x="20" y="112" font-size="11" fill="#4a5263">u · w = 0 (90°)</text>
+
+  <rect x="355" y="24" width="232" height="134" rx="8" fill="#f8fafc" stroke="#d6dce6"/>
+  <text x="370" y="48" font-weight="700" font-size="12.5" fill="#1b202b">Three measurements</text>
+  <text x="370" y="74" font-size="11.5" fill="#005ab5">• Length: ‖u‖₂ = √(3² + 4²) = 5</text>
+  <text x="370" y="98" font-size="11.5" fill="#1b202b">• Dot product: u · v = 3·6 + 4·8 = 50</text>
+  <text x="370" y="122" font-size="11.5" fill="#1e6b43">• Cosine: 50 / (5 × 10) = 1.000</text>
+  <text x="370" y="144" font-size="11.5" fill="#c8102e">• Orthogonal: u · w = −12 + 12 = 0</text>
+</svg>
+</div>
+<figcaption>
+Same pattern at twice the brightness keeps cosine similarity at 1.0;
+perpendicular vectors have zero dot product.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Think of a dot product as a “projection meter”: projecting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+onto unit vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi mathvariant="bold-italic">𝒚</mi><mi>/</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\hat{\mathbf{y}} = \mathbf{y}/\|\mathbf{y}\|_2</annotation></semantics></math>
+measures how much of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+points along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>.
+Dividing by both lengths leaves only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\cos\theta \in [-1, 1]</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 580 115" role="img" aria-label="Schematic showing raw vectors u and v normalized by their L2 norms to unit vectors whose dot product equals cosine theta">
+  <rect x="12" y="18" width="150" height="74" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <text x="87" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Raw vectors x, y ∈ ℝᵈ</text>
+  <text x="87" y="67" text-anchor="middle" font-size="11" fill="#4a5263">Brightness + direction</text>
+
+  <line x1="162" y1="55" x2="206" y2="55" stroke="#4a5263" stroke-width="1.8"/>
+  <polygon points="206,50 216,55 206,60" fill="#4a5263"/>
+  <text x="188" y="45" text-anchor="middle" font-size="10.5" fill="#4a5263">÷ norms</text>
+
+  <rect x="220" y="18" width="158" height="74" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="299" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Unit vectors x̂, ŷ</text>
+  <text x="299" y="67" text-anchor="middle" font-size="11" fill="#4a5263">‖x̂‖₂ = ‖ŷ‖₂ = 1</text>
+
+  <line x1="378" y1="55" x2="416" y2="55" stroke="#1e6b43" stroke-width="1.8"/>
+  <polygon points="416,50 426,55 416,60" fill="#1e6b43"/>
+
+  <rect x="430" y="18" width="138" height="74" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+  <text x="499" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">x̂ · ŷ = cos θ</text>
+  <text x="499" y="67" text-anchor="middle" font-size="11" fill="#4a5263">Pure pattern alignment</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>d</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x} = (x_1, \dots, x_d)^\top</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>y</mi><mi>d</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{y} = (y_1, \dots, y_d)^\top</annotation></semantics></math>
+be vectors in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup><annotation encoding="application/x-tex">\mathbb{R}^d</annotation></semantics></math>
+(for our flattened images,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">d = 1{,}024</annotation></semantics></math>).</p>
+<ul>
+<li><strong>Dot product (inner product):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mi>⊤</mi></msup><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>x</mi><mi>j</mi></msub><msub><mi>y</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = \mathbf{x}^\top \mathbf{y} = \sum_{j=1}^{d} x_j y_j.</annotation></semantics></math></div></li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>2</mn></msub><annotation encoding="application/x-tex">L_2</annotation></semantics></math>
+(Euclidean) norm and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>1</mn></msub><annotation encoding="application/x-tex">L_1</annotation></semantics></math>
+norm:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒙</mi></mrow></msqrt><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>x</mi><mi>j</mi><mn>2</mn></msubsup></mrow></msqrt><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x}\|_2 = \sqrt{\mathbf{x} \cdot \mathbf{x}} = \sqrt{\sum_{j=1}^{d} x_j^2}, \qquad \|\mathbf{x}\|_1 = \sum_{j=1}^{d} |x_j|.</annotation></semantics></math></div></li>
+<li><strong>Cosine similarity</strong> (for non-zero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}, \mathbf{y}</annotation></semantics></math>):
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\cos(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2} \in [-1, 1].</annotation></semantics></math></div></li>
+<li><strong>Orthogonality:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⟂</mo><mi mathvariant="bold-italic">𝒚</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \perp \mathbf{y}</annotation></semantics></math>
+iff
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = 0</annotation></semantics></math>.</li>
+</ul>
+<h2 id="why-mathbfx-cdot-mathbfy-mathbfx_2-mathbfy_2-costheta">6. Why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta</annotation></semantics></math></h2>
+<ol type="1">
+<li>Form the triangle with sides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} - \mathbf{y}</annotation></semantics></math>,
+with angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>.</li>
+<li>By the school <strong>law of cosines</strong>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x} - \mathbf{y}\|_2^2 = \|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2 - 2\|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta.</annotation></semantics></math></div></li>
+<li>Expand the left-hand side directly using dot-product distributivity:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\mathbf{x} - \mathbf{y}\|_2^2 = (\mathbf{x} - \mathbf{y}) \cdot (\mathbf{x} - \mathbf{y}) = \|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2 - 2(\mathbf{x} \cdot \mathbf{y}).</annotation></semantics></math></div></li>
+<li>Cancel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\|\mathbf{x}\|_2^2 + \|\mathbf{y}\|_2^2</annotation></semantics></math>
+and divide by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta.</annotation></semantics></math></div></li>
+<li>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mi>θ</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\cos\theta| \le 1</annotation></semantics></math>,
+this immediately proves the <strong>Cauchy–Schwarz inequality</strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2</annotation></semantics></math>.</li>
+</ol>
+<details>
+<summary>Go deeper: why Pearson correlation equals centred cosine
+similarity</summary>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi mathvariant="bold-italic">𝒙</mi><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn mathvariant="bold">𝟏</mn></mrow><annotation encoding="application/x-tex">\tilde{\mathbf{x}} = \mathbf{x} - \bar{x}\mathbf{1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi mathvariant="bold-italic">𝒚</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mn mathvariant="bold">𝟏</mn></mrow><annotation encoding="application/x-tex">\tilde{\mathbf{y}} = \mathbf{y} - \bar{y}\mathbf{1}</annotation></semantics></math>
+be the mean-subtracted vectors (where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\bar{x} = \frac{1}{d}\sum_j x_j</annotation></semantics></math>).
+Then
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo>=</mo><mfrac><mrow><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̃</mo></mover><mo>⋅</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̃</mo></mover></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̃</mo></mover><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̃</mo></mover><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̃</mo></mover><mo>,</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">r(\mathbf{x}, \mathbf{y}) = \frac{\sum_{j=1}^{d} (x_j - \bar{x})(y_j - \bar{y})}{\sqrt{\sum_{j=1}^{d}(x_j - \bar{x})^2}\sqrt{\sum_{j=1}^{d}(y_j - \bar{y})^2}} = \frac{\tilde{\mathbf{x}} \cdot \tilde{\mathbf{y}}}{\|\tilde{\mathbf{x}}\|_2 \, \|\tilde{\mathbf{y}}\|_2} = \cos(\tilde{\mathbf{x}}, \tilde{\mathbf{y}}).</annotation></semantics></math></div>
+In our <a href="../step-1.html">Step 1</a> and <a
+href="../step-2.html">Step 2</a> all-pairs 1-NN audit over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+images, normalising every mean-centred row to unit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>2</mn></msub><annotation encoding="application/x-tex">L_2</annotation></semantics></math>
+norm lets one matrix multiplication <code>Z @ Z.T</code> compute all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">9 \times 10^8</annotation></semantics></math>
+Pearson correlations in seconds.</p>
+</details>
+<h2 id="worked-example-illustrative-4-pixel-patches">7. Worked example
+(illustrative 4-pixel patches)</h2>
+<p>Consider two tiny 4-pixel spectra
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{x} = (1, 2, 3, 4)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{y} = (2, 4, 6, 8)</annotation></semantics></math>
+(illustrative):</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mn>1</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>4</mn><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>18</mn><mo>+</mo><mn>32</mn><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = 1(2) + 2(4) + 3(6) + 4(8) = 2 + 8 + 18 + 32 = 60</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>16</mn></mrow></msqrt><mo>=</mo><msqrt><mn>30</mn></msqrt><mo>≈</mo><mn>5.4772</mn></mrow><annotation encoding="application/x-tex">\|\mathbf{x}\|_2 = \sqrt{1 + 4 + 9 + 16} = \sqrt{30} \approx 5.4772</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><msqrt><mrow><mn>4</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>36</mn><mo>+</mo><mn>64</mn></mrow></msqrt><mo>=</mo><msqrt><mn>120</mn></msqrt><mo>=</mo><mn>2</mn><msqrt><mn>30</mn></msqrt><mo>≈</mo><mn>10.9545</mn></mrow><annotation encoding="application/x-tex">\|\mathbf{y}\|_2 = \sqrt{4 + 16 + 36 + 64} = \sqrt{120} = 2\sqrt{30} \approx 10.9545</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>60</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msqrt><mn>30</mn></msqrt><mo>⋅</mo><mn>2</mn><msqrt><mn>30</mn></msqrt><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>60</mn><mi>/</mi><mn>60</mn><mo>=</mo><mn>1.0000</mn></mrow><annotation encoding="application/x-tex">\cos(\mathbf{x}, \mathbf{y}) = 60 / (\sqrt{30} \cdot 2\sqrt{30}) = 60 / 60 = 1.0000</annotation></semantics></math>.</li>
+</ul>
+<p>Now shift
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>
+upward by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">+10</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>11</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>13</mn><mo>,</mo><mn>14</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{z} = (11, 12, 13, 14)</annotation></semantics></math>:
+cosine drops slightly from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0000</mn><annotation encoding="application/x-tex">1.0000</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9165</mn><annotation encoding="application/x-tex">0.9165</annotation></semantics></math>
+because the constant offset rotates the vector, whereas <strong>Pearson
+correlation</strong> subtracts each mean first and stays at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0000</mn><annotation encoding="application/x-tex">1.0000</annotation></semantics></math>.</p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">4.0</span>])</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="fl">2.0</span>, <span class="fl">4.0</span>, <span class="fl">6.0</span>, <span class="fl">8.0</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> x <span class="op">+</span> <span class="fl">10.0</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cos <span class="op">=</span> <span class="kw">lambda</span> a, b: <span class="bu">float</span>(np.dot(a, b) <span class="op">/</span> (np.linalg.norm(a) <span class="op">*</span> np.linalg.norm(b)))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>pearson <span class="op">=</span> <span class="kw">lambda</span> a, b: cos(a <span class="op">-</span> a.mean(), b <span class="op">-</span> b.mean())</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;cos(x,y)=</span><span class="sc">{</span>cos(x,y)<span class="sc">:.4f}</span><span class="ss">, cos(x,z)=</span><span class="sc">{</span>cos(x,z)<span class="sc">:.4f}</span><span class="ss">, r(x,z)=</span><span class="sc">{</span>pearson(x,z)<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># cos(x,y)=1.0000, cos(x,z)=0.9165, r(x,z)=1.0000</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Cosine similarity ignores constant brightness
+shifts.”</strong> False! Cosine ignores <em>multiplicative</em> scaling
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mi>c</mi><mi mathvariant="bold-italic">𝒙</mi></mrow><annotation encoding="application/x-tex">\mathbf{y} = c\mathbf{x}</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c &gt; 0</annotation></semantics></math>),
+not additive shifts
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒛</mi><mo>=</mo><mi mathvariant="bold-italic">𝒙</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\mathbf{z} = \mathbf{x} + b</annotation></semantics></math>).
+Subtracting the mean first (Pearson
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>)
+ignores both.</li>
+<li><strong>“Two vectors with cosine 0.96 are almost
+identical.”</strong> Not necessarily in high dimensions: our nine
+class-mean spectra have correlations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.958</mn><mtext mathvariant="normal">–</mtext><mn>0.996</mn></mrow><annotation encoding="application/x-tex">0.958\text{–}0.996</annotation></semantics></math>
+simply because all spectra share a bright central peak!</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Show that for unit vectors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\|\hat{\mathbf{x}}\|_2 = \|\hat{\mathbf{y}}\|_2 = 1</annotation></semantics></math>,
+squared Euclidean distance is an exact decreasing function of cosine
+similarity.</summary>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo>−</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>−</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo>⋅</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi mathvariant="bold-italic">𝒙</mi><mo accent="true">̂</mo></mover><mo>,</mo><mover><mi mathvariant="bold-italic">𝒚</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\|\hat{\mathbf{x}} - \hat{\mathbf{y}}\|_2^2 = \|\hat{\mathbf{x}}\|_2^2 + \|\hat{\mathbf{y}}\|_2^2 - 2(\hat{\mathbf{x}} \cdot \hat{\mathbf{y}}) = 2 - 2\cos(\hat{\mathbf{x}}, \hat{\mathbf{y}}).</annotation></semantics></math></div>
+Hence maximising Pearson
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+across unit-centred rows is identical to minimising Euclidean
+distance.</p>
+</details>
+<details>
+<summary>Exercise 2: Find a non-zero vector orthogonal to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2, -1, 3)</annotation></semantics></math>.</summary>
+<p>We need
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>w</mi><mn>1</mn></msub><mo>−</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi>w</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2w_1 - w_2 + 3w_3 = 0</annotation></semantics></math>.
+Picking
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><msub><mi>w</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_1 = 1, w_3 = 0</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mn>2</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">w_2 = 2</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒘</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{w} = (1, 2, 0)</annotation></semantics></math>
+satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(2, -1, 3) \cdot (1, 2, 0) = 2 - 2 + 0 = 0</annotation></semantics></math>.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p>Standard linear algebra derived directly above; see <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson (2025,
+ch. 2)</a> for tensor/vector representations in deep learning.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="probability-random-variables.html">← Previous in Maths Foundations: Probability &amp; Random Variables</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="matrices-covariance-svd.html">Next in Maths Foundations: Matrices, Covariance, Eigen-Decomposition &amp; SVD →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

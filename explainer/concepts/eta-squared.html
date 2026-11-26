@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eta-Squared (η²) — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Eta-Squared (η²)</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Step 1</a>
+    </div>
+    <h1>Eta-Squared (η²)</h1>
+    <p class="hero-question">The fraction (0 to 1) of a numeric feature&#x27;s total variance explained by class membership, used as our shortcut screen.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-1.html">Step 1</a>, we screened five simple image
+summaries (overall mean, std, 2-px border,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 8</annotation></semantics></math>
+centre, outer ring
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">r &gt; 12</annotation></semantics></math>)
+to check whether a model could cheat via a trivial brightness or border
+cue (<a href="../references.html#ref-geirhos2020">Geirhos et al.,
+2020</a>; <a href="../references.html#ref-chollet2025">Chollet &amp;
+Watson, 2025, §6.3</a>). Every summary gave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>≤</mo><mn>0.116</mn></mrow><annotation encoding="application/x-tex">\eta^2 \le 0.116</annotation></semantics></math>,
+ruling out any obvious single-feature shortcut.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="probability-random-variables.html">Probability &amp; Random
+Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Look at the boxplot of five per-image statistics across our nine
+classes in <code>01_eda.ipynb</code>. If class <code>a</code> were
+always bright
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8</mn><annotation encoding="application/x-tex">0.8</annotation></semantics></math>)
+and class <code>e</code> always dark
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>),
+almost all variation in brightness would sit <em>between</em> class
+means
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>≈</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\eta^2 \approx 0.95</annotation></semantics></math>).
+Instead, the nine class boxes sit nearly on top of one another — most
+variation lies <em>within</em> each class
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>≤</mo><mn>0.116</mn></mrow><annotation encoding="application/x-tex">\eta^2 \le 0.116</annotation></semantics></math>).</p>
+<figure>
+<img src="../../artifacts/figures/eda_class_statistics.png" alt="Box plots of five summary statistics across all nine classes showing heavy overlap and eta-squared at most 0.116">
+<figcaption>
+Step 1 shortcut screen: all five summary statistics overlap heavily
+across classes, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0.013</mn><mo>,</mo><mn>0.116</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\eta^2 \in [0.013, 0.116]</annotation></semantics></math>.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every image’s deviation from the grand mean splits cleanly into two
+perpendicular pieces: its class mean’s shift from the grand mean
+(<strong>between-class</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">SS_B</annotation></semantics></math>)
+plus its own wobble around its class mean (<strong>within-class</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_W</annotation></semantics></math>).</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 112" role="img" aria-label="Variance decomposition bar showing Total SS_T equals Between-class SS_B plus Within-class SS_W, with eta-squared equal to SS_B over SS_T">
+  <rect x="20" y="18" width="560" height="32" rx="6" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="300" y="39" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Total sum of squares SS_T = Σ (xᵢ − x̄)²</text>
+
+  <rect x="20" y="64" width="90" height="32" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+  <text x="65" y="85" text-anchor="middle" font-weight="700" font-size="11.5" fill="#005ab5">SS_B (≤11.6%)</text>
+
+  <rect x="116" y="64" width="464" height="32" rx="6" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="348" y="85" text-anchor="middle" font-weight="700" font-size="11.5" fill="#a85400">SS_W: within-class spread (≥88.4%)</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+observations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+fall into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+classes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>C</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">C_1, \dots, C_K</annotation></semantics></math>
+of sizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>c</mi></msub><annotation encoding="application/x-tex">n_c</annotation></semantics></math>,
+with class means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>c</mi></msub></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\bar{x}_c = \frac{1}{n_c}\sum_{i \in C_c} x_i</annotation></semantics></math>
+and overall grand mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i</annotation></semantics></math>.</p>
+<ul>
+<li><strong>Total, between-class, and within-class sums of
+squares:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>n</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">SS_T = \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x})^2, \qquad SS_B = \sum_{c=1}^{K} n_c (\bar{x}_c - \bar{x})^2, \qquad SS_W = \sum_{c=1}^{K} \sum_{i \in C_c} (x_i - \bar{x}_c)^2.</annotation></semantics></math></div></li>
+<li><strong>Eta-squared
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub></mrow></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\eta^2 = \frac{SS_B}{SS_T} = 1 - \frac{SS_W}{SS_T} \in [0, 1].</annotation></semantics></math></div></li>
+</ul>
+<h2 id="step-by-step-derivation-of-ss_t-ss_b-ss_w">6. Step-by-step
+derivation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_T = SS_B + SS_W</annotation></semantics></math></h2>
+<ol type="1">
+<li>Rewrite each deviation by adding and subtracting its class mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><annotation encoding="application/x-tex">\bar{x}_c</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">x_i - \bar{x} = (x_i - \bar{x}_c) + (\bar{x}_c - \bar{x}).</annotation></semantics></math></div></li>
+<li>Square both sides and sum over every observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">i \in C_c</annotation></semantics></math>
+and every class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">c = 1, \dots, K</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><munder><munder><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mrow><mo>=</mo><mspace width="0.167em"></mspace><mn>0</mn></mrow></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">SS_T = \sum_{c=1}^{K}\sum_{i \in C_c}(x_i - \bar{x}_c)^2 + \sum_{c=1}^{K}\sum_{i \in C_c}(\bar{x}_c - \bar{x})^2 + 2\sum_{c=1}^{K}(\bar{x}_c - \bar{x})\underbrace{\sum_{i \in C_c}(x_i - \bar{x}_c)}_{=\,0}.</annotation></semantics></math></div></li>
+<li>Inside every class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+deviations from the class mean sum to zero
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_{i \in C_c}(x_i - \bar{x}_c) = 0</annotation></semantics></math>),
+so the entire cross-term vanishes identically!</li>
+<li>The first sum is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_W</annotation></semantics></math>
+and the second sum repeats
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(\bar{x}_c - \bar{x})^2</annotation></semantics></math>
+exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>c</mi></msub><annotation encoding="application/x-tex">n_c</annotation></semantics></math>
+times, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">SS_B</annotation></semantics></math>.
+Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_T = SS_B + SS_W</annotation></semantics></math>,
+which guarantees
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mi>/</mi><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \le \eta^2 = SS_B / SS_T \le 1</annotation></semantics></math>.</li>
+</ol>
+<h2 id="worked-example-hand-calculation-project-1-numbers">7. Worked
+example (hand calculation + Project 1 numbers)</h2>
+<p><strong>Illustrative hand check (2 classes, 3 values each):</strong>
+Class A =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1, 2, 3\}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>A</mi></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\bar{x}_A = 2</annotation></semantics></math>),
+Class B =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>7</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{5, 6, 7\}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>B</mi></msub><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\bar{x}_B = 6</annotation></semantics></math>),
+grand mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\bar{x} = 4</annotation></semantics></math>.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>12</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">SS_B = 3(2 - 4)^2 + 3(6 - 4)^2 = 12 + 12 = 24</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mo stretchy="false" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">SS_W = [(-1)^2 + 0^2 + 1^2] + [(-1)^2 + 0^2 + 1^2] = 2 + 2 = 4</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mn>24</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>28</mn><mo>⟹</mo><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mn>24</mn><mi>/</mi><mn>28</mn><mo>=</mo><mn mathvariant="bold">𝟎.𝟖𝟓𝟕𝟏</mn></mrow><annotation encoding="application/x-tex">SS_T = 24 + 4 = 28 \implies \eta^2 = 24 / 28 = \mathbf{0.8571}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>85.71</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">85.71\%</annotation></semantics></math>
+explained — strong shortcut!).</li>
+</ul>
+<p><strong>Our real Step 1 dataset (<code>report/report.ipynb</code>,
+Section 2.3):</strong></p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr>
+<th>Statistic</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Std</th>
+<th style="text-align: right;">2-px border</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 8</annotation></semantics></math>
+centre</th>
+<th style="text-align: right;">Outer ring
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">r &gt; 12</annotation></semantics></math>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math></strong></td>
+<td style="text-align: right;"><code>0.037</code></td>
+<td style="text-align: right;"><code>0.083</code></td>
+<td style="text-align: right;"><code>0.013</code></td>
+<td style="text-align: right;"><code>0.116</code></td>
+<td style="text-align: right;"><code>0.022</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Because every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>≤</mo><mn>0.116</mn></mrow><annotation encoding="application/x-tex">\eta^2 \le 0.116</annotation></semantics></math>,
+no single global summary explains even 12% of the variance.</p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">5.0</span>, <span class="fl">6.0</span>, <span class="fl">7.0</span>])</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;B&quot;</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>grand <span class="op">=</span> x.mean()</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ss_t <span class="op">=</span> np.<span class="bu">sum</span>((x <span class="op">-</span> grand) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>ss_b <span class="op">=</span> <span class="bu">sum</span>((y <span class="op">==</span> c).<span class="bu">sum</span>() <span class="op">*</span> (x[y <span class="op">==</span> c].mean() <span class="op">-</span> grand) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> c <span class="kw">in</span> np.unique(y))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ss_w <span class="op">=</span> <span class="bu">sum</span>(np.<span class="bu">sum</span>((x[y <span class="op">==</span> c] <span class="op">-</span> x[y <span class="op">==</span> c].mean()) <span class="op">**</span> <span class="dv">2</span>) <span class="cf">for</span> c <span class="kw">in</span> np.unique(y))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;SS_T=</span><span class="sc">{</span>ss_t<span class="sc">:.1f}</span><span class="ss">, SS_B=</span><span class="sc">{</span>ss_b<span class="sc">:.1f}</span><span class="ss">, SS_W=</span><span class="sc">{</span>ss_w<span class="sc">:.1f}</span><span class="ss">, eta2=</span><span class="sc">{</span>ss_b<span class="op">/</span>ss_t<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># SS_T=28.0, SS_B=24.0, SS_W=4.0, eta2=0.8571</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Low
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+proves no shortcut exists at all.”</strong> False —
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+checks one feature at a time. A subtle combination of statistics could
+still correlate with class, which is why Step 3 runs a multi-feature
+logistic regression shortcut check.</li>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+assumes linear relationship with numeric class IDs.”</strong> No —
+classes are unordered categories (<code>a</code>–<code>k</code>), so
+permuting the letter labels leaves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+completely unchanged.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: What is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+if every class has the exact same mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>=</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\bar{x}_c = \bar{x}</annotation></semantics></math>?</summary>
+<p>Every term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>c</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n_c(\bar{x}_c - \bar{x})^2 = 0</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">SS_B = 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\eta^2 = 0</annotation></semantics></math>.</p>
+</details>
+<details>
+<summary>Exercise 2: In Step 1, we reported that the central
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">16 \times 16</annotation></semantics></math>
+box holds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67\%</annotation></semantics></math>
+of between-class pixel variance. How does that relate to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">SS_B</annotation></semantics></math>?</summary>
+<p>For each pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1024</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">j \in \{1, \dots, 1024\}</annotation></semantics></math>
+we compute its between-class sum of squares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">SS_{B,j}</annotation></semantics></math>;
+summing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">SS_{B,j}</annotation></semantics></math>
+over the central
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">16 \times 16</annotation></semantics></math>
+pixels gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67\%</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>1024</mn></msubsup><mi>S</mi><msub><mi>S</mi><mrow><mi>B</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{j=1}^{1024} SS_{B,j}</annotation></semantics></math>.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-geirhos2020">Geirhos et
+al. (2020)</a> · <a href="../references.html#ref-chollet2025">Chollet
+&amp; Watson (2025, §6.3)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="mcnemar-test.html">← Previous in Statistics: McNemar&#x27;s Test</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="correlation-nearest-neighbour.html">Next in Statistics: Correlation &amp; Nearest Neighbour (1-NN) →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

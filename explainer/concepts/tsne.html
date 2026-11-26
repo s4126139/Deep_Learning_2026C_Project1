@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>t-SNE — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-signals">Signals &amp; Images</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">t-SNE</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Signals &amp; Images</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Step 1</a>
+    </div>
+    <h1>t-SNE</h1>
+    <p class="hero-question">A non-linear 2-D embedding that preserves local neighbour probabilities using a heavy-tailed Student-t kernel, revealing our 10% streak island.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Linear <a href="pca.html">PCA</a> spreads variance across 377 axes,
+so a 2-D linear shadow blurs classes together. In <a
+href="../step-1.html">Step 1</a>, running <strong>t-SNE</strong> on
+5,000 images (<code>01_eda.ipynb</code>, Section 7) immediately revealed
+a <strong>detached crescent island of 500 images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.0\%</annotation></semantics></math>)</strong>
+mixing all nine colours randomly (<code>1-NN = 12.6%</code> vs
+<code>73.1%</code> main cloud,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>4.3</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 4.3</annotation></semantics></math>,
+separated by <code>line_ratio</code> with <code>ROC-AUC = 0.9927</code>)
+— our first visual clue to the ~10% streak-dominated noise
+population!</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="pca.html">Principal Component Analysis (PCA)</a> · <a
+href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
+Neighbour (1-NN)</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Think of flattening a tangled 3-D (or 1,024-D!) yarn ball onto a
+desk: you cannot keep <em>every</em> far-away distance accurate, so
+t-SNE focuses strictly on keeping <strong>close neighbours
+close</strong> while letting distant clusters push apart into clean
+islands.</p>
+<figure>
+<img src="../../artifacts/figures/eda_tsne.png" alt="Two-dimensional t-SNE map of 5,000 spectra showing a main overlapping cloud and a detached 500-image crescent island mixing all nine classes">
+<figcaption>
+Step 1 t-SNE projection of 5,000 spectra: the detached crescent on the
+right holds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>000</mn><mo>=</mo><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">500/5{,}000 = 10.0\%</annotation></semantics></math>
+of images, mixing all nine labels.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>t-SNE turns high-dimensional distances into Gaussian neighbour
+probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{ij}</annotation></semantics></math>,
+turns 2-D map distances into heavy-tailed
+Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">q_{ij}</annotation></semantics></math>,
+and moves the 2-D points by gradient descent to minimise the mismatch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\text{KL}}(P \| Q)</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 104" role="img" aria-label="Schematic: High-D Gaussian affinities p_ij matched to low-D Student-t affinities q_ij by minimising KL divergence">
+  <rect x="10" y="18" width="166" height="66" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="93" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">High-D Gaussian pᵢⱼ</text>
+  <text x="93" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Bandwidth σᵢ set by perplexity</text>
+
+  <line x1="176" y1="51" x2="212" y2="51" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="216" y="18" width="166" height="66" rx="7" fill="#fff6eb" stroke="#a85400"/>
+  <text x="299" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">2-D Student-t qᵢⱼ</text>
+  <text x="299" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">(1 + ‖yᵢ − yⱼ‖²)⁻¹</text>
+
+  <line x1="382" y1="51" x2="416" y2="51" stroke="#c8102e" stroke-width="1.8"/>
+  <rect x="420" y="18" width="170" height="66" rx="7" fill="#fdf1f3" stroke="#c8102e"/>
+  <text x="505" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">Minimise KL(P ‖ Q)</text>
+  <text x="505" y="65" text-anchor="middle" font-size="10.5" fill="#1b202b">Move yᵢ to match neighbours</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Given high-dimensional points
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒙</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>n</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_1, \dots, \mathbf{x}_n \in \mathbb{R}^d</annotation></semantics></math>
+and 2-D map coordinates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒚</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>n</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{y}_1, \dots, \mathbf{y}_n \in \mathbb{R}^2</annotation></semantics></math>:</p>
+<ul>
+<li><strong>High-D conditional &amp; symmetrised neighbour
+probabilities:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo stretchy="false" form="prefix">|</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mi>i</mi></mrow></munder><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>k</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo stretchy="false" form="prefix">|</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>i</mi><mo stretchy="false" form="prefix">|</mo><mi>j</mi></mrow></msub></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">p_{j|i} = \frac{\exp(-\|\mathbf{x}_i - \mathbf{x}_j\|_2^2 / (2\sigma_i^2))}{\sum_{k \ne i} \exp(-\|\mathbf{x}_i - \mathbf{x}_k\|_2^2 / (2\sigma_i^2))}, \qquad p_{ij} = \frac{p_{j|i} + p_{i|j}}{2n},</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\sigma_i</annotation></semantics></math>
+is tuned per point so the effective neighbour count
+(<strong>perplexity</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>2</mn><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">= 2^{H(P_i)}</annotation></semantics></math>)
+equals a chosen target (e.g.,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>).</li>
+<li><strong>Low-D heavy-tailed
+(Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+1 df) affinities:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>j</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mi>l</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>k</mi></msub><mo>−</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>l</mi></msub><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>q</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">q_{ij} = \frac{(1 + \|\mathbf{y}_i - \mathbf{y}_j\|_2^2)^{-1}}{\sum_{k \ne l} (1 + \|\mathbf{y}_k - \mathbf{y}_l\|_2^2)^{-1}}, \qquad q_{ii} = 0.</annotation></semantics></math></div></li>
+<li><strong>Objective (Kullback–Leibler divergence):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi mathvariant="bold-italic">𝒚</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">C(\mathbf{y}_1, \dots, \mathbf{y}_n) = D_{\text{KL}}(P \| Q) = \sum_{i \ne j} p_{ij} \log \frac{p_{ij}}{q_{ij}}.</annotation></semantics></math></div></li>
+</ul>
+<h2 id="why-student-t-tails-and-kl-asymmetry-matter">6. Why
+Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+tails and KL asymmetry matter</h2>
+<ol type="1">
+<li><strong>The crowding problem:</strong> In 1,024-D, a point can have
+hundreds of moderately distant neighbours; in 2-D, there is far less
+area to fit them. Using a heavy-tailed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>d</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (1 + d^2)</annotation></semantics></math>
+kernel lets moderately distant points sit far apart in 2-D without
+paying a huge penalty, preventing the whole map from collapsing into one
+dense blob.</li>
+<li><strong>Asymmetry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\text{KL}}(P \| Q)</annotation></semantics></math>:</strong>
+<ul>
+<li>If two points are close in high-D
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{ij}</annotation></semantics></math>
+large) but far in 2-D
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">q_{ij}</annotation></semantics></math>
+tiny),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{ij}\log(p_{ij}/q_{ij})</annotation></semantics></math>
+is <strong>huge</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+strong attraction keeps neighbours together.</li>
+<li>If two points are far in high-D
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{ij} \approx 0</annotation></semantics></math>)
+but close in 2-D,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{ij}\log(p_{ij}/q_{ij}) \approx 0</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+almost no penalty!</li>
+</ul></li>
+<li><strong>Consequence:</strong> Tight clusters in t-SNE are strong
+visual hypotheses, <em>never</em> proof on their own — every island must
+be verified with hard statistics (which is why Step 1 checked the
+crescent with 1-NN,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>,
+and <code>line_ratio</code> ROC-AUC).</li>
+</ol>
+<h2 id="worked-example-step-1-crescent-verification">7. Worked example
+(Step 1 crescent verification)</h2>
+<p>In <code>notebooks/01_eda.ipynb</code> Cell 30 (5,000-image
+subsample, PCA-50 pre-reduction):</p>
+<ul>
+<li>DBSCAN on the 2-D t-SNE layout isolated the detached crescent
+(2nd-largest cluster):
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>000</mn><mo>=</mo><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">500 / 5{,}000 = 10.0\%</annotation></semantics></math></strong>.</li>
+<li>Within-island raw-pixel 1-NN same-label rate =
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.6\%</annotation></semantics></math></strong>
+(vs
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">73.1\%</annotation></semantics></math></strong>
+in the main cloud).</li>
+<li>Class-share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn mathvariant="bold">𝟒.𝟑</mn></mrow><annotation encoding="application/x-tex">\chi^2 = \mathbf{4.3}</annotation></semantics></math>
+(far below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.5</mn><annotation encoding="application/x-tex">15.5</annotation></semantics></math>
+cutoff, matching random labels).</li>
+<li>Label-free <code>line_ratio</code> separates the crescent from the
+main cloud with <strong><code>ROC-AUC = 0.9927</code></strong>!</li>
+</ul>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.manifold <span class="im">import</span> TSNE</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3007</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Two tiny separated clusters in 10-D (illustrative)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.vstack([rng.normal(<span class="dv">0</span>, <span class="fl">0.5</span>, (<span class="dv">25</span>, <span class="dv">10</span>)), rng.normal(<span class="dv">4</span>, <span class="fl">0.5</span>, (<span class="dv">25</span>, <span class="dv">10</span>))])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> TSNE(n_components<span class="op">=</span><span class="dv">2</span>, perplexity<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">3007</span>, init<span class="op">=</span><span class="st">&quot;pca&quot;</span>).fit_transform(X)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Embedded shape:&quot;</span>, Y.shape, <span class="st">&quot;cluster centre gap:&quot;</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="bu">round</span>(<span class="bu">float</span>(np.linalg.norm(Y[:<span class="dv">25</span>].mean(<span class="dv">0</span>) <span class="op">-</span> Y[<span class="dv">25</span>:].mean(<span class="dv">0</span>))), <span class="dv">2</span>))</span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Cluster A is twice as wide as Cluster B on t-SNE, so A has
+twice the variance.”</strong> Wrong! Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\sigma_i</annotation></semantics></math>
+adapts per point to match perplexity, t-SNE automatically expands dense
+clusters and shrinks sparse ones.</li>
+<li><strong>“The distance between two separated islands measures how
+different they are.”</strong> Wrong — global distances between
+disconnected islands depend heavily on perplexity and random
+initialisation.</li>
+<li><strong>“We can feed t-SNE coordinates into our
+classifier.”</strong> Never! Standard t-SNE has no out-of-sample
+transform for new images in Cell 3
+(<code>instructor_dataset.npz</code>).</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Why does <code>01_eda.ipynb</code> check the t-SNE
+crescent using <code>line_ratio</code> ROC-AUC (<code>0.9927</code>)
+instead of simply dropping every point inside the t-SNE crescent?</summary>
+<p>First, t-SNE cannot embed new images in Cell 3; second, t-SNE was run
+on a 5,000-image subsample; third, <code>line_ratio</code> is a fast,
+exact, label-free formula we can compute cleanly on all 30,000 images
+without touching labels.</p>
+</details>
+<details>
+<summary>Exercise 2: In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mtext mathvariant="normal">KL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mo stretchy="false" form="postfix">∥</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D_{\text{KL}}(P \| Q)</annotation></semantics></math>,
+what happens to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_{ij}\log(p_{ij}/q_{ij})</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">p_{ij} \to 0^+</annotation></semantics></math>?</summary>
+<p>By L’Hôpital’s rule,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">lim</mi><mo>&#8289;</mo></mrow><mrow><mi>p</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></msub><mi>p</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lim_{p \to 0^+} p \log p = 0</annotation></semantics></math>,
+so distant high-D pairs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{ij} \approx 0</annotation></semantics></math>)
+contribute almost nothing to the objective — explaining why t-SNE
+focuses on local structure.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p>Standard KL-divergence and heavy-tailed kernel formulation derived
+above; applied strictly as a descriptive Step 1 visual hypothesis
+verified by model-free statistics (<code>notebooks/01_eda.ipynb</code>,
+Sections 7 and 9).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="pca.html">← Previous in Signals &amp; Images: Principal Component Analysis (PCA)</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="../concepts.html">Back to Concept Map →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

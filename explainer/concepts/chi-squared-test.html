@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi-Squared (χ²) Test — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Chi-Squared (χ²) Test</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Chi-Squared (χ²) Test</h1>
+    <p class="hero-question">Comparing observed class counts against expected shares to check whether a band looks structured or randomly labelled.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Both <a href="../step-1.html">Step 1</a> and <a
+href="../step-2.html">Step 2</a> use Pearson’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+goodness-of-fit test (with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+degrees of freedom and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5\%</annotation></semantics></math>
+critical cutoff
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.51</mn><annotation encoding="application/x-tex">15.51</annotation></semantics></math>)
+to test whether the nine letter labels inside each
+<code>line_ratio</code> band match the overall dataset shares. Clean
+bands explode to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>&gt;</mo><mn>100</mn><mtext mathvariant="normal">–</mtext><mn>3</mn><mo>,</mo><mn>864</mn></mrow><annotation encoding="application/x-tex">\chi^2 &gt; 100\text{–}3{,}864</annotation></semantics></math>,
+while high-streak Bin 19 drops to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>5.8</mn><mo>&lt;</mo><mn>15.51</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 5.8 &lt; 15.51</annotation></semantics></math>.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="hypothesis-tests-p-values.html">Hypothesis Tests &amp;
+p-Values</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Take the 1,050 training images in Bin 19
+(<code>line_ratio &gt; 2.7595</code>). If their labels were assigned
+independently of the image, each class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+should appear roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>050</mn><mo>×</mo><msub><mi>p</mi><mrow><mi>c</mi><mo>,</mo><mtext mathvariant="normal">train</mtext></mrow></msub></mrow><annotation encoding="application/x-tex">E_c = 1{,}050 \times p_{c,\text{train}}</annotation></semantics></math>
+times (about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>107</mn><mtext mathvariant="normal">–</mtext><mn>122</mn></mrow><annotation encoding="application/x-tex">107\text{–}122</annotation></semantics></math>
+per class). The actual counts in Bin 19 are
+<code>a: 106, b: 122, c: 117, d: 115, e: 112, f: 122, g: 106, h: 130, k: 120</code>
+— all right near expectation! Compare that with Bin 17
+(<code>(2.16, 2.40]</code>), where classes <code>d</code> and
+<code>g</code> surge dramatically and push
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>528.4</mn></mrow><annotation encoding="application/x-tex">1{,}528.4</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 165" role="img" aria-label="Bar chart of Bin 19 observed class counts hovering close to the dashed expected line, giving a small chi-squared of 5.8">
+  <rect x="44" y="20" width="536" height="108" fill="#f8fafc" stroke="#d6dce6"/>
+  <line x1="44" y1="54" x2="580" y2="54" stroke="#c8102e" stroke-dasharray="5,3" stroke-width="1.6"/>
+  <text x="54" y="45" font-size="11" font-weight="700" fill="#c8102e">Expected E_c ≈ 107–122 per class (random shares)</text>
+  <!-- 9 bars for a..k: 106,122,117,115,112,122,106,130,120 scaled by 0.62 px/count from y=128 -->
+  <rect x="62"  y="62" width="38" height="66" fill="#005ab5"/>
+  <rect x="118" y="52" width="38" height="76" fill="#005ab5"/>
+  <rect x="174" y="55" width="38" height="73" fill="#005ab5"/>
+  <rect x="230" y="57" width="38" height="71" fill="#005ab5"/>
+  <rect x="286" y="59" width="38" height="69" fill="#005ab5"/>
+  <rect x="342" y="52" width="38" height="76" fill="#005ab5"/>
+  <rect x="398" y="62" width="38" height="66" fill="#005ab5"/>
+  <rect x="454" y="47" width="38" height="81" fill="#005ab5"/>
+  <rect x="510" y="54" width="38" height="74" fill="#005ab5"/>
+  <text x="81"  y="144" text-anchor="middle" font-size="11.5" font-weight="600">a</text>
+  <text x="137" y="144" text-anchor="middle" font-size="11.5" font-weight="600">b</text>
+  <text x="193" y="144" text-anchor="middle" font-size="11.5" font-weight="600">c</text>
+  <text x="249" y="144" text-anchor="middle" font-size="11.5" font-weight="600">d</text>
+  <text x="305" y="144" text-anchor="middle" font-size="11.5" font-weight="600">e</text>
+  <text x="361" y="144" text-anchor="middle" font-size="11.5" font-weight="600">f</text>
+  <text x="417" y="144" text-anchor="middle" font-size="11.5" font-weight="600">g</text>
+  <text x="473" y="144" text-anchor="middle" font-size="11.5" font-weight="600">h</text>
+  <text x="529" y="144" text-anchor="middle" font-size="11.5" font-weight="600">k</text>
+  <text x="312" y="160" text-anchor="middle" font-size="11.5" fill="#4a5263">Train Bin 19 (n = 1,050): χ² = 5.8 (&lt; 15.51 cutoff, p = 0.67)</text>
+</svg>
+</div>
+<figcaption>
+In Train Bin 19, observed counts hug the expected class shares,
+producing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>5.8</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 5.8</annotation></semantics></math>.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every cell contributes its squared surprise divided by its expected
+size; summing across all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+categories gives one non-negative score whose expected value under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+equals the degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K - 1</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 580 96" role="img" aria-label="Schematic: Observed O_c minus Expected E_c, squared and divided by E_c, summed to chi-squared compared with df equals K minus 1">
+  <rect x="10" y="18" width="166" height="60" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="93" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Per-class surprise</text>
+  <text x="93" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">(O_c − E_c)² / E_c</text>
+
+  <line x1="176" y1="48" x2="212" y2="48" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="216" y="18" width="150" height="60" rx="7" fill="#fff6eb" stroke="#a85400"/>
+  <text x="291" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Sum c = 1..K</text>
+  <text x="291" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">χ² ~ χ²(df = K−1)</text>
+
+  <line x1="366" y1="48" x2="402" y2="48" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="406" y="18" width="164" height="60" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
+  <text x="488" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Check against 15.51</text>
+  <text x="488" y="63" text-anchor="middle" font-size="11.5" fill="#1b202b">df = 8, α = 0.05</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent observations falling into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+mutually exclusive categories with null probabilities
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">p_1, \dots, p_K</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_c p_c = 1</annotation></semantics></math>),
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mi>c</mi></msub><annotation encoding="application/x-tex">O_c</annotation></semantics></math>
+be the observed count and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mi>n</mi><msub><mi>p</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">E_c = n p_c</annotation></semantics></math>
+the expected count in category
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>O</mi><mi>c</mi></msub><mo>−</mo><msub><mi>E</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><msub><mi>E</mi><mi>c</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\chi^2 = \sum_{c=1}^{K} \frac{(O_c - E_c)^2}{E_c}.</annotation></semantics></math></div>
+Under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+(for large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">E_c \ge 5</annotation></semantics></math>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+follows a chi-squared distribution with <strong>degrees of
+freedom</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\text{df} = K - 1</annotation></semantics></math>.</p>
+<p>For an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>×</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">R \times C</annotation></semantics></math>
+<strong>contingency table</strong> (used in Step 1 for 9 classes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
+4 orientation sectors),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>r</mi><mi>c</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">row</mtext><mi>r</mi></msub><mo>⋅</mo><msub><mtext mathvariant="normal">col</mtext><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">E_{rc} = (\text{row}_r \cdot \text{col}_c) / n</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">\text{df} = (R - 1)(C - 1) = 24</annotation></semantics></math>,
+and <strong>Cramér’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></strong>
+rescales
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msqrt><mfrac><msup><mi>χ</mi><mn>2</mn></msup><mrow><mi>n</mi><mo>⋅</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">V = \sqrt{\frac{\chi^2}{n \cdot \min(R - 1, C - 1)}}.</annotation></semantics></math></div></p>
+<h2 id="why-divide-by-e_c-and-why-textdf-k---1">6. Why divide by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>c</mi></msub><annotation encoding="application/x-tex">E_c</annotation></semantics></math>,
+and why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\text{df} = K - 1</annotation></semantics></math>?</h2>
+<ol type="1">
+<li>Each count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>O</mi><mi>c</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><msub><mi>p</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O_c \sim \operatorname{Binomial}(n, p_c)</annotation></semantics></math>
+has mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>=</mo><mi>n</mi><msub><mi>p</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">E_c = np_c</annotation></semantics></math>
+and variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><msub><mi>p</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>E</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">np_c(1 - p_c) \approx E_c</annotation></semantics></math>
+(when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>c</mi></msub><annotation encoding="application/x-tex">p_c</annotation></semantics></math>
+is modest).</li>
+<li>Standardising
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mi>c</mi></msub><annotation encoding="application/x-tex">O_c</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>c</mi></msub><mo>≈</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>O</mi><mi>c</mi></msub><mo>−</mo><msub><mi>E</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msqrt><msub><mi>E</mi><mi>c</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">Z_c \approx (O_c - E_c)/\sqrt{E_c}</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>O</mi><mi>c</mi></msub><mo>−</mo><msub><mi>E</mi><mi>c</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><msub><mi>E</mi><mi>c</mi></msub><mo>≈</mo><msubsup><mi>Z</mi><mi>c</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">(O_c - E_c)^2 / E_c \approx Z_c^2</annotation></semantics></math>.</li>
+<li>Because the total count is fixed
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msub><mi>O</mi><mi>c</mi></msub><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\sum_{c=1}^K O_c = n</annotation></semantics></math>),
+once you know
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K - 1</annotation></semantics></math>
+counts, the last count is forced automatically — leaving exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K - 1</annotation></semantics></math>
+independent squared standard normals!</li>
+<li>A sum of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">df</mtext><annotation encoding="application/x-tex">\text{df}</annotation></semantics></math>
+independent standard normal squares defines the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mtext mathvariant="normal">df</mtext><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_{\text{df}}</annotation></semantics></math>
+distribution with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">df</mtext><annotation encoding="application/x-tex">\text{df}</annotation></semantics></math>
+(here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>)
+and 95th percentile
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15.507</mn><mo>≈</mo><mn>15.51</mn></mrow><annotation encoding="application/x-tex">15.507 \approx 15.51</annotation></semantics></math>.</li>
+</ol>
+<h2 id="worked-example-project-1-train-bin-19-vs-step-1-bands">7. Worked
+example (Project 1 Train Bin 19 vs Step 1 bands)</h2>
+<p>Using the exact Train Bin 19 counts
+(<code>notebooks/02_split.ipynb</code> Cell 14) and overall training
+class shares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>c</mi><mo>,</mo><mtext mathvariant="normal">train</mtext></mrow></msub><annotation encoding="application/x-tex">p_{c,\text{train}}</annotation></semantics></math>
+(<code>n = 1,050</code>):</p>
+<ul>
+<li><code>a</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mn>106</mn><mo>,</mo><mi>E</mi><mo>=</mo><mn>116.72</mn><mo>⟹</mo><mo stretchy="false" form="prefix">(</mo><mn>106</mn><mo>−</mo><mn>116.72</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>116.72</mn><mo>=</mo><mn>0.985</mn></mrow><annotation encoding="application/x-tex">O = 106, E = 116.72 \implies (106 - 116.72)^2 / 116.72 = 0.985</annotation></semantics></math></li>
+<li><code>g</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mn>106</mn><mo>,</mo><mi>E</mi><mo>=</mo><mn>122.22</mn><mo>⟹</mo><mo stretchy="false" form="prefix">(</mo><mn>106</mn><mo>−</mo><mn>122.22</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>122.22</mn><mo>=</mo><mn>2.153</mn></mrow><annotation encoding="application/x-tex">O = 106, E = 122.22 \implies (106 - 122.22)^2 / 122.22 = 2.153</annotation></semantics></math></li>
+<li><code>h</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo>=</mo><mn>130</mn><mo>,</mo><mi>E</mi><mo>=</mo><mn>115.27</mn><mo>⟹</mo><mo stretchy="false" form="prefix">(</mo><mn>130</mn><mo>−</mo><mn>115.27</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>115.27</mn><mo>=</mo><mn>1.882</mn></mrow><annotation encoding="application/x-tex">O = 130, E = 115.27 \implies (130 - 115.27)^2 / 115.27 = 1.882</annotation></semantics></math></li>
+<li>Summing all 9 classes yields
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>5.79</mn><mo>≈</mo><mn>5.8</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 5.79 \approx 5.8</annotation></semantics></math></strong>
+(well below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.51</mn><annotation encoding="application/x-tex">15.51</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.67</mn></mrow><annotation encoding="application/x-tex">p = 0.67</annotation></semantics></math>).</li>
+</ul>
+<p>Across Step 1’s float32 bands (<code>01_eda.ipynb</code>):
+<code>(2.5, 2.6]</code> gave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>16.5</mn><mo>&gt;</mo><mn>15.5</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 16.5 &gt; 15.5</annotation></semantics></math>
+(still non-uniform, excess <code>d</code> and <code>g</code>), whereas
+<code>(2.6, 2.8]</code> dropped to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>3.2</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 3.2</annotation></semantics></math>
+and <code>&gt; 2.8</code> gave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>7.4</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 7.4</annotation></semantics></math>.</p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> chisquare, chi2</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>obs <span class="op">=</span> np.array([<span class="dv">106</span>, <span class="dv">122</span>, <span class="dv">117</span>, <span class="dv">115</span>, <span class="dv">112</span>, <span class="dv">122</span>, <span class="dv">106</span>, <span class="dv">130</span>, <span class="dv">120</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Train class shares from artifacts/split.json (20,996 images)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>tr_n <span class="op">=</span> np.array([<span class="dv">2334</span>, <span class="dv">2356</span>, <span class="dv">2412</span>, <span class="dv">2315</span>, <span class="dv">2146</span>, <span class="dv">2331</span>, <span class="dv">2444</span>, <span class="dv">2305</span>, <span class="dv">2353</span>])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>exp <span class="op">=</span> obs.<span class="bu">sum</span>() <span class="op">*</span> (tr_n <span class="op">/</span> tr_n.<span class="bu">sum</span>())</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>stat, pval <span class="op">=</span> chisquare(obs, f_exp<span class="op">=</span>exp)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;chi2=</span><span class="sc">{</span>stat<span class="sc">:.2f}</span><span class="ss">, p=</span><span class="sc">{</span>pval<span class="sc">:.3f}</span><span class="ss">, 5% crit (df=8)=</span><span class="sc">{</span>chi2<span class="sc">.</span>ppf(<span class="fl">0.95</span>, <span class="dv">8</span>)<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># chi2=5.79, p=0.671, 5% crit (df=8)=15.51</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Passing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+(small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>)
+proves labels are random.”</strong> False — a clean subset with balanced
+classes also has small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>!
+That is why we combined
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+with 1-NN same-label rate and streak-sector contingency tests.</li>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+works on raw percentages.”</strong> Never plug percentages into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>:
+multiplying all counts by 10 multiplies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+by 10. Always use raw integer counts.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: If a band of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>900</mn></mrow><annotation encoding="application/x-tex">n = 900</annotation></semantics></math>
+images had 100 images per class under uniform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">p_c = 1/9</annotation></semantics></math>,
+what is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>?
+What if class <code>g</code> had 140 and class <code>e</code> had
+60?</summary>
+<p>Exact equality gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 0</annotation></semantics></math>.
+Shifting 40 from <code>e</code> to <code>g</code> gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>140</mn><mo>−</mo><mn>100</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>100</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>60</mn><mo>−</mo><mn>100</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>100</mn><mo>=</mo><mn>16</mn><mo>+</mo><mn>16</mn><mo>=</mo><mn>32.0</mn><mo>&gt;</mo><mn>15.51</mn></mrow><annotation encoding="application/x-tex">(140 - 100)^2/100 + (60 - 100)^2/100 = 16 + 16 = 32.0 &gt; 15.51</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.0001</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.0001</annotation></semantics></math>).</p>
+</details>
+<details>
+<summary>Exercise 2: Why did pooling all images above
+<code>line_ratio &gt; 2.5</code> in Step 1 risk hiding signal?</summary>
+<p>Because <code>(2.5, 2.6]</code> alone rejected uniformity
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>16.5</mn><mo>&gt;</mo><mn>15.5</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 16.5 &gt; 15.5</annotation></semantics></math>,
+1-NN
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">17.6\%</annotation></semantics></math>),
+while the much larger tail <code>&gt; 2.6</code> (2,124 images) diluted
+that signal if pooled together.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p>Standard multinomial goodness-of-fit test derived above; applied to
+Step 1 and Step 2 noise audits in <code>notebooks/01_eda.ipynb</code>
+and <code>notebooks/02_split.ipynb</code>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="wilson-interval.html">← Previous in Statistics: Wilson Confidence Interval</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="mcnemar-test.html">Next in Statistics: McNemar&#x27;s Test →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

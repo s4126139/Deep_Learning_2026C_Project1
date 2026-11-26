@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Leakage — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-data">Data &amp; Evaluation</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Data Leakage</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data &amp; Evaluation</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Data Leakage</h1>
+    <p class="hero-question">When information from validation or test images enters training or preprocessing, inflating local scores while failing on private grading data.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p><a href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan
+(2023)</a> showed that subtle leakage — preprocessing fitted on all
+data, feature selection using test labels, or near-duplicates crossing
+splits (<a href="../references.html#ref-barz2020">Barz &amp; Denzler,
+2020</a>) — invalidates machine-learning conclusions. In <a
+href="../step-2.html">Step 2</a>, we audited all four leakage channels
+before training a single model.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="train-val-test-generalisation.html">Train / Validation /
+Test &amp; Generalisation</a> · <a
+href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
+Neighbour (1-NN)</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>In <a href="../step-1.html">Step 1</a>, we noticed
+<code>line_ratio = 2.60</code> separated random-looking streaks from
+clean images by inspecting <em>all 30,000 labels</em>. Reusing
+<code>2.60</code> directly as our Step 2 training drop rule would commit
+<strong>feature-selection leakage</strong>: test labels helped pick the
+cutoff! Instead, Step 2 ignored <code>2.60</code> and re-derived
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
+strictly inside <code>train_idx</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+images).</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 155" role="img" aria-label="Comparison of leaky pipeline fitting Normalization and tau before splitting versus clean pipeline splitting first and fitting only on Train">
+  <rect x="10" y="12" width="580" height="60" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
+  <text x="24" y="34" font-weight="700" font-size="12.5" fill="#c8102e">LEAKY (wrong order): Fit Normalization &amp; τ on all 30,000 → Split into Train / Val / Test</text>
+  <text x="24" y="56" font-size="11.5" fill="#4a5263">Val &amp; Test pixel statistics and labels already altered training inputs and drop rules.</text>
+
+  <rect x="10" y="84" width="580" height="60" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.6"/>
+  <text x="24" y="106" font-weight="700" font-size="12.5" fill="#1e6b43">CLEAN (our Step 2 order): Split first (label-free flag) → Fit Normalization &amp; τ on Train ONLY</text>
+  <text x="24" y="128" font-size="11.5" fill="#1b202b">Apply frozen Train parameters to Val and Test without ever re-fitting.</text>
+</svg>
+</div>
+<figcaption>
+The golden rule of leakage prevention: split first, fit everything
+strictly on Train.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every fitted transform
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">T_{\phi}</annotation></semantics></math>
+(scaler mean/std, threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+model weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>)
+must be a function strictly of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">train</mtext></msub><annotation encoding="application/x-tex">S_{\text{train}}</annotation></semantics></math>;
+only evaluation transforms apply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><msub><mi>ϕ</mi><mtext mathvariant="normal">train</mtext></msub></msub><annotation encoding="application/x-tex">T_{\phi_{\text{train}}}</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><annotation encoding="application/x-tex">S_{\text{val}}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><annotation encoding="application/x-tex">S_{\text{test}}</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 98" role="img" aria-label="Schematic: S_train fits parameters phi_train, which are applied read-only to S_val and S_test">
+  <rect x="12" y="18" width="160" height="62" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="92" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Fit on S_train</text>
+  <text x="92" y="64" text-anchor="middle" font-size="11" fill="#1b202b">φ_train = Fit(S_train)</text>
+
+  <line x1="172" y1="49" x2="212" y2="49" stroke="#005ab5" stroke-width="1.8"/>
+  <rect x="216" y="18" width="174" height="62" rx="7" fill="#fff6eb" stroke="#a85400"/>
+  <text x="303" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Apply to S_val</text>
+  <text x="303" y="64" text-anchor="middle" font-size="11" fill="#1b202b">Transform(S_val; φ_train)</text>
+
+  <line x1="390" y1="49" x2="424" y2="49" stroke="#4a5568" stroke-width="1.8"/>
+  <rect x="428" y="18" width="160" height="62" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="508" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#4a5568">Apply to 🔒 Test</text>
+  <text x="508" y="64" text-anchor="middle" font-size="11" fill="#1b202b">Read-only in Step 6</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-taxonomy-kapoor-narayanan-2023">5. Formal taxonomy (<a
+href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
+2023</a>)</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒜</mi><annotation encoding="application/x-tex">\mathcal{A}</annotation></semantics></math>
+be the entire training + preprocessing pipeline producing predictor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>f</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>.
+Data leakage occurs whenever
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>f</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>
+depends on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><annotation encoding="application/x-tex">S_{\text{test}}</annotation></semantics></math>
+(or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><annotation encoding="application/x-tex">S_{\text{val}}</annotation></semantics></math>
+during training), violating statistical independence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>f</mi><mo accent="true">̂</mo></mover><mo>⟂</mo><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mo>⟂</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{f} \perp\!\!\!\perp S_{\text{test}}</annotation></semantics></math>.
+Three main modes:</p>
+<ol type="1">
+<li><strong>Lack of clean train/test separation:</strong> Preprocessing
+(<code>Normalization.adapt</code>), threshold selection
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>),
+or oversampling computed before splitting.</li>
+<li><strong>Duplicate / non-independent samples across splits:</strong>
+Near-identical images appearing in both Train and Test (<a
+href="../references.html#ref-barz2020">Barz &amp; Denzler,
+2020</a>).</li>
+<li><strong>Illegitimate target-leaking features:</strong> Features
+unavailable at grading time (e.g., file row indices or cleaning Val/Test
+when <code>instructor_dataset.npz</code> keeps its noise).</li>
+</ol>
+<h2 id="why-our-step-2-stratification-flag-does-not-leak">6. Why our
+Step 2 stratification flag does NOT leak</h2>
+<ol type="1">
+<li>A valid question: “Wait — Step 2 computed <code>line_ratio</code> on
+all 30,000 images to flag the top 3,000 for stratification. Isn’t that
+leakage?”</li>
+<li>Check carefully: <code>line_ratio</code> is a <strong>pure per-image
+pixel formula</strong> — it reads zero labels and fits zero cross-image
+parameters.</li>
+<li>Stratifying on <code>class × flag</code> uses only the same
+information as standard stratified splitting (where class labels are
+used <em>only</em> to allocate indices to splits, never to fit model
+weights or choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>).</li>
+<li>Every <em>fitted</em> quantity
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>,
+<code>transition_low = 2.1633</code>, <code>Normalization</code>
+mean/std, model weights) uses strictly <code>train_idx</code> only.</li>
+</ol>
+<h2 id="worked-example-project-1-leakage-audit">7. Worked example
+(Project 1 leakage audit)</h2>
+<p>From <code>notebooks/02_split.ipynb</code> and
+<code>report/report.ipynb</code> Section 3.2:</p>
+<ul>
+<li><strong>Near-duplicate cross-split audit:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>34</mn><annotation encoding="application/x-tex">34</annotation></semantics></math>
+images with 1-NN
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">r \ge 0.95</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+have their 1-NN in another split
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⟹</mo><annotation encoding="application/x-tex">\implies</annotation></semantics></math>
+<strong>9 unique cross-split 1-NN pairs</strong> (<strong>13</strong>
+across all 28 unordered pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>),
+with <strong>0 same-label pairs</strong>.</li>
+<li><strong>Noise parity:</strong> All
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+Val and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+Test images remain unmodified
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>
+flag share), matching the overall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.000</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.000\%</annotation></semantics></math>
+dataset share.</li>
+</ul>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Safe train-only standardisation (zero leakage)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3007</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>X_tr, X_va <span class="op">=</span> rng.normal(<span class="fl">0.3</span>, <span class="fl">0.15</span>, (<span class="dv">200</span>, <span class="dv">4</span>)), rng.normal(<span class="fl">0.3</span>, <span class="fl">0.15</span>, (<span class="dv">50</span>, <span class="dv">4</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>mu, sd <span class="op">=</span> X_tr.mean(), X_tr.std()       <span class="co"># fit strictly on train!</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>X_tr_n, X_va_n <span class="op">=</span> (X_tr <span class="op">-</span> mu) <span class="op">/</span> sd, (X_va <span class="op">-</span> mu) <span class="op">/</span> sd</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Train mean=</span><span class="sc">{</span>X_tr_n<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">, Val transformed with train mu/sd=</span><span class="sc">{</span>X_va_n<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Fitting <code>Normalization</code> on all 30,000 pixels
+barely changes the mean, so it doesn’t matter.”</strong> Even when the
+numeric shift is tiny, fitting on val/test violates the spec’s hard rule
+(“Fit nothing on validation or instructor data”) and creates bad habits
+that cause huge bias on smaller datasets or feature selection.</li>
+<li><strong>“Cleaning noisy images from Val makes the model
+better.”</strong> No — it only makes your <em>validation number</em>
+look artificially high while leaving your real score on
+<code>instructor_dataset.npz</code> unchanged (or worse, misleading
+model selection).</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Why does the assignment spec require
+<code>keras.layers.Normalization</code> to live <em>inside</em> the
+saved <code>.keras</code> model?</summary>
+<p>So Cell 2 → Cell 3 can load
+<code>s4126139_project1_model.keras</code> and score
+<code>instructor_dataset.npz</code> using the frozen training mean and
+variance without touching <code>student_dataset.npz</code> or refitting
+on instructor data!</p>
+</details>
+<details>
+<summary>Exercise 2: Suppose you ran PCA on all 30,000 images, saved the top
+200 components, and then split into Train and Test. Is that leakage?</summary>
+<p>Yes — PCA’s covariance matrix and eigenvectors would be fitted using
+Test images. Any PCA transform entering a model must be fitted on
+<code>train_idx</code> only (in Step 1, PCA was descriptive only and
+never entered a model).</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan
+(2023)</a> · <a href="../references.html#ref-barz2020">Barz &amp;
+Denzler (2020)</a> · <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson (2025,
+§6.3)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="train-val-test-generalisation.html">← Previous in Data &amp; Evaluation: Train / Validation / Test &amp; Generalisation</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="stratified-sampling.html">Next in Data &amp; Evaluation: Stratified Sampling →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stratified Sampling — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-data">Data &amp; Evaluation</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Stratified Sampling</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data &amp; Evaluation</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Stratified Sampling</h1>
+    <p class="hero-question">Splitting inside homogeneous strata (18 class × flag groups) to eliminate random composition drift across Train, Val, and Test.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Our dataset has nine classes <em>and</em> an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
+streak-dominated noise tail. In <a href="../step-2.html">Step 2</a>, a
+plain class-only split would let the noise share in our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
+validation and test splits drift by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>0.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 0.4\text{ pp}</annotation></semantics></math>
+(finite-population SD
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math></strong>).
+Stratifying jointly across <strong>18 <code>class × flag</code>
+strata</strong> locks every split within
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0095</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0095\text{ pp}</annotation></semantics></math></strong>
+on class and
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0044</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0044\text{ pp}</annotation></semantics></math></strong>
+on flag
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.000</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.000\%</annotation></semantics></math>).</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="standard-error-ci.html">Standard Error &amp; Confidence
+Interval</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Imagine a jar of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+marbles where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10\%</annotation></semantics></math>)
+are red (streak-flagged) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">27{,}000</annotation></semantics></math>
+are blue (clean). If you scoop out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+marbles blindly (simple random sampling without replacement), you expect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>450</mn><annotation encoding="application/x-tex">450</annotation></semantics></math>
+red marbles, but by luck you might get
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>420</mn><annotation encoding="application/x-tex">420</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.33</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.33\%</annotation></semantics></math>)
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>485</mn><annotation encoding="application/x-tex">485</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.77</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.77\%</annotation></semantics></math>).
+If instead you first sort marbles into 18 separate jars
+(<code>a_flag0</code>, <code>a_flag1</code>, …, <code>k_flag1</code>)
+and take exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15\%</annotation></semantics></math>
+from each jar, you get <strong>exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>450</mn><annotation encoding="application/x-tex">450</annotation></semantics></math>
+red marbles
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>)
+every single time</strong>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 135" role="img" aria-label="Comparison of unstratified scoop drifting 9.2 to 10.8 percent versus 18-stratum split giving exact 9.996 percent noise share">
+  <rect x="10" y="16" width="276" height="102" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="148" y="40" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">Unstratified draw (n = 4,502)</text>
+  <text x="148" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Hypergeometric SD = 0.412 pp</text>
+  <text x="148" y="88" text-anchor="middle" font-size="11" fill="#4a5263">Noise share drifts ~9.2% to 10.8%</text>
+  <text x="148" y="106" text-anchor="middle" font-size="11" fill="#4a5263">Val &amp; Test differ by luck alone</text>
+
+  <rect x="314" y="16" width="276" height="102" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+  <text x="452" y="40" text-anchor="middle" font-weight="700" font-size="12.5" fill="#005ab5">18-stratum (class × flag)</text>
+  <text x="452" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Take ⌊(15m + 50)/100⌋ per stratum</text>
+  <text x="452" y="88" text-anchor="middle" font-size="11" fill="#1e6b43" font-weight="700">Exact 450 / 4,502 = 9.996%</text>
+  <text x="452" y="106" text-anchor="middle" font-size="11" fill="#4a5263">Max class dev 0.0095 pp; flag 0.0044 pp</text>
+</svg>
+</div>
+<figcaption>
+Joint stratification removes noise-share drift completely before any
+model trains.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Partition the index set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0, \dots, N-1\}</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+disjoint strata
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>G</mi><mi>H</mi></msub></mrow><annotation encoding="application/x-tex">G_1, \dots, G_H</annotation></semantics></math>
+of sizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mi>H</mi></msub></mrow><annotation encoding="application/x-tex">m_1, \dots, m_H</annotation></semantics></math>,
+order each stratum deterministically, and slice identical proportions
+from every stratum.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 96" role="img" aria-label="Schematic of stratum h of size m_h split into first n_tv for Test, next n_tv for Val, and remaining for Train">
+  <text x="14" y="24" font-size="11.5" font-weight="700" fill="#1b202b">Inside each stratum h (size mₕ), sorted by SHA-256("3007:index")[:8]:</text>
+  <rect x="14" y="34" width="88" height="44" rx="5" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.5"/>
+  <text x="58" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#4a5568">🔒 Test (15%)</text>
+
+  <rect x="106" y="34" width="88" height="44" rx="5" fill="#fff6eb" stroke="#a85400" stroke-width="1.5"/>
+  <text x="150" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#a85400">Val (15%)</text>
+
+  <rect x="198" y="34" width="388" height="44" rx="5" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5"/>
+  <text x="392" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">Train (remaining ≈ 70%)</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let a finite population of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+contain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+flagged items
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>K</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">p = K/N</annotation></semantics></math>).</p>
+<ul>
+<li><strong>Simple random sample without replacement of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>:</strong>
+The flagged count
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mrow><mi mathvariant="normal">Hypergeometric</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">X \sim \operatorname{Hypergeometric}(N, K, n)</annotation></semantics></math>
+has variance with the <strong>finite-population correction
+(FPC)</strong> factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><annotation encoding="application/x-tex">\frac{N - n}{N - 1}</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac><mo>⋅</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SD}\!\left(\frac{X}{n}\right) = \sqrt{\frac{p(1 - p)}{n} \cdot \frac{N - n}{N - 1}}.</annotation></semantics></math></div></li>
+<li><strong>Proportional stratified sampling across
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+strata</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mi>H</mi></msubsup><msub><mi>m</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">N = \sum_{h=1}^H m_h</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>h</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><msub><mi>m</mi><mi>h</mi></msub><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">n_h = \lfloor(15 m_h + 50)/100\rfloor</annotation></semantics></math>):
+Each stratum contributes an exact rounded 15% to Val and 15% to Test,
+reducing between-stratum variance to <strong>zero</strong> (up to
+integer rounding of at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\pm 0.5</annotation></semantics></math>
+images per stratum).</li>
+</ul>
+<h2 id="derivation-of-the-0.41text-pp-finite-population-sd">6.
+Derivation of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math>
+finite-population SD</h2>
+<ol type="1">
+<li>Without noise stratification, our Test split draws
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">n = 4{,}502</annotation></semantics></math>
+images without replacement from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
+images containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">K = 3{,}000</annotation></semantics></math>
+flagged images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">p = 0.10</annotation></semantics></math>).</li>
+<li>Plug into the hypergeometric standard deviation formula:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>0.10</mn><mo>×</mo><mn>0.90</mn></mrow><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>30</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><mrow><mn>30</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.9991</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>×</mo><mn>0.84996</mn></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.6992</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.004122</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SD}\!\left(\frac{X}{n}\right) = \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} = \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122.</annotation></semantics></math></div></li>
+<li>In percentage points, that is
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.412</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mo>≈</mo><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.412\text{ pp} \approx 0.41\text{ pp}</annotation></semantics></math></strong>
+— matching the exact number reported in <code>report/report.ipynb</code>
+Section 3.1!</li>
+</ol>
+<h2 id="worked-example-exact-project-1-stratum-arithmetic">7. Worked
+example (exact Project 1 stratum arithmetic)</h2>
+<p>For class <code>g</code> (<code>3,492</code> images =
+<code>3,087</code> <code>flag0</code> + <code>405</code>
+<code>flag1</code> in <code>artifacts/split.json</code>):</p>
+<ul>
+<li><code>g_flag0</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>087</mn></mrow><annotation encoding="application/x-tex">m = 3{,}087</annotation></semantics></math>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>087</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>463.55</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn mathvariant="bold">𝟒𝟔𝟑</mn></mrow><annotation encoding="application/x-tex">n_{\text{val}} = n_{\text{test}} = \lfloor(3{,}087 \times 15 + 50)/100\rfloor = \lfloor 463.55 \rfloor = \mathbf{463}</annotation></semantics></math>;
+train
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>3</mn><mo>,</mo><mn>087</mn><mo>−</mo><mn>926</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟐</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟏𝟔𝟏</mn></mrow></mrow><annotation encoding="application/x-tex">= 3{,}087 - 926 = \mathbf{2{,}161}</annotation></semantics></math>.</li>
+<li><code>g_flag1</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>405</mn></mrow><annotation encoding="application/x-tex">m = 405</annotation></semantics></math>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>405</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>61.25</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn mathvariant="bold">𝟔𝟏</mn></mrow><annotation encoding="application/x-tex">n_{\text{val}} = n_{\text{test}} = \lfloor(405 \times 15 + 50)/100\rfloor = \lfloor 61.25 \rfloor = \mathbf{61}</annotation></semantics></math>;
+train
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>405</mn><mo>−</mo><mn>122</mn><mo>=</mo><mn mathvariant="bold">𝟐𝟖𝟑</mn></mrow><annotation encoding="application/x-tex">= 405 - 122 = \mathbf{283}</annotation></semantics></math>.</li>
+<li>Summing all 9 <code>*_flag1</code> strata gives
+<code>46+47+50+56+44+51+61+47+48 = 450</code> flagged images out of
+<code>4,502</code> in both Val and Test
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>502</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗.𝟗𝟗𝟔</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">450/4{,}502 = \mathbf{9.996\%}</annotation></semantics></math>).</li>
+</ul>
+<h2 id="try-it-split-simulator-100-random-vs-stratified">8. Try it:
+Split Simulator (100 Random vs Stratified)</h2>
+<div>
+<section class="widget-card" data-widget="split-sim">
+  <div class="widget-head">
+    <h3>Interactive Split Simulator (Real Project Counts)</h3>
+    <div>
+      <button type="button" class="btn" data-action="run100">Split 100 more times</button>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Click <i>Split 100 more times</i>. Does the orange random-split SD stay right near our derived <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math>, while the blue stratified spike never moves from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>?</p>
+  <canvas class="widget-canvas" width="820" height="245" role="img" aria-label="Histogram of 100 random split noise shares in orange versus exact 9.996 percent stratified spike in blue"></canvas>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Stratified sampling eliminates composition luck completely without touching a single pixel value or label inside training.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>N, K, n <span class="op">=</span> <span class="dv">30000</span>, <span class="dv">3000</span>, <span class="dv">4502</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> K <span class="op">/</span> N</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fpc <span class="op">=</span> (N <span class="op">-</span> n) <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sd_pp <span class="op">=</span> np.sqrt(p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> n <span class="op">*</span> fpc) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Unstratified test noise SD = </span><span class="sc">{</span>sd_pp<span class="sc">:.3f}</span><span class="ss"> pp; stratified = </span><span class="sc">{</span><span class="dv">450</span><span class="op">/</span><span class="dv">4502</span><span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Unstratified test noise SD = 0.412 pp; stratified = 9.996%</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Stratifying fixes class imbalance.”</strong> No — it
+<em>preserves</em> the dataset’s exact shares across Train, Val, and
+Test so all splits mirror the true distribution.</li>
+<li><strong>“Stratifying on a noise flag leaks labels.”</strong> Not
+when the flag (<code>top 3,000 by line_ratio</code>) is purely a
+label-free pixel function and is used solely to partition indices.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Why does <code>n_test = (m * 15 + 50) // 100</code> sum
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">4{,}500</annotation></semantics></math>
+across our 18 strata?</summary>
+<p>Each stratum rounds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.15</mn><msub><mi>m</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">0.15 m_h</annotation></semantics></math>
+to the nearest integer independently (using integer half-up rounding
+<code>+ 50 // 100</code>). Across 18 strata, rounding up occurred
+slightly more often than rounding down by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+2</annotation></semantics></math>
+images total, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+Val,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+Test, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+Train.</p>
+</details>
+<details>
+<summary>Exercise 2: What happens to the finite-population correction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>N</mi><mo>−</mo><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><annotation encoding="application/x-tex">\frac{N - n}{N - 1}</annotation></semantics></math>
+if you sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">n = N</annotation></semantics></math>
+(the entire population)?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>N</mi><mo>−</mo><mi>N</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac{N - N}{N - 1} = 0</annotation></semantics></math>,
+so sampling SD becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+— there is zero uncertainty once you observe every single item!</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-raschka2018">Raschka (2018)</a> · <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson (2025,
+ch. 5)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="data-leakage.html">← Previous in Data &amp; Evaluation: Data Leakage</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="prng-reproducibility.html">Next in Data &amp; Evaluation: Pseudo-Random Numbers &amp; Reproducibility →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

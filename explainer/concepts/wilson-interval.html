@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wilson Confidence Interval — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Wilson Confidence Interval</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Wilson Confidence Interval</h1>
+    <p class="hero-question">Solving the quadratic score equation for a binomial proportion so the 95% CI stays accurate and inside [0%, 100%] even near 0 or 1.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-2.html">Step 2</a>, we binned our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+training images into 20 quantile bins
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><mn>1</mn><mo>,</mo><mn>050</mn></mrow><annotation encoding="application/x-tex">n \approx 1{,}050</annotation></semantics></math>
+each) and defined the noise threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
+as the lowest bin edge above which every bin’s 95% confidence interval
+contains the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
+chance rate. Because rates near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11\%</annotation></semantics></math>
+are close to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+(and small bins could sit near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>),
+we used the <strong>Wilson score interval</strong> rather than the crude
+Wald interval.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="standard-error-ci.html">Standard Error &amp; Confidence
+Interval</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Suppose you check
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">n = 20</annotation></semantics></math>
+images and find only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k = 1</annotation></semantics></math>
+match
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\hat{p} = 5\%</annotation></semantics></math>).
+The naive Wald interval computes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>±</mo><mn>1.96</mn><msqrt><mrow><mn>0.05</mn><mo>×</mo><mn>0.95</mn><mi>/</mi><mn>20</mn></mrow></msqrt><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>4.55</mn><mi>%</mi><mo>,</mo><mi>+</mi><mn>14.55</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">0.05 \pm 1.96\sqrt{0.05 \times 0.95 / 20} = [-4.55\%, +14.55\%]</annotation></semantics></math>
+— predicting an impossible <em>negative</em> probability! Worse, if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k = 0</annotation></semantics></math>,
+Wald gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>0</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0\%, 0\%]</annotation></semantics></math>
+(zero width!). The Wilson interval pulls the centre slightly inward
+toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">50\%</annotation></semantics></math>
+and stays strictly inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>100</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0\%, 100\%]</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.89</mn><mi>%</mi><mo>,</mo><mn>23.61</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.89\%, 23.61\%]</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 135" role="img" aria-label="Comparison of Wald interval spilling below 0 percent versus Wilson interval staying strictly inside 0 to 100 percent for k=1 of n=20">
+  <rect x="64" y="18" width="90" height="80" fill="rgba(200,16,46,0.10)"/>
+  <line x1="154" y1="18" x2="154" y2="98" stroke="#c8102e" stroke-dasharray="4,3" stroke-width="1.5"/>
+  <text x="108" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c8102e">Impossible &lt; 0%</text>
+
+  <!-- Wald: -4.55% to +14.55% -->
+  <text x="10" y="50" font-size="11.5" font-weight="700" fill="#a85400">Wald</text>
+  <line x1="115" y1="45" x2="290" y2="45" stroke="#e69f00" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="201" cy="45" r="4.5" fill="#1b202b"/>
+  <text x="302" y="49" font-size="11.5" fill="#a85400">[−4.55%, 14.55%] — illegal!</text>
+
+  <!-- Wilson: +0.89% to +23.61% -->
+  <text x="10" y="84" font-size="11.5" font-weight="700" fill="#005ab5">Wilson</text>
+  <line x1="163" y1="80" x2="375" y2="80" stroke="#005ab5" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="201" cy="80" r="4.5" fill="#1b202b"/>
+  <text x="387" y="84" font-size="11.5" fill="#005ab5">[0.89%, 23.61%] — valid!</text>
+
+  <line x1="64" y1="98" x2="560" y2="98" stroke="#8a94a6"/>
+  <text x="154" y="116" text-anchor="middle" font-size="11" fill="#4a5263">0%</text>
+  <text x="201" y="116" text-anchor="middle" font-size="11" fill="#1b202b">5% (p̂)</text>
+  <text x="342" y="116" text-anchor="middle" font-size="11" fill="#4a5263">20%</text>
+</svg>
+</div>
+<figcaption>
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k = 1</annotation></semantics></math>
+out of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">n = 20</annotation></semantics></math>,
+Wald shoots into negative percentages while Wilson stays strictly inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>100</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0\%, 100\%]</annotation></semantics></math>.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Wald plugs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>
+into the denominator <em>before</em> inverting the normal bound; Wilson
+keeps the unknown true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{p(1 - p)/n}</annotation></semantics></math>
+and solves the resulting quadratic inequality exactly.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 104" role="img" aria-label="Schematic contrasting Wald approximation with Wilson exact quadratic inversion">
+  <rect x="12" y="16" width="272" height="72" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="148" y="40" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Wald shortcut (plug in p̂ first)</text>
+  <text x="148" y="64" text-anchor="middle" font-size="11.5" fill="#1b202b">|p̂ − p| ≤ z √(p̂(1−p̂)/n) → breaks at 0/1</text>
+
+  <rect x="316" y="16" width="272" height="72" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+  <text x="452" y="40" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Wilson score (keep true p, solve quadratic)</text>
+  <text x="452" y="64" text-anchor="middle" font-size="11.5" fill="#1b202b">|p̂ − p| ≤ z √(p(1−p)/n) → always ∈ [0, 1]</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+successes in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent Bernoulli trials
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>k</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat{p} = k / n</annotation></semantics></math>)
+and critical value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">z = z_{1 - \alpha/2}</annotation></semantics></math>
+(for 95% confidence,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≈</mo><mn>1.959964</mn></mrow><annotation encoding="application/x-tex">z \approx 1.959964</annotation></semantics></math>),
+the <strong>Wilson score interval</strong> is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>−</mo><mi>h</mi><mo>,</mo><mspace width="0.278em"></mspace><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>+</mo><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\left[\,\tilde{p} - h,\; \tilde{p} + h\,\right]</annotation></semantics></math></div>
+where the shrunk centre
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{p}</annotation></semantics></math>
+and half-width
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+are
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>=</mo><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>+</mo><mstyle displaystyle="true"><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></mstyle></mrow><mrow><mn>1</mn><mo>+</mo><mstyle displaystyle="true"><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac></mstyle></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>h</mi><mo>=</mo><mfrac><mi>z</mi><mrow><mn>1</mn><mo>+</mo><mstyle displaystyle="true"><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac></mstyle></mrow></mfrac><msqrt><mrow><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mn>4</mn><msup><mi>n</mi><mn>2</mn></msup></mrow></mfrac></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\tilde{p} = \frac{\hat{p} + \dfrac{z^2}{2n}}{1 + \dfrac{z^2}{n}}, \qquad h = \frac{z}{1 + \dfrac{z^2}{n}}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2}}.</annotation></semantics></math></div></p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<ol type="1">
+<li>Start from the exact normal score condition using the
+<strong>unknown true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></strong>
+inside the standard error:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>p</mi><mo stretchy="false" form="prefix">|</mo></mrow><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt></mfrac><mo>≤</mo><mi>z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{|\hat{p} - p|}{\sqrt{p(1 - p)/n}} \le z.</annotation></semantics></math></div></li>
+<li>Square both sides and clear the positive denominator:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>≤</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">(\hat{p} - p)^2 \le \frac{z^2}{n}\,p(1 - p).</annotation></semantics></math></div></li>
+<li>Expand both sides and collect terms in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mn>2</mn></msup><annotation encoding="application/x-tex">p^2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+and constants:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi><mo>+</mo><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>≤</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\left(1 + \frac{z^2}{n}\right)p^2 - \left(2\hat{p} + \frac{z^2}{n}\right)p + \hat{p}^2 \le 0.</annotation></semantics></math></div></li>
+<li>Apply the quadratic formula
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mi>−</mi><mi>B</mi><mo>±</mo><msqrt><mrow><msup><mi>B</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>A</mi><mi>C</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>A</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">p = \frac{-B \pm \sqrt{B^2 - 4AC}}{2A}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac></mrow><annotation encoding="application/x-tex">A = 1 + \frac{z^2}{n}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B = -\left(2\hat{p} + \frac{z^2}{n}\right)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">C = \hat{p}^2</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>A</mi><mi>C</mi><mo>=</mo><mn>4</mn><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mn>4</mn><mover><mi>p</mi><mo accent="true">̂</mo></mover><msup><mi>z</mi><mn>2</mn></msup></mrow><mi>n</mi></mfrac><mo>+</mo><mfrac><msup><mi>z</mi><mn>4</mn></msup><msup><mi>n</mi><mn>2</mn></msup></mfrac><mo>−</mo><mn>4</mn><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>−</mo><mfrac><mrow><mn>4</mn><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><msup><mi>z</mi><mn>2</mn></msup></mrow><mi>n</mi></mfrac><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>z</mi><mn>2</mn></msup></mrow><mi>n</mi></mfrac><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mn>4</mn><mi>n</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B^2 - 4AC = 4\hat{p}^2 + \frac{4\hat{p}z^2}{n} + \frac{z^4}{n^2} - 4\hat{p}^2 - \frac{4\hat{p}^2 z^2}{n} = \frac{4z^2}{n}\!\left(\hat{p}(1 - \hat{p}) + \frac{z^2}{4n}\right).</annotation></semantics></math></div></li>
+<li>Dividing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>B</mi><mo>±</mo><msqrt><mrow><msup><mi>B</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>A</mi><mi>C</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">-B \pm \sqrt{B^2 - 4AC}</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">2A</annotation></semantics></math>
+immediately gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>±</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">\tilde{p} \pm h</annotation></semantics></math>
+above! Notice
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{p}</annotation></semantics></math>
+is a weighted average of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>
+(weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math>
+(weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mn>2</mn></msup><mo>≈</mo><mn>3.84</mn></mrow><annotation encoding="application/x-tex">z^2 \approx 3.84</annotation></semantics></math>)
+— adding roughly “2 successes and 2 failures” of shrinkage.</li>
+</ol>
+<details>
+<summary>Go deeper: why the Wilson bounds can never leave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math></summary>
+<p>Evaluate the convex quadratic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mi>p</mi><mo>+</mo><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Q(p) = (1 + z^2/n)p^2 - (2\hat{p} + z^2/n)p + \hat{p}^2</annotation></semantics></math>
+at the two endpoints:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(0) = \hat{p}^2 \ge 0</annotation></semantics></math>,</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>−</mo><mn>2</mn><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>+</mo><msup><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(1) = 1 + \frac{z^2}{n} - 2\hat{p} - \frac{z^2}{n} + \hat{p}^2 = (1 - \hat{p})^2 \ge 0</annotation></semantics></math>.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(p) \le 0</annotation></semantics></math>
+between its two roots and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn><mo>,</mo><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Q(0) \ge 0, Q(1) \ge 0</annotation></semantics></math>,
+both roots MUST lie inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>
+for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{p} \in [0, 1]</annotation></semantics></math>
+and every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n \ge 1</annotation></semantics></math>.</li>
+</ul>
+</details>
+<h2 id="worked-example-project-1-step-2-bin-19">7. Worked example
+(Project 1, Step 2 Bin 19)</h2>
+<p>In <code>notebooks/02_split.ipynb</code>
+(<code>artifacts/split.json</code>, Bin 19,
+<code>line_ratio &gt; 2.7595</code>), out of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>050</mn></mrow><annotation encoding="application/x-tex">n = 1{,}050</annotation></semantics></math>
+training images,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>127</mn></mrow><annotation encoding="application/x-tex">k = 127</annotation></semantics></math>
+shared their within-train 1-NN’s label:</p>
+<ol type="1">
+<li>Sample rate:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>127</mn><mi>/</mi><mn>1</mn><mo>,</mo><mn>050</mn><mo>=</mo><mn>0.120952</mn></mrow><annotation encoding="application/x-tex">\hat{p} = 127 / 1{,}050 = 0.120952</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.10\%</annotation></semantics></math>).</li>
+<li>Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo><msup><mn>1.959964</mn><mn>2</mn></msup><mo>=</mo><mn>3.841459</mn></mrow><annotation encoding="application/x-tex">z^2 = 1.959964^2 = 3.841459</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mi>n</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>3.841459</mn><mi>/</mi><mn>1</mn><mo>,</mo><mn>050</mn><mo>=</mo><mn>1.003659</mn></mrow><annotation encoding="application/x-tex">1 + z^2 / n = 1 + 3.841459 / 1{,}050 = 1.003659</annotation></semantics></math>.</li>
+<li>Centre:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>0.120952</mn><mo>+</mo><mn>3.841459</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>100</mn></mrow><mn>1.003659</mn></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><mn>0.122782</mn><mn>1.003659</mn></mfrac></mstyle><mo>=</mo><mn>0.122334</mn></mrow><annotation encoding="application/x-tex">\tilde{p} = \dfrac{0.120952 + 3.841459 / 2{,}100}{1.003659} = \dfrac{0.122782}{1.003659} = 0.122334</annotation></semantics></math>.</li>
+<li>Half-width:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mfrac><mn>1.959964</mn><mn>1.003659</mn></mfrac><msqrt><mrow><mfrac><mrow><mn>0.120952</mn><mo>×</mo><mn>0.879048</mn></mrow><mrow><mn>1</mn><mo>,</mo><mn>050</mn></mrow></mfrac><mo>+</mo><mfrac><mn>3.841459</mn><mrow><mn>4</mn><mo>×</mo><mn>1</mn><mo>,</mo><msup><mn>050</mn><mn>2</mn></msup></mrow></mfrac></mrow></msqrt><mo>=</mo><mn>1.95282</mn><mo>×</mo><mn>0.010106</mn><mo>=</mo><mn>0.019735</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">h = \frac{1.959964}{1.003659}\sqrt{\frac{0.120952 \times 0.879048}{1{,}050} + \frac{3.841459}{4 \times 1{,}050^2}} = 1.95282 \times 0.010106 = 0.019735.</annotation></semantics></math></div></li>
+<li><strong>95% Wilson CI:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.122334</mn><mo>−</mo><mn>0.019735</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.122334</mn><mo>+</mo><mn>0.019735</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mo stretchy="false" form="prefix" mathvariant="bold">[</mo><mn mathvariant="bold">𝟏𝟎.𝟐𝟔</mn><mi mathvariant="bold-italic">%</mi><mo mathvariant="bold">,</mo><mspace width="0.278em"></mspace><mn mathvariant="bold">𝟏𝟒.𝟐𝟏</mn><mi mathvariant="bold-italic">%</mi><mo stretchy="false" form="postfix" mathvariant="bold">]</mo></mrow></mrow><annotation encoding="application/x-tex">[0.122334 - 0.019735,\; 0.122334 + 0.019735] = \mathbf{[10.26\%,\; 14.21\%]}</annotation></semantics></math>.</li>
+</ol>
+<p>Because training chance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sum p_c^2 = 11.12\%</annotation></semantics></math>
+sits inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>10.26</mn><mi>%</mi><mo>,</mo><mn>14.21</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[10.26\%, 14.21\%]</annotation></semantics></math>,
+Bin 19 defines our conservative threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>.</p>
+<h2 id="try-it-wald-vs-wilson-interval-explorer">8. Try it: Wald vs
+Wilson Interval Explorer</h2>
+<div>
+<section class="widget-card" data-widget="wald-wilson">
+  <div class="widget-head">
+    <h3>Interactive Wald vs Wilson Explorer</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval?</p>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
+      <input id="ww-n" type="range" min="5" max="1500" step="5" value="1050" data-ww="n">
+    </div>
+    <div class="control-group">
+      <label for="ww-k"><span>Successes <code>k</code>:</span> <span data-ww-out="k">127</span></label>
+      <input id="ww-k" type="range" min="0" max="1050" step="1" value="127" data-ww="k">
+    </div>
+  </div>
+  <div class="widget-controls">
+    <button type="button" class="btn" data-ww-preset="127,1050">Project Bin 19 (127 / 1,050)</button>
+    <button type="button" class="btn" data-ww-preset="1,20">Small sample (1 / 20)</button>
+    <button type="button" class="btn" data-ww-preset="0,25">Boundary (0 / 25)</button>
+    <button type="button" class="btn" data-ww-preset="25,25">All hits (25 / 25)</button>
+  </div>
+  <canvas class="widget-canvas" width="820" height="175" role="img" aria-label="Comparison bars of Wald and Wilson 95 percent confidence intervals across minus 15 to 115 percent"></canvas>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> At large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> and moderate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> both agree closely, but near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math> Wald spills into illegal negative probabilities or collapses to zero width—Wilson never breaks.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>k, n, z <span class="op">=</span> <span class="dv">127</span>, <span class="dv">1050</span>, norm.ppf(<span class="fl">0.975</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> k <span class="op">/</span> n</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>denom <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> z<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> n</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>center <span class="op">=</span> (p <span class="op">+</span> z<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> n)) <span class="op">/</span> denom</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>half <span class="op">=</span> z <span class="op">*</span> np.sqrt(p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> n <span class="op">+</span> z<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> n<span class="op">**</span><span class="dv">2</span>)) <span class="op">/</span> denom</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Bin 19 Wilson 95% CI: [</span><span class="sc">{</span>(center<span class="op">-</span>half)<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%, </span><span class="sc">{</span>(center<span class="op">+</span>half)<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%]&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Bin 19 Wilson 95% CI: [10.26%, 14.21%]</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Wilson is symmetric around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>.”</strong>
+No — it is symmetric around the slightly shrunk centre
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{p}</annotation></semantics></math>,
+which makes it asymmetric around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>
+near 0 or 1 (so it can never cross below 0 or above 1).</li>
+<li><strong>“You only need Wilson when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&lt;</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n &lt; 30</annotation></semantics></math>.”</strong>
+Even at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>050</mn></mrow><annotation encoding="application/x-tex">n = 1{,}050</annotation></semantics></math>,
+using Wilson costs zero extra code and handles extreme proportions
+cleanly without edge-case bugs.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Compute the 95% Wilson upper bound when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k = 0</annotation></semantics></math>
+out of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">n = 25</annotation></semantics></math>
+(zero observed errors).</summary>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat{p} = 0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̃</mo></mover><mo>=</mo><mfrac><mrow><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>50</mn></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>25</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\tilde{p} = \frac{z^2 / 50}{1 + z^2/25}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mover><mi>p</mi><mo accent="true">̃</mo></mover></mrow><annotation encoding="application/x-tex">h = \tilde{p}</annotation></semantics></math>,
+so the interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><msup><mi>z</mi><mn>2</mn></msup><mrow><mi>n</mi><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mn>3.8415</mn><mn>28.8415</mn></mfrac><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>13.32</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,\; \frac{z^2}{n + z^2}] = [0,\; \frac{3.8415}{28.8415}] = [0\%, 13.32\%]</annotation></semantics></math>.
+Notice how cleanly this replaces Wald’s absurd
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>0</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0\%, 0\%]</annotation></semantics></math>!</p>
+</details>
+<details>
+<summary>Exercise 2: Why is Bin 18
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>199</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>050</mn></mrow><annotation encoding="application/x-tex">k = 199, n = 1{,}050</annotation></semantics></math>,
+rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18.95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">18.95\%</annotation></semantics></math>)
+NOT above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>?</summary>
+<p>Its 95% Wilson CI is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>16.70</mn><mi>%</mi><mo>,</mo><mn>21.43</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[16.70\%, 21.43\%]</annotation></semantics></math>,
+whose lower bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16.70</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">16.70\%</annotation></semantics></math>
+stays well above the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
+chance line — proving Bin 18 still contains informative non-random
+labels.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p>Standard quadratic score derivation shown directly above; applied to
+Step 2’s train-only threshold derivation in
+<code>notebooks/02_split.ipynb</code> (see <a href="../step-2.html">Step
+2</a>).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="standard-error-ci.html">← Previous in Statistics: Standard Error &amp; Confidence Interval</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="chi-squared-test.html">Next in Statistics: Chi-Squared (χ²) Test →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

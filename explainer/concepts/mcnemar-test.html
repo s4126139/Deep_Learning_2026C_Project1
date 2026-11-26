@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>McNemar&#x27;s Test — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">McNemar&#x27;s Test</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>McNemar&#x27;s Test</h1>
+    <p class="hero-question">Exact two-sided paired test comparing two classifiers on the exact same validation images using only their disagreements b and c.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-2.html">Step 2</a>, we chose <strong>exact
+two-sided McNemar’s test</strong> (<a
+href="../references.html#ref-dietterich1998">Dietterich, 1998</a>) for
+pairwise comparisons on our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
+validation split. Because individual 95% CIs are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 1\text{ pp}</annotation></semantics></math>
+wide, comparing two models as if they were independent misses genuine
+paired improvements of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>0.5</mn><mtext mathvariant="normal">–</mtext><mn>1.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\sim 0.5\text{–}1.0\text{ pp}</annotation></semantics></math>.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="hypothesis-tests-p-values.html">Hypothesis Tests &amp;
+p-Values</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+<h2 id="concrete-example-illustrative">3. Concrete example
+(illustrative)</h2>
+<p>Evaluate two models on the exact same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+validation images and sort every image into a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+contingency table:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 36%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr>
+<th>Illustrative
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">n = 4{,}502</annotation></semantics></math>)</th>
+<th style="text-align: right;">Model 2 Right</th>
+<th style="text-align: right;">Model 2 Wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model 1 Right</strong></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>880</mn></mrow><annotation encoding="application/x-tex">a = 3{,}880</annotation></semantics></math>
+(both right)</td>
+<td
+style="text-align: right;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">b = 46</annotation></semantics></math></strong>
+(only M1 right)</td>
+</tr>
+<tr>
+<td><strong>Model 1 Wrong</strong></td>
+<td
+style="text-align: right;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">c = 68</annotation></semantics></math></strong>
+(only M2 right)</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>508</mn></mrow><annotation encoding="application/x-tex">d = 508</annotation></semantics></math>
+(both wrong)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both models agree on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>880</mn><mo>+</mo><mn>508</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>388</mn></mrow><annotation encoding="application/x-tex">3{,}880 + 508 = 4{,}388</annotation></semantics></math>
+images (the easy clean spectra and the impossible noisy streaks). Only
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>114</mn></mrow><annotation encoding="application/x-tex">m = b + c = 114</annotation></semantics></math>
+disagreements carry information about which model is better.</p>
+<h2 id="schematic">4. Schematic</h2>
+<p>Throw away the ties
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>).
+Under the null hypothesis of equal error rates, every remaining
+disagreement is an independent fair coin flip deciding whether Model 1
+or Model 2 wins that image.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 106" role="img" aria-label="Schematic: 2x2 table keeps only discordant cells b and c, tested against Binomial(b+c, 0.5) two-sided">
+  <rect x="10" y="18" width="160" height="68" rx="8" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="90" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">n = 4,502 images</text>
+  <text x="90" y="66" text-anchor="middle" font-size="11" fill="#4a5263">a, d ties cancel out</text>
+
+  <line x1="170" y1="52" x2="206" y2="52" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="210" y="18" width="174" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="297" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Discordant m = b + c</text>
+  <text x="297" y="66" text-anchor="middle" font-size="11" fill="#1b202b">Under H₀: b ~ Bin(m, 0.5)</text>
+
+  <line x1="384" y1="52" x2="418" y2="52" stroke="#c8102e" stroke-width="1.8"/>
+  <rect x="422" y="18" width="168" height="68" rx="8" fill="#fdf1f3" stroke="#c8102e"/>
+  <text x="506" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">Exact two-sided p</text>
+  <text x="506" y="66" text-anchor="middle" font-size="11" fill="#1b202b">2 · P(X ≤ min(b, c))</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+be the count of validation images classified correctly by Model 1 and
+wrongly by Model 2, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+the reverse, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">m = b + c</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k = \min(b, c)</annotation></semantics></math>.</p>
+<ul>
+<li><strong>Null hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">M1 right, M2 wrong</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">M1 wrong, M2 right</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\text{M1 right, M2 wrong}) = P(\text{M1 wrong, M2 right})</annotation></semantics></math>,
+equivalently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∣</mo><mi>m</mi><mo>∼</mo><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>,</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b \mid m \sim \operatorname{Binomial}(m, \tfrac{1}{2})</annotation></semantics></math>.</li>
+<li><strong>Exact two-sided McNemar
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>k</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>m</mi><mi>i</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p = \min\!\left(1,\; 2 \sum_{i=0}^{k} \binom{m}{i} \left(\frac{1}{2}\right)^m \right).</annotation></semantics></math></div></li>
+<li><em>(Asymptotic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+approximation, valid only for large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>χ</mi><mtext mathvariant="normal">McN</mtext><mn>2</mn></msubsup><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>b</mi><mo>+</mo><mi>c</mi></mrow></mfrac></mstyle><mo>∼</mo><msubsup><mi>χ</mi><mn>1</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\chi^2_{\text{McN}} = \dfrac{(|b - c| - 1)^2}{b + c} \sim \chi^2_1</annotation></semantics></math>.
+We use the <strong>exact</strong> binomial sum because it is exact for
+every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.)</em></li>
+</ul>
+<h2 id="step-by-step-derivation-and-log-factorial-stability">6.
+Step-by-step derivation (and log-factorial stability)</h2>
+<ol type="1">
+<li>Condition on the total number of disagreements
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">m = b + c</annotation></semantics></math>.
+Under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>,
+each discordant image has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>10</mn></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mn>10</mn></msub><mo>+</mo><msub><mi>p</mi><mn>01</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">p_{10} / (p_{10} + p_{01}) = \frac{1}{2}</annotation></semantics></math>
+of favouring Model 1.</li>
+<li>Because the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Binomial}(m, \frac{1}{2})</annotation></semantics></math>
+distribution is symmetric around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>,
+the probability of landing at least as far from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+in <strong>either</strong> direction is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>≤</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>≥</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>k</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>m</mi><mi>i</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>2</mn><mrow><mi>−</mi><mi>m</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(X \le k) + P(X \ge m - k) = 2 \sum_{i=0}^{k} \binom{m}{i} 2^{-m}, \qquad k = \min(b, c).</annotation></semantics></math></div></li>
+<li>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">m &gt; 100</annotation></semantics></math>,
+raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">m!</annotation></semantics></math>
+overflows 64-bit floats, so we compute every term safely in log space
+using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">\ln(n!) = \sum_{j=1}^n \ln j</annotation></semantics></math>
+(or <code>math.lgamma(n + 1)</code>):
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>m</mi><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\ln P(X = i) = \ln(m!) - \ln(i!) - \ln((m - i)!) - m \ln 2.</annotation></semantics></math></div></li>
+</ol>
+<h2 id="worked-example-illustrative-pairs">7. Worked example
+(illustrative pairs)</h2>
+<ol type="1">
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">b = 46, c = 68</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>114</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">m = 114, k = 46</annotation></semantics></math>,
+net gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>22</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>502</mn><mo>=</mo><mi>+</mi><mn>0.49</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+22/4{,}502 = +0.49\text{ pp}</annotation></semantics></math>):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>46</mn></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>114</mn><mi>i</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>114</mn></mrow></msup><mo>=</mo><mn>2</mn><mo>×</mo><mn>0.024363</mn><mo>=</mo><mn mathvariant="bold">𝟎.𝟎𝟒𝟖𝟕</mn><mo>≈</mo><mn>0.049</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p = 2 \sum_{i=0}^{46} \binom{114}{i} 2^{-114} = 2 \times 0.024363 = \mathbf{0.0487} \approx 0.049.</annotation></semantics></math></div>
+Just below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>
+— yet notice that shifting just 2 images to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>66</mn></mrow><annotation encoding="application/x-tex">b = 46, c = 66</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>112</mn></mrow><annotation encoding="application/x-tex">m = 112</annotation></semantics></math>)
+gives:</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>66</mn></mrow><annotation encoding="application/x-tex">b = 46, c = 66</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>112</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">m = 112, k = 46</annotation></semantics></math>):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>46</mn></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>112</mn><mi>i</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>112</mn></mrow></msup><mo>=</mo><mn>2</mn><mo>×</mo><mn>0.036045</mn><mo>=</mo><mn mathvariant="bold">𝟎.𝟎𝟕𝟐𝟏</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p = 2 \sum_{i=0}^{46} \binom{112}{i} 2^{-112} = 2 \times 0.036045 = \mathbf{0.0721}.</annotation></semantics></math></div>
+That fragility is exactly why our <a href="../step-2.html">Step 2</a>
+protocol also requires <strong>5 fixed seeds</strong> for any gap under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx 1\text{ pp}</annotation></semantics></math>.</li>
+</ol>
+<h2 id="try-it-exact-two-sided-mcnemar-coin-demo">8. Try it: Exact
+Two-Sided McNemar Coin Demo</h2>
+<div>
+<section class="widget-card" data-widget="mcnemar-demo">
+  <div class="widget-head">
+    <h3>Interactive McNemar Coin Demo</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value stay below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>?</p>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="mc-b-c"><span><code>b</code> (only Model 1 right):</span> <span data-mc-out="b">46</span></label>
+      <input id="mc-b-c" type="range" min="0" max="150" step="1" value="46" data-mc="b">
+    </div>
+    <div class="control-group">
+      <label for="mc-c-c"><span><code>c</code> (only Model 2 right):</span> <span data-mc-out="c">68</span></label>
+      <input id="mc-c-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
+    </div>
+  </div>
+  <canvas class="widget-canvas" width="820" height="225" role="img" aria-label="Exact binomial distribution for b plus c fair coin flips with both tails shaded red"></canvas>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\le \min(b, c)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ge \max(b, c)</annotation></semantics></math>). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binomtest</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b, c <span class="kw">in</span> [(<span class="dv">46</span>, <span class="dv">68</span>), (<span class="dv">46</span>, <span class="dv">66</span>)]:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> binomtest(<span class="bu">min</span>(b, c), b <span class="op">+</span> c, <span class="fl">0.5</span>, alternative<span class="op">=</span><span class="st">&quot;two-sided&quot;</span>).pvalue</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;b=</span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">, c=</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss"> -&gt; exact two-sided McNemar p = </span><span class="sc">{</span>p<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># b=46, c=68 -&gt; exact two-sided McNemar p = 0.0487</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># b=46, c=66 -&gt; exact two-sided McNemar p = 0.0721</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“McNemar tests whether training Algorithm B beats Algorithm
+A on new training runs.”</strong> No (<a
+href="../references.html#ref-dietterich1998">Dietterich, 1998</a>) — it
+compares two <em>already-trained</em> classifiers on a fixed validation
+set. It does not capture random seed variance across retrains.</li>
+<li><strong>“For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">b = 46, c = 68</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0487</mn></mrow><annotation encoding="application/x-tex">p = 0.0487</annotation></semantics></math>
+is the probability of 68 or more heads.”</strong> False! That one-sided
+tail is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0244</mn><annotation encoding="application/x-tex">0.0244</annotation></semantics></math>;
+exact two-sided McNemar sums <em>both</em> tails
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">\le 46</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">\ge 68</annotation></semantics></math>),
+giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0487</mn><annotation encoding="application/x-tex">0.0487</annotation></semantics></math>.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Compute the exact two-sided McNemar
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+by hand when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">b = 1, c = 9</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m = 10</annotation></semantics></math>).</summary>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>10</mn><mn>0</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>10</mn><mn>1</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><mo>=</mo><mn>2</mn><mo>⋅</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>10</mn></mrow><mn>1024</mn></mfrac><mo>=</mo><mfrac><mn>22</mn><mn>1024</mn></mfrac><mo>=</mo><mn>0.0215</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">p = 2 \left[\binom{10}{0} + \binom{10}{1}\right] 2^{-10} = 2 \cdot \frac{1 + 10}{1024} = \frac{22}{1024} = 0.0215.</annotation></semantics></math></div></p>
+</details>
+<details>
+<summary>Exercise 2: Why can Model 2 beat Model 1 by only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.49</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+0.49\text{ pp}</annotation></semantics></math>
+yet have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0487</mn></mrow><annotation encoding="application/x-tex">p = 0.0487</annotation></semantics></math>
+when each model’s individual 95% CI is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.0\text{ pp}</annotation></semantics></math>?</summary>
+<p>Because the two models agree on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>388</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>502</mn><mo>=</mo><mn>97.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">4{,}388 / 4{,}502 = 97.5\%</annotation></semantics></math>
+of images! Paired comparison cancels out the shared image-to-image
+difficulty variance.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-dietterich1998">Dietterich (1998)</a>
+· <a href="../references.html#ref-raschka2018">Raschka (2018)</a> · <a
+href="../references.html#ref-bouthillier2021">Bouthillier et
+al. (2021)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="chi-squared-test.html">← Previous in Statistics: Chi-Squared (χ²) Test</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="eta-squared.html">Next in Statistics: Eta-Squared (η²) →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

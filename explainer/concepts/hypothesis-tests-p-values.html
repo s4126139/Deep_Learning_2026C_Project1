@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hypothesis Tests &amp; p-Values — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Hypothesis Tests &amp; p-Values</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Hypothesis Tests &amp; p-Values</h1>
+    <p class="hero-question">Testing a baseline null claim H0 by computing how extreme the observed data would be if H0 were true.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-1.html">Step 1</a>, we asked whether
+streak-dominated images carry real labels or random labels using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+and contingency tests (<code>p = 0.33</code> and <code>0.51</code> above
+<code>2.6</code>, versus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>300</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 10^{-300}</annotation></semantics></math>
+in clean bands). In <a href="../step-2.html">Step 2</a>, we compare two
+classifiers on the same 4,502 validation images with <a
+href="mcnemar-test.html">McNemar’s test</a>. Every one of these checks
+uses a null hypothesis and a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="probability-random-variables.html">Probability &amp; Random
+Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Suppose two models disagree on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>114</mn><annotation encoding="application/x-tex">114</annotation></semantics></math>
+validation images: Model 1 gets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>46</mn><annotation encoding="application/x-tex">46</annotation></semantics></math>
+right where Model 2 is wrong, and Model 2 gets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>68</mn><annotation encoding="application/x-tex">68</annotation></semantics></math>
+right where Model 1 is wrong (illustrative). Under the <strong>null
+hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math></strong>
+(“both models are equally good”), each disagreement is like a fair coin
+flip
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">p = 0.5</annotation></semantics></math>).
+How surprising is a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mtext mathvariant="normal">–</mtext><mn>68</mn></mrow><annotation encoding="application/x-tex">46\text{–}68</annotation></semantics></math>
+split — or anything even more lopsided in <em>either</em> direction?</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 165" role="img" aria-label="Bell-shaped null distribution centred at 57 with both extreme tails shaded red representing the two-sided p-value">
+  <rect x="20" y="14" width="560" height="114" fill="#f8fafc" stroke="#d6dce6"/>
+  <!-- Bell outline -->
+  <path d="M 45 122 Q 160 120, 215 80 Q 260 28, 300 26 Q 340 28, 385 80 Q 440 120, 555 122" fill="#eef5fc" stroke="#005ab5" stroke-width="2"/>
+  <!-- Left tail -->
+  <path d="M 45 122 Q 125 120, 175 104 L 175 122 Z" fill="rgba(200,16,46,0.68)"/>
+  <!-- Right tail -->
+  <path d="M 425 104 Q 475 120, 555 122 L 425 122 Z" fill="rgba(200,16,46,0.68)"/>
+  <line x1="300" y1="26" x2="300" y2="122" stroke="#4a5568" stroke-dasharray="4,3"/>
+  <text x="300" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4a5263">Expected under H₀ (57 / 114)</text>
+  <text x="112" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Left tail (≤ 46)</text>
+  <text x="488" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Right tail (≥ 68)</text>
+  <text x="300" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#c8102e">Two-sided p-value = sum of BOTH red tails = 0.0487</text>
+</svg>
+</div>
+<figcaption>
+A two-sided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+measures the total tail probability at least as extreme as the observed
+statistic assuming
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+holds.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>A hypothesis test is a four-stage logical filter: assume
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>,
+summarise the data into one test statistic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,
+locate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>’s
+null distribution, and decide whether the tail probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+falls below a pre-chosen significance level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+(commonly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>).</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 104" role="img" aria-label="Four-stage schematic: State H0, compute statistic T, calculate p-value under H0, compare p against alpha">
+  <rect x="8" y="20" width="128" height="64" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <text x="72" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. State H₀</text>
+  <text x="72" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">No effect / chance</text>
+
+  <rect x="160" y="20" width="128" height="64" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="224" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">2. Compute T</text>
+  <text x="224" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">e.g. χ² or min(b, c)</text>
+
+  <rect x="312" y="20" width="132" height="64" rx="7" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
+  <text x="378" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#c8102e">3. Tail prob p</text>
+  <text x="378" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">P(|T| ≥ |t_obs| | H₀)</text>
+
+  <rect x="468" y="20" width="124" height="64" rx="7" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+  <text x="530" y="47" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">4. Decision</text>
+  <text x="530" y="67" text-anchor="middle" font-size="10.5" fill="#4a5263">p &lt; α → reject H₀</text>
+
+  <line x1="136" y1="52" x2="156" y2="52" stroke="#4a5263" stroke-width="1.6"/>
+  <line x1="288" y1="52" x2="308" y2="52" stroke="#4a5263" stroke-width="1.6"/>
+  <line x1="444" y1="52" x2="464" y2="52" stroke="#4a5263" stroke-width="1.6"/>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<ul>
+<li><strong>Null hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>:</strong>
+The baseline model of “no difference” or “randomness”.</li>
+<li><strong>Alternative hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>1</mn></msub><annotation encoding="application/x-tex">H_1</annotation></semantics></math>:</strong>
+The negation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+(two-sided unless direction is fixed before seeing data).</li>
+<li><strong>Test statistic
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>:</strong>
+A real-valued function of the sample whose probability distribution is
+known when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is true, with observed value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mtext mathvariant="normal">obs</mtext></msub><annotation encoding="application/x-tex">t_{\text{obs}}</annotation></semantics></math>.</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>P</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is at least as extreme as </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>t</mi><mtext mathvariant="normal">obs</mtext></msub><mspace width="0.278em"></mspace><mo stretchy="true" form="infix">|</mo><mspace width="0.278em"></mspace><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p = P\!\left(T \text{ is at least as extreme as } t_{\text{obs}} \;\middle|\; H_0\right).</annotation></semantics></math></div></li>
+<li><strong>Type I error
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>):</strong>
+Rejecting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is actually true
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mrow><mtext mathvariant="normal">reject </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\alpha = P(\text{reject } H_0 \mid H_0)</annotation></semantics></math>,
+typically
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>).</li>
+<li><strong>Type II error
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>)
+and power
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">1 - \beta</annotation></semantics></math>):</strong>
+Failing to reject
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>1</mn></msub><annotation encoding="application/x-tex">H_1</annotation></semantics></math>
+is true.</li>
+</ul>
+<h2 id="why-it-works-and-why-p-is-not-ph_0-mid-textdata">6. Why it works
+— and why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><mtext mathvariant="normal">data</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(H_0 \mid \text{data})</annotation></semantics></math></h2>
+<ol type="1">
+<li>Before collecting data, fix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+(say
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>).</li>
+<li>Under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>,
+a continuous
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+is uniformly distributed on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>≤</mo><mi>α</mi><mo>∣</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">P(p \le \alpha \mid H_0) = \alpha</annotation></semantics></math>.</li>
+<li>Rejecting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+whenever
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">p \le \alpha</annotation></semantics></math>
+therefore caps the false-alarm rate at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\alpha = 5\%</annotation></semantics></math>
+across repeated experiments.</li>
+<li>Notice the direction of conditioning:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+conditions <strong>on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math></strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">data</mtext><mo>∣</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(\text{data} \mid H_0)</annotation></semantics></math>),
+<em>not</em> on the data
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><mtext mathvariant="normal">data</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(H_0 \mid \text{data})</annotation></semantics></math>).
+Swapping them requires Bayes’ theorem and a prior probability on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>.</li>
+</ol>
+<details>
+<summary>Go deeper: multiple-testing inflation</summary>
+<p>If you run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+independent tests at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>
+when every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is actually true, the probability of at least one false positive is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">1 - (1 - \alpha)^m.</annotation></semantics></math></div>
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">m = 20</annotation></semantics></math>
+unchecked hyperparameter tweaks,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mn>0.95</mn><mn>20</mn></msup><mo>=</mo><mn>64.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1 - 0.95^{20} = 64.2\%</annotation></semantics></math>!
+That is why our <a href="../step-2.html">Step 2</a> protocol combines
+statistical tests with 5-seed repeats, a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+practical tie threshold, and a locked test set.</p>
+</details>
+<h2 id="worked-example-step-1-streak-direction-tests">7. Worked example
+(Step 1 streak-direction tests)</h2>
+<p>In <a href="../step-1.html">Step 1</a>, we tested
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>:
+“class label is independent of which
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>45</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">45^\circ</annotation></semantics></math>
+sector the main streak points in.”</p>
+<ul>
+<li>Clean band <code>(0.0, 2.0]</code> (<code>n = 22,598</code>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>300</mn></mrow></msup></mrow><annotation encoding="application/x-tex">p &lt; 10^{-300}</annotation></semantics></math>
+— overwhelmingly rejects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+(orientation strongly signals class).</li>
+<li>High-streak band <code>(2.6, 2.8]</code> (<code>n = 786</code>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.33</mn></mrow><annotation encoding="application/x-tex">p = 0.33</annotation></semantics></math>;
+band <code>&gt; 2.8</code> (<code>n = 1,338</code>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.51</mn></mrow><annotation encoding="application/x-tex">p = 0.51</annotation></semantics></math>.
+Neither rejects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>,
+consistent with random labels (not proof of zero signal, which is why
+Steps 3 and 5 still test with a CNN).</li>
+</ul>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binomtest</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative two-sided exact binomial test for (b=46, c=68)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> binomtest(k<span class="op">=</span><span class="dv">46</span>, n<span class="op">=</span><span class="dv">46</span> <span class="op">+</span> <span class="dv">68</span>, p<span class="op">=</span><span class="fl">0.5</span>, alternative<span class="op">=</span><span class="st">&quot;two-sided&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Observed k=46/114, two-sided p = </span><span class="sc">{</span>res<span class="sc">.</span>pvalue<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Observed k=46/114, two-sided p = 0.0487</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">p = 0.04</annotation></semantics></math>
+means there is a 4% chance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is true.”</strong> Wrong!
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">p = 0.04</annotation></semantics></math>
+means <em>if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+were true</em>, data this extreme would occur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">4\%</annotation></semantics></math>
+of the time.</li>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p &gt; 0.05</annotation></semantics></math>
+proves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is true.”</strong> Wrong — “failing to reject” can simply mean low
+sample size (low power). That is why Step 1 paired non-significant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+tests with 1-NN checks and will still verify streak images using trained
+CNNs.</li>
+<li><strong>“Statistical significance equals practical
+importance.”</strong> With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">n = 100{,}000</annotation></semantics></math>,
+a tiny
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.1\text{ pp}</annotation></semantics></math>
+gain can have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.01</annotation></semantics></math>
+yet still be worthless compared with a faster, smaller model.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: If you test 10 unrelated changes at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>
+when none actually help, what is the chance of at least one false
+positive?</summary>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.05</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>10</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mn>0.5987</mn><mo>=</mo><mn>40.13</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">1 - (1 - 0.05)^{10} = 1 - 0.5987 = 40.13\%.</annotation></semantics></math></div></p>
+</details>
+<details>
+<summary>Exercise 2: Why did our Step 2 comparison protocol use a two-sided
+McNemar test instead of one-sided?</summary>
+<p>Because before running an experiment (for example testing a new layer
+or cleaning arm), the change could either help <em>or</em> hurt
+validation accuracy. A two-sided test honestly budgets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha/2</annotation></semantics></math>
+in each tail.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p>See <a href="../references.html#ref-dietterich1998">Dietterich
+(1998)</a> for statistical hypothesis tests comparing classifiers and <a
+href="../references.html#ref-raschka2018">Raschka (2018)</a> for
+evaluation pitfalls.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="../concepts.html">← Back to Concept Map</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="standard-error-ci.html">Next in Statistics: Standard Error &amp; Confidence Interval →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label Noise: Closed-Set vs Open-Set — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-metrics">Data Quality, Metrics &amp; Efficiency</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Label Noise: Closed-Set vs Open-Set</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data Quality, Metrics &amp; Efficiency</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Label Noise: Closed-Set vs Open-Set</h1>
+    <p class="hero-question">Distinguishing wrong labels among valid classes (closed-set) from alien images belonging to no valid class (open-set), and why open-set noise rules out relabelling.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>The assignment warns that <code>student_dataset.npz</code> may
+contain irrelevant or mislabelled images. In <a
+href="../step-1.html">Step 1</a>, roughly
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math></strong>
+of our images turned out to be single-streak artefacts whose labels
+behave like random draws across all nine classes. Because they look like
+<strong>open-set noise</strong> (alien patterns belonging to
+<em>none</em> of <code>{a..k}</code>), <a href="../step-2.html">Step
+2</a> ruled out relabelling (<a
+href="../references.html#ref-wang2018">Wang et al., 2018</a>), kept Val
+and Test unmodified (<a
+href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
+&amp; Mueller, 2021</a>), and designed five planned cleaning arms (A–E)
+to test in Steps 3–5.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="wilson-interval.html">Wilson Confidence Interval</a> · <a
+href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
+Neighbour (1-NN)</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Compare two very different kinds of bad labels:</p>
+<ul>
+<li><strong>Closed-set noise:</strong> A real spectrum of class
+<code>c</code> accidentally got typed as <code>e</code>. It <em>has</em>
+a true class inside <code>{a..k}</code>, so relabelling it back to
+<code>c</code> makes sense.</li>
+<li><strong>Open-set noise:</strong> A thin lone line on a dark
+background (high <code>line_ratio</code>) does not belong to
+<code>a</code>, <code>b</code>, …, or <code>k</code> — yet it still
+received one of those nine letters at random. Relabelling it into
+another letter only creates a <em>different</em> wrong label!</li>
+</ul>
+<figure>
+<img src="../../artifacts/figures/eda_line_images.png" alt="High line_ratio streak-dominated images with their assigned labels across all nine classes">
+<figcaption>
+High-<code>line_ratio</code> spectra from Step 1: lone bright lines
+scattered across all nine letters — characteristic of open-set noise.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>A dataset with noise rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\eta \in [0, 1]</annotation></semantics></math>
+mixes clean examples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1 - \eta)</annotation></semantics></math>
+with corrupted examples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
+capping achievable accuracy on an equally noisy test set at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>η</mi><mo>⋅</mo><msub><mi>p</mi><mtext mathvariant="normal">chance</mtext></msub></mrow><annotation encoding="application/x-tex">(1 - \eta) + \eta \cdot p_{\text{chance}}</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 120" role="img" aria-label="Schematic contrasting closed-set noise transition matrix inside the 9 classes versus open-set alien images assigned random labels">
+  <rect x="10" y="14" width="276" height="92" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="148" y="38" text-anchor="middle" font-weight="700" font-size="12.5" fill="#a85400">Closed-Set Noise</text>
+  <text x="148" y="60" text-anchor="middle" font-size="11.5" fill="#1b202b">True class y* ∈ {a..k}, flipped to ỹ ≠ y*</text>
+  <text x="148" y="82" text-anchor="middle" font-size="11" fill="#4a5263">Relabelling possible (e.g. confident learning)</text>
+
+  <rect x="314" y="14" width="276" height="92" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.6"/>
+  <text x="452" y="38" text-anchor="middle" font-weight="700" font-size="12.5" fill="#c8102e">Open-Set Noise (our ~10% streaks)</text>
+  <text x="452" y="60" text-anchor="middle" font-size="11.5" fill="#1b202b">Image x ∉ any valid class; ỹ ~ P(Y)</text>
+  <text x="452" y="82" text-anchor="middle" font-size="11" fill="#c8102e" font-weight="600">Relabelling impossible → early stop / drop / weight</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-model-the-91-conditional-ceiling">5. Formal model &amp;
+the ~91% conditional ceiling</h2>
+<p>Let clean images occur with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">1 - \eta</annotation></semantics></math>
+and truly label-independent open-set noise occur with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
+where a noisy image receives label
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Y</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{Y}</annotation></semantics></math>
+independently of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+with class shares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mi>K</mi></msub></mrow><annotation encoding="application/x-tex">p_1, \dots, p_K</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_c p_c = 1</annotation></semantics></math>).
+For any classifier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+that achieves accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><annotation encoding="application/x-tex">A_{\text{clean}}</annotation></semantics></math>
+on clean images and predicts class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+with frequency
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>c</mi></msub><annotation encoding="application/x-tex">q_c</annotation></semantics></math>
+on noisy images:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>+</mo><mi>η</mi><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>q</mi><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Acc}(f) = (1 - \eta)\,A_{\text{clean}} + \eta \sum_{c=1}^{K} q_c p_c.</annotation></semantics></math></div>
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>q</mi><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub><mo>≤</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub><msub><mi>p</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\min_c p_c \le \sum_c q_c p_c \le \max_c p_c</annotation></semantics></math>,
+the noisy component scores strictly between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.22</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.22\%</annotation></semantics></math>
+(<code>e</code>) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.64</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.64\%</annotation></semantics></math>
+(<code>g</code>) — roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>!</p>
+<h2 id="why-our-step-2-strategy-tests-cleaning-empirically-arms-ae">6.
+Why our Step 2 strategy tests cleaning empirically (Arms A–E)</h2>
+<ol type="1">
+<li><strong>Early-learning phenomenon:</strong> Deep networks learn
+clean, shared patterns first and memorise random labels only in later
+epochs (<a href="../references.html#ref-arpit2017">Arpit et al.,
+2017</a>); gradient descent with early stopping is provably robust to
+label noise (<a href="../references.html#ref-li2020">Li et al.,
+2020</a>).</li>
+<li><strong>Memorisation on equally noisy test sets:</strong> <a
+href="../references.html#ref-chen2019">Chen et al. (2019)</a> proved
+that memorising random training labels costs nothing on equally noisy
+test points — removing noisy training examples improves test accuracy
+<em>only</em> if it improves accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><annotation encoding="application/x-tex">A_{\text{clean}}</annotation></semantics></math>
+on the clean images!</li>
+<li><strong>Why test Arms A–E with a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
+gate:</strong> Dropping too aggressively risks discarding genuine
+<code>d</code> and <code>g</code> transition spectra in
+<code>(2.16, 2.76]</code>, whereas reweighting beat hard removal on
+open-set noise in <a href="../references.html#ref-wang2018">Wang et
+al. (2018)</a>. So Steps 3–5 compare Arm A (keep all + early stop), Arm
+B (drop
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">&gt; \tau</annotation></semantics></math>),
+Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), and Arm
+E (B + D) across 5 paired seeds.</li>
+<li><strong>Never clean Val or Test:</strong> Cleaning Val breaks parity
+with <code>instructor_dataset.npz</code> (<a
+href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
+&amp; Mueller, 2021</a>). In Step 5, we also revisit closed-set label
+errors using out-of-fold confident learning (<a
+href="../references.html#ref-northcutt2021confident">Northcutt, Jiang,
+&amp; Chuang, 2021</a>).</li>
+</ol>
+<h2 id="worked-example-project-1-conditional-accuracy-cap">7. Worked
+example (Project 1 conditional accuracy cap)</h2>
+<p>Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>≈</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\eta \approx 0.10</annotation></semantics></math>
+(from Step 1’s mixture estimate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.9\%</annotation></semantics></math>
+and t-SNE island
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.0\%</annotation></semantics></math>)
+and ideal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>=</mo><mn>1.00</mn></mrow><annotation encoding="application/x-tex">A_{\text{clean}} = 1.00</annotation></semantics></math>
+with uniform predictions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>c</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">q_c = 1/9</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>0.90</mn><mo>×</mo><mn>1.00</mn><mo>+</mo><mn>0.10</mn><mo>×</mo><mfrac><mn>1</mn><mn>9</mn></mfrac><mo>=</mo><mn>0.9000</mn><mo>+</mo><mn>0.0111</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗𝟏.𝟏𝟏</mn><mi mathvariant="bold-italic">%</mi><mo mathvariant="bold">≈</mo><mn mathvariant="bold">𝟗𝟏</mn><mi mathvariant="bold-italic">%</mi></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Acc}_{\max} = 0.90 \times 1.00 + 0.10 \times \frac{1}{9} = 0.9000 + 0.0111 = \mathbf{91.11\% \approx 91\%}.</annotation></semantics></math></div>
+If a model scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90\%</annotation></semantics></math>
+on clean images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">A_{\text{clean}} = 0.90</annotation></semantics></math>),
+total validation accuracy is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mo stretchy="false" form="prefix">(</mo><mn>0.90</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.10</mn><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>82.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.90(0.90) + 0.10(1/9) = 82.11\%</annotation></semantics></math>.
+That is why Tier 3 logs <strong>non-streak accuracy</strong> separately
+alongside overall accuracy!</p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>eta <span class="op">=</span> <span class="fl">0.10</span>                                      <span class="co"># ~10% open-set noise share</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p_cls <span class="op">=</span> np.array([<span class="dv">3334</span>, <span class="dv">3366</span>, <span class="dv">3446</span>, <span class="dv">3309</span>, <span class="dv">3066</span>, <span class="dv">3331</span>, <span class="dv">3492</span>, <span class="dv">3293</span>, <span class="dv">3363</span>]) <span class="op">/</span> <span class="dv">30000</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cap_unif <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> eta) <span class="op">*</span> <span class="fl">1.0</span> <span class="op">+</span> eta <span class="op">*</span> (<span class="dv">1</span> <span class="op">/</span> <span class="dv">9</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cap_min <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> eta) <span class="op">*</span> <span class="fl">1.0</span> <span class="op">+</span> eta <span class="op">*</span> p_cls.<span class="bu">min</span>()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>cap_max <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> eta) <span class="op">*</span> <span class="fl">1.0</span> <span class="op">+</span> eta <span class="op">*</span> p_cls.<span class="bu">max</span>()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Conditional cap: uniform=</span><span class="sc">{</span>cap_unif<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">% (range </span><span class="sc">{</span>cap_min<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%–</span><span class="sc">{</span>cap_max<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%)&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditional cap: uniform=91.11% (range 91.02%–91.16%)</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“We already proved those 10% images have zero class
+signal.”</strong> Careful! Step 1 used only <em>model-free</em> checks
+(1-NN,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>,
+45° sectors). That is why our ceiling is <em>conditional</em> and Step 3
+checks whether a trained CNN scores near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.1\%</annotation></semantics></math>
+on the 238 streak-band validation images.</li>
+<li><strong>“Dropping noisy training images always improves validation
+accuracy.”</strong> Not if the threshold also removes hard clean
+examples (<code>d</code>, <code>g</code> in the transition zone) — hence
+our 5-seed paired
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
+decision rule!</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: If a model reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>89.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">89.5\%</annotation></semantics></math>
+overall validation accuracy and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.1\%</annotation></semantics></math>
+on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10\%</annotation></semantics></math>
+truly noisy slice, what is its inferred accuracy on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90\%</annotation></semantics></math>
+clean images?</summary>
+<p>Solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mspace width="0.167em"></mspace><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>+</mo><mn>0.10</mn><mo stretchy="false" form="prefix">(</mo><mn>0.1111</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.895</mn></mrow><annotation encoding="application/x-tex">0.90\,A_{\text{clean}} + 0.10(0.1111) = 0.895</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>=</mo><mfrac><mrow><mn>0.895</mn><mo>−</mo><mn>0.01111</mn></mrow><mn>0.90</mn></mfrac><mo>=</mo><mn>98.21</mn><mi>%</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">A_{\text{clean}} = \frac{0.895 - 0.01111}{0.90} = 98.21\%!</annotation></semantics></math></div></p>
+</details>
+<details>
+<summary>Exercise 2: Why can’t we run <code>line_ratio &gt; τ</code> at test
+time to refuse to answer on noisy images?</summary>
+<p>Cell 3 (<code>predict_fn</code>) must return a letter label in
+<code>{a..k}</code> for <em>every</em> image in
+<code>instructor_dataset.npz</code>, and accuracy scores every
+prediction against its label.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-wang2018">Wang et al. (2018)</a> · <a
+href="../references.html#ref-arpit2017">Arpit et al. (2017)</a> · <a
+href="../references.html#ref-chen2019">Chen et al. (2019)</a> · <a
+href="../references.html#ref-li2020">Li et al. (2020)</a> · <a
+href="../references.html#ref-northcutt2021confident">Northcutt, Jiang,
+&amp; Chuang (2021)</a> · <a
+href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
+&amp; Mueller (2021)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="../concepts.html">← Back to Concept Map</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="accuracy-macro-f1.html">Next in Data Quality, Metrics &amp; Efficiency: Accuracy vs Macro-F1 &amp; the Confusion Matrix →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

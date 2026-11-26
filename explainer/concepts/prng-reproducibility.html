@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pseudo-Random Numbers &amp; Reproducibility — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-data">Data &amp; Evaluation</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Pseudo-Random Numbers &amp; Reproducibility</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data &amp; Evaluation</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Pseudo-Random Numbers &amp; Reproducibility</h1>
+    <p class="hero-question">How deterministic PRNGs generate apparent randomness from a seed, why NumPy NEP 19 allows streams to evolve, and why our split uses SHA-256 instead.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Cell 1 of our submission notebook
+(<code>s4126139_project1_reduced_notebook.ipynb</code>) must recreate
+our exact 70/15/15 split on the grader’s computer, which may run a
+different NumPy version. Because NumPy’s <a
+href="../references.html#ref-kern2018">NEP 19 (Kern, 2018)</a>
+explicitly allows <code>np.random.default_rng()</code> streams to change
+across releases, <a href="../step-2.html">Step 2</a> uses <a
+href="sha256-hashing.html">SHA-256</a> for splitting and reserves
+<code>keras.utils.set_random_seed(seed)</code> for training runs.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="seed-variance.html">Seed &amp; Seed Variance</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>A computer cannot flip a physical coin. Instead, a
+<strong>Pseudo-Random Number Generator (PRNG)</strong> keeps a hidden
+internal integer state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>
+and advances it deterministically with an arithmetic recurrence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s_{t+1} = F(s_t)</annotation></semantics></math>.
+Give it the same starting seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>
+and the exact same library version, and it outputs the exact same
+sequence every time — change the algorithm (e.g., upgrading NumPy’s
+<code>Generator</code> stream), and the entire sequence diverges!</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 130" role="img" aria-label="State machine diagram of a PRNG advancing s0 to s1 to s2 deterministically, compared with stateless SHA-256 hashing of each index">
+  <rect x="10" y="12" width="580" height="48" rx="7" fill="#fff6eb" stroke="#a85400"/>
+  <text x="24" y="33" font-weight="700" font-size="12" fill="#a85400">Stateful PRNG (e.g. default_rng):  seed s₀ → s₁ → s₂ → s₃ → …</text>
+  <text x="24" y="51" font-size="11" fill="#4a5263">Fast for training batches, but NEP 19 (Kern, 2018) allows stream changes across NumPy versions.</text>
+
+  <rect x="10" y="72" width="580" height="48" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="24" y="93" font-weight="700" font-size="12" fill="#005ab5">Stateless cryptographic hash (our split):  key(i) = SHA-256("3007:" + i)[:8]</text>
+  <text x="24" y="111" font-size="11" fill="#1b202b">Each index hashes independently; bit-identical across every Python and NumPy version.</text>
+</svg>
+</div>
+<figcaption>
+Stateful PRNGs fit training loops; stateless SHA-256 guarantees
+permanent cross-version splits.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every PRNG has a finite state space of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+(period
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">\le M</annotation></semantics></math>)
+and a transition map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>:</p>
+<figure>
+<div>
+<svg viewBox="0 0 580 90" role="img" aria-label="Schematic: Seed initializes state s_0, transition F updates state s_t to s_{t+1}, output function G emits u_t in [0, 1)">
+  <rect x="12" y="18" width="120" height="54" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="72" y="49" text-anchor="middle" font-weight="700" font-size="12">Seed s₀</text>
+  <line x1="132" y1="45" x2="174" y2="45" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="178" y="18" width="182" height="54" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="269" y="41" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">State transition</text>
+  <text x="269" y="60" text-anchor="middle" font-size="11">sₜ₊₁ = F(sₜ)</text>
+  <line x1="360" y1="45" x2="402" y2="45" stroke="#1e6b43" stroke-width="1.8"/>
+  <rect x="406" y="18" width="162" height="54" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
+  <text x="487" y="41" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">Output uₜ ∈ [0, 1)</text>
+  <text x="487" y="60" text-anchor="middle" font-size="11">uₜ = G(sₜ)</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition-classic-lcg-toy-example">5. Formal definition
+(classic LCG toy example)</h2>
+<p>The simplest PRNG is a <strong>Linear Congruential Generator
+(LCG)</strong>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mi>m</mi></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>u</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>m</mi></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">s_{t+1} = (a\,s_t + c) \bmod m, \qquad u_{t+1} = \frac{s_{t+1}}{m} \in [0, 1),</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m &gt; 0</annotation></semantics></math>
+is the modulus,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+the multiplier,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+the increment, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">s_0 \in \{0, \dots, m - 1\}</annotation></semantics></math>
+the <strong>seed</strong>. Modern generators (such as NumPy’s PCG64) use
+bitwise permutation functions on 128-bit states to pass strict
+statistical randomness tests, while still remaining
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>
+deterministic given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>.</p>
+<h2
+id="why-reproducibility-in-deep-learning-requires-three-separate-controls">6.
+Why reproducibility in deep learning requires three separate
+controls</h2>
+<ol type="1">
+<li><strong>Data split determinism (frozen across machines):</strong>
+Solved by SHA-256 ordering + asserted split SHA-256 digests
+(<code>artifacts/split.json</code>).</li>
+<li><strong>Python / NumPy / TensorFlow training RNGs:</strong>
+<code>keras.utils.set_random_seed(seed)</code> seeds Python’s
+<code>random</code>, NumPy’s legacy RNG, and TensorFlow’s RNG in one
+call.</li>
+<li><strong>GPU reduction order:</strong> Parallel GPU floating-point
+addition
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">(a + b) + c</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a + (b + c)</annotation></semantics></math>
+can differ in the last bit unless deterministic ops
+(<code>tf.config.experimental.enable_op_determinism()</code>) are
+enabled.</li>
+</ol>
+<h2 id="worked-example-toy-lcg-by-hand">7. Worked example (toy LCG by
+hand)</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>5</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>m</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">a = 5, c = 1, m = 16</annotation></semantics></math>,
+seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s_0 = 3</annotation></semantics></math>
+(illustrative):</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>16</mn><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>0</mn><mo>⟹</mo><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><mn>0.0000</mn></mrow><annotation encoding="application/x-tex">s_1 = (5 \cdot 3 + 1) \bmod 16 = 16 \bmod 16 = 0 \implies u_1 = 0.0000</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>1</mn><mo>⟹</mo><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.0625</mn></mrow><annotation encoding="application/x-tex">s_2 = (5 \cdot 0 + 1) \bmod 16 = 1 \implies u_2 = 0.0625</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>3</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>6</mn><mo>⟹</mo><msub><mi>u</mi><mn>3</mn></msub><mo>=</mo><mn>0.3750</mn></mrow><annotation encoding="application/x-tex">s_3 = (5 \cdot 1 + 1) \bmod 16 = 6 \implies u_3 = 0.3750</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>4</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>⋅</mo><mn>6</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>15</mn><mo>⟹</mo><msub><mi>u</mi><mn>4</mn></msub><mo>=</mo><mn>0.9375</mn></mrow><annotation encoding="application/x-tex">s_4 = (5 \cdot 6 + 1) \bmod 16 = 15 \implies u_4 = 0.9375</annotation></semantics></math>.</li>
+</ul>
+<p>Notice how completely predictable the sequence is once
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s_0 = 3</annotation></semantics></math>
+is known — yet changing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+(analogous to a NumPy stream upgrade under <a
+href="../references.html#ref-kern2018">NEP 19</a>) changes every single
+output!</p>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Toy LCG matching hand calculation above</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>s, seq <span class="op">=</span> <span class="dv">3</span>, []</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> (<span class="dv">5</span> <span class="op">*</span> s <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> <span class="dv">16</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    seq.append(s)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LCG states:&quot;</span>, seq, <span class="st">&quot;uniform:&quot;</span>, [v <span class="op">/</span> <span class="dv">16</span> <span class="cf">for</span> v <span class="kw">in</span> seq])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LCG states: [0, 1, 6, 15] uniform: [0.0, 0.0625, 0.375, 0.9375]</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Passing <code>random_state=42</code> to
+<code>sklearn.train_test_split</code> guarantees the same split
+forever.”</strong> It relies on NumPy’s RNG and <code>sklearn</code>’s
+internal algorithm; upgrading libraries can silently alter the
+partition. Our SHA-256 split removes both dependencies.</li>
+<li><strong>“Deterministic runs guarantee identical accuracy on the
+grader’s hardware.”</strong> Even with fixed seeds, different GPU
+architectures or CPU vs GPU execution can differ slightly in
+floating-point rounding — which is why the spec checks comparable
+performance and why we log hardware and package versions.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>5</mn></msub><annotation encoding="application/x-tex">s_5</annotation></semantics></math>
+in the toy LCG
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>5</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>m</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">a = 5, c = 1, m = 16</annotation></semantics></math>)
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>4</mn></msub><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">s_4 = 15</annotation></semantics></math>.</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>5</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>×</mo><mn>15</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>76</mn><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>16</mn></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">s_5 = (5 \times 15 + 1) \bmod 16 = 76 \bmod 16 = 12</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>5</mn></msub><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">u_5 = 0.75</annotation></semantics></math>).</p>
+</details>
+<details>
+<summary>Exercise 2: Why is <code>notebooks/02_split.ipynb</code>’s Cell 1
+prototype timed at only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.58</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.58\text{ s}</annotation></semantics></math>
+even though it hashes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+strings?</summary>
+<p>SHA-256 in Python’s C-backed <code>hashlib</code> processes short
+10-byte strings (<code>"3007:29999"</code>) in microseconds, so hashing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+indices takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.03</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.03\text{ s}</annotation></semantics></math>
+(almost all of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.58</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.58\text{ s}</annotation></semantics></math>
+is computing <code>line_ratio</code> on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+images).</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-kern2018">Kern (2018, NEP 19)</a> ·
+<a href="../references.html#ref-bouthillier2021">Bouthillier et
+al. (2021)</a> · <a href="../references.html#ref-picard2021">Picard
+(2021)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="stratified-sampling.html">← Previous in Data &amp; Evaluation: Stratified Sampling</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="sha256-hashing.html">Next in Data &amp; Evaluation: SHA-256 &amp; Cryptographic Hashing →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+"""Build the COSC3007 Project 1 Concepts Library from Markdown + LaTeX sources.
+
+Reads explainer/src/concepts/*.md, converts each with pandoc (--mathml, via
+pypandoc-binary already in .venv), wraps each in the site HTML layout, writes
+explainer/concepts/<slug>.html, and generates the interactive concept map
+explainer/concepts.html.
+
+Run from the repository root:
+    uv run python explainer/build_concepts.py
+"""
+
+from __future__ import annotations
+
+import html
+from pathlib import Path
+import re
+import pypandoc
+
+ROOT = Path(__file__).resolve().parent
+SRC_DIR = ROOT / "src" / "concepts"
+OUT_DIR = ROOT / "concepts"
+
+TOPICS = [
+    ("maths", "Maths Foundations", "Core probability, vectors, and linear algebra behind every method."),
+    ("stats", "Statistics", "Uncertainty, hypothesis tests, effect sizes, and seed variance."),
+    ("data", "Data & Evaluation", "Splitting without leakage, stratification, RNGs, and SHA-256."),
+    ("signals", "Signals & Images", "Fourier transforms, 2-D symmetry, PCA, and t-SNE."),
+    ("metrics", "Data Quality, Metrics & Efficiency", "Label noise, accuracy vs macro-F1, FLOPs, and Pareto fronts."),
+]
+
+# Canonical learning order (23 batch-1 pages)
+CONCEPT_ORDER = [
+    # Maths foundations (3)
+    "probability-random-variables",
+    "vectors-dot-product-cosine",
+    "matrices-covariance-svd",
+    # Statistics (8)
+    "hypothesis-tests-p-values",
+    "standard-error-ci",
+    "wilson-interval",
+    "chi-squared-test",
+    "mcnemar-test",
+    "eta-squared",
+    "correlation-nearest-neighbour",
+    "seed-variance",
+    # Data and evaluation (5)
+    "train-val-test-generalisation",
+    "data-leakage",
+    "stratified-sampling",
+    "prng-reproducibility",
+    "sha256-hashing",
+    # Signals and images (3)
+    "fourier-transform",
+    "pca",
+    "tsne",
+    # Data quality, metrics and efficiency (4)
+    "label-noise",
+    "accuracy-macro-f1",
+    "params-flops-latency",
+    "pareto-front",
+]
+
+BATCH2_PREVIEW = [
+    ("batch2-cnn", "Convolutional neural network (CNN)", "Sliding local pattern filters (conv) and spatial shrinkers (pooling) sharing weights across an image."),
+    ("batch2-normalisation", "Normalisation", "Rescaling pixels using training mean and variance inside the saved model (LeCun et al., 2012)."),
+    ("batch2-augmentation", "Data augmentation", "Label-preserving tweaks to training copies to reduce overfitting (Shorten & Khoshgoftaar, 2019)."),
+    ("batch2-overfitting", "Overfitting & underfitting", "Underfitting = too simple to learn; overfitting = memorising training quirks while validation degrades (Chollet & Watson, 2025)."),
+    ("batch2-early-stopping", "Early stopping", "Stopping training once validation stops improving and restoring the best weights (Li et al., 2020)."),
+    ("batch2-label-smoothing", "Label smoothing", "Softening hard 1/0 target vectors (e.g., ε = 0.1) so noisy labels yank weights less violently."),
+]
+
+
+def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
+    """Parse simple key: value frontmatter delimited by --- lines."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("Missing frontmatter starting with ---")
+    meta: dict[str, str] = {}
+    end_idx = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            end_idx = i
+            break
+        if ":" in lines[i]:
+            k, v = lines[i].split(":", 1)
+            meta[k.strip()] = v.strip()
+    if end_idx is None:
+        raise ValueError("Unclosed frontmatter ---")
+    body = "\n".join(lines[end_idx + 1 :]).lstrip("\n")
+    return meta, body
+
+
+def nav_html(prefix: str, active: str) -> str:
+    items = [
+        ("index.html", "Home", active == "home"),
+        ("step-0.html", "0", False),
+        ("step-1.html", "1", False),
+        ("step-2.html", "2", False),
+        ("step-3.html", "3", False),
+        ("step-4.html", "4", False),
+        ("step-5.html", "5", False),
+        ("step-6.html", "6", False),
+        ("step-7.html", "7", False),
+        ("concepts.html", "Concepts", active == "concepts"),
+        ("references.html", "References", active == "references"),
+    ]
+    lis = "\n".join(
+        f'      <li><a href="{prefix}{href}"{" aria-current=\"page\"" if is_act else ""}>{label}</a></li>'
+        for href, label, is_act in items
+    )
+    return f"""<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="{prefix}index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+{lis}
+    </ul>
+  </div>
+</nav>"""
+
+
+def render_concept_page(
+    slug: str,
+    meta: dict[str, str],
+    body_html: str,
+    topic_label: str,
+    prev_item: tuple[str, str] | None,
+    next_item: tuple[str, str] | None,
+) -> str:
+    title = html.escape(meta["title"])
+    one_line = html.escape(meta["one_line"])
+    step_link = html.escape(meta["step_link"])
+    step_label = html.escape(meta["step_label"])
+
+    prev_html = (
+        f'<a href="{prev_item[0]}.html">← Previous in {html.escape(topic_label)}: {html.escape(prev_item[1])}</a>'
+        if prev_item
+        else '<a href="../concepts.html">← Back to Concept Map</a>'
+    )
+    next_html = (
+        f'<a href="{next_item[0]}.html">Next in {html.escape(topic_label)}: {html.escape(next_item[1])} →</a>'
+        if next_item
+        else '<a href="../concepts.html">Back to Concept Map →</a>'
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+{nav_html("../", "concepts")}
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-{html.escape(meta['topic'])}">{html.escape(topic_label)}</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{title}</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>{html.escape(topic_label)}</span>
+      <a class="tag tag-train" href="../{step_link}">Used in {step_label}</a>
+    </div>
+    <h1>{title}</h1>
+    <p class="hero-question">{one_line}</p>
+  </section>
+
+  <article class="concept-article">
+{body_html}
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    {prev_html}
+    <a href="../concepts.html">Concept Map</a>
+    {next_html}
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>
+"""
+
+
+def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
+    """Build an inline SVG prerequisite map grouped by topic with clickable nodes."""
+    # Fixed coordinates in a clean 1020 x 560 grid (5 rows by topic)
+    layout = {
+        # Row 1: Maths foundations
+        "probability-random-variables": (95, 58, "Probability & RVs"),
+        "vectors-dot-product-cosine":   (420, 58, "Vectors & Cosine"),
+        "matrices-covariance-svd":      (745, 58, "Matrices & SVD"),
+        # Row 2: Statistics (part 1) — 6 evenly spaced boxes (width 142, gap 18)
+        "hypothesis-tests-p-values":    (18, 162, "Hypothesis & p"),
+        "standard-error-ci":            (178, 162, "SE & 95% CI"),
+        "wilson-interval":              (338, 162, "Wilson CI"),
+        "chi-squared-test":             (498, 162, "χ² Test"),
+        "mcnemar-test":                 (658, 162, "McNemar Test"),
+        "eta-squared":                  (818, 162, "Eta-Squared η²"),
+        # Row 3: Statistics (part 2) + Signals — 5 evenly spaced boxes
+        "correlation-nearest-neighbour": (28, 268, "Corr & 1-NN"),
+        "seed-variance":                (218, 268, "Seed Variance"),
+        "fourier-transform":            (408, 268, "Fourier (DFT)"),
+        "pca":                          (598, 268, "PCA"),
+        "tsne":                         (788, 268, "t-SNE"),
+        # Row 4: Data & evaluation — 5 evenly spaced boxes
+        "train-val-test-generalisation": (28, 376, "Train/Val/Test"),
+        "data-leakage":                  (218, 376, "Data Leakage"),
+        "stratified-sampling":           (408, 376, "Stratified Split"),
+        "prng-reproducibility":          (598, 376, "PRNG & Repro"),
+        "sha256-hashing":                (788, 376, "SHA-256 Hash"),
+        # Row 5: Data quality, metrics & efficiency — 4 evenly spaced boxes
+        "label-noise":                  (58, 482, "Label Noise"),
+        "accuracy-macro-f1":            (294, 482, "Acc vs Macro-F1"),
+        "params-flops-latency":         (530, 482, "Params & FLOPs"),
+        "pareto-front":                 (766, 482, "Pareto Front"),
+    }
+    topic_fill = {
+        "maths":   ("#eef5fc", "#005ab5"),
+        "stats":   ("#fff6eb", "#a85400"),
+        "signals": ("#eef7f1", "#1e6b43"),
+        "data":    ("#f0f2f5", "#4a5568"),
+        "metrics": ("#fdf1f3", "#c8102e"),
+    }
+    box_w, box_h = 142, 42
+    # Selected key prerequisite edges (clean, readable, non-spaghetti)
+    edges = [
+        ("probability-random-variables", "hypothesis-tests-p-values"),
+        ("probability-random-variables", "standard-error-ci"),
+        ("standard-error-ci", "wilson-interval"),
+        ("hypothesis-tests-p-values", "chi-squared-test"),
+        ("hypothesis-tests-p-values", "mcnemar-test"),
+        ("vectors-dot-product-cosine", "correlation-nearest-neighbour"),
+        ("vectors-dot-product-cosine", "fourier-transform"),
+        ("matrices-covariance-svd", "pca"),
+        ("pca", "tsne"),
+        ("standard-error-ci", "stratified-sampling"),
+        ("train-val-test-generalisation", "data-leakage"),
+        ("prng-reproducibility", "sha256-hashing"),
+        ("correlation-nearest-neighbour", "label-noise"),
+        ("wilson-interval", "label-noise"),
+        ("accuracy-macro-f1", "pareto-front"),
+        ("params-flops-latency", "pareto-front"),
+    ]
+
+    edge_svg = []
+    for src, dst in edges:
+        x1, y1, _ = layout[src]
+        x2, y2, _ = layout[dst]
+        cx1, cy1 = x1 + box_w / 2, y1 + box_h
+        cx2, cy2 = x2 + box_w / 2, y2
+        if abs(y1 - y2) < 10:
+            cx1, cy1 = x1 + box_w, y1 + box_h / 2
+            cx2, cy2 = x2, y2 + box_h / 2
+        edge_svg.append(
+            f'<line x1="{cx1:.0f}" y1="{cy1:.0f}" x2="{cx2:.0f}" y2="{cy2:.0f}" '
+            f'stroke="#9aa4b5" stroke-width="1.35" marker-end="url(#cmap-arr)"/>'
+        )
+
+    node_svg = []
+    for slug, (x, y, short_label) in layout.items():
+        meta = records[slug]
+        fill, stroke = topic_fill[meta["topic"]]
+        tip = html.escape(meta["one_line"])
+        node_svg.append(
+            f'<a href="concepts/{slug}.html" aria-label="{html.escape(meta["title"])}: {tip}">'
+            f'<title>{html.escape(meta["title"])} — {tip}</title>'
+            f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="7" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
+            f'<text x="{x + box_w/2:.0f}" y="{y + 25}" text-anchor="middle" font-size="12" font-weight="700" fill="#1b202b">{html.escape(short_label)}</text>'
+            f'</a>'
+        )
+
+    row_labels = [
+        (14, "Maths Foundations"),
+        (124, "Statistics"),
+        (236, "Statistics (cont.) & Signals / Images"),
+        (344, "Data & Evaluation"),
+        (450, "Data Quality, Metrics & Efficiency"),
+    ]
+    row_svg = [
+        f'<text x="20" y="{y}" font-size="11.5" font-weight="700" fill="#4a5263">{html.escape(lbl)}</text>'
+        for y, lbl in row_labels
+    ]
+
+    return f"""<svg class="concept-map-svg" viewBox="0 0 980 540" role="img" aria-label="Interactive prerequisite concept map of all 23 batch-1 concepts grouped by topic. Click or Tab to any node to open its full page.">
+  <defs>
+    <marker id="cmap-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#7c8799"/>
+    </marker>
+  </defs>
+  {"".join(row_svg)}
+  {"".join(edge_svg)}
+  {"".join(node_svg)}
+</svg>"""
+
+
+def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
+    topic_sections = []
+    for t_key, t_title, t_desc in TOPICS:
+        slugs = [s for s in CONCEPT_ORDER if records[s]["topic"] == t_key]
+        cards = []
+        for s in slugs:
+            m = records[s]
+            prereqs = [p.strip() for p in m.get("prereqs", "").split(",") if p.strip() and p.strip() != "none"]
+            prereq_txt = (
+                "Prereqs: " + ", ".join(html.escape(records[p]["title"]) for p in prereqs if p in records)
+                if prereqs
+                else "No prerequisites — start here"
+            )
+            cards.append(
+                f"""    <a class="concept-card" href="concepts/{s}.html" data-search="{html.escape((m['title'] + ' ' + m['one_line'] + ' ' + t_title).lower())}">
+      <div class="concept-card-top">
+        <h3>{html.escape(m['title'])}</h3>
+        <span class="tag tag-train">{html.escape(m['step_label'])}</span>
+      </div>
+      <p>{html.escape(m['one_line'])}</p>
+      <span class="concept-card-meta">{prereq_txt}</span>
+    </a>"""
+            )
+        topic_sections.append(
+            f"""  <section class="topic-block" id="topic-{t_key}">
+    <h2 class="section-head">{html.escape(t_title)} ({len(slugs)})</h2>
+    <p class="prose" style="color:var(--muted);margin-bottom:12px">{html.escape(t_desc)}</p>
+    <div class="concept-grid">
+{chr(10).join(cards)}
+    </div>
+  </section>"""
+        )
+
+    batch2_cards = "\n".join(
+        f"""    <aside class="concept" id="{bid}">
+      <h3>{html.escape(btitle)}</h3>
+      <p>{html.escape(bdesc)}</p>
+      <p style="font-size:.82rem;color:var(--muted)">Full maths page planned in Batch 2 (before Step 3).</p>
+    </aside>"""
+        for bid, btitle, bdesc in BATCH2_PREVIEW
+    )
+
+    map_svg = build_concept_map_svg(records)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts Library &amp; Concept Map — COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+{nav_html("", "concepts")}
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-kicker"><span>Concepts Library · Batch 1 (Steps 0–2 · 23 Maths-Complete Pages)</span></div>
+    <h1>Concept Map &amp; Library</h1>
+    <p class="prose">Every concept behind Steps 0–2 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 22 report sources in <code>references.bib</code>.</p>
+    <div class="glossary-search-bar">
+      <label for="concept-search" class="skip-link">Filter concepts</label>
+      <input id="concept-search" class="search-input" type="search" placeholder="Filter all 23 concepts (e.g., Fourier, Wilson, McNemar, SVD, FLOPs, Pareto)…" autocomplete="off">
+      <button type="button" id="concept-clear" class="btn-reset">Clear</button>
+      <span id="concept-count" style="font-size:.88rem;color:var(--muted)" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Suggested Learning Path for a Beginner</h2>
+    <p class="prose">If you have school maths and basic Python but no machine learning yet, read in this order—each rung unlocks the next:</p>
+    <ol class="path-list">
+      <li><b>Foundations:</b> <a href="concepts/probability-random-variables.html">Probability &amp; RVs</a> → <a href="concepts/vectors-dot-product-cosine.html">Vectors &amp; Cosine</a> → <a href="concepts/matrices-covariance-svd.html">Matrices &amp; SVD</a></li>
+      <li><b>Step 1 (EDA &amp; Spectra):</b> <a href="concepts/fourier-transform.html">Fourier Transform</a> → <a href="concepts/eta-squared.html">Eta-Squared (η²)</a> → <a href="concepts/correlation-nearest-neighbour.html">Correlation &amp; 1-NN</a> → <a href="concepts/pca.html">PCA</a> → <a href="concepts/tsne.html">t-SNE</a> → <a href="concepts/label-noise.html">Label Noise</a></li>
+      <li><b>Step 1 (Metrics &amp; Efficiency):</b> <a href="concepts/accuracy-macro-f1.html">Accuracy vs Macro-F1</a> → <a href="concepts/params-flops-latency.html">Params, FLOPs &amp; Latency</a> → <a href="concepts/pareto-front.html">Pareto Front</a></li>
+      <li><b>Step 2 (Splitting &amp; Comparisons):</b> <a href="concepts/train-val-test-generalisation.html">Train/Val/Test</a> → <a href="concepts/data-leakage.html">Data Leakage</a> → <a href="concepts/standard-error-ci.html">SE &amp; 95% CI</a> → <a href="concepts/stratified-sampling.html">Stratified Sampling</a> → <a href="concepts/prng-reproducibility.html">PRNGs</a> → <a href="concepts/sha256-hashing.html">SHA-256</a> → <a href="concepts/wilson-interval.html">Wilson CI</a> → <a href="concepts/hypothesis-tests-p-values.html">Hypothesis Tests</a> → <a href="concepts/chi-squared-test.html">χ² Test</a> → <a href="concepts/mcnemar-test.html">McNemar's Test</a> → <a href="concepts/seed-variance.html">Seed Variance</a></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Prerequisite Concept Map</h2>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:8px">Arrows point from a prerequisite concept to a concept that uses it. Click or Tab to any node to open its full page.</p>
+    <div class="table-wrap">
+      {map_svg}
+    </div>
+  </section>
+
+{chr(10).join(topic_sections)}
+
+  <section class="topic-block" id="topic-batch2">
+    <h2 class="section-head">Coming in Batch 2 (Neural-Network Concepts · Before Step 3)</h2>
+    <p class="prose" style="color:var(--muted);margin-bottom:12px">These Step 3–5 topics keep their one-line definitions and tooltips now and will receive full maths pages in Batch 2.</p>
+    <div class="glossary-grid">
+{batch2_cards}
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Page navigation">
+    <a href="index.html">← Project Hub</a>
+    <a href="references.html">References (22 report sources) →</a>
+  </nav>
+</main>
+
+<script src="site.js"></script>
+</body>
+</html>
+"""
+
+
+def _inline_math_to_mathml(fragment: str) -> str:
+    """Convert inline $...$ LaTeX math inside a raw HTML widget block to native MathML."""
+    def _repl(match: re.Match[str]) -> str:
+        tex = match.group(0)
+        converted = pypandoc.convert_text(
+            tex,
+            "html5",
+            format="markdown+tex_math_dollars",
+            extra_args=["--mathml"],
+        ).strip()
+        if converted.startswith("<p>") and converted.endswith("</p>"):
+            converted = converted[3:-4]
+        return converted
+
+    return re.sub(r"\$(?!\s)([^$\n]+?)(?<!\s)\$", _repl, fragment)
+
+
+def convert_markdown_to_html(md_body: str) -> str:
+    """Convert concept Markdown + LaTeX to HTML5 with native MathML.
+
+    Protects <section class="widget-card">...</section> and <svg ...>...</svg>
+    blocks from pandoc's markdown_in_html_blocks pass (which would otherwise
+    turn 4-space-indented HTML controls into <pre><code> blocks or inject <p>
+    tags inside <svg>), while still rendering any inline $...$ maths inside
+    widget prose to MathML.
+    """
+    saved: dict[str, str] = {}
+
+    def _stash_widget(match: re.Match[str]) -> str:
+        key = f"RAWBLOCKPLACEHOLDERWIDGET{len(saved)}END"
+        saved[key] = _inline_math_to_mathml(match.group(0))
+        return f"\n\n<div>{key}</div>\n\n"
+
+    def _stash_svg(match: re.Match[str]) -> str:
+        key = f"RAWBLOCKPLACEHOLDERSVG{len(saved)}END"
+        saved[key] = match.group(0)
+        return f"<div>{key}</div>"
+
+    def _render_summary(match: re.Match[str]) -> str:
+        inner = match.group(1).strip()
+        converted = pypandoc.convert_text(
+            inner,
+            "html5",
+            format="markdown+tex_math_dollars",
+            extra_args=["--mathml"],
+        ).strip()
+        if converted.startswith("<p>") and converted.endswith("</p>"):
+            converted = converted[3:-4]
+        key = f"RAWBLOCKPLACEHOLDERSUMMARY{len(saved)}END"
+        saved[key] = f"<summary>{converted}</summary>"
+        return f"\n{key}\n"
+
+    protected = re.sub(
+        r'<section\s+class="widget-card"[^>]*>.*?</section>',
+        _stash_widget,
+        md_body,
+        flags=re.S,
+    )
+    protected = re.sub(
+        r"<svg\b[^>]*>.*?</svg>",
+        _stash_svg,
+        protected,
+        flags=re.S,
+    )
+    protected = re.sub(
+        r"<summary>(.*?)</summary>",
+        _render_summary,
+        protected,
+        flags=re.S,
+    )
+
+    html_body = pypandoc.convert_text(
+        protected,
+        "html5",
+        format="markdown+tex_math_dollars+pipe_tables+fenced_code_blocks+raw_html+lists_without_preceding_blankline",
+        extra_args=["--mathml"],
+    )
+
+    for key, original in saved.items():
+        html_body = html_body.replace(f"<div>{key}</div>", original)
+        html_body = html_body.replace(f"<p>{key}</p>", original)
+        html_body = html_body.replace(key, original)
+
+    # Wrap display MathML blocks in a scrollable container so mobile viewports never overflow
+    html_body = re.sub(
+        r'<span\s+class="math display">(<math\b[^>]*display="block"[^>]*>.*?</math>)</span>',
+        r'<div class="math-scroll">\1</div>',
+        html_body,
+        flags=re.S,
+    )
+    html_body = re.sub(
+        r'(?<!class="math-scroll">)(<math\b[^>]*display="block"[^>]*>.*?</math>)',
+        r'<div class="math-scroll">\1</div>',
+        html_body,
+        flags=re.S,
+    )
+
+    # Wrap markdown-generated tables (outside widget-cards) in .table-wrap for mobile scrolling
+    html_body = re.sub(
+        r'(?<!class="table-wrap">)\s*(<table(?:\s[^>]*)?>.*?</table>)',
+        lambda m: m.group(0) if 'class="cm-table"' in m.group(1) else f'\n<div class="table-wrap">{m.group(1)}</div>',
+        html_body,
+        flags=re.S,
+    )
+
+    return html_body
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    topic_titles = {k: title for k, title, _ in TOPICS}
+
+    records: dict[str, dict[str, str]] = {}
+    bodies: dict[str, str] = {}
+
+    for slug in CONCEPT_ORDER:
+        src_path = SRC_DIR / f"{slug}.md"
+        if not src_path.exists():
+            raise FileNotFoundError(f"Missing concept source: {src_path}")
+        meta, md_body = parse_frontmatter(src_path.read_text(encoding="utf-8"))
+        html_body = convert_markdown_to_html(md_body)
+        records[slug] = meta
+        bodies[slug] = html_body
+
+    # Group by topic for intra-topic prev/next links
+    by_topic: dict[str, list[str]] = {k: [] for k, _, _ in TOPICS}
+    for slug in CONCEPT_ORDER:
+        by_topic[records[slug]["topic"]].append(slug)
+
+    for slug in CONCEPT_ORDER:
+        meta = records[slug]
+        t_list = by_topic[meta["topic"]]
+        idx = t_list.index(slug)
+        prev_item = (t_list[idx - 1], records[t_list[idx - 1]]["title"]) if idx > 0 else None
+        next_item = (t_list[idx + 1], records[t_list[idx + 1]]["title"]) if idx + 1 < len(t_list) else None
+
+        page_html = render_concept_page(
+            slug, meta, bodies[slug], topic_titles[meta["topic"]], prev_item, next_item
+        )
+        (OUT_DIR / f"{slug}.html").write_text(page_html, encoding="utf-8")
+
+    (ROOT / "concepts.html").write_text(render_concepts_index(records), encoding="utf-8")
+    print(f"Built {len(CONCEPT_ORDER)} concept pages in {OUT_DIR} and concept map {ROOT / 'concepts.html'}.")
+
+
+if __name__ == "__main__":
+    main()

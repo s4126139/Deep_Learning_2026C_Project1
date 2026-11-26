@@ -22,7 +22,7 @@
       <li><a href="step-5.html">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
-      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
   </div>
@@ -40,7 +40,7 @@
     <div class="tldr">
       <p class="tldr-title">In 30 seconds</p>
       <ul>
-        <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max diff <code>2.38e-15</code>)—matching centred <a class="term" href="glossary.html#concept-fourier" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels.</li>
+        <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max diff <code>2.38e-15</code>)—matching centred <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels.</li>
         <li>Classes are balanced (ratio <code>1.14</code>) and shuffled, with no global shortcut (η² ≤ 0.116) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> look consistent with random labels (conditional ceiling <code>~91%</code>).</li>
         <li>We chose <b>accuracy</b> as our primary metric, backed by three tiers of performance, efficiency, and reliability measures.</li>
       </ul>
@@ -50,35 +50,35 @@
   <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="glossary.html#concept-fourier">
+    <a class="term-chip" href="concepts/fourier-transform.html">
       <b>Fourier spectrum</b>
       <span>A 2-D equaliser chart showing how strong every stripe thickness and tilt angle is.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-augmentation">
+    <a class="term-chip" href="concepts.html#batch2-augmentation">
       <b>Data augmentation</b>
       <span>Label-preserving tweaks to training copies—unsafe transforms break accuracy here.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-eta2">
+    <a class="term-chip" href="concepts/eta-squared.html">
       <b>Eta-squared (η²)</b>
       <span>Share (0 to 1) of a simple summary statistic's spread explained by class label.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-corr-nn">
+    <a class="term-chip" href="concepts/correlation-nearest-neighbour.html">
       <b>Correlation &amp; 1-NN</b>
       <span>Finding the single closest other image by Pearson r and checking if labels match.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-chi2">
+    <a class="term-chip" href="concepts/chi-squared-test.html">
       <b>Chi-squared (χ²)</b>
       <span>Tests if class counts in a group look uniform/random (cutoff 15.5 for 8 df).</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-acc-f1">
+    <a class="term-chip" href="concepts/accuracy-macro-f1.html">
       <b>Accuracy vs macro-F1</b>
       <span>Accuracy votes per image; macro-F1 averages each class's F1 score equally.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-compute">
+    <a class="term-chip" href="concepts/params-flops-latency.html">
       <b>Params, FLOPs, latency</b>
       <span>Three distinct cost lenses that can disagree (Dehghani et al., 2022).</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-pareto">
+    <a class="term-chip" href="concepts/pareto-front.html">
       <b>Pareto front</b>
       <span>Models where no other candidate beats you on accuracy, params, AND speed.</span>
     </a>
@@ -96,7 +96,7 @@
     </div>
     <div class="idea-body">
       <h3>1. The images match 2-D Fourier magnitude spectra</h3>
-      <p>Think of a musical chord split by an equaliser into bass and treble bars. A 2-D <a class="term" href="glossary.html#concept-fourier" data-term="concept-fourier">Fourier spectrum</a> does the same for images: centre = broad average brightness, outer ring = fine stripes, and a bright streak points perpendicular to strong stripes.</p>
+      <p>Think of a musical chord split by an equaliser into bass and treble bars. A 2-D <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier spectrum</a> does the same for images: centre = broad average brightness, outer ring = fine stripes, and a bright streak points perpendicular to strong stripes.</p>
       <p><b>Exact proof:</b> Every real image's magnitude spectrum obeys <code>|F(u, v)| = |F(−u, −v)|</code> (Gonzalez &amp; Woods, 2018). Testing all 30,000 images about <code>(16, 16)</code>—pairing <code>(i, j)</code> with <code>((32−i) mod 32, (32−j) mod 32)</code>—gave correlation <b>1.0000</b> and max pixel difference <b>2.38 × 10<sup>−15</sup></b>! Only <b>514 of 1,024 pixels</b> are independent.</p>
       <details>
         <summary>Integrity, class counts, and common-sense baselines</summary>
@@ -121,7 +121,7 @@
     <div class="idea-body">
       <h3>2. Angle groups explain why flips are unsafe</h3>
       <p>Class mean images correlate at <b>0.958–0.996</b>. Inside the diagonal group, adjacent class medians sit just <b>0.7°–4.6°</b> apart (<code>0.7°–12.5°</code> across all nine), so texture must decide the class.</p>
-      <p>Because <a class="term" href="glossary.html#concept-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard camera-photo flips fail: mirroring sends <code>113°–142°</code> into the almost empty <code>38°–67°</code> zone!</p>
+      <p>Because <a class="term" href="concepts.html#batch2-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard camera-photo flips fail: mirroring sends <code>113°–142°</code> into the almost empty <code>38°–67°</code> zone!</p>
       <details>
         <summary>Full augmentation-safety table (input to Step 5)</summary>
         <div class="table-wrap">
@@ -149,8 +149,8 @@
     </div>
     <div class="idea-body">
       <h3>3. No trivial shortcut, no near-duplicates</h3>
-      <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="glossary.html#concept-eta2" data-term="concept-eta2">η² ≤ 0.116</a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
-      <p><b>Structure &amp; duplicates:</b> <a class="term" href="glossary.html#concept-pca-tsne" data-term="concept-pca-tsne">PCA</a> needs <b>377 components</b> for 95% variance, while the central <b>16×16</b> holds <b>67%</b> (<b>20×20</b> holds <b>80%</b>) of between-class variance. All-pairs Pearson search finds <b>zero near-duplicates</b> (Barz &amp; Denzler, 2020): <code>r<sub>max</sub> = 0.972</code>, <b>0</b> images ≥ 0.98, <b>34</b> ≥ 0.95 (<b>32</b> conflicting labels). Overall 1-NN same-label rate: <b>67.0%</b>.</p>
+      <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="concepts/eta-squared.html" data-term="concept-eta2">η² ≤ 0.116</a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
+      <p><b>Structure &amp; duplicates:</b> <a class="term" href="concepts/pca.html" data-term="concept-pca-tsne">PCA</a> needs <b>377 components</b> for 95% variance, while the central <b>16×16</b> holds <b>67%</b> (<b>20×20</b> holds <b>80%</b>) of between-class variance. All-pairs Pearson search finds <b>zero near-duplicates</b> (Barz &amp; Denzler, 2020): <code>r<sub>max</sub> = 0.972</code>, <b>0</b> images ≥ 0.98, <b>34</b> ≥ 0.95 (<b>32</b> conflicting labels). Overall 1-NN same-label rate: <b>67.0%</b>.</p>
       <details>
         <summary>View class means, PCA energy map, and 1-NN histogram</summary>
         <figure><img src="../artifacts/figures/eda_class_means.png" alt="Average image of each of the nine classes"><figcaption>Class mean images (correlations 0.958–0.996).</figcaption></figure>
@@ -164,14 +164,14 @@
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images showing a main overlapping cloud and a detached 10 percent crescent island mixing all nine classes">
-        <figcaption><a class="term" href="glossary.html#concept-pca-tsne" data-term="concept-pca-tsne">t-SNE</a> of 5,000 images: the detached <span class="tag tag-noise">500-image crescent (10.0%)</span> mixes all nine colours (1-NN <code>12.6%</code> vs <code>73.1%</code> main cloud, <code>χ² = 4.3</code>, <code>ROC-AUC = 0.9927</code>).</figcaption>
+        <figcaption><a class="term" href="concepts/tsne.html" data-term="tsne">t-SNE</a> of 5,000 images: the detached <span class="tag tag-noise">500-image crescent (10.0%)</span> mixes all nine colours (1-NN <code>12.6%</code> vs <code>73.1%</code> main cloud, <code>χ² = 4.3</code>, <code>ROC-AUC = 0.9927</code>).</figcaption>
       </figure>
     </div>
     <div class="idea-body">
       <h3>4. Roughly 10% are streak-dominated noise</h3>
       <p>To detect single-streak artefacts <i>without labels</i>, we scan angles <code>φ ∈ {0°, 2°, …, 178°}</code> in ring <code>2 ≤ r ≤ 14</code>:</p>
       <div class="formula">line_ratio = max_φ ( mean_on(d ≤ 1) / mean_off(d ≥ 3) )</div>
-      <p>Three model-free tests—class-share <a class="term" href="glossary.html#concept-chi2" data-term="concept-chi2"><code>χ²</code></a>, 45° sector <i>p</i>-value, and raw-pixel <a class="term" href="glossary.html#concept-corr-nn" data-term="concept-corr-nn">1-NN</a>—all look random above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code>/class, 1-NN <b>12.1%</b>). A mixture model above <code>2.2</code> estimates <b>≈2,981 (9.9%)</b>, matching the <b>10.0%</b> t-SNE island.</p>
+      <p>Three model-free tests—class-share <a class="term" href="concepts/chi-squared-test.html" data-term="concept-chi2"><code>χ²</code></a>, 45° sector <i>p</i>-value, and raw-pixel <a class="term" href="concepts/correlation-nearest-neighbour.html" data-term="concept-corr-nn">1-NN</a>—all look random above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code>/class, 1-NN <b>12.1%</b>). A mixture model above <code>2.2</code> estimates <b>≈2,981 (9.9%)</b>, matching the <b>10.0%</b> t-SNE island.</p>
       <p><b>Caveats:</b> Steps 3 &amp; 5 must check if a CNN finds hidden signal in them; if truly unpredictable in the instructor set, accuracy caps near <b>~91%</b> (<code>0.90 + 0.10 × 1/9</code>); and Step 2 must re-derive any drop cutoff on <span class="tag tag-train">Train</span> only.</p>
       <details>
         <summary>Full Step 1 band table &amp; visual streak gallery</summary>
@@ -212,9 +212,9 @@
     </div>
     <div class="idea-body">
       <h3>5. Metric choice &amp; three tiers of measures</h3>
-      <p>The student chose <a class="term" href="glossary.html#concept-acc-f1" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are balanced (<code>1.14</code>), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise accuracy averages ~<code>1/9</code> (<code>10.2%–11.6%</code>) regardless of prediction mix.</p>
+      <p>The student chose <a class="term" href="concepts/accuracy-macro-f1.html" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are balanced (<code>1.14</code>), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise accuracy averages ~<code>1/9</code> (<code>10.2%–11.6%</code>) regardless of prediction mix.</p>
       <p>Because the grader's timing script is unpublished, we time inference two ways after a warm-up (hardware, batch size, TF version stated): <b>(a)</b> whole-split <code>predict_fn</code> in ms/image on CPU &amp; GPU (primary); <b>(b)</b> batch-1 median &amp; p90 latency over ≥ 1,000 calls (Reddi et al., 2020).</p>
-      <div class="open-note"><b>Open proposal:</b> Pick the smallest, fastest model on the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto front</a> within <b><i>X</i> pp</b> of the best validation accuracy. Margin <i>X</i> is set after Step 3's baseline.</div>
+      <div class="open-note"><b>Open proposal:</b> Pick the smallest, fastest model on the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto front</a> within <b><i>X</i> pp</b> of the best validation accuracy. Margin <i>X</i> is set after Step 3's baseline.</div>
     </div>
   </article>
 
@@ -328,7 +328,7 @@
     <h3>Common Mistakes to Avoid</h3>
     <ul>
       <li><b>Treating spectra like camera photos:</b> Random flips and shifts corrupt the physics of the data.</li>
-      <li><b>Reusing Step 1's <code>line_ratio = 2.6</code> to drop training data:</b> That cutoff inspected all 30,000 labels, which causes <a class="term" href="glossary.html#concept-leakage" data-term="concept-leakage">data leakage</a> (Kapoor &amp; Narayanan, 2023).</li>
+      <li><b>Reusing Step 1's <code>line_ratio = 2.6</code> to drop training data:</b> That cutoff inspected all 30,000 labels, which causes <a class="term" href="concepts/data-leakage.html" data-term="concept-leakage">data leakage</a> (Kapoor &amp; Narayanan, 2023).</li>
       <li><b>Chasing 99% accuracy on noisy data:</b> If ~10% of images carry random labels, pushing past the ~91% ceiling means memorising noise.</li>
     </ul>
   </section>

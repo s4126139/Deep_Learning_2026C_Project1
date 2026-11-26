@@ -797,13 +797,182 @@ ol.refs li { margin: 8px 0; overflow-wrap: anywhere; scroll-margin-top: 72px; }
 
 /* Responsive */
 @media (max-width: 780px) {
-  .idea-card, .compare-grid, .step-map, .glossary-grid, .widget-split, .sym-wrap {
+  .idea-card, .compare-grid, .step-map, .glossary-grid, .widget-split, .sym-wrap, .concept-grid {
     grid-template-columns: 1fr;
   }
   .hero { padding: 16px 16px; }
   .hero h1 { font-size: 1.45rem; }
   .card, .widget-card { padding: 14px 15px; }
   main { padding: 18px 12px 56px; }
+}
+
+/* Native MathML typography (local math fonts only) */
+math {
+  font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", math;
+  font-size: 1.04em;
+}
+.math-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+.math-scroll math[display="block"] {
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+math[display="block"] {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* Concepts library & breadcrumb */
+.breadcrumb {
+  font-size: .86rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.breadcrumb a { color: var(--train); text-decoration: none; font-weight: 500; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.concept-article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.concept-article > p,
+.concept-article > ul,
+.concept-article > ol,
+.concept-article > blockquote { max-width: 72ch; }
+.concept-article h2 {
+  margin: 30px 0 10px;
+  font-size: 1.24rem;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--line);
+  scroll-margin-top: 68px;
+}
+.concept-article h2:first-child { margin-top: 0; }
+.concept-article pre {
+  background: #1b202b;
+  color: #edf2f7;
+  padding: 13px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: .86rem;
+  line-height: 1.5;
+  margin: 10px 0 14px;
+}
+.concept-article pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  overflow-wrap: normal;
+  font-size: inherit;
+}
+.concept-article blockquote {
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: var(--train-bg);
+  border-left: 4px solid var(--train);
+  border-radius: 6px;
+}
+.concept-article table { min-width: 320px; }
+
+.concept-map-svg { width: 100%; min-width: 680px; height: auto; display: block; }
+.concept-map-svg a:hover rect,
+.concept-map-svg a:focus-visible rect { stroke-width: 2.6; filter: brightness(0.97); }
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.concept-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--train);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.concept-card:hover { border-color: var(--train); background: var(--train-bg); }
+.concept-card.hidden { display: none; }
+.concept-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.concept-card-top h3 { margin: 0; font-size: 1.02rem; color: var(--ink); }
+.concept-card p { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
+.concept-card-meta { font-size: .8rem; color: var(--train); font-weight: 600; }
+.path-list { max-width: 74ch; }
+.path-list li { margin: 7px 0; }
+.topic-block { scroll-margin-top: 68px; }
+
+/* Confusion matrix editable grid */
+.cm-table input[type="number"] {
+  width: 68px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: inherit;
+  text-align: right;
+}
+.avalanche-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  max-width: 440px;
+  margin: 10px 0;
+}
+.av-bit {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-weight: 700;
+}
+.av-same { background: #e8edf4; color: #4a5568; }
+.av-flip { background: #c8102e; color: #ffffff; }
+
+@media (max-width: 780px) {
+  .concept-article { padding: 15px 14px; }
+  .concept-article p,
+  .concept-article li,
+  .concept-article summary { overflow-x: auto; max-width: 100%; }
 }
 @media print {
   .site-nav, .pager, .widget-controls, .btn-reset { display: none; }

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation &amp; Nearest Neighbour (1-NN) — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Correlation &amp; Nearest Neighbour (1-NN)</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Correlation &amp; Nearest Neighbour (1-NN)</h1>
+    <p class="hero-question">Measuring pixel-pattern similarity with Pearson r and testing whether each image&#x27;s closest visual match shares its label.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Pearson correlation and 1-Nearest Neighbour (1-NN) power three core
+checks in our project:</p>
+<ol type="1">
+<li><strong>Near-duplicate leakage screen</strong> (<a
+href="../step-1.html">Step 1</a> &amp; <a href="../step-2.html">Step
+2</a>; <a href="../references.html#ref-barz2020">Barz &amp; Denzler,
+2020</a>): found
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>0.972</mn></mrow><annotation encoding="application/x-tex">r_{\max} = 0.972</annotation></semantics></math>,
+zero images
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">\ge 0.98</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+same-label cross-split pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>.</li>
+<li><strong>Fourier symmetry check</strong> (<a
+href="../step-1.html">Step 1</a>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1.0000</mn></mrow><annotation encoding="application/x-tex">r = 1.0000</annotation></semantics></math>
+under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+point reflection vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.7497</mn><annotation encoding="application/x-tex">0.7497</annotation></semantics></math>
+under plain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>
+rotation.</li>
+<li><strong>Train-only threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></strong>
+(<a href="../step-2.html">Step 2</a>): within-train 1-NN same-label rate
+drops from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>71.48</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">71.48\%</annotation></semantics></math>
+(clean anchor) to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.1\%</annotation></semantics></math>
+in Bin 19 (matching
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
+chance).</li>
+</ol>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms
+&amp; Cosine</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Take one query image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>1024</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \in \mathbb{R}^{1024}</annotation></semantics></math>
+and compute its Pearson correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(\mathbf{x}_i, \mathbf{x}_j)</annotation></semantics></math>
+with every other training image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j \ne i</annotation></semantics></math>.
+Pick the single winner
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>j</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></msub><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">j^* = \arg\max_{j \ne i} r(\mathbf{x}_i, \mathbf{x}_j)</annotation></semantics></math>.
+If labels are meaningful,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><msup><mi>j</mi><mo>*</mo></msup></msub><annotation encoding="application/x-tex">y_{j^*}</annotation></semantics></math>
+matches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>71.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">71.5\%</annotation></semantics></math>
+of the time; if labels are random,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><msup><mi>j</mi><mo>*</mo></msup></msub><annotation encoding="application/x-tex">y_{j^*}</annotation></semantics></math>
+matches only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msubsup><mi>p</mi><mi>c</mi><mn>2</mn></msubsup><mo>=</mo><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sum_c p_c^2 = 11.12\%</annotation></semantics></math>
+of the time!</p>
+<figure>
+<img src="../../artifacts/figures/eda_nn_similarity.png" alt="Histogram of nearest-neighbour Pearson correlations peaking around 0.75 to 0.85 with a right shoulder near 0.90 to 0.94 and zero pairs at or above 0.98">
+<figcaption>
+Step 1 all-pairs 1-NN Pearson correlation histogram: zero images reach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.98</mn><annotation encoding="application/x-tex">0.98</annotation></semantics></math>;
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.89</mn><mtext mathvariant="normal">–</mtext><mn>0.94</mn></mrow><annotation encoding="application/x-tex">0.89\text{–}0.94</annotation></semantics></math>
+right shoulder consists mainly of thin-line streak images with
+conflicting labels.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Row-standardising every image to zero mean and unit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>2</mn></msub><annotation encoding="application/x-tex">L_2</annotation></semantics></math>
+norm turns an all-pairs correlation search across
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+images into a single matrix product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mi>Z</mi><msup><mi>Z</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">R = Z Z^\top</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 104" role="img" aria-label="Schematic: N by 1024 images centred and L2-normalised into Z, multiplied as Z Z transpose, diagonal masked, row argmax finds 1-NN">
+  <rect x="10" y="18" width="136" height="66" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="78" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">X (N × 1,024)</text>
+  <text x="78" y="64" text-anchor="middle" font-size="10.5" fill="#4a5263">Flattened pixels</text>
+
+  <line x1="146" y1="51" x2="178" y2="51" stroke="#4a5263" stroke-width="1.6"/>
+  <rect x="182" y="18" width="136" height="66" rx="7" fill="#fff6eb" stroke="#a85400"/>
+  <text x="250" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Row-norm Z</text>
+  <text x="250" y="64" text-anchor="middle" font-size="10.5" fill="#4a5263">mean 0, ‖zᵢ‖₂ = 1</text>
+
+  <line x1="318" y1="51" x2="350" y2="51" stroke="#4a5263" stroke-width="1.6"/>
+  <rect x="354" y="18" width="108" height="66" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="408" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1b202b">R = Z Zᵀ</text>
+  <text x="408" y="64" text-anchor="middle" font-size="10.5" fill="#4a5263">Mask diag = −∞</text>
+
+  <line x1="462" y1="51" x2="490" y2="51" stroke="#1e6b43" stroke-width="1.6"/>
+  <rect x="494" y="18" width="96" height="66" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
+  <text x="542" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">1-NN j*</text>
+  <text x="542" y="64" text-anchor="middle" font-size="10.5" fill="#4a5263">argmax Rᵢⱼ</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>For two non-constant image vectors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}, \mathbf{y} \in \mathbb{R}^d</annotation></semantics></math>
+with pixel means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>,</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\bar{x}, \bar{y}</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mspace width="0.167em"></mspace><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">r(\mathbf{x}, \mathbf{y}) = \frac{\sum_{p=1}^{d} (x_p - \bar{x})(y_p - \bar{y})}{\sqrt{\sum_{p=1}^{d} (x_p - \bar{x})^2} \, \sqrt{\sum_{p=1}^{d} (y_p - \bar{y})^2}} \in [-1, 1].</annotation></semantics></math></div>
+Given a reference set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℛ</mi><annotation encoding="application/x-tex">\mathcal{R}</annotation></semantics></math>
+(strictly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℛ</mi><mo>=</mo><mtext mathvariant="normal">train</mtext><mo>\</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{R} = \text{train} \setminus \{i\}</annotation></semantics></math>
+in Step 2 so validation/test never leak), the <strong>1-NN
+index</strong> and <strong>same-label indicator</strong> are
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">max</mi><mrow><mi>j</mi><mo>∈</mo><mi mathvariant="script">ℛ</mi></mrow></munder><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn mathvariant="double-struck">𝟙</mn><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_i = \mathbb{1}\!\left[y_i = y_{j^*(i)}\right].</annotation></semantics></math></div></p>
+<h2
+id="why-pearson-r-is-invariant-to-linear-brightnesscontrast-changes">6.
+Why Pearson
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is invariant to linear brightness/contrast changes</h2>
+<ol type="1">
+<li>Replace
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="bold-italic">𝒚</mi><mo>′</mo></msup><mo>=</mo><mi>a</mi><mi mathvariant="bold-italic">𝒚</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}&#39; = a\mathbf{y} + b</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a &gt; 0</annotation></semantics></math>
+and any shift
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><mi mathvariant="double-struck">ℝ</mi></mrow><annotation encoding="application/x-tex">b \in \mathbb{R}</annotation></semantics></math>.</li>
+<li>Its mean shifts identically:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>′</mo></msup><mo>=</mo><mi>a</mi><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\bar{y}&#39; = a\bar{y} + b</annotation></semantics></math>,
+so every centred pixel satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>p</mi><mo>′</mo></msubsup><mo>−</mo><msup><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>′</mo></msup><mo>=</mo><mi>a</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y&#39;_p - \bar{y}&#39; = a(y_p - \bar{y})</annotation></semantics></math>.</li>
+<li>Factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+out of the numerator and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msup><mi>a</mi><mn>2</mn></msup></msqrt><mo>=</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\sqrt{a^2} = a</annotation></semantics></math>
+out of the denominator:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi>a</mi><mi mathvariant="bold-italic">𝒚</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>a</mi><msqrt><mrow><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><msqrt><mrow><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo>=</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">r(\mathbf{x}, a\mathbf{y} + b) = \frac{a \sum (x_p - \bar{x})(y_p - \bar{y})}{a \sqrt{\sum (x_p - \bar{x})^2}\sqrt{\sum (y_p - \bar{y})^2}} = r(\mathbf{x}, \mathbf{y}).</annotation></semantics></math></div></li>
+<li>Thus Pearson
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+catches duplicate spectra even if one had slightly rescaled contrast or
+brightness.</li>
+</ol>
+<h2 id="worked-example-project-1-audit-numbers">7. Worked example
+(Project 1 audit numbers)</h2>
+<ul>
+<li><strong>Step 1 full-dataset 1-NN
+(<code>01_eda.ipynb</code>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mn>0.972</mn></mrow><annotation encoding="application/x-tex">r_{\max} = 0.972</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+images
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">\ge 0.98</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>34</mn><annotation encoding="application/x-tex">34</annotation></semantics></math>
+images
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>32</mn><annotation encoding="application/x-tex">32</annotation></semantics></math>
+conflicting labels,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+same);
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>711</mn></mrow><annotation encoding="application/x-tex">1{,}711</annotation></semantics></math>
+images
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">\ge 0.90</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>466</mn></mrow><annotation encoding="application/x-tex">1{,}466</annotation></semantics></math>
+conflicting =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>86</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">86\%</annotation></semantics></math>);
+overall 1-NN same-label rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>67.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">= 67.0\%</annotation></semantics></math>.</li>
+<li><strong>Step 2 cross-split leakage audit
+(<code>02_split.ipynb</code>):</strong> Among those
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>34</mn><annotation encoding="application/x-tex">34</annotation></semantics></math>
+images with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">r \ge 0.95</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+had their 1-NN in a different split, forming <strong>9 unique
+cross-split 1-NN pairs</strong> (<strong>13</strong> across all 28
+unordered pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\ge 0.95</annotation></semantics></math>),
+with <strong>0 same-label pairs</strong>.</li>
+<li><strong>Step 2 within-train 1-NN anchor:</strong> Across bins 0–9
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>498</mn></mrow><annotation encoding="application/x-tex">n = 10{,}498</annotation></semantics></math>
+training images at or below median <code>line_ratio</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.7897</mn><annotation encoding="application/x-tex">1.7897</annotation></semantics></math>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>,</mo><mn>504</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>498</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟕𝟏.𝟒𝟖</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">7{,}504 / 10{,}498 = \mathbf{71.48\%}</annotation></semantics></math>
+match their training 1-NN’s label.</li>
+</ul>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative 4-image mini-batch (each 4 pixels)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>], [<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">2</span>, <span class="fl">3.1</span>, <span class="fl">3.9</span>]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="st">&quot;a&quot;</span>, <span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;a&quot;</span>])</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Z <span class="op">/=</span> np.linalg.norm(Z, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> Z <span class="op">@</span> Z.T</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(R, <span class="op">-</span>np.inf)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>nn <span class="op">=</span> R.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1-NN idx:&quot;</span>, nn, <span class="st">&quot;max r:&quot;</span>, np.<span class="bu">round</span>(R.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>), <span class="dv">4</span>), <span class="st">&quot;same:&quot;</span>, (y <span class="op">==</span> y[nn]).mean())</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 1-NN idx: [1 0 3 0] max r: [1. 1. -0.9993 0.9993] same: 0.75</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“High correlation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.96</mn></mrow><annotation encoding="application/x-tex">r = 0.96</annotation></semantics></math>
+means two images are duplicates.”</strong> Not necessarily! Our
+highest-correlation pairs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.956</mn><mtext mathvariant="normal">–</mtext><mn>0.972</mn></mrow><annotation encoding="application/x-tex">r = 0.956\text{–}0.972</annotation></semantics></math>)
+are thin horizontal-line spectra that look alike on raw pixels yet carry
+completely different labels.</li>
+<li><strong>“A low raw-pixel 1-NN rate proves no model can classify
+those images.”</strong> False — raw-pixel 1-NN weights all 1,024 pixels
+equally and ignores local spatial filters. Steps 3 and 5 must check
+whether a CNN finds signal where 1-NN cannot.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Why must we set the diagonal of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mi>Z</mi><msup><mi>Z</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">R = Z Z^\top</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>
+before taking <code>argmax</code>?</summary>
+<p>Every image correlates at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>+</mi><mn>1.0</mn></mrow><annotation encoding="application/x-tex">r = +1.0</annotation></semantics></math>
+with <em>itself</em>! Without masking the diagonal, every image’s
+nearest neighbour would trivially be itself, giving a fake
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>
+same-label rate.</p>
+</details>
+<details>
+<summary>Exercise 2: What happens if you run 1-NN on all 30,000 images to
+choose a training cleaning threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>?</summary>
+<p>Searching validation and test images as neighbours leaks their labels
+into the threshold choice (<a
+href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
+2023</a>), which is why Step 2 searches strictly inside
+<code>train_idx</code>.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-barz2020">Barz &amp; Denzler
+(2020)</a> · <a href="../references.html#ref-kapoor2023">Kapoor &amp;
+Narayanan (2023)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="eta-squared.html">← Previous in Statistics: Eta-Squared (η²)</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="seed-variance.html">Next in Statistics: Seed &amp; Seed Variance →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

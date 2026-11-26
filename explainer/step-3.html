@@ -22,7 +22,7 @@
       <li><a href="step-5.html">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
-      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
   </div>
@@ -39,7 +39,7 @@
     <div class="tldr">
       <p class="tldr-title">In 30 seconds (all items planned — no results yet)</p>
       <ul>
-        <li><b>Official baseline (student note, 25 Nov):</b> a <b>small Keras <a class="term" href="glossary.html#concept-cnn" data-term="concept-cnn">convnet</a></b> (course W3 / book listings 8.7–8.8), matching the spec's deep learning requirement.</li>
+        <li><b>Official baseline (student note, 25 Nov):</b> a <b>small Keras <a class="term" href="concepts.html#batch2-cnn" data-term="concept-cnn">convnet</a></b> (course W3 / book listings 8.7–8.8), matching the spec's deep learning requirement.</li>
         <li><b>Reference floors (not the baseline):</b> majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), plus a simple-statistics logistic regression shortcut check trained on <span class="tag tag-train">Train</span> and scored on <span class="tag tag-val">Val</span>.</li>
         <li>Build the automated <code>log_run()</code> measurement harness recording all three tiers into <code>artifacts/experiments.csv</code>.</li>
       </ul>
@@ -48,19 +48,19 @@
 
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="glossary.html#concept-cnn">
+    <a class="term-chip" href="concepts.html#batch2-cnn">
       <b>Convolutional neural network</b>
       <span>Sliding filters and pooling layers that learn spatial textures with far fewer weights than dense nets.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-normalisation">
+    <a class="term-chip" href="concepts.html#batch2-normalisation">
       <b>Normalisation layer</b>
       <span><code>Normalization(axis=None)</code> adapted on train only and stored inside the saved <code>.keras</code> model.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-compute">
+    <a class="term-chip" href="concepts/params-flops-latency.html">
       <b>Dual inference timing</b>
       <span>Whole-split <code>predict_fn</code> ms/img (CPU &amp; GPU, primary) plus batch-1 p50/p90 latency over ≥ 1,000 calls.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-seed">
+    <a class="term-chip" href="concepts/seed-variance.html">
       <b>Deterministic seed</b>
       <span><code>keras.utils.set_random_seed(seed)</code> + deterministic ops recorded on every log row.</span>
     </a>
@@ -84,7 +84,7 @@
     <div class="idea-body">
       <h3>1. Small Keras convnet as the official baseline</h3>
       <p>Per the student's 25 Nov note, the baseline that later architectures compete against must be a deep learning model—specifically a compact Keras convnet with embedded <code>Normalization(axis=None)</code>. The majority floor, random floor, and logistic regression on per-image brightness/contrast/border stats serve strictly as reference points and a shortcut verification.</p>
-      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="glossary.html#concept-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and setting the Pareto tolerance margin <i>X</i> after seeing baseline accuracy.</div>
+      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts.html#batch2-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and setting the Pareto tolerance margin <i>X</i> after seeing baseline accuracy.</div>
     </div>
   </article>
 

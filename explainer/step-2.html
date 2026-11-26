@@ -22,7 +22,7 @@
       <li><a href="step-5.html">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
-      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
   </div>
@@ -50,35 +50,35 @@
   <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="glossary.html#concept-splits">
+    <a class="term-chip" href="concepts/train-val-test-generalisation.html">
       <b>Train / Val / Test</b>
       <span>Textbook practice (train), mock exams (val), and one sealed final exam (test).</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-se-ci">
+    <a class="term-chip" href="concepts/standard-error-ci.html">
       <b>Standard error &amp; 95% CI</b>
       <span>How much accuracy wobbles on a finite split (±1.04 pp at n = 4,500, p = 85%).</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-sha256">
+    <a class="term-chip" href="concepts/sha256-hashing.html">
       <b>SHA-256 ordering</b>
-      <span>A fixed FIPS 180-4 fingerprint that shuffles identically on every version of NumPy.</span>
+      <span>A fixed cryptographic fingerprint that orders strata identically across every NumPy version.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-wilson">
+    <a class="term-chip" href="concepts/wilson-interval.html">
       <b>Wilson CI</b>
       <span>An accurate confidence interval for proportions that never goes below 0% or above 100%.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-label-noise">
+    <a class="term-chip" href="concepts/label-noise.html">
       <b>Open-set noise</b>
       <span>Alien images belonging to none of the nine classes—so relabelling fails.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-normalisation">
+    <a class="term-chip" href="concepts.html#batch2-normalisation">
       <b>In-model Normalisation</b>
       <span><code>Normalization(axis=None)</code> learned on train and saved inside <code>.keras</code>.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-mcnemar">
+    <a class="term-chip" href="concepts/mcnemar-test.html">
       <b>McNemar's test</b>
       <span>Exact two-sided paired test comparing two models on the exact same validation images.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-seed">
+    <a class="term-chip" href="concepts/seed-variance.html">
       <b>Seed variance</b>
       <span>Accuracy drift from random init/batches alone (1.82 pp range on CIFAR-10, Picard 2021).</span>
     </a>
@@ -120,8 +120,8 @@
     </div>
     <div class="idea-body">
       <h3>1. Why 70/15/15 — and why Test opens once</h3>
-      <p>Every time you pick a winner on <span class="tag tag-val">Val</span>, decisions adapt slightly to that split (Recht et al., 2019). Locking away <span class="tag tag-test">🔒 Test</span> stands in for the unseen <code>instructor_dataset.npz</code>.</p>
-      <p>At 15% (<code>n ≈ 4,500</code>), the 95% <a class="term" href="glossary.html#concept-se-ci" data-term="concept-se-ci">confidence interval</a> around 85%–90% accuracy is <b>±1.04 pp</b> to <b>±0.88 pp</b>: tight enough to spot real gains while preserving 20,996 training images. K-fold CV is reserved only if two final models tie.</p>
+      <p>Every time you pick a winner on <span class="tag tag-val">Val</span>, decisions adapt slightly to that split (Chollet &amp; Watson, 2025, §5.2). Locking away <span class="tag tag-test">🔒 Test</span> stands in for the unseen <code>instructor_dataset.npz</code>.</p>
+      <p>At 15% (<code>n ≈ 4,500</code>), the 95% <a class="term" href="concepts/standard-error-ci.html" data-term="concept-se-ci">confidence interval</a> around 85%–90% accuracy is <b>±1.04 pp</b> to <b>±0.88 pp</b>: tight enough to spot real gains while preserving 20,996 training images. K-fold CV is reserved only if two final models tie.</p>
       <details>
         <summary>Compare 80/10/10, 70/15/15, and 60/20/20 CI table</summary>
         <div class="table-wrap">
@@ -155,7 +155,7 @@
     <div class="idea-body">
       <h3>2. Exact <code>float64</code> fix, 18 strata, and SHA-256</h3>
       <p>Stratifying jointly on <b>18 <code>class × flag</code> strata</b> (flag = top 3,000 by label-free <code>line_ratio</code>) removes ~<b>±0.4 pp</b> of random noise-share drift (SD <code>0.41 pp</code>). Every split sits within <b>0.0095 pp</b> on class and <b>0.0044 pp</b> on flag (<code>10.002%</code> train, <code>9.996%</code> val &amp; test).</p>
-      <p>Because NumPy's RNG may change across versions (Kern, 2018, NEP 19), we order each stratum by <a class="term" href="glossary.html#concept-sha256" data-term="concept-sha256"><code>SHA-256("3007:index")[:8]</code></a> using only Python <code>hashlib</code> + <code>numpy</code>. Cell 1 rebuilds the exact split standalone in <b>0.58–0.59 s</b> and asserts all four SHA-256 hashes.</p>
+      <p>Because NumPy's RNG may change across versions (Kern, 2018, NEP 19), we order each stratum by <a class="term" href="concepts/sha256-hashing.html" data-term="concept-sha256"><code>SHA-256("3007:index")[:8]</code></a> using only Python <code>hashlib</code> + <code>numpy</code>. Cell 1 rebuilds the exact split standalone in <b>0.58–0.59 s</b> and asserts all four SHA-256 hashes.</p>
       <details>
         <summary>Inspect the exact frozen SHA-256 hashes (<code>artifacts/split.json</code>)</summary>
         <ul>
@@ -177,7 +177,7 @@
     </div>
     <div class="idea-body">
       <h3>3. Train-only <code>τ</code> &amp; per-band counts</h3>
-      <p>Reusing Step 1's <code>2.60</code> would leak validation and test labels. Instead, we bin only the 20,996 <span class="tag tag-train">Train</span> images into 20 equal-count quantile bins (<code>1,049–1,050</code> images each) and compute within-train 1-NN with <a class="term" href="glossary.html#concept-wilson" data-term="concept-wilson">95% Wilson CIs</a> against training chance <code>Σ p<sub>c</sub>² = 11.12%</code>.</p>
+      <p>Reusing Step 1's <code>2.60</code> would leak validation and test labels. Instead, we bin only the 20,996 <span class="tag tag-train">Train</span> images into 20 equal-count quantile bins (<code>1,049–1,050</code> images each) and compute within-train 1-NN with <a class="term" href="concepts/wilson-interval.html" data-term="concept-wilson">95% Wilson CIs</a> against training chance <code>Σ p<sub>c</sub>² = 11.12%</code>.</p>
       <p><code>τ = 2.7595</code> sits <code>+0.16</code> above <code>2.60</code> because 5%-wide bin 18 (<code>2.40–2.76</code>) mixes transition images (mostly <code>d, g</code>, <code>χ² = 43.1</code>) with random tail images (1-NN <code>19.0%</code>)—making <code>τ</code> safely conservative.</p>
       <details>
         <summary>Band totals across Train, Val, and locked Test</summary>
@@ -213,7 +213,7 @@
     <div class="idea-body">
       <h3>4. Preprocessing, cleaning arms A–E &amp; leakage checks</h3>
       <p><b>In-model preprocessing:</b> We embed <code>keras.layers.Normalization(axis=None)</code> inside the <code>.keras</code> model, adapted on <span class="tag tag-train">Train</span> only (LeCun et al., 2012). Per-pixel and no normalisation are Step 5 ablations.</p>
-      <p><b>Why test before dropping?</b> Networks learn clean patterns before memorising noise (Arpit et al., 2017; Li et al., 2020), and Chen et al. (2019) proved memorising random labels costs nothing on equally noisy test images—cleaning only helps if it lifts accuracy on <i>clean</i> images. Relabelling fails on <a class="term" href="glossary.html#concept-label-noise" data-term="concept-label-noise">open-set noise</a> (Wang et al., 2018; Wei et al., 2021).</p>
+      <p><b>Why test before dropping?</b> Networks learn clean patterns before memorising noise (Arpit et al., 2017; Li et al., 2020), and Chen et al. (2019) proved memorising random labels costs nothing on equally noisy test images—cleaning only helps if it lifts accuracy on <i>clean</i> images. Relabelling fails on <a class="term" href="concepts/label-noise.html" data-term="concept-label-noise">open-set noise</a> (Wang et al., 2018).</p>
       <div class="open-note"><b>Open until Steps 3–5:</b> No cleaning arm is adopted yet. Sanity check: streak-band validation accuracy should sit near <code>≈11.1%</code>.</div>
       <details>
         <summary>Cross-split near-duplicate audit &amp; Kapoor &amp; Narayanan checklist</summary>
@@ -244,8 +244,8 @@
     </div>
     <div class="idea-body">
       <h3>5. Fair model comparison: McNemar, 5 seeds, Pareto ties</h3>
-      <p>Individual 95% CIs are ~±1 pp wide, so comparing them separately misses real gains on the <i>same</i> 4,502 validation images. <a class="term" href="glossary.html#concept-mcnemar" data-term="concept-mcnemar">Exact two-sided McNemar's test</a> (Dietterich, 1998) cancels shared image difficulty by checking if the split between <code>b</code> and <code>c</code> is too lopsided in <i>either</i> direction for a fair coin.</p>
-      <p><b>Seed variance matters too:</b> <a href="references.html#ref-picard2021">Picard (2021)</a> found a <b>1.82 pp range</b> over 10,000 seeds on CIFAR-10 (<code>90.02 ± 0.23%</code>), so a <b>0.5 pp gap can be seed noise alone</b> (Bouthillier et al., 2021). Therefore: close calls (<code>&lt; ≈1 pp</code>) run <b>5 fixed seeds</b> (<code>mean ± SD</code>), and any mean gap <b>&lt; 0.5 pp</b> is a tie settled by the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto rule</a> (smaller &amp; faster wins).</p>
+      <p>Individual 95% CIs are ~±1 pp wide, so comparing them separately misses real gains on the <i>same</i> 4,502 validation images. <a class="term" href="concepts/mcnemar-test.html" data-term="concept-mcnemar">Exact two-sided McNemar's test</a> (Dietterich, 1998) cancels shared image difficulty by checking if the split between <code>b</code> and <code>c</code> is too lopsided in <i>either</i> direction for a fair coin.</p>
+      <p><b>Seed variance matters too:</b> <a href="references.html#ref-picard2021">Picard (2021)</a> found a <b>1.82 pp range</b> over 10,000 seeds on CIFAR-10 (<code>90.02 ± 0.23%</code>), so a <b>0.5 pp gap can be seed noise alone</b> (Bouthillier et al., 2021). Therefore: close calls (<code>&lt; ≈1 pp</code>) run <b>5 fixed seeds</b> (<code>mean ± SD</code>), and any mean gap <b>&lt; 0.5 pp</b> is a tie settled by the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a> (smaller &amp; faster wins).</p>
     </div>
   </article>
 
@@ -363,7 +363,7 @@
       <h3>Ordering inside strata</h3>
       <div class="compare-chosen"><b>Chosen:</b> <code>SHA-256("3007:index")[:8]</code> (<code>hashlib</code> + <code>numpy</code> only).</div>
       <div class="compare-rejected"><b>Rejected:</b> <code>np.random.default_rng</code> or <code>sklearn.train_test_split</code>.</div>
-      <p class="compare-why">NumPy's NEP 19 explicitly allows RNG streams to change across releases, whereas SHA-256 is frozen forever by FIPS 180-4.</p>
+      <p class="compare-why">NumPy's NEP 19 explicitly allows RNG streams to change across releases, whereas SHA-256 is a fixed cryptographic standard whose outputs never drift across library versions.</p>
     </article>
     <article class="compare-card">
       <h3>Handling the ~10% noisy tail</h3>
@@ -378,7 +378,7 @@
     <h3>Common Mistakes to Avoid</h3>
     <ul>
       <li><b>Cleaning <span class="tag tag-val">Val</span> or <span class="tag tag-test">🔒 Test</span>:</b> Inflates accuracy artificially and destroys comparability with <code>instructor_dataset.npz</code>.</li>
-      <li><b>Calling <code>Normalization.adapt()</code> on all 30,000 images:</b> Classic preprocessing <a class="term" href="glossary.html#concept-leakage" data-term="concept-leakage">data leakage</a>.</li>
+      <li><b>Calling <code>Normalization.adapt()</code> on all 30,000 images:</b> Classic preprocessing <a class="term" href="concepts/data-leakage.html" data-term="concept-leakage">data leakage</a>.</li>
       <li><b>Trusting a single-seed 0.4 pp improvement:</b> Picard (2021) measured a 1.82 pp range over 10,000 seeds on CIFAR-10, so small single-seed gains are often pure luck.</li>
     </ul>
   </section>

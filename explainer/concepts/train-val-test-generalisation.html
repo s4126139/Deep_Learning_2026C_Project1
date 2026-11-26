@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train / Validation / Test &amp; Generalisation — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-data">Data &amp; Evaluation</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Train / Validation / Test &amp; Generalisation</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data &amp; Evaluation</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Train / Validation / Test &amp; Generalisation</h1>
+    <p class="hero-question">Separating weight fitting (train), design selection (validation), and one-shot grading simulation (test) to measure true generalisation.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>We have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+labelled spectra and will be graded on a private
+<code>instructor_dataset.npz</code> we never see. In <a
+href="../step-2.html">Step 2</a>, we froze one 70/15/15 split (<span
+class="tag tag-train">Train 20,996</span> / <span
+class="tag tag-val">Val 4,502</span> / <span class="tag tag-test">🔒
+Test 4,502</span>) following <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson (2025,
+ch. 5–6)</a> and <a href="../references.html#ref-raschka2018">Raschka
+(2018)</a>, keeping Test sealed until Step 6.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="standard-error-ci.html">Standard Error &amp; Confidence
+Interval</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Every decision you make based on validation scores — number of
+layers, dropout rate, learning rate, cleaning arm — leaks tiny bits of
+information about those
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
+validation images into your configuration. After 40 experiments, your
+chosen model fits validation slightly better than it will fit brand-new
+instructor images. Only a locked <span class="tag tag-test">🔒
+Test</span> split that influenced <em>zero</em> decisions gives an
+unbiased estimate of out-of-sample risk.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 148" role="img" aria-label="Three-split firewall showing Train fitting weights, Validation choosing architecture and hyperparameters, and locked Test opened once in Step 6">
+  <rect x="10" y="18" width="182" height="110" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
+  <text x="101" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#005ab5">Train · 20,996 (70%)</text>
+  <text x="101" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Optimises weights θ</text>
+  <text x="101" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Adapts Normalization</text>
+  <text x="101" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Derives τ = 2.7595</text>
+
+  <rect x="209" y="18" width="182" height="110" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.6"/>
+  <text x="300" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#a85400">Val · 4,502 (15%)</text>
+  <text x="300" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">Early stopping</text>
+  <text x="300" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Hyperparameter tuning</text>
+  <text x="300" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Model selection (Steps 3–5)</text>
+
+  <rect x="408" y="18" width="182" height="110" rx="8" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.6"/>
+  <text x="499" y="42" text-anchor="middle" font-weight="700" font-size="13" fill="#4a5568">🔒 Test · 4,502 (15%)</text>
+  <text x="499" y="66" text-anchor="middle" font-size="11.5" fill="#1b202b">ZERO tuning</text>
+  <text x="499" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">Opened ONCE in Step 6</text>
+  <text x="499" y="106" text-anchor="middle" font-size="11.5" fill="#1b202b">Stands in for grader</text>
+</svg>
+</div>
+<figcaption>
+Each split owns strictly separate responsibilities so generalisation
+error is measured honestly.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Think of two nested optimisation loops: the <strong>inner
+loop</strong> tunes millions of weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+on Train; the <strong>outer loop</strong> tunes discrete design choices
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+(architecture, regularisation) on Val; Test sits completely outside both
+loops.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 100" role="img" aria-label="Nested loop schematic: inner loop fits theta on train, outer loop selects lambda on val, firewall separates locked test">
+  <rect x="10" y="16" width="166" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="93" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">Inner loop (Train)</text>
+  <text x="93" y="64" text-anchor="middle" font-size="11" fill="#1b202b">θ* = argmin L_train(θ)</text>
+
+  <line x1="176" y1="50" x2="210" y2="50" stroke="#4a5263" stroke-width="1.6"/>
+  <rect x="214" y="16" width="176" height="68" rx="8" fill="#fff6eb" stroke="#a85400"/>
+  <text x="302" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Outer loop (Val)</text>
+  <text x="302" y="64" text-anchor="middle" font-size="11" fill="#1b202b">λ* = argmax Acc_val(λ)</text>
+
+  <line x1="406" y1="10" x2="406" y2="90" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <text x="406" y="10" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c8102e">FIREWALL</text>
+
+  <rect x="424" y="16" width="166" height="68" rx="8" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="507" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#4a5568">One-shot (🔒 Test)</text>
+  <text x="507" y="64" text-anchor="middle" font-size="11" fill="#1b202b">Unbiased risk estimate</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒟</mi><annotation encoding="application/x-tex">\mathcal{D}</annotation></semantics></math>
+be the unknown data-generating distribution over image–label pairs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X, Y)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn mathvariant="double-struck">𝟙</mn><mo stretchy="false" form="prefix">[</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mi>y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\ell(f(x), y) = \mathbb{1}[f(x) \ne y]</annotation></semantics></math>
+be the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mtext mathvariant="normal">–</mtext><mn>1</mn></mrow><annotation encoding="application/x-tex">0\text{–}1</annotation></semantics></math>
+classification error of model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>:</p>
+<ul>
+<li><strong>True (generalisation) error:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mi mathvariant="script">𝒟</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">R(f) = \mathbb{E}_{(X, Y) \sim \mathcal{D}}[\ell(f(X), Y)]</annotation></semantics></math>.</li>
+<li><strong>Empirical error on a finite split
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>R</mi><mo accent="true">̂</mo></mover><mi>S</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><mi>S</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><msub><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>S</mi></mrow></msub><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{R}_S(f) = \frac{1}{|S|}\sum_{(x, y) \in S} \ell(f(x), y)</annotation></semantics></math>.</li>
+<li><strong>Generalisation gap (logged in Tier 3):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mtext mathvariant="normal">gen</mtext></msub><mo>=</mo><msub><mtext mathvariant="normal">Acc</mtext><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mtext mathvariant="normal">Acc</mtext><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta_{\text{gen}} = \text{Acc}_{\text{train}}(f) - \text{Acc}_{\text{val}}(f)</annotation></semantics></math>.</li>
+<li><strong>Unbiasedness on Test:</strong> For a single frozen model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>*</mo></msup><annotation encoding="application/x-tex">f^*</annotation></semantics></math>
+chosen <em>independent</em> of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><annotation encoding="application/x-tex">S_{\text{test}}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mover><mi>R</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>f</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>f</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[\hat{R}_{\text{test}}(f^*)] = R(f^*)</annotation></semantics></math>.</li>
+</ul>
+<h2 id="why-maximising-over-m-models-biases-validation-upward">6. Why
+maximising over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+models biases validation upward</h2>
+<ol type="1">
+<li>Suppose you try
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+candidate models
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>f</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">f_1, \dots, f_M</annotation></semantics></math>
+that all have the <em>exact same</em> true accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+and pick the validation winner
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mi>m</mi></msub><msub><mover><mtext mathvariant="normal">Acc</mtext><mo accent="true">̂</mo></mover><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f^* = \arg\max_m \widehat{\text{Acc}}_{\text{val}}(f_m)</annotation></semantics></math>.</li>
+<li>By Jensen’s inequality (for any random variables), the expectation
+of the maximum strictly exceeds the maximum of the expectations:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><munder><mi mathvariant="normal">max</mi><mrow><mi>m</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>M</mi></mrow></munder><msub><mover><mtext mathvariant="normal">Acc</mtext><mo accent="true">̂</mo></mover><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>&gt;</mo><munder><mi mathvariant="normal">max</mi><mrow><mi>m</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>M</mi></mrow></munder><mi mathvariant="double-struck">𝔼</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msub><mover><mtext mathvariant="normal">Acc</mtext><mo accent="true">̂</mo></mover><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}\!\left[\max_{m=1..M} \widehat{\text{Acc}}_{\text{val}}(f_m)\right] &gt; \max_{m=1..M} \mathbb{E}\!\left[\widehat{\text{Acc}}_{\text{val}}(f_m)\right] = p.</annotation></semantics></math></div></li>
+<li>Even if all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+candidates are equally good, picking the winner on validation creates
+<strong>selection bias</strong> — which grows with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+and is why Step 6 evaluates the frozen winner once on untouched
+Test.</li>
+</ol>
+<h2 id="worked-example-exact-project-1-split-geometry">7. Worked example
+(exact Project 1 split geometry)</h2>
+<p>Our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
+spectra are partitioned via per-stratum integer counts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mi>m</mi><mo>+</mo><mn>50</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>100</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">n_{\text{test}} = n_{\text{val}} = \lfloor(15m + 50)/100\rfloor</annotation></semantics></math>
+across 18 strata (<code>artifacts/split.json</code>):</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>S</mi><mtext mathvariant="normal">train</mtext></msub><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">|S_{\text{train}}| = 20{,}996</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>69.99</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">69.99\%</annotation></semantics></math>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">|S_{\text{val}}| = 4{,}502</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15.01</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15.01\%</annotation></semantics></math>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mn>4</mn><mo>,</mo><mn>502</mn></mrow><annotation encoding="application/x-tex">|S_{\text{test}}| = 4{,}502</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15.01</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15.01\%</annotation></semantics></math>).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext mathvariant="normal">train</mtext></msub><mo>∩</mo><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><mo>=</mo><msub><mi>S</mi><mtext mathvariant="normal">train</mtext></msub><mo>∩</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><mo>∩</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mi>∅</mi></mrow><annotation encoding="application/x-tex">S_{\text{train}} \cap S_{\text{val}} = S_{\text{train}} \cap S_{\text{test}} = S_{\text{val}} \cap S_{\text{test}} = \emptyset</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext mathvariant="normal">train</mtext></msub><mo>∪</mo><msub><mi>S</mi><mtext mathvariant="normal">val</mtext></msub><mo>∪</mo><msub><mi>S</mi><mtext mathvariant="normal">test</mtext></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>29</mn><mo>,</mo><mn>999</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S_{\text{train}} \cup S_{\text{val}} \cup S_{\text{test}} = \{0, \dots, 29{,}999\}</annotation></semantics></math>.</li>
+</ul>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative selection bias: best of M=20 equal models (true p=0.85, n=4500)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3007</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>draws <span class="op">=</span> rng.binomial(<span class="dv">4500</span>, <span class="fl">0.85</span>, size<span class="op">=</span>(<span class="dv">1000</span>, <span class="dv">20</span>)) <span class="op">/</span> <span class="dv">4500</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>best_val <span class="op">=</span> draws.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>).mean()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;True p=85.00%, mean best-of-20 val=</span><span class="sc">{</span>best_val<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">% (bias=+</span><span class="sc">{</span>(best_val<span class="op">-</span><span class="fl">0.85</span>)<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss"> pp)&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># True p=85.00%, mean best-of-20 val=85.99% (bias=+0.99 pp)</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“We only need train and test (two splits).”</strong> Without
+a separate validation set, you either tune on test (destroying
+unbiasedness) or never tune hyperparameters at all.</li>
+<li><strong>“Hold-out is always worse than 5-fold
+cross-validation.”</strong> At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
+(“plenty of data”; <a href="../references.html#ref-chollet2025">Chollet
+&amp; Watson, 2025, ch. 5</a>), a 4,502-image validation split already
+achieves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1\text{ pp}</annotation></semantics></math>
+precision while running
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5\times</annotation></semantics></math>
+faster than 5-fold CV; we reserve K-fold only for an unresolved final
+tie.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: Why does Step 6 keep “whether to retrain on train + val”
+as an open decision rather than automatically doing it?</summary>
+<p>Retraining on <code>train + val</code> adds 21% more training data
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>,</mo><mn>498</mn></mrow><annotation encoding="application/x-tex">25{,}498</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>),
+which can boost accuracy—but removes the validation early-stopping
+monitor, forcing a fixed epoch budget. We decide in Step 6 once we see
+our final learning curves.</p>
+</details>
+<details>
+<summary>Exercise 2: In our <code>02_split.ipynb</code> band table, why did we
+print per-class band counts for Train and Val, but band totals
+<em>only</em> for Test?</summary>
+<p>Printing per-class counts on Test reads test labels before Step 6.
+Keeping Test labels unread preserves strict separation.</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025, ch. 5–6)</a> · <a
+href="../references.html#ref-raschka2018">Raschka (2018)</a> · <a
+href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan
+(2023)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="../concepts.html">← Back to Concept Map</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="data-leakage.html">Next in Data &amp; Evaluation: Data Leakage →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

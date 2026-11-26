@@ -22,7 +22,7 @@
       <li><a href="step-5.html" aria-current="page">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
-      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
   </div>
@@ -41,26 +41,26 @@
       <ul>
         <li>Run controlled <b>ablations</b> (BatchNorm, residuals, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, half-plane/central-crop ideas) using built-in Keras layers only.</li>
         <li>Test regularisation (dropout, weight decay, safe Step 1 augmentations), hyperparameters, and the <b>5-seed cleaning arms A–E</b> plus model-based label-error review.</li>
-        <li>Compare a scratch CNN against an ImageNet-pretrained backbone on the same split, sweep model size, and pick one configuration by the <a class="term" href="glossary.html#concept-pareto" data-term="concept-pareto">Pareto rule</a>.</li>
+        <li>Compare a scratch CNN against an ImageNet-pretrained backbone on the same split, sweep model size, and pick one configuration by the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a>.</li>
       </ul>
     </div>
   </section>
 
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="glossary.html#concept-pareto">
+    <a class="term-chip" href="concepts/pareto-front.html">
       <b>Pareto front</b>
       <span>Non-dominated models trading off validation accuracy, trainable params, and inference speed.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-label-smoothing">
+    <a class="term-chip" href="concepts.html#batch2-label-smoothing">
       <b>Label smoothing</b>
       <span>Softening 1/0 targets (e.g., 0.1) tested in cleaning Arms D and E.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-augmentation">
+    <a class="term-chip" href="concepts.html#batch2-augmentation">
       <b>Safe augmentations</b>
       <span>Only Step 1's candidates (small rotation about (16, 16), zoom, mild noise)—measured, never assumed.</span>
     </a>
-    <a class="term-chip" href="glossary.html#concept-seed">
+    <a class="term-chip" href="concepts/seed-variance.html">
       <b>5-seed repeats</b>
       <span>Close calls (&lt; ≈1 pp) run across 5 fixed seeds so seed variance never fools us.</span>
     </a>

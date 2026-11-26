@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard Error &amp; Confidence Interval — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Standard Error &amp; Confidence Interval</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Standard Error &amp; Confidence Interval</h1>
+    <p class="hero-question">Quantifying how much a validation accuracy score wobbles on a finite split of size n, shrinking only as 1/√n.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-2.html">Step 2</a>, we had to choose between
+80/10/10 (<code>3,000</code> val), <strong>70/15/15 (<code>4,500</code>
+val, chosen)</strong>, and 60/20/20 (<code>6,000</code> val). Standard
+error and the 95% confidence interval showed us that 15% keeps
+uncertainty near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1\text{ pp}</annotation></semantics></math>
+while saving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
+training images compared with 20%.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="probability-random-variables.html">Probability &amp; Random
+Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Imagine a classifier whose true accuracy on an infinite stream of
+spectra is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>85</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">p = 85\%</annotation></semantics></math>.
+If you evaluate it on one finite validation split of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500</annotation></semantics></math>
+images, random sampling luck might give
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>84.4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">84.4\%</annotation></semantics></math>
+on one draw and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>85.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">85.7\%</annotation></semantics></math>
+on another. The <strong>standard error (SE)</strong> is the typical size
+of that wobble
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.53</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.53\text{ pp}</annotation></semantics></math>),
+and roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
+of draws land within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.96</mn><mo>×</mo><mtext mathvariant="normal">SE</mtext><mo>=</mo><mi>±</mi><mn>1.04</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.96 \times \text{SE} = \pm 1.04\text{ pp}</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 135" role="img" aria-label="Number line showing 85 percent accuracy with 1 SE error bar plus/minus 0.53 pp and 95 percent CI plus/minus 1.04 pp">
+  <line x1="40" y1="74" x2="560" y2="74" stroke="#8a94a6" stroke-width="1.5"/>
+  <!-- 95% CI span -->
+  <line x1="150" y1="74" x2="450" y2="74" stroke="#005ab5" stroke-width="7" stroke-linecap="round"/>
+  <!-- 1 SE span -->
+  <line x1="224" y1="74" x2="376" y2="74" stroke="#a85400" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="300" cy="74" r="6" fill="#1b202b"/>
+  <text x="300" y="34" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">p̂ = 85.00% (n = 4,500)</text>
+  <text x="300" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a85400">±1 SE = ±0.53 pp</text>
+  <text x="150" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">83.96%</text>
+  <text x="300" y="106" text-anchor="middle" font-size="11.5" fill="#4a5263">95% CI = ±1.04 pp</text>
+  <text x="450" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">86.04%</text>
+</svg>
+</div>
+<figcaption>
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p = 0.85</annotation></semantics></math>,
+one standard error is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.53</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.53\text{ pp}</annotation></semantics></math>
+and the 95% confidence interval spans
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.04</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.04\text{ pp}</annotation></semantics></math>.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every doubling of accuracy precision (cutting the error bar in half)
+requires <strong>four times</strong> as many images because uncertainty
+scales with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 580 100" role="img" aria-label="Schematic showing sample size n multiplying by 4 to cut standard error by 2">
+  <rect x="16" y="18" width="146" height="64" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
+  <text x="89" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">n = 1,000</text>
+  <text x="89" y="66" text-anchor="middle" font-size="11" fill="#4a5263">95% CI ≈ ±2.21 pp</text>
+
+  <line x1="162" y1="50" x2="208" y2="50" stroke="#4a5263" stroke-width="1.8"/>
+  <text x="185" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">×4 images</text>
+
+  <rect x="212" y="18" width="152" height="64" rx="8" fill="#fff6eb" stroke="#a85400" stroke-width="1.4"/>
+  <text x="288" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">n = 4,000</text>
+  <text x="288" y="66" text-anchor="middle" font-size="11" fill="#4a5263">95% CI ≈ ±1.11 pp (÷2)</text>
+
+  <line x1="364" y1="50" x2="410" y2="50" stroke="#4a5263" stroke-width="1.8"/>
+  <text x="387" y="40" text-anchor="middle" font-size="10.5" fill="#4a5263">×4 images</text>
+
+  <rect x="414" y="18" width="152" height="64" rx="8" fill="#eef7f1" stroke="#1e6b43" stroke-width="1.4"/>
+  <text x="490" y="45" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">n = 16,000</text>
+  <text x="490" y="66" text-anchor="middle" font-size="11" fill="#4a5263">95% CI ≈ ±0.55 pp (÷2)</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>K</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\hat{p} = K / n</annotation></semantics></math>
+be the sample accuracy over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent test/validation examples with true accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p \in (0, 1)</annotation></semantics></math>.</p>
+<ul>
+<li><strong>Standard error of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac></msqrt><mo>,</mo><mspace width="2.0em"></mspace><mover><mi mathvariant="normal">SE</mi><mo accent="true">̂</mo></mover><mo>=</mo><msqrt><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}, \qquad \widehat{\operatorname{SE}} = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}.</annotation></semantics></math></div></li>
+<li><strong>Normal (Wald)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1 - \alpha)</annotation></semantics></math>
+confidence interval:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>±</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><mspace width="0.167em"></mspace><mover><mi mathvariant="normal">SE</mi><mo accent="true">̂</mo></mover><mo>=</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>±</mo><msub><mi>z</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mi>/</mi><mn>2</mn></mrow></msub><msqrt><mfrac><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mi>n</mi></mfrac></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">\hat{p} \pm z_{1 - \alpha/2}\,\widehat{\operatorname{SE}} = \hat{p} \pm z_{1 - \alpha/2}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}},</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>0.975</mn></msub><mo>≈</mo><mn>1.9600</mn></mrow><annotation encoding="application/x-tex">z_{0.975} \approx 1.9600</annotation></semantics></math>
+is the 97.5th percentile of the standard normal distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{N}(0, 1)</annotation></semantics></math>
+for a 95% confidence level
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>).</li>
+</ul>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<ol type="1">
+<li>From <a href="probability-random-variables.html">Probability &amp;
+Random Variables</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[\hat{p}] = p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\hat{p}) = p(1 - p)/n</annotation></semantics></math>.</li>
+<li>Taking the square root gives the standard deviation of the estimator
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>
+— called its <strong>standard error</strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\hat{p}) = \sqrt{p(1 - p)/n}</annotation></semantics></math>.</li>
+<li>By the <strong>Central Limit Theorem</strong>, for large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+away from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
+the standardised score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z = (\hat{p} - p)/\operatorname{SE}(\hat{p})</annotation></semantics></math>
+approaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{N}(0, 1)</annotation></semantics></math>.</li>
+<li>Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1.96</mn><mo>≤</mo><mi>Z</mi><mo>≤</mo><mn>1.96</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">P(-1.96 \le Z \le 1.96) \approx 0.95</annotation></semantics></math>,
+rearrange the inequality to isolate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.96</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>≤</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>p</mi><mo>≤</mo><mn>1.96</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>⇔</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>−</mo><mn>1.96</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>≤</mo><mi>p</mi><mo>≤</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>+</mo><mn>1.96</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">-1.96\,\operatorname{SE} \le \hat{p} - p \le 1.96\,\operatorname{SE} \iff \hat{p} - 1.96\,\operatorname{SE} \le p \le \hat{p} + 1.96\,\operatorname{SE}.</annotation></semantics></math></div></li>
+<li>Plugging
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">SE</mi><annotation encoding="application/x-tex">\operatorname{SE}</annotation></semantics></math>
+yields the Wald 95% CI (for small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+or extreme
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+use the <a href="wilson-interval.html">Wilson interval</a>
+instead).</li>
+</ol>
+<h2 id="worked-example-step-2-split-size-decision-table">7. Worked
+example (Step 2 split-size decision table)</h2>
+<p>Using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.95996</mn></mrow><annotation encoding="application/x-tex">z = 1.95996</annotation></semantics></math>
+across our three candidate split sizes from <a
+href="../step-2.html">Step 2</a> (<code>report/report.ipynb</code>,
+Section 3.1):</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr>
+<th>Split</th>
+<th style="text-align: right;">Train
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th style="text-align: right;">Val / Test
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">SE</mtext><annotation encoding="application/x-tex">\text{SE}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p=0.85</annotation></semantics></math>)</th>
+<th style="text-align: right;">95% CI
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p=0.85</annotation></semantics></math>)</th>
+<th style="text-align: right;">95% CI
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">p=0.90</annotation></semantics></math>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80 / 10 / 10</td>
+<td style="text-align: right;">24,000</td>
+<td style="text-align: right;">3,000</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.65</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.65\text{ pp}</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.28</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.28\text{ pp}</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.07</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.07\text{ pp}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>70 / 15 / 15 (chosen)</strong></td>
+<td style="text-align: right;"><strong>21,000</strong></td>
+<td style="text-align: right;"><strong>4,500</strong></td>
+<td
+style="text-align: right;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.53</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.53\text{ pp}</annotation></semantics></math></strong></td>
+<td
+style="text-align: right;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1.04</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1.04\text{ pp}</annotation></semantics></math></strong></td>
+<td
+style="text-align: right;"><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.88</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 0.88\text{ pp}</annotation></semantics></math></strong></td>
+</tr>
+<tr>
+<td>60 / 20 / 20</td>
+<td style="text-align: right;">18,000</td>
+<td style="text-align: right;">6,000</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.46</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.46\text{ pp}</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.90</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 0.90\text{ pp}</annotation></semantics></math></td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.76</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 0.76\text{ pp}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>Check the chosen row by hand at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn><mo>,</mo><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500, p = 0.85</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>=</mo><msqrt><mfrac><mrow><mn>0.85</mn><mo>×</mo><mn>0.15</mn></mrow><mrow><mn>4</mn><mo>,</mo><mn>500</mn></mrow></mfrac></msqrt><mo>=</mo><msqrt><mrow><mn>2.8333</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.005323</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>1.96</mn><mo>×</mo><mn>0.5323</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mo>=</mo><mrow><mn mathvariant="bold">𝟏.𝟎𝟒</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐩𝐩</mtext></mrow></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SE} = \sqrt{\frac{0.85 \times 0.15}{4{,}500}} = \sqrt{2.8333 \times 10^{-5}} = 0.005323, \quad 1.96 \times 0.5323\text{ pp} = \mathbf{1.04\text{ pp}}.</annotation></semantics></math></div>
+Moving from 15% to 20% buys only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.04</mn><mo>−</mo><mn>0.90</mn><mo>=</mo><mn>0.14</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.04 - 0.90 = 0.14\text{ pp}</annotation></semantics></math>
+at a cost of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
+training images!</p>
+<h2 id="try-it-sampling-simulator-1sqrtn-law">8. Try it: Sampling
+Simulator
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>
+law)</h2>
+<div>
+<section class="widget-card" data-widget="sampling-sim">
+  <div class="widget-head">
+    <h3>Interactive Sampling Simulator</h3>
+    <div>
+      <button type="button" class="btn" data-action="resample">Draw 200 fresh samples</button>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Drag <code>n</code> from <code>1,000</code> up to <code>4,000</code> (4× larger). By roughly what factor does the histogram width shrink?</p>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="samp-n"><span>Sample size <code>n</code>:</span> <span data-samp-out="n">4,500</span></label>
+      <input id="samp-n" type="range" min="100" max="10000" step="100" value="4500" data-samp="n">
+    </div>
+    <div class="control-group">
+      <label for="samp-p"><span>True accuracy <code>p</code>:</span> <span data-samp-out="p">85%</span></label>
+      <input id="samp-p" type="range" min="50" max="95" step="1" value="85" data-samp="p">
+    </div>
+  </div>
+  <canvas class="widget-canvas" width="820" height="235" role="img" aria-label="Left: histogram of 200 simulated sample accuracies around true p. Right: theoretical SE curve decaying as 1 over square root of n"></canvas>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Uncertainty shrinks as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>: 4× more validation images cuts the spread in half, which creates diminishing returns beyond <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500</annotation></semantics></math>.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> norm.ppf(<span class="fl">0.975</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> (<span class="dv">3000</span>, <span class="dv">4500</span>, <span class="dv">6000</span>):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    ci85 <span class="op">=</span> z <span class="op">*</span> np.sqrt(<span class="fl">0.85</span> <span class="op">*</span> <span class="fl">0.15</span> <span class="op">/</span> n) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    ci90 <span class="op">=</span> z <span class="op">*</span> np.sqrt(<span class="fl">0.90</span> <span class="op">*</span> <span class="fl">0.10</span> <span class="op">/</span> n) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;n=</span><span class="sc">{</span>n<span class="sc">:4d}</span><span class="ss">: 95% CI @ 85% = ±</span><span class="sc">{</span>ci85<span class="sc">:.2f}</span><span class="ss"> pp, @ 90% = ±</span><span class="sc">{</span>ci90<span class="sc">:.2f}</span><span class="ss"> pp&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># n=3000: ±1.28 pp / ±1.07 pp; n=4500: ±1.04 pp / ±0.88 pp; n=6000: ±0.90 pp / ±0.76 pp</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“A 95% CI
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>83.96</mn><mi>%</mi><mo>,</mo><mn>86.04</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[83.96\%, 86.04\%]</annotation></semantics></math>
+means there is a 95% probability the true accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+lies inside this specific interval.”</strong> Wrong! The true
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is a fixed number (either inside or outside). The 95% refers to the
+<em>procedure</em>: if you drew many fresh 4,500-image validation sets,
+95% of the resulting intervals would trap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</li>
+<li><strong>“If two models’ 95% CIs overlap, their accuracies cannot
+differ significantly.”</strong> False when both models are scored on the
+<em>same</em> 4,502 images — use paired <a
+href="mcnemar-test.html">McNemar’s test</a>.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: How many validation images are needed for a 95% CI
+half-width of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>0.50</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 0.50\text{ pp}</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">p = 0.90</annotation></semantics></math>?</summary>
+<p>Solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.96</mn><msqrt><mrow><mn>0.90</mn><mo>×</mo><mn>0.10</mn><mi>/</mi><mi>n</mi></mrow></msqrt><mo>=</mo><mn>0.005</mn></mrow><annotation encoding="application/x-tex">1.96 \sqrt{0.90 \times 0.10 / n} = 0.005</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mfrac><mrow><msup><mn>1.96</mn><mn>2</mn></msup><mo>×</mo><mn>0.09</mn></mrow><msup><mn>0.005</mn><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><mrow><mn>3.8416</mn><mo>×</mo><mn>0.09</mn></mrow><mn>0.000025</mn></mfrac><mo>≈</mo><mn>13</mn><mo>,</mo><mn>830</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> images.</mtext></mrow></mrow><annotation encoding="application/x-tex">n = \frac{1.96^2 \times 0.09}{0.005^2} = \frac{3.8416 \times 0.09}{0.000025} \approx 13{,}830\text{ images.}</annotation></semantics></math></div>
+Nearly half our entire 30,000-image dataset — proving why
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\pm 1\text{ pp}</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">n = 4{,}500</annotation></semantics></math>
+is the right compromise.</p>
+</details>
+<details>
+<summary>Exercise 2: Why is the CI at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">p = 0.90</annotation></semantics></math>
+narrower than at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">p = 0.85</annotation></semantics></math>
+for the exact same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>?</summary>
+<p>Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(1 - p)</annotation></semantics></math>
+decreases as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+moves away from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mo>×</mo><mn>0.10</mn><mo>=</mo><mn>0.09</mn><mo>&lt;</mo><mn>0.85</mn><mo>×</mo><mn>0.15</mn><mo>=</mo><mn>0.1275</mn></mrow><annotation encoding="application/x-tex">0.90 \times 0.10 = 0.09 &lt; 0.85 \times 0.15 = 0.1275</annotation></semantics></math>.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p>See <a href="../references.html#ref-raschka2018">Raschka (2018)</a>
+for normal-approximation confidence intervals around hold-out classifier
+accuracy.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="hypothesis-tests-p-values.html">← Previous in Statistics: Hypothesis Tests &amp; p-Values</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="wilson-interval.html">Next in Statistics: Wilson Confidence Interval →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

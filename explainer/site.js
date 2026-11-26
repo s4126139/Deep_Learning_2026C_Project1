@@ -73,8 +73,32 @@
     ]
   };
 
-  // Source: explainer/glossary.html (22 plain-English one-line definitions for tooltips)
+  // One-line definitions for hover/focus/tap tooltips (all 23 Batch-1 concepts + Batch-2 keys)
   const GLOSSARY_SHORT = {
+    "probability-random-variables": ["Probability & random variables", "Formal rules for Bernoulli trials, binomial counts, expectation E[X], and variance Var(X)."],
+    "vectors-dot-product-cosine": ["Vectors, dot product, norms & cosine", "Treating images as vectors: dot product measures alignment, L2 norm measures length, cosine ignores scale."],
+    "matrices-covariance-svd": ["Matrices, covariance, eigen & SVD", "How covariance captures paired spread and eigen-decomposition / SVD find orthogonal principal directions."],
+    "hypothesis-tests-p-values": ["Hypothesis tests & p-values", "Testing a null hypothesis H0 by measuring how surprising the observed data would be if H0 were true."],
+    "standard-error-ci": ["Standard error & 95% CI", "Sampling wobble of an accuracy score: SE = sqrt(p(1-p)/n), 95% CI half-width ≈ ±1.96 SE."],
+    "wilson-interval": ["Wilson confidence interval", "An accurate error bar for proportions that stays inside [0%, 100%] even near 0 or 1."],
+    "chi-squared-test": ["Chi-squared (χ²) test", "Measures whether observed category counts match expected shares; small χ² fits chance."],
+    "mcnemar-test": ["McNemar's test", "Exact two-sided paired test comparing two models on the same images using only disagreements (b and c)."],
+    "eta-squared": ["Eta-squared (η²)", "Share (0 to 1) of a summary statistic's total variance explained by the class label."],
+    "correlation-nearest-neighbour": ["Correlation & 1-NN", "Pearson r measures pixel pattern similarity (-1 to +1); 1-NN finds the single closest other image."],
+    "seed-variance": ["Seed & seed variance", "Random initialisation/batch order shifts CNN accuracy (Picard found a 1.82 pp range on CIFAR-10)."],
+    "train-val-test-generalisation": ["Train / validation / test sets", "Three non-overlapping slices: train learns weights, validation guides choices, test gives one final unbiased score."],
+    "data-leakage": ["Data leakage", "Information from validation or test images sneaking into training or preprocessing decisions."],
+    "stratified-sampling": ["Stratified sampling", "Splitting within strata (18 class × flag groups) to remove random composition drift across splits."],
+    "prng-reproducibility": ["Pseudo-random numbers & reproducibility", "Why PRNG streams can change across NumPy versions (NEP 19) and how we control training seeds."],
+    "sha256-hashing": ["SHA-256 & cryptographic hashing", "A deterministic 64-hex fingerprint whose bits scramble uniformly and never drift across libraries."],
+    "fourier-transform": ["Fourier transform (1-D & 2-D DFT)", "Decomposes a signal or 32×32 image into frequencies; real inputs enforce conjugate symmetry (514 independent pixels)."],
+    "pca": ["Principal Component Analysis (PCA)", "Finds orthogonal axes capturing maximum variance; our 32×32 spectra need 377 components for 95%."],
+    "tsne": ["t-SNE", "Non-linear 2-D embedding preserving local neighbourhoods; exposed our detached 10% streak island."],
+    "label-noise": ["Label noise (closed vs open-set)", "Closed-set = wrong class from valid set; open-set = alien image belonging to no valid class."],
+    "accuracy-macro-f1": ["Accuracy vs macro-F1", "Accuracy votes per image; macro-F1 averages each class's F1 score equally from the confusion matrix."],
+    "params-flops-latency": ["Params, FLOPs, latency & throughput", "Four distinct compute metrics that can disagree (Dehghani et al., 2022), plus exact Conv2D FLOPs."],
+    "pareto-front": ["Pareto front & dominance", "Models where no other model beats you on accuracy, parameter count, AND speed simultaneously."],
+    // Backwards-compatible keys used on step-0..7 pages
     "concept-splits": ["Train / validation / test sets", "Three non-overlapping slices: train learns weights, validation guides choices, test gives one final unbiased score."],
     "concept-leakage": ["Data leakage", "Information from validation or test images sneaking into training or preprocessing decisions."],
     "concept-overfitting": ["Overfitting & underfitting", "Underfitting = too simple to learn; overfitting = memorising training quirks so validation gets worse."],
@@ -90,8 +114,8 @@
     "concept-wilson": ["Wilson confidence interval", "An accurate error bar for proportions that stays inside [0%, 100%] even near 0 or 1."],
     "concept-se-ci": ["Standard error & 95% CI", "Sampling wobble of an accuracy score: SE = sqrt(p(1-p)/n), 95% CI half-width ≈ ±1.96 SE."],
     "concept-mcnemar": ["McNemar's test", "Exact two-sided paired test comparing two models on the same images using only disagreements (b and c)."],
-    "concept-seed": ["Seed & seed variance", "A starting integer for randomness; changing seeds shifts CNN accuracy (Picard found a 1.82 pp range on CIFAR-10)."],
-    "concept-sha256": ["SHA-256 hashing", "A deterministic 64-hex fingerprint fixed by FIPS 180-4; identical on every machine forever."],
+    "concept-seed": ["Seed & seed variance", "Random initialisation/batch order shifts CNN accuracy (Picard found a 1.82 pp range on CIFAR-10)."],
+    "concept-sha256": ["SHA-256 hashing", "A deterministic 64-hex fingerprint whose outputs never drift across Python or NumPy versions."],
     "concept-label-noise": ["Label noise (closed vs open-set)", "Closed-set = wrong class from the valid set; open-set = alien image belonging to no valid class."],
     "concept-label-smoothing": ["Label smoothing", "Softening hard 1/0 targets (e.g., ε = 0.1) so noisy labels yank weights less violently."],
     "concept-acc-f1": ["Accuracy vs macro-F1", "Accuracy votes per image; macro-F1 averages each class's F1 score equally."],
@@ -100,7 +124,7 @@
   };
 
   /* =====================================================================
-     2. PURE-JS SHA-256 (FIPS 180-4) + CRYPTO.SUBTLE WRAPPER
+     2. PURE-JS SHA-256 + CRYPTO.SUBTLE WRAPPER
      ===================================================================== */
   const SHA256_K = new Uint32Array([
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -212,7 +236,7 @@
       pop.innerHTML =
         "<b>" + entry[0] + "</b>" +
         "<div>" + entry[1] + "</div>" +
-        '<a href="' + link.getAttribute("href") + '">Open in glossary →</a>';
+        '<a href="' + link.getAttribute("href") + '">Open concept page →</a>';
       document.body.appendChild(pop);
       activeLink = link;
       link.setAttribute("aria-describedby", pop.id);
@@ -307,20 +331,21 @@
   }
 
   /* =====================================================================
-     6. GLOSSARY LIVE SEARCH
+     6. CONCEPT MAP LIVE SEARCH (concepts.html)
      ===================================================================== */
-  function initGlossarySearch() {
-    const input = document.getElementById("glossary-search");
+  function initConceptSearch() {
+    const input = document.getElementById("concept-search");
     if (!input) return;
-    const cards = Array.from(document.querySelectorAll("aside.concept"));
-    const status = document.getElementById("glossary-count");
-    const resetBtn = document.getElementById("glossary-clear");
+    const cards = Array.from(document.querySelectorAll("a.concept-card"));
+    const status = document.getElementById("concept-count");
+    const resetBtn = document.getElementById("concept-clear");
 
     function applyFilter() {
       const q = input.value.trim().toLowerCase();
       let shown = 0;
       cards.forEach(c => {
-        const match = !q || c.textContent.toLowerCase().includes(q);
+        const hay = (c.dataset.search || c.textContent).toLowerCase();
+        const match = !q || hay.includes(q);
         c.classList.toggle("hidden", !match);
         if (match) shown++;
       });
@@ -1384,12 +1409,742 @@
   }
 
   /* =====================================================================
-     16. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
+     16. CONCEPT LIBRARY WIDGETS (7 NEW INTERACTIVE EXPLORABLES)
+     ===================================================================== */
+
+  // Helper: Wilson & Wald 95% CI (z = 1.959963984540054)
+  const Z95 = 1.959963984540054;
+  function waldInterval(k, n, z = Z95) {
+    const p = k / n;
+    const se = Math.sqrt((p * (1 - p)) / n);
+    return { p, lo: p - z * se, hi: p + z * se, se };
+  }
+  function wilsonInterval(k, n, z = Z95) {
+    const p = k / n;
+    const z2 = z * z;
+    const denom = 1 + z2 / n;
+    const center = (p + z2 / (2 * n)) / denom;
+    const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+    return { p, lo: center - half, hi: center + half, center, half };
+  }
+
+  // Concept Widget 1: Sampling Simulator (SE shrinks as 1 / sqrt(n))
+  function initSamplingSim(root) {
+    const canvas = root.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const nSlider = root.querySelector('[data-samp="n"]');
+    const pSlider = root.querySelector('[data-samp="p"]');
+    const nOut = root.querySelector('[data-samp-out="n"]');
+    const pOut = root.querySelector('[data-samp-out="p"]');
+    const resampleBtn = root.querySelector('[data-action="resample"]');
+    const resetBtn = root.querySelector(".btn-reset");
+    const readout = root.querySelector(".widget-readout");
+
+    let runSeed = 3007;
+
+    function draw() {
+      const n = parseInt(nSlider.value, 10);
+      const pPct = parseInt(pSlider.value, 10);
+      const p = pPct / 100;
+      nOut.textContent = n.toLocaleString();
+      pOut.textContent = pPct + "%";
+
+      const rng = mulberry32(runSeed + n * 13 + pPct * 7);
+      const se = Math.sqrt((p * (1 - p)) / n);
+      const draws = [];
+      // 200 simulated sample proportions using exact binomial for n <= 400 else Box-Muller exact normal+continuity
+      for (let m = 0; m < 200; m++) {
+        let phat;
+        if (n <= 400) {
+          let hits = 0;
+          for (let i = 0; i < n; i++) if (rng() < p) hits++;
+          phat = hits / n;
+        } else {
+          const u1 = Math.max(1e-12, rng()), u2 = rng();
+          const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+          const k = Math.max(0, Math.min(n, Math.round(n * p + z * Math.sqrt(n * p * (1 - p)))));
+          phat = k / n;
+        }
+        draws.push(phat * 100);
+      }
+
+      const mean = draws.reduce((a, b) => a + b, 0) / draws.length;
+      const empSD = Math.sqrt(draws.reduce((a, b) => a + (b - mean) ** 2, 0) / draws.length);
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Left panel: histogram of 200 sample accuracies on fixed window [pPct - 12, pPct + 12]
+      const padL = 44, padT = 32, padB = 40, plotW = 470, plotH = H - padT - padB;
+      const minX = Math.max(0, pPct - 10), maxX = Math.min(100, pPct + 10);
+      const nBins = 24;
+      const counts = new Array(nBins).fill(0);
+      draws.forEach(v => {
+        const idx = Math.floor(((v - minX) / (maxX - minX)) * nBins);
+        if (idx >= 0 && idx < nBins) counts[idx]++;
+      });
+      const maxC = Math.max(20, ...counts);
+
+      ctx.strokeStyle = "#8a94a6";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      const bw = plotW / nBins;
+      for (let i = 0; i < nBins; i++) {
+        const h = (counts[i] / maxC) * (plotH - 12);
+        ctx.fillStyle = "rgba(0, 90, 181, 0.72)";
+        ctx.fillRect(padL + i * bw + 1, padT + plotH - h, bw - 2, h);
+      }
+      // True p vertical line
+      const px = padL + ((pPct - minX) / (maxX - minX)) * plotW;
+      ctx.strokeStyle = "#c8102e";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#1b202b";
+      ctx.font = "700 12.5px system-ui, sans-serif";
+      ctx.fillText("200 simulated sample accuracies (fixed ±10 pp scale)", padL, 20);
+      ctx.fillStyle = "#4a5263";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      for (let d = -8; d <= 8; d += 4) {
+        const v = pPct + d;
+        if (v >= minX && v <= maxX) {
+          ctx.fillText(v + "%", padL + ((v - minX) / (maxX - minX)) * plotW, padT + plotH + 16);
+        }
+      }
+      ctx.fillText("Sample accuracy p̂ (red dashed = true p)", padL + plotW / 2, H - 7);
+      ctx.textAlign = "left";
+
+      // Right panel: 1/sqrt(n) decay curve
+      const rL = 560, rW = W - rL - 22;
+      ctx.strokeStyle = "#8a94a6";
+      ctx.beginPath();
+      ctx.moveTo(rL, padT); ctx.lineTo(rL, padT + plotH);
+      ctx.lineTo(rL + rW, padT + plotH);
+      ctx.stroke();
+      ctx.fillStyle = "#1b202b";
+      ctx.font = "700 12px system-ui, sans-serif";
+      ctx.fillText("SE = √(p(1−p)/n) vs n", rL, 20);
+
+      const maxSE = Math.sqrt((p * (1 - p)) / 100) * 100;
+      const xR = nv => rL + ((nv - 100) / (10000 - 100)) * rW;
+      const yR = sv => padT + plotH - (Math.min(maxSE, sv) / maxSE) * (plotH - 12);
+
+      ctx.strokeStyle = "#005ab5";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let nv = 100; nv <= 10000; nv += 100) {
+        const sv = Math.sqrt((p * (1 - p)) / nv) * 100;
+        const x = xR(nv), y = yR(sv);
+        if (nv === 100) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#c8102e";
+      ctx.beginPath();
+      ctx.arc(xR(n), yR(se * 100), 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#4a5263";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.fillText("n=100", rL, padT + plotH + 16);
+      ctx.textAlign = "right";
+      ctx.fillText("10,000", rL + rW, padT + plotH + 16);
+      ctx.textAlign = "left";
+
+      readout.innerHTML =
+        "At <b>n = " + n.toLocaleString() + "</b>, true <b>p = " + pPct + "%</b>: " +
+        "Theoretical <b>SE = " + (se * 100).toFixed(2) + " pp</b> · " +
+        "Simulated SD across 200 draws = <b>" + empSD.toFixed(2) + " pp</b> · " +
+        "95% CI half-width ≈ <b>±" + (1.96 * se * 100).toFixed(2) + " pp</b>.";
+    }
+
+    [nSlider, pSlider].forEach(el => el.addEventListener("input", draw));
+    if (resampleBtn) resampleBtn.addEventListener("click", () => { runSeed += 101; draw(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { runSeed = 3007; nSlider.value = "4500"; pSlider.value = "85"; draw(); });
+    draw();
+  }
+
+  // Concept Widget 2: Wald vs Wilson Interval Explorer
+  function initWaldWilson(root) {
+    const canvas = root.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const nSlider = root.querySelector('[data-ww="n"]');
+    const kSlider = root.querySelector('[data-ww="k"]');
+    const nOut = root.querySelector('[data-ww-out="n"]');
+    const kOut = root.querySelector('[data-ww-out="k"]');
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    function draw() {
+      const n = parseInt(nSlider.value, 10);
+      kSlider.max = String(n);
+      let k = Math.min(n, parseInt(kSlider.value, 10));
+      kSlider.value = String(k);
+      nOut.textContent = n.toLocaleString();
+      kOut.textContent = k.toLocaleString();
+
+      const wa = waldInterval(k, n);
+      const wi = wilsonInterval(k, n);
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Axis spans -15% to 115% so illegal Wald spillouts are visibly obvious!
+      const padL = 104, padR = 26, minP = -0.15, maxP = 1.15;
+      const xOf = val => padL + ((val - minP) / (maxP - minP)) * (W - padL - padR);
+
+      // Shaded illegal regions (< 0% and > 100%)
+      ctx.fillStyle = "rgba(200, 16, 46, 0.10)";
+      ctx.fillRect(xOf(-0.15), 24, xOf(0) - xOf(-0.15), H - 64);
+      ctx.fillRect(xOf(1.0), 24, xOf(1.15) - xOf(1.0), H - 64);
+
+      ctx.strokeStyle = "#c8102e";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), 24); ctx.lineTo(xOf(0), H - 40);
+      ctx.moveTo(xOf(1), 24); ctx.lineTo(xOf(1), H - 40);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Wald bar (y = 58, Orange) and Wilson bar (y = 104, Blue) cleanly above axis
+      const yWa = 58, yWi = 104;
+      ctx.fillStyle = "#a85400";
+      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.fillText("Wald 95% CI", 14, yWa + 5);
+      ctx.strokeStyle = "#e69f00";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(xOf(Math.max(minP, wa.lo)), yWa);
+      ctx.lineTo(xOf(Math.min(maxP, wa.hi)), yWa);
+      ctx.stroke();
+      ctx.fillStyle = "#1b202b";
+      ctx.beginPath(); ctx.arc(xOf(wa.p), yWa, 5.5, 0, 2 * Math.PI); ctx.fill();
+
+      // Draw Wilson bar (y = 132, Blue)
+      ctx.fillStyle = "#005ab5";
+      ctx.fillText("Wilson 95% CI", 14, yWi + 5);
+      ctx.strokeStyle = "#005ab5";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(xOf(wi.lo), yWi);
+      ctx.lineTo(xOf(wi.hi), yWi);
+      ctx.stroke();
+      ctx.fillStyle = "#1b202b";
+      ctx.beginPath(); ctx.arc(xOf(wi.p), yWi, 5.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.lineCap = "butt";
+
+      // Axis ticks
+      ctx.strokeStyle = "#8a94a6";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, H - 40); ctx.lineTo(W - padR, H - 40);
+      ctx.stroke();
+      ctx.fillStyle = "#4a5263";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      [-0.1, 0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.1].forEach(v => {
+        ctx.fillText(Math.round(v * 100) + "%", xOf(v), H - 22);
+      });
+      ctx.fillStyle = "#c8102e";
+      ctx.fillText("Impossible (<0%)", (xOf(-0.15) + xOf(0)) / 2, 17);
+      ctx.fillText("Impossible (>100%)", (xOf(1.0) + xOf(1.15)) / 2, 17);
+      ctx.textAlign = "left";
+
+      const spill = wa.lo < 0 || wa.hi > 1;
+      const collapsed = (k === 0 || k === n);
+      readout.innerHTML =
+        "<b>Observed proportion:</b> <code>" + k + " / " + n + " = " + (wa.p * 100).toFixed(2) + "%</code><br>" +
+        "<span class='tag tag-val'>Wald 95% CI</span> <code>[" + (wa.lo * 100).toFixed(2) + "%, " + (wa.hi * 100).toFixed(2) + "%]</code>" +
+        (collapsed ? " <span class='tag tag-noise'>Collapses to zero width!</span>" : spill ? " <span class='tag tag-noise'>Spills outside [0%, 100%]!</span>" : "") + "<br>" +
+        "<span class='tag tag-train'>Wilson 95% CI</span> <code>[" + (wi.lo * 100).toFixed(2) + "%, " + (wi.hi * 100).toFixed(2) + "%]</code> — always valid inside <code>[0%, 100%]</code>.";
+    }
+
+    [nSlider, kSlider].forEach(el => el.addEventListener("input", draw));
+    root.querySelectorAll("[data-ww-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [k, n] = btn.dataset.wwPreset.split(",");
+        nSlider.value = n; kSlider.max = n; kSlider.value = k; draw();
+      });
+    });
+    if (resetBtn) resetBtn.addEventListener("click", () => { nSlider.value = "1050"; kSlider.max = "1050"; kSlider.value = "127"; draw(); });
+    draw();
+  }
+
+  // Concept Widget 3: Small 1-D DFT Explorer (N = 8 real signal -> conjugate symmetric |X[k]|)
+  function dft1dMag(samples) {
+    const N = samples.length;
+    const mags = [];
+    for (let k = 0; k < N; k++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) {
+        const ang = -2 * Math.PI * k * n / N;
+        re += samples[n] * Math.cos(ang);
+        im += samples[n] * Math.sin(ang);
+      }
+      mags.push(Math.hypot(re, im));
+    }
+    return mags;
+  }
+
+  function initDft1d(root) {
+    const canvas = root.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const sliders = Array.from(root.querySelectorAll('[data-dft-i]'));
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    function draw() {
+      const x = sliders.map(s => parseFloat(s.value));
+      const mags = dft1dMag(x);
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Left: 8 time-domain samples
+      const lX = 44, lW = 330, midY = 128, scaleY = 64;
+      ctx.fillStyle = "#1b202b";
+      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.fillText("Real signal x[n] (N = 8 samples)", lX, 22);
+      ctx.strokeStyle = "#8a94a6";
+      ctx.beginPath(); ctx.moveTo(lX, midY); ctx.lineTo(lX + lW, midY); ctx.stroke();
+
+      x.forEach((v, i) => {
+        const px = lX + (i + 0.5) * (lW / 8);
+        const py = midY - v * scaleY;
+        ctx.strokeStyle = "#005ab5";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px, midY); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = "#005ab5";
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = "#4a5263";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("n=" + i, px, H - 14);
+      });
+
+      // Divider
+      ctx.strokeStyle = "#d6dce6";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(405, 14); ctx.lineTo(405, H - 14); ctx.stroke();
+
+      // Right: 8 magnitude bars colour-coded by symmetric pairs
+      const rX = 432, rW = W - rX - 20, baseY = H - 36, maxM = Math.max(4, ...mags);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1b202b";
+      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.fillText("DFT Magnitude |X[k]| (pair colours match!)", rX, 22);
+      ctx.strokeStyle = "#8a94a6";
+      ctx.beginPath(); ctx.moveTo(rX, baseY); ctx.lineTo(rX + rW, baseY); ctx.stroke();
+
+      const pairCols = ["#4a5568", "#005ab5", "#e69f00", "#1e6b43", "#c8102e", "#1e6b43", "#e69f00", "#005ab5"];
+      const bw = rW / 8;
+      mags.forEach((m, k) => {
+        const h = (m / maxM) * (baseY - 48);
+        const bx = rX + k * bw + 6;
+        ctx.fillStyle = pairCols[k];
+        ctx.fillRect(bx, baseY - h, bw - 12, h);
+        ctx.fillStyle = "#1b202b";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(m.toFixed(1), bx + (bw - 12) / 2, baseY - h - 6);
+        ctx.fillStyle = "#4a5263";
+        ctx.fillText("k=" + k, bx + (bw - 12) / 2, H - 14);
+      });
+      ctx.textAlign = "left";
+
+      readout.innerHTML =
+        "<b>Mirrored pairs match identically:</b> " +
+        "<code>|X[1]| = |X[7]| = " + mags[1].toFixed(2) + "</code> · " +
+        "<code>|X[2]| = |X[6]| = " + mags[2].toFixed(2) + "</code> · " +
+        "<code>|X[3]| = |X[5]| = " + mags[3].toFixed(2) + "</code>. " +
+        "Only <code>k = 0..4</code> (<b>5 of 8</b> bins) are independent; on a 32×32 image, this exact rule gives <b>514 of 1,024</b> independent pixels.";
+    }
+
+    sliders.forEach(s => s.addEventListener("input", draw));
+    root.querySelectorAll("[data-dft-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const vals = btn.dataset.dftPreset.split(",");
+        sliders.forEach((s, i) => { s.value = vals[i]; });
+        draw();
+      });
+    });
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        const def = [1, 0.7, 0, -0.7, -1, -0.7, 0, 0.7];
+        sliders.forEach((s, i) => { s.value = String(def[i]); });
+        draw();
+      });
+    }
+    draw();
+  }
+
+  // Concept Widget 4: 2-D PCA Demo (point cloud + exact covariance & eigenvectors)
+  function pca2dStats(pts) {
+    const n = pts.length;
+    const mx = pts.reduce((a, p) => a + p[0], 0) / n;
+    const my = pts.reduce((a, p) => a + p[1], 0) / n;
+    let sxx = 0, syy = 0, sxy = 0;
+    pts.forEach(p => {
+      const dx = p[0] - mx, dy = p[1] - my;
+      sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+    });
+    sxx /= (n - 1); syy /= (n - 1); sxy /= (n - 1);
+    const tr = sxx + syy;
+    const disc = Math.sqrt(Math.max(0, (sxx - syy) ** 2 + 4 * sxy * sxy));
+    const l1 = (tr + disc) / 2;
+    const l2 = Math.max(0, (tr - disc) / 2);
+    let v1x = sxy, v1y = l1 - sxx;
+    if (Math.hypot(v1x, v1y) < 1e-9) { v1x = sxx >= syy ? 1 : 0; v1y = sxx >= syy ? 0 : 1; }
+    const norm = Math.hypot(v1x, v1y);
+    v1x /= norm; v1y /= norm;
+    const v2x = -v1y, v2y = v1x;
+    return { mx, my, sxx, syy, sxy, l1, l2, v1: [v1x, v1y], v2: [v2x, v2y], share1: l1 / (l1 + l2) };
+  }
+
+  function initPca2d(root) {
+    const canvas = root.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const angSlider = root.querySelector('[data-pca="angle"]');
+    const spreadSlider = root.querySelector('[data-pca="spread"]');
+    const projBox = root.querySelector('[data-pca="project"]');
+    const angOut = root.querySelector('[data-pca-out="angle"]');
+    const spreadOut = root.querySelector('[data-pca-out="spread"]');
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    // Fixed 60 standard normal 2-D base points (seeded once)
+    const rng = mulberry32(3007);
+    const basePts = [];
+    for (let i = 0; i < 60; i++) {
+      const g = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, rng()))) * Math.cos(2 * Math.PI * rng());
+      basePts.push([g(), g()]);
+    }
+
+    function draw() {
+      const deg = parseInt(angSlider.value, 10);
+      const ratio = parseFloat(spreadSlider.value);
+      angOut.textContent = deg + "°";
+      spreadOut.textContent = ratio.toFixed(1) + "×";
+      const rad = deg * Math.PI / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+
+      const pts = basePts.map(([u, v]) => {
+        const su = u * 1.6, sv = v * (1.6 / ratio);
+        return [c * su - s * sv, s * su + c * sv];
+      });
+      const st = pca2dStats(pts);
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H / 2, sc = 46;
+      // Axes
+      ctx.strokeStyle = "#e3e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, cy); ctx.lineTo(W - 20, cy);
+      ctx.moveTo(cx, 16); ctx.lineTo(cx, H - 16);
+      ctx.stroke();
+
+      const project = projBox.checked;
+      pts.forEach(([x, y]) => {
+        const px = cx + x * sc, py = cy - y * sc;
+        if (project) {
+          const t = (x - st.mx) * st.v1[0] + (y - st.my) * st.v1[1];
+          const qx = cx + (st.mx + t * st.v1[0]) * sc;
+          const qy = cy - (st.my + t * st.v1[1]) * sc;
+          ctx.strokeStyle = "rgba(200, 16, 46, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke();
+          ctx.fillStyle = "#005ab5";
+          ctx.beginPath(); ctx.arc(qx, qy, 3.2, 0, 2 * Math.PI); ctx.fill();
+        }
+        ctx.fillStyle = project ? "rgba(74, 85, 104, 0.4)" : "#4a5568";
+        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, 2 * Math.PI); ctx.fill();
+      });
+
+      // Draw PC1 (Blue) and PC2 (Orange)
+      const drawVec = (v, lam, col, label) => {
+        const len = Math.sqrt(lam) * 2.1 * sc;
+        const ox = cx + st.mx * sc, oy = cy - st.my * sc;
+        const ex = ox + v[0] * len, ey = oy - v[1] * len;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.font = "700 12.5px system-ui, sans-serif";
+        ctx.fillText(label, ex + (v[0] >= 0 ? 6 : -34), ey + (v[1] >= 0 ? -4 : 14));
+      };
+      drawVec(st.v1, st.l1, "#005ab5", "PC1");
+      drawVec(st.v2, st.l2, "#a85400", "PC2");
+
+      readout.innerHTML =
+        "<b>Eigenvalues:</b> <code>λ₁ = " + st.l1.toFixed(2) + "</code>, <code>λ₂ = " + st.l2.toFixed(2) + "</code> · " +
+        "<b>PC1 explains:</b> <span class='tag tag-train'>" + (st.share1 * 100).toFixed(1) + "% of total variance</span> · " +
+        "<b>PC2 explains:</b> <span class='tag tag-val'>" + ((1 - st.share1) * 100).toFixed(1) + "%</span> · " +
+        "<code>v₁ · v₂ = 0.00</code> (always orthogonal).";
+    }
+
+    [angSlider, spreadSlider, projBox].forEach(el => el.addEventListener("input", draw));
+    if (resetBtn) resetBtn.addEventListener("click", () => { angSlider.value = "35"; spreadSlider.value = "3.5"; projBox.checked = false; draw(); });
+    draw();
+  }
+
+  // Concept Widget 5: Confusion Matrix -> Accuracy vs Macro-F1 Calculator
+  function cmMetrics(mat) {
+    const K = mat.length;
+    let total = 0, correct = 0;
+    const perClass = [];
+    for (let i = 0; i < K; i++) {
+      let rowSum = 0, colSum = 0;
+      for (let j = 0; j < K; j++) {
+        rowSum += mat[i][j];
+        colSum += mat[j][i];
+        total += mat[i][j];
+      }
+      const tp = mat[i][i];
+      correct += tp;
+      const prec = colSum > 0 ? tp / colSum : 0;
+      const rec = rowSum > 0 ? tp / rowSum : 0;
+      const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+      perClass.push({ tp, support: rowSum, pred: colSum, prec, rec, f1 });
+    }
+    const accuracy = total > 0 ? correct / total : 0;
+    const macroF1 = perClass.reduce((a, c) => a + c.f1, 0) / K;
+    return { total, correct, accuracy, macroF1, perClass };
+  }
+
+  function initCmCalc(root) {
+    const inputs = Array.from(root.querySelectorAll("input[data-cm]"));
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+    const names = ["Class a", "Class b", "Class c"];
+
+    function draw() {
+      const mat = [[0,0,0],[0,0,0],[0,0,0]];
+      inputs.forEach(inp => {
+        const [r, c] = inp.dataset.cm.split(",").map(Number);
+        mat[r][c] = Math.max(0, parseInt(inp.value, 10) || 0);
+      });
+      const res = cmMetrics(mat);
+      const rows = res.perClass.map((c, i) =>
+        "<tr><td><b>" + names[i] + "</b></td><td class='num'>" + c.support + "</td>" +
+        "<td class='num'>" + (c.prec * 100).toFixed(1) + "%</td>" +
+        "<td class='num'>" + (c.rec * 100).toFixed(1) + "%</td>" +
+        "<td class='num'><b>" + (c.f1 * 100).toFixed(1) + "%</b></td></tr>"
+      ).join("");
+      readout.innerHTML =
+        "<div style='margin-bottom:8px'><span class='tag tag-train'>Overall Accuracy: " + (res.accuracy * 100).toFixed(2) + "%</span> " +
+        "<span class='tag tag-val'>Macro-F1: " + (res.macroF1 * 100).toFixed(2) + "%</span> " +
+        "(gap = <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>, total <code>n = " + res.total + "</code>)</div>" +
+        "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Support</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>F1</th></tr>" + rows + "</table></div>";
+    }
+
+    inputs.forEach(i => i.addEventListener("input", draw));
+    root.querySelectorAll("[data-cm-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const vals = btn.dataset.cmPreset.split(",");
+        inputs.forEach((inp, idx) => { inp.value = vals[idx]; });
+        draw();
+      });
+    });
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        const def = [88, 7, 5, 6, 86, 8, 5, 6, 89];
+        inputs.forEach((inp, idx) => { inp.value = String(def[idx]); });
+        draw();
+      });
+    }
+    draw();
+  }
+
+  // Concept Widget 6: Hash Avalanche Demo (256-bit flip grid)
+  function initHashAvalanche(root) {
+    const inA = root.querySelector('[data-av="a"]');
+    const inB = root.querySelector('[data-av="b"]');
+    const grid = root.querySelector(".avalanche-grid");
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    function hexToBits(hex) {
+      let bits = "";
+      for (let i = 0; i < hex.length; i++) bits += parseInt(hex[i], 16).toString(2).padStart(4, "0");
+      return bits;
+    }
+
+    async function render() {
+      const ha = await sha256Hex(inA.value);
+      const hb = await sha256Hex(inB.value);
+      const ba = hexToBits(ha), bb = hexToBits(hb);
+      let flips = 0;
+      let html = "";
+      for (let i = 0; i < 256; i++) {
+        const diff = ba[i] !== bb[i];
+        if (diff) flips++;
+        html += '<div class="av-bit ' + (diff ? "av-flip" : "av-same") + '" title="Bit ' + i + ': ' + ba[i] + ' vs ' + bb[i] + '">' + bb[i] + "</div>";
+      }
+      grid.innerHTML = html;
+      readout.innerHTML =
+        "<div><b>Input A:</b> <code>" + ha + "</code></div>" +
+        "<div><b>Input B:</b> <code>" + hb + "</code></div>" +
+        "<div style='margin-top:6px'><span class='tag tag-noise'>Bits flipped: " + flips + " / 256 (" + (flips / 256 * 100).toFixed(1) + "%)</span> " +
+        "(ideal avalanche expectation = 128 / 256 = 50.0%, SD = 8 bits).</div>";
+    }
+
+    [inA, inB].forEach(el => el.addEventListener("input", render));
+    if (resetBtn) resetBtn.addEventListener("click", () => { inA.value = "3007:0"; inB.value = "3007:1"; render(); });
+    render();
+  }
+
+  // Concept Widget 7: Pareto Front Scatter (illustrative models)
+  function paretoNonDominated(models) {
+    return models.map((m, i) => {
+      const domBy = [];
+      models.forEach((o, j) => {
+        if (i === j) return;
+        const noWorse = o.acc >= m.acc && o.params <= m.params;
+        const strictlyBetter = o.acc > m.acc || o.params < m.params;
+        if (noWorse && strictlyBetter) domBy.push(o.name);
+      });
+      return { ...m, dominatedBy: domBy, onFront: domBy.length === 0 };
+    });
+  }
+
+  function initParetoScatter(root) {
+    const svg = root.querySelector("svg.pareto-svg");
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    // Clearly labelled illustrative candidate models
+    const MODELS = paretoNonDominated([
+      { name: "Tiny-12k",   params: 12,  acc: 84.5 },
+      { name: "Small-28k",  params: 28,  acc: 88.2 },
+      { name: "Slim-45k",   params: 45,  acc: 89.6 },
+      { name: "Mid-85k",    params: 85,  acc: 90.2 },
+      { name: "Heavy-220k", params: 220, acc: 90.4 },
+      { name: "Bloated-A",  params: 95,  acc: 88.0 },
+      { name: "Bloated-B",  params: 160, acc: 89.3 },
+      { name: "Slow-C",     params: 60,  acc: 87.2 }
+    ]);
+
+    let selected = "Bloated-A";
+
+    function draw() {
+      const ns = "http://www.w3.org/2000/svg";
+      const el = (tag, attrs, text) => {
+        const node = document.createElementNS(ns, tag);
+        Object.keys(attrs || {}).forEach(k => node.setAttribute(k, attrs[k]));
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      svg.innerHTML = "";
+      const W = 760, H = 260, padL = 58, padR = 26, padT = 26, padB = 44;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = p => padL + (p / 240) * plotW;
+      const yOf = a => padT + plotH - ((a - 83) / 8.5) * plotH;
+
+      // Grid
+      [84, 86, 88, 90].forEach(a => {
+        const y = yOf(a);
+        svg.appendChild(el("line", { x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: "#e4eaf2" }));
+        svg.appendChild(el("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#4a5263", "font-size": 11 }, a + "%"));
+      });
+      [0, 50, 100, 150, 200].forEach(p => {
+        const x = xOf(p);
+        svg.appendChild(el("text", { x, y: padT + plotH + 16, "text-anchor": "middle", fill: "#4a5263", "font-size": 11 }, p + "k"));
+      });
+      svg.appendChild(el("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "#8a94a6" }));
+      svg.appendChild(el("line", { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: "#8a94a6" }));
+
+      // Highlight dominance region of selected model if dominated (up-left = higher acc & fewer params)
+      const selObj = MODELS.find(m => m.name === selected) || MODELS[0];
+      svg.appendChild(el("rect", {
+        x: padL, y: padT,
+        width: Math.max(0, xOf(selObj.params) - padL),
+        height: Math.max(0, yOf(selObj.acc) - padT),
+        fill: selObj.onFront ? "rgba(30, 107, 67, 0.08)" : "rgba(200, 16, 46, 0.09)",
+        "pointer-events": "none"
+      }));
+
+      // Pareto front staircase line
+      const front = MODELS.filter(m => m.onFront).sort((a, b) => a.params - b.params);
+      const pts = front.map(m => xOf(m.params) + "," + yOf(m.acc)).join(" ");
+      svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#005ab5", "stroke-width": 2.2, "stroke-dasharray": "5,3" }));
+      svg.appendChild(el("text", { x: padL + 6, y: 16, fill: "#005ab5", "font-size": 11.5, "font-weight": 700 }, "Illustrative models · Blue dashed = Pareto front (non-dominated)"));
+
+      MODELS.forEach(m => {
+        const cx = xOf(m.params), cy = yOf(m.acc);
+        const isSel = m.name === selected;
+        const isDomOfSel = selObj.dominatedBy.includes(m.name);
+        const col = m.onFront ? "#005ab5" : "#c8102e";
+
+        const g = el("g", {
+          class: "tau-bin-hit",
+          tabindex: "0",
+          role: "button",
+          "aria-label": m.name + ": " + m.params + "k params, " + m.acc + "% accuracy, " + (m.onFront ? "Pareto front" : "Dominated")
+        });
+        g.appendChild(el("circle", { cx, cy, r: 14, fill: "transparent" }));
+        g.appendChild(el("circle", {
+          cx, cy,
+          r: isSel ? 8.5 : (isDomOfSel ? 7.5 : 6),
+          fill: col,
+          stroke: isSel ? "#1b202b" : (isDomOfSel ? "#1e6b43" : "#fff"),
+          "stroke-width": isSel || isDomOfSel ? 2.5 : 1.5
+        }));
+        const labelOffset = {
+          "Slim-45k":   { dx: -6, dy: 19 },
+          "Mid-85k":    { dx: -16, dy: 19 },
+          "Heavy-220k": { dx: -44, dy: -11 }
+        }[m.name] || { dx: 10, dy: 4 };
+        g.appendChild(el("text", { x: cx + labelOffset.dx, y: cy + labelOffset.dy, fill: "#1b202b", "font-size": 11, "font-weight": isSel ? 700 : 500 }, m.name));
+        const pick = () => { selected = m.name; draw(); };
+        g.addEventListener("click", pick);
+        g.addEventListener("focus", pick);
+        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+        svg.appendChild(g);
+      });
+
+      svg.appendChild(el("text", { x: padL + plotW / 2, y: H - 6, "text-anchor": "middle", fill: "#4a5263", "font-size": 11.5, "font-weight": 600 }, "Trainable parameters (thousands — lower is better) · Vertical axis = Val accuracy (higher is better)"));
+
+      readout.innerHTML =
+        "<b>Selected (illustrative): <code>" + selObj.name + "</code></b> — " +
+        "<code>" + selObj.params + "k</code> params, <code>" + selObj.acc.toFixed(1) + "%</code> val accuracy. " +
+        (selObj.onFront
+          ? "<span class='tag tag-train'>ON PARETO FRONT</span> No other model in the shaded up-left region beats it on both accuracy and size."
+          : "<span class='tag tag-noise'>DOMINATED</span> Strictly beaten on both accuracy AND parameter count by: <b>" + selObj.dominatedBy.join(", ") + "</b> (inside the red up-left region).");
+    }
+
+    if (resetBtn) resetBtn.addEventListener("click", () => { selected = "Bloated-A"; draw(); });
+    draw();
+  }
+
+  /* =====================================================================
+     17. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
      ===================================================================== */
   window.Project1Explainer = {
     sha256Hex,
     sha256FallbackHex,
     mcnemarExactP,
+    waldInterval,
+    wilsonInterval,
+    dft1dMag,
+    pca2dStats,
+    cmMetrics,
+    paretoNonDominated,
     SPLIT_STRATA,
     TAU_THRESHOLDS,
     CLASS_MEDIANS
@@ -1398,19 +2153,26 @@
   document.addEventListener("DOMContentLoaded", () => {
     initGlossaryTooltips();
     initQuizzes();
-    initGlossarySearch();
+    initConceptSearch();
 
     document.querySelectorAll("[data-widget]").forEach(el => {
       const kind = el.dataset.widget;
-      if (kind === "pipeline")       initPipelineWidget(el);
-      if (kind === "fourier-mixer")  initFourierMixer(el);
+      if (kind === "pipeline")        initPipelineWidget(el);
+      if (kind === "fourier-mixer")   initFourierMixer(el);
       if (kind === "symmetry-picker") initSymmetryPicker(el);
-      if (kind === "angle-demo")     initAngleDemo(el);
-      if (kind === "split-sim")      initSplitSimulator(el);
-      if (kind === "ci-calc")        initCICalc(el);
-      if (kind === "sha256-order")   initSha256Widget(el);
-      if (kind === "tau-explorer")   initTauExplorer(el);
-      if (kind === "mcnemar-demo")   initMcNemarDemo(el);
+      if (kind === "angle-demo")      initAngleDemo(el);
+      if (kind === "split-sim")       initSplitSimulator(el);
+      if (kind === "ci-calc")         initCICalc(el);
+      if (kind === "sha256-order")    initSha256Widget(el);
+      if (kind === "tau-explorer")    initTauExplorer(el);
+      if (kind === "mcnemar-demo")    initMcNemarDemo(el);
+      if (kind === "sampling-sim")    initSamplingSim(el);
+      if (kind === "wald-wilson")     initWaldWilson(el);
+      if (kind === "dft-1d")          initDft1d(el);
+      if (kind === "pca-2d")          initPca2d(el);
+      if (kind === "cm-calc")         initCmCalc(el);
+      if (kind === "hash-avalanche")  initHashAvalanche(el);
+      if (kind === "pareto-scatter")  initParetoScatter(el);
     });
   });
 })();

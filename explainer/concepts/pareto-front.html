@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pareto Front &amp; Dominance — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-metrics">Data Quality, Metrics &amp; Efficiency</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Pareto Front &amp; Dominance</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Data Quality, Metrics &amp; Efficiency</span>
+      <a class="tag tag-train" href="../step-1.html">Used in Steps 1–2</a>
+    </div>
+    <h1>Pareto Front &amp; Dominance</h1>
+    <p class="hero-question">Multi-objective dominance across validation accuracy, trainable parameters, and inference speed—identifying non-dominated models for our selection rule.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Project 1 ranks us on <strong>two competing axes at once</strong>:
+<strong>Model Performance (50%)</strong> (accuracy) and <strong>Model
+Efficiency &amp; Design (30%)</strong> (fewer trainable parameters and
+faster inference time). You cannot collapse three different units
+(<code>%</code>, <code>params</code>, <code>ms/image</code>) into one
+arbitrary number without hiding trade-offs (<a
+href="../references.html#ref-canziani2016">Canziani et al., 2016</a>; <a
+href="../references.html#ref-dehghani2022">Dehghani et al., 2022</a>).
+Our proposed selection rule (<a href="../step-1.html">Step 1</a>) and
+tie-breaker (<a href="../step-2.html">Step 2</a>) therefore restrict
+choices strictly to the <strong>Pareto front</strong>.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="accuracy-macro-f1.html">Accuracy vs Macro-F1</a> · <a
+href="params-flops-latency.html">Parameters, FLOPs, Latency &amp;
+Throughput</a>.</p>
+<h2 id="concrete-example-illustrative">3. Concrete example
+(illustrative)</h2>
+<p>Suppose two models achieve validation accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">88.2\%</annotation></semantics></math>
+(Model S:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">28\text{k}</annotation></semantics></math>
+params) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">88.0\%</annotation></semantics></math>
+(Model B:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">95\text{k}</annotation></semantics></math>
+params). Model S is <strong>both</strong> more accurate
+<strong>and</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">3.4\times</annotation></semantics></math>
+smaller than Model B — so Model S <strong>strictly dominates</strong>
+Model B, and we should cross Model B off immediately. By contrast,
+between Slim-45k
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>89.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">89.6\%</annotation></semantics></math>)
+and Mid-85k
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90.2\%</annotation></semantics></math>),
+neither beats the other on every metric: both sit on the <strong>Pareto
+front</strong>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 148" role="img" aria-label="2-D schematic of Pareto dominance showing an up-left dominance box where better models sit higher in accuracy and lower in parameters">
+  <rect x="48" y="14" width="240" height="106" fill="#f8fafc" stroke="#8a94a6"/>
+  <!-- Shaded dominance box for Bloated-A -->
+  <rect x="48" y="14" width="150" height="62" fill="rgba(200,16,46,0.10)" stroke="#c8102e" stroke-dasharray="4,3"/>
+  <circle cx="198" cy="76" r="6" fill="#c8102e"/>
+  <text x="206" y="80" font-size="11" font-weight="700" fill="#c8102e">Dominated</text>
+  <circle cx="122" cy="44" r="6" fill="#005ab5"/>
+  <text x="130" y="48" font-size="11" font-weight="700" fill="#005ab5">Dominates it!</text>
+  <text x="168" y="138" text-anchor="middle" font-size="11" fill="#4a5263">Parameters (lower is better → left)</text>
+
+  <rect x="312" y="14" width="274" height="106" rx="8" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="328" y="38" font-weight="700" font-size="12.5" fill="#005ab5">Reading the up-left box:</text>
+  <text x="328" y="62" font-size="11.5" fill="#1b202b">• Any model inside the up-left box</text>
+  <text x="328" y="80" font-size="11.5" fill="#1b202b">  has higher accuracy AND fewer params.</text>
+  <text x="328" y="102" font-size="11.5" font-weight="700" fill="#1e6b43">• Empty up-left box ⇔ on Pareto front!</text>
+</svg>
+</div>
+<figcaption>
+A candidate sits on the Pareto front if and only if no other candidate
+falls strictly inside its better-on-all-axes region.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>In our project, every trained model maps to a 3-D objective vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Val Acc</mtext><mo>↑</mo><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Params</mtext><mo>↓</mo><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Inference time (a)</mtext><mo>↓</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{Val Acc}\uparrow,\; \text{Params}\downarrow,\; \text{Inference time (a)}\downarrow)</annotation></semantics></math>,
+filtered in two stages:</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 96" role="img" aria-label="Two-stage selection rule: filter all models to the non-dominated Pareto front, then within X pp of best accuracy pick smallest and fastest">
+  <rect x="10" y="18" width="166" height="60" rx="7" fill="#f0f2f5" stroke="#4a5568"/>
+  <text x="93" y="43" text-anchor="middle" font-weight="700" font-size="12">All logged runs</text>
+  <text x="93" y="63" text-anchor="middle" font-size="10.5" fill="#4a5263">artifacts/experiments.csv</text>
+
+  <line x1="176" y1="48" x2="210" y2="48" stroke="#005ab5" stroke-width="1.8"/>
+  <rect x="214" y="18" width="174" height="60" rx="7" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="301" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">1. Pareto Front</text>
+  <text x="301" y="63" text-anchor="middle" font-size="10.5" fill="#1b202b">Drop every dominated run</text>
+
+  <line x1="388" y1="48" x2="420" y2="48" stroke="#1e6b43" stroke-width="1.8"/>
+  <rect x="424" y="18" width="166" height="60" rx="7" fill="#eef7f1" stroke="#1e6b43"/>
+  <text x="507" y="43" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">2. Within X pp (proposal)</text>
+  <text x="507" y="63" text-anchor="middle" font-size="10.5" fill="#1b202b">Pick smallest &amp; fastest</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Represent each candidate model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow><annotation encoding="application/x-tex">m \in \mathcal{M}</annotation></semantics></math>
+by a vector of costs to <strong>minimise</strong>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mspace width="0.167em"></mspace><mn>1</mn><mo>−</mo><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>3</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathbf{c}(m) = \bigl(\,1 - \operatorname{Acc}_{\text{val}}(m),\;\; P(m),\;\; T(m)\,\bigr) \in \mathbb{R}^3,</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub></mrow><annotation encoding="application/x-tex">1 - \operatorname{Acc}_{\text{val}}</annotation></semantics></math>
+is validation error,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(m)</annotation></semantics></math>
+is trainable parameter count, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T(m)</annotation></semantics></math>
+is whole-split inference time (a).</p>
+<ul>
+<li><strong>Pareto dominance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>≺</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{c}(a) \prec \mathbf{c}(b)</annotation></semantics></math>):</strong>
+Model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+<strong>dominates</strong> model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+if and only if
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>j</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">and</mtext><mspace width="2.0em"></mspace><mo>∃</mo><mi>k</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><msub><mi>c</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\forall j \in \{1, 2, 3\},\; c_j(a) \le c_j(b) \qquad \text{and} \qquad \exists k \in \{1, 2, 3\},\; c_k(a) &lt; c_k(b).</annotation></semantics></math></div></li>
+<li><strong>Pareto front
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{P}(\mathcal{M})</annotation></semantics></math>:</strong>
+The set of all non-dominated models:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mspace width="0.278em"></mspace><mi>∄</mi><mspace width="0.167em"></mspace><mi>a</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> such that </mtext><mspace width="0.333em"></mspace></mrow><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>≺</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal{P}(\mathcal{M}) = \bigl\{\, m \in \mathcal{M} \;\big|\; \nexists\, a \in \mathcal{M} \text{ such that } \mathbf{c}(a) \prec \mathbf{c}(m) \,\bigr\}.</annotation></semantics></math></div></li>
+</ul>
+<h2
+id="how-this-connects-to-our-proposed-selection-rule-0.5-pp-tie-rule">6.
+How this connects to our proposed selection rule &amp; 0.5 pp tie
+rule</h2>
+<ol type="1">
+<li><strong>Step 1 proposal (still open — margin
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+set after Step 3 baseline):</strong> Among models on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{P}(\mathcal{M})</annotation></semantics></math>
+whose validation accuracy lies within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+percentage points of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow></msub><msub><mrow><mi mathvariant="normal">Acc</mi><mo>&#8289;</mo></mrow><mtext mathvariant="normal">val</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)</annotation></semantics></math>,
+pick the smallest and fastest (breaking ties with Tiers 2 &amp; 3).</li>
+<li><strong>Step 2 tie rule (approved):</strong> Because <a
+href="../references.html#ref-picard2021">Picard (2021)</a> found a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math>
+range over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
+seeds on CIFAR-10, any accuracy gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.5\text{ pp}</annotation></semantics></math>
+is treated as a statistical tie — so the smaller, faster model wins
+immediately without wasting efficiency marks on noise!</li>
+</ol>
+<h2 id="worked-example-illustrative-8-model-sweep">7. Worked example
+(illustrative 8-model sweep)</h2>
+<p>Suppose Step 5 produces 8 illustrative models (same points as the
+widget below):</p>
+<ul>
+<li><code>Tiny-12k (84.5%)</code>, <code>Small-28k (88.2%)</code>,
+<code>Slim-45k (89.6%)</code>, <code>Mid-85k (90.2%)</code>,
+<code>Heavy-220k (90.4%)</code> are <strong>all non-dominated</strong>
+(each extra accuracy step costs more parameters).</li>
+<li><code>Bloated-A (95k, 88.0%)</code> is dominated by
+<code>Small-28k</code>, <code>Slim-45k</code>, and
+<code>Mid-85k</code>!</li>
+<li>Notice <code>Heavy-220k</code> beats <code>Mid-85k</code> by only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+0.2\text{ pp}</annotation></semantics></math>
+(under our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie threshold) at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.6\times</annotation></semantics></math>
+the parameters — so <code>Mid-85k</code> (or <code>Slim-45k</code>,
+depending on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>)
+is far stronger for our combined 50%+30% rubric!</li>
+</ul>
+<h2 id="try-it-pareto-front-scatter">8. Try it: Pareto Front
+Scatter</h2>
+<div>
+<section class="widget-card" data-widget="pareto-scatter">
+  <div class="widget-head">
+    <h3>Interactive Pareto Front Explorer (Illustrative Models)</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Click red point <code>Bloated-B (160k, 89.3%)</code>. Which blue models sit inside its up-left box and dominate it?</p>
+  <svg class="pareto-svg" viewBox="0 0 760 260" role="img" aria-label="Interactive scatter plot of illustrative models by parameters and accuracy showing the blue dashed Pareto front and red dominated models"></svg>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Never pick a dominated model — and among non-dominated Pareto models, check whether tiny accuracy gains (&lt; 0.5 pp) are worth doubling parameters or latency.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative (params_k, val_acc_pct) pairs</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pts <span class="op">=</span> np.array([[<span class="dv">12</span>,<span class="fl">84.5</span>],[<span class="dv">28</span>,<span class="fl">88.2</span>],[<span class="dv">45</span>,<span class="fl">89.6</span>],[<span class="dv">85</span>,<span class="fl">90.2</span>],[<span class="dv">220</span>,<span class="fl">90.4</span>],[<span class="dv">95</span>,<span class="fl">88.0</span>],[<span class="dv">160</span>,<span class="fl">89.3</span>],[<span class="dv">60</span>,<span class="fl">87.2</span>]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>costs <span class="op">=</span> np.column_stack([<span class="dv">100</span> <span class="op">-</span> pts[:, <span class="dv">1</span>], pts[:, <span class="dv">0</span>]])   <span class="co"># minimise both (error, params)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>front <span class="op">=</span> [i <span class="cf">for</span> i, c <span class="kw">in</span> <span class="bu">enumerate</span>(costs)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>         <span class="cf">if</span> <span class="kw">not</span> np.<span class="bu">any</span>(np.<span class="bu">all</span>(costs <span class="op">&lt;=</span> c, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&amp;</span> np.<span class="bu">any</span>(costs <span class="op">&lt;</span> c, axis<span class="op">=</span><span class="dv">1</span>))]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Pareto front indices:&quot;</span>, front, <span class="st">&quot;count:&quot;</span>, <span class="bu">len</span>(front))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Pareto front indices: [0, 1, 2, 3, 4] count: 5</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“There is only one optimal model on the Pareto
+front.”</strong> No — the Pareto front is a <em>set</em> of optimal
+trade-offs. Choosing <em>one</em> final model from that front requires a
+preference rule (our margin
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
++ 0.5 pp tie rule).</li>
+<li><strong>“Pareto dominance requires knowing the grader’s exact
+weighting formula.”</strong> The beauty of Pareto dominance is that it
+is <strong>weight-free</strong>: if Model A beats Model B on accuracy,
+parameters, <em>and</em> speed, Model A wins under <em>every</em>
+monotonic grading scheme!</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Can adding a brand-new candidate model ever turn a
+previously <em>dominated</em> model into a non-dominated model?</summary>
+<p>No — dominance is permanent: if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≺</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a \prec b</annotation></semantics></math>,
+adding model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+never removes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+remains dominated. Adding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+can only remove old front members (if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≺</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">c \prec m</annotation></semantics></math>)
+or join the front itself.</p>
+</details>
+<details>
+<summary>Exercise 2: If Model A has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90.0\%</annotation></semantics></math>
+accuracy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">40\text{k}</annotation></semantics></math>
+params, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms/img</mtext></mrow></mrow><annotation encoding="application/x-tex">0.20\text{ ms/img}</annotation></semantics></math>,
+while Model B has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90.0\%</annotation></semantics></math>
+accuracy,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">60\text{k}</annotation></semantics></math>
+params, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.12</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms/img</mtext></mrow></mrow><annotation encoding="application/x-tex">0.12\text{ ms/img}</annotation></semantics></math>,
+does either dominate the other in 3-D?</summary>
+<p>No! Model A wins on parameters
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mtext mathvariant="normal">k</mtext><mo>&lt;</mo><mn>60</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">40\text{k} &lt; 60\text{k}</annotation></semantics></math>)
+while Model B wins on inference time
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.12</mn><mo>&lt;</mo><mn>0.20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms/img</mtext></mrow></mrow><annotation encoding="application/x-tex">0.12 &lt; 0.20\text{ ms/img}</annotation></semantics></math>).
+Neither dominates the other — both stay on the 3-D Pareto front!</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-canziani2016">Canziani et
+al. (2016)</a> · <a href="../references.html#ref-dehghani2022">Dehghani
+et al. (2022)</a> · <a href="../references.html#ref-picard2021">Picard
+(2021)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="params-flops-latency.html">← Previous in Data Quality, Metrics &amp; Efficiency: Parameters, FLOPs, Latency &amp; Throughput</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="../concepts.html">Back to Concept Map →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

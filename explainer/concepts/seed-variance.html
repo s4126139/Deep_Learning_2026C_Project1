@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed &amp; Seed Variance — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-stats">Statistics</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Seed &amp; Seed Variance</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Statistics</span>
+      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+    </div>
+    <h1>Seed &amp; Seed Variance</h1>
+    <p class="hero-question">Why changing only the random seed shifts CNN validation accuracy, and how paired multi-seed repeats separate real gains from luck.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>In <a href="../step-2.html">Step 2</a>, we set two multi-seed rules
+for all upcoming Steps 3–5 experiments:</p>
+<ol type="1">
+<li>Close model comparisons (gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mo>≈</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; \approx 1\text{ pp}</annotation></semantics></math>)
+are repeated across <strong>5 fixed seeds</strong>
+(<code>mean ± SD</code>), and any mean gap under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+is treated as a tie settled by the <a href="pareto-front.html">Pareto
+rule</a>.</li>
+<li>Cleaning arms A–E run with <strong>5 paired seeds</strong> and adopt
+cleaning only if the mean paired gain exceeds
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math></strong>.</li>
+</ol>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="standard-error-ci.html">Standard Error &amp; Confidence
+Interval</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Train the exact same CNN architecture on the exact same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>,</mo><mn>996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+training images twice — changing <em>only</em> the random seed (which
+sets initial weights and mini-batch shuffle order). <a
+href="../references.html#ref-picard2021">Picard (2021)</a> trained a
+CIFAR-10 vision network across
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
+seeds and measured a mean of
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.02</mn><mo>±</mo><mn>0.23</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90.02 \pm 0.23\%</annotation></semantics></math></strong>
+with an overall range of
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math></strong>
+from worst seed to best seed! Thus a single-seed jump of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+can easily be pure seed luck.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 135" role="img" aria-label="Number line showing Picard 2021 CIFAR-10 seed spread 90.02 plus/minus 0.23 percent and full 1.82 pp range across 10,000 seeds">
+  <line x1="40" y1="74" x2="560" y2="74" stroke="#8a94a6" stroke-width="1.4"/>
+  <!-- 1.82 pp full range -->
+  <line x1="118" y1="74" x2="482" y2="74" stroke="#c8102e" stroke-width="6" stroke-linecap="round"/>
+  <!-- +/- 1 SD (0.23 pp) -->
+  <line x1="254" y1="74" x2="346" y2="74" stroke="#005ab5" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="300" cy="74" r="5.5" fill="#1b202b"/>
+  <text x="300" y="34" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1b202b">Mean = 90.02% (Picard, 2021 · 10,000 seeds on CIFAR-10)</text>
+  <text x="300" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">±1 SD = ±0.23 pp</text>
+  <text x="300" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8102e">Full observed range = 1.82 pp → a 0.5 pp gap can be seed noise alone!</text>
+</svg>
+</div>
+<figcaption>
+Single-run validation scores include irreducible training-seed noise (<a
+href="../references.html#ref-picard2021">Picard, 2021</a>; <a
+href="../references.html#ref-bouthillier2021">Bouthillier et al.,
+2021</a>).
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Every observed validation score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>s</mi></msub><annotation encoding="application/x-tex">A_s</annotation></semantics></math>
+on seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+is the true expected performance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+plus a seed perturbation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\varepsilon_s</annotation></semantics></math>.
+Running
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
+<strong>paired</strong> seeds (same 5 seeds for Arm A and Arm B) cancels
+shared seed luck and shrinks the mean difference’s error by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>M</mi></msqrt><annotation encoding="application/x-tex">\sqrt{M}</annotation></semantics></math>.</p>
+<figure>
+<div>
+<svg viewBox="0 0 600 106" role="img" aria-label="Schematic showing paired differences d_s equals Acc_B(s) minus Acc_A(s) across 5 seeds averaged and checked against 2 SE">
+  <rect x="10" y="18" width="166" height="68" rx="8" fill="#eef5fc" stroke="#005ab5"/>
+  <text x="93" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#005ab5">5 paired seeds s = 1..5</text>
+  <text x="93" y="66" text-anchor="middle" font-size="11" fill="#1b202b">dₛ = Acc_B(s) − Acc_A(s)</text>
+
+  <line x1="176" y1="52" x2="212" y2="52" stroke="#4a5263" stroke-width="1.8"/>
+  <rect x="216" y="18" width="176" height="68" rx="8" fill="#fff6eb" stroke="#a85400"/>
+  <text x="304" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#a85400">Mean &amp; Paired SE</text>
+  <text x="304" y="66" text-anchor="middle" font-size="11" fill="#1b202b">d̄,  SE = s_d / √5</text>
+
+  <line x1="392" y1="52" x2="424" y2="52" stroke="#1e6b43" stroke-width="1.8"/>
+  <rect x="428" y="18" width="162" height="68" rx="8" fill="#eef7f1" stroke="#1e6b43"/>
+  <text x="509" y="44" text-anchor="middle" font-weight="700" font-size="12" fill="#1e6b43">2-SE Decision Gate</text>
+  <text x="509" y="66" text-anchor="middle" font-size="11" fill="#1b202b">Adopt only if d̄ &gt; 2·SE</text>
+</svg>
+</div>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>A</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">A_1, \dots, A_M</annotation></semantics></math>
+be validation accuracies of one configuration across
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+independent seeds
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
+in our protocol), and for a paired comparison against baseline
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>=</mo><msub><mi>A</mi><mi>s</mi></msub><mo>−</mo><msub><mi>B</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">d_s = A_s - B_s</annotation></semantics></math>:</p>
+<ul>
+<li><strong>Sample mean and sample standard deviation
+(Bessel-corrected):</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>d</mi><mi>s</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mi>s</mi></msub><mo>−</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar{d} = \frac{1}{M}\sum_{s=1}^{M} d_s, \qquad s_d = \sqrt{\frac{1}{M - 1}\sum_{s=1}^{M} (d_s - \bar{d})^2}.</annotation></semantics></math></div></li>
+<li><strong>Standard error of the paired mean gain:</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>s</mi><mi>d</mi></msub><msqrt><mi>M</mi></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\bar{d}) = \frac{s_d}{\sqrt{M}}.</annotation></semantics></math></div></li>
+<li><strong>Our Step 2 cleaning adoption rule:</strong> Adopt a cleaning
+arm over Arm A only if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>&gt;</mo><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{d} &gt; 2\,\operatorname{SE}(\bar{d})</annotation></semantics></math>.</li>
+</ul>
+<h2 id="why-pairing-seeds-lowers-variance">6. Why pairing seeds lowers
+variance</h2>
+<ol type="1">
+<li>For two configurations trained on the same seed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo>−</mo><msub><mi>B</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo>,</mo><msub><mi>B</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(A_s - B_s) = \operatorname{Var}(A_s) + \operatorname{Var}(B_s) - 2\operatorname{Cov}(A_s, B_s)</annotation></semantics></math>.</li>
+<li>Because both runs start from identical weight initialisations and
+see mini-batches in the same order,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo>,</mo><msub><mi>B</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(A_s, B_s) &gt; 0</annotation></semantics></math>,
+directly shrinking
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(d_s)</annotation></semantics></math>
+compared with unpaired seeds!</li>
+<li>Averaging
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
+paired differences shrinks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\bar{d})</annotation></semantics></math>
+by another factor of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>5</mn></msqrt><mo>≈</mo><mn>2.24</mn></mrow><annotation encoding="application/x-tex">\sqrt{5} \approx 2.24</annotation></semantics></math>.</li>
+</ol>
+<h2 id="worked-example-illustrative-5-seed-paired-cleaning-test">7.
+Worked example (illustrative 5-seed paired cleaning test)</h2>
+<p>Suppose Arm B (drop <code>line_ratio &gt; τ</code>) vs Arm A (keep
+all) across 5 paired seeds yields validation gains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>+</mi><mn>0.40</mn><mo>,</mo><mi>+</mi><mn>0.25</mn><mo>,</mo><mi>+</mi><mn>0.55</mn><mo>,</mo><mi>+</mi><mn>0.10</mn><mo>,</mo><mi>+</mi><mn>0.45</mn><mo stretchy="false" form="postfix">]</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">d = [+0.40, +0.25, +0.55, +0.10, +0.45]\text{ pp}</annotation></semantics></math>
+(illustrative):</p>
+<ol type="1">
+<li>Mean gain:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.40</mn><mo>+</mo><mn>0.25</mn><mo>+</mo><mn>0.55</mn><mo>+</mo><mn>0.10</mn><mo>+</mo><mn>0.45</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>5</mn><mo>=</mo><mrow><mi mathvariant="bold-italic">+</mi><mn mathvariant="bold">𝟎.𝟑𝟓</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐩𝐩</mtext></mrow></mrow></mrow><annotation encoding="application/x-tex">\bar{d} = (0.40 + 0.25 + 0.55 + 0.10 + 0.45) / 5 = \mathbf{+0.35\text{ pp}}</annotation></semantics></math>.</li>
+<li>Squared deviations from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.35</mn><annotation encoding="application/x-tex">0.35</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0025</mn><mo>+</mo><mn>0.0100</mn><mo>+</mo><mn>0.0400</mn><mo>+</mo><mn>0.0625</mn><mo>+</mo><mn>0.0100</mn><mo>=</mo><mn>0.1250</mn></mrow><annotation encoding="application/x-tex">0.0025 + 0.0100 + 0.0400 + 0.0625 + 0.0100 = 0.1250</annotation></semantics></math>.</li>
+<li>Sample SD:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><msqrt><mrow><mn>0.1250</mn><mi>/</mi><mn>4</mn></mrow></msqrt><mo>=</mo><msqrt><mn>0.03125</mn></msqrt><mo>=</mo><mn>0.1768</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">s_d = \sqrt{0.1250 / 4} = \sqrt{0.03125} = 0.1768\text{ pp}</annotation></semantics></math>.</li>
+<li>Paired SE:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.1768</mn><mi>/</mi><msqrt><mn>5</mn></msqrt><mo>=</mo><mn>0.0791</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\bar{d}) = 0.1768 / \sqrt{5} = 0.0791\text{ pp}</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>0.1581</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">2\,\operatorname{SE} = 0.1581\text{ pp}</annotation></semantics></math>.</li>
+<li>Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>0.35</mn><mo>&gt;</mo><mn>0.1581</mn></mrow><annotation encoding="application/x-tex">\bar{d} = 0.35 &gt; 0.1581</annotation></semantics></math>,
+Arm B would pass the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
+gate (real numbers will be measured in Steps 3–5).</li>
+</ol>
+<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative 5-seed paired validation gains (percentage points)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.array([<span class="fl">0.40</span>, <span class="fl">0.25</span>, <span class="fl">0.55</span>, <span class="fl">0.10</span>, <span class="fl">0.45</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mean_d <span class="op">=</span> d.mean()</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>se_d <span class="op">=</span> d.std(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.sqrt(<span class="bu">len</span>(d))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;mean=</span><span class="sc">{</span>mean_d<span class="sc">:.2f}</span><span class="ss"> pp, SD=</span><span class="sc">{</span>d<span class="sc">.</span>std(ddof<span class="op">=</span><span class="dv">1</span>)<span class="sc">:.4f}</span><span class="ss"> pp, 2*SE=</span><span class="sc">{</span><span class="dv">2</span><span class="op">*</span>se_d<span class="sc">:.4f}</span><span class="ss"> pp, pass=</span><span class="sc">{</span>mean_d <span class="op">&gt;</span> <span class="dv">2</span><span class="op">*</span>se_d<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># mean=0.35 pp, SD=0.1768 pp, 2*SE=0.1581 pp, pass=True</span></span></code></pre></div>
+<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<ul>
+<li><strong>“Setting one fixed seed eliminates seed variance.”</strong>
+Fixing one seed makes a single run <em>repeatable</em>, not immune to
+luck — a single seed can still favour Model A over Model B by accident
+(<a href="../references.html#ref-picard2021">Picard, 2021</a>).</li>
+<li><strong>“Always use <code>ddof=0</code> in NumPy
+<code>std()</code>.”</strong> For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
+runs, dividing by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M - 1</annotation></semantics></math>
+underestimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>d</mi></msub><annotation encoding="application/x-tex">s_d</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>4</mn><mi>/</mi><mn>5</mn></mrow></msqrt><mo>≈</mo><mn>10.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sqrt{4/5} \approx 10.6\%</annotation></semantics></math>.
+Always use <code>ddof=1</code>.</li>
+</ul>
+<h2 id="exercises">10. Exercises</h2>
+<details>
+<summary>Exercise 1: If a cleaning arm gives paired gains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>+</mi><mn>0.60</mn><mo>,</mo><mi>−</mi><mn>0.30</mn><mo>,</mo><mi>+</mi><mn>0.40</mn><mo>,</mo><mi>−</mi><mn>0.10</mn><mo>,</mo><mi>+</mi><mn>0.20</mn><mo stretchy="false" form="postfix">]</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">[+0.60, -0.30, +0.40, -0.10, +0.20]\text{ pp}</annotation></semantics></math>
+(illustrative), does it pass our
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
+gate?</summary>
+<p>Mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>d</mi><mo accent="true">‾</mo></mover><mo>=</mo><mi>+</mi><mn>0.16</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\bar{d} = +0.16\text{ pp}</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>d</mi></msub><mo>=</mo><mn>0.3647</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">s_d = 0.3647\text{ pp}</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>0.1631</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\operatorname{SE} = 0.1631\text{ pp}</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>0.3262</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">2\,\operatorname{SE} = 0.3262\text{ pp}</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.16</mn><mo>&lt;</mo><mn>0.3262</mn></mrow><annotation encoding="application/x-tex">0.16 &lt; 0.3262</annotation></semantics></math>,
+it <strong>fails</strong> — keep Arm A.</p>
+</details>
+<details>
+<summary>Exercise 2: Why do we use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">M = 5</annotation></semantics></math>
+seeds only for close calls
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mo>≈</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; \approx 1\text{ pp}</annotation></semantics></math>)
+rather than every single exploratory run?</summary>
+<p>Running 5 seeds multiplies GPU time by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5\times</annotation></semantics></math>.
+When a change improves validation by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>3</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+3\text{ pp}</annotation></semantics></math>
+(far beyond seed spread), one seed already settles the direction; saving
+5-seed budgets for close calls focuses compute where it matters (<a
+href="../references.html#ref-bouthillier2021">Bouthillier et al.,
+2021</a>).</p>
+</details>
+<h2 id="sources">11. Sources</h2>
+<p><a href="../references.html#ref-picard2021">Picard (2021)</a> · <a
+href="../references.html#ref-bouthillier2021">Bouthillier et
+al. (2021)</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="correlation-nearest-neighbour.html">← Previous in Statistics: Correlation &amp; Nearest Neighbour (1-NN)</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="../concepts.html">Back to Concept Map →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>
