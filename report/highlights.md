@@ -130,7 +130,7 @@ Approved by the student on 26/11.
   τ = 2.7595, the lower edge of bin 19 (127 of 1,050 = 12.10%, interval [10.26%, 14.21%]);
   bin 18's lower bound, 16.70%, is above chance. `transition_low` = 2.1633 is the lowest
   edge above which every bin's upper bound is below the clean anchor (71.48%).
-- *Evidence.* Both thresholds stay the same for any z from 1.00 to 5.71, so they do not
+- *Evidence.* Both thresholds stay the same for any z from 1.01 to 5.70, so they do not
   depend on the 95% choice. The step 1 cut of 2.6 used all 30,000 labels; this one reads
   no validation or test label.
 - *Within step 2.* It fixes the inputs to the cleaning arms A to E without leakage.
