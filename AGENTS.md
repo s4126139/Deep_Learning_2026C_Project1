@@ -48,13 +48,15 @@ Each major step runs in four phases:
 Any other source search (for the report or the explainer) uses the same
 two-model research as the plan phase.
 
-Interactive visual pages for the explainer (`explainer/visuals/`): Neon starts
-an Orca worker running Claude Opus 5.5 at high effort with the
-`explain-visually` skill (installed in `~/.agents/skills/`), reviews the page
-it returns, then commits it:
+Explainer visualisations (figures and "Try it" widgets): Neon starts an Orca
+worker running Claude Opus 5.5 at high effort with the `explain-visually`
+skill (installed in `~/.agents/skills/`), reviews its work, then commits it:
 `orca orchestration worker-start --environment local --worktree current
 --agent omp --model anthropic/claude-opus-5-5 --effort high --spec-file <spec>
---json`, then end the turn; Orca wakes Neon when the worker reports.
+--json`, then end the turn; Orca wakes Neon when the worker reports. The
+worker uses the skill's craft inside the existing pages and site style: it
+keeps the site's structure, page templates, prose, theme, and navigation, and
+never adds standalone pages or the skill's own page shell.
 
 Neon raises open decisions with omp or the student instead of deciding them.
 While one agent works on a brief, the other does not edit the files it names.
@@ -145,10 +147,9 @@ artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)
 explainer/   static multi-page study site for the student (English): index.html,
              step-N.html, concepts.html, concepts/ (built from src/concepts/ by
-             build_concepts.py), visuals/ (one self-contained interactive page
-             per topic, made with explain-visually), references.html, fonts/,
-             shared site.css/site.js (vanilla JS only; no libraries, CDNs, or
-             remote fonts)
+             build_concepts.py), references.html, fonts/, shared
+             site.css/site.js (vanilla JS only; no libraries, CDNs, or remote
+             fonts)
 ```
 
 Create a folder when its first file is written; no placeholder files.
