@@ -161,7 +161,9 @@ wording corrected in insights 1 to 5; ranks unchanged.
   `transition_low` from 2.16 to 2.28, and has no solution with 12 bins or fewer. τ is
   therefore the cut-off at 5% resolution, a non-rejection rule, not a sharp boundary. The
   step 1 cut of 2.6 used all 30,000 labels; this one reads no validation or test label.
-- *Within step 2.* It fixes the inputs to the cleaning arms A to E without leakage.
+- *Within step 2.* It fixes the inputs to the cleaning arms A to F without leakage. Arm B
+  drops bin 19 (above τ); arm F (added 27/11) drops bins 18 and 19 (above 2.3989, the lower
+  edge of bin 18), because τ alone removes only about half of the noise.
 - *For the whole project.* Whether cleaning helps accuracy is decided by experiment on
   these thresholds in step 3 onwards, not by the thresholds themselves.
 
