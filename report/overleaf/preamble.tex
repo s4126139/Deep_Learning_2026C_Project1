@@ -82,7 +82,8 @@
 \def\@arrayparboxrestore{\srsArrayRestore\justifying\arraybackslash}
 \makeatother
 \usepackage{float}
-\usepackage[compact]{titlesec}
+\usepackage[compact,nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{.12\textheight}
 \titleformat*{\section}{\Large\sffamily\bfseries}
 \titleformat*{\subsection}{\large\sffamily\bfseries}
 \titleformat*{\subsubsection}{\normalsize\sffamily\bfseries}
@@ -113,9 +114,9 @@
 \newcommand{\secref}[1]{\hyperref[sec:#1]{Section~\ref*{sec:#1}}}
 
 % nbconvert's notebook-preamble.tex sets format=nocaption for every caption; undo it.
-\captionsetup{format=plain,aboveskip=4pt,belowskip=6pt}
+\captionsetup{format=plain,aboveskip=3pt,belowskip=4pt}
 \captionsetup[figure]{name=Fig.,labelsep=period}
-\captionsetup[table]{name=Table,labelsep=period,justification=centering,skip=3pt,position=top}
+\captionsetup[table]{name=Table,labelsep=period,justification=centering,skip=2pt,position=top}
 \setlength{\LTcapwidth}{\textwidth}
 \makeatletter
 \newcommand*{\l@srsentry}{\@dottedtocline{2}{3.8em}{5.4em}}
@@ -134,10 +135,10 @@
 }
 \newcounter{srssummarytable}
 \renewcommand{\thetable}{\arabic{table}}
-\setlength{\LTpre}{4pt}
-\setlength{\LTpost}{4pt}
+\setlength{\LTpre}{3pt}
+\setlength{\LTpost}{3pt}
 % Keep vertical spacing tight around [H] tables and figures.
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
 % Markdown tables from the notebook arrive as pandoc longtables wrapped in
 % \def\LTcaptype{none}; pandoc's own template defines this counter, nbconvert's does not.
 \makeatletter

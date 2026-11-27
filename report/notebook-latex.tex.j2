@@ -13,7 +13,7 @@
 ((*- if cell.metadata.table_caption -*))
 \begin{table}[H]
     \centering
-    \caption{((( cell.metadata.table_caption )))}((*- if cell.metadata.table_label -*))\label{tab:((( cell.metadata.table_label )))}((*- endif -*))
+    \caption{((( cell.metadata.table_caption )))}((*- if cell.metadata.table_label -*))\label{tab:((( cell.metadata.table_label )))}((* endif *))
     ((( output.data['text/latex'] | strip_files_prefix )))
 \end{table}
 ((*- else -*))

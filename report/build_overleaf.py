@@ -14,7 +14,8 @@ Code prints in the body next to its outputs (8 pt, set in the preamble). A cell 
 PDF shows its outputs only, and the build stops if such a cell contains ``assert`` or
 ``print(``.
 The build also stops if a Markdown cell contains an em dash (the report's style avoids them),
-or if any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md):
+if any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md), or
+if any table (a Markdown pipe table or a code cell emitting a LaTeX tabular) lacks a caption:
 the report is the only submitted record of the work, so it must stand on its own.
 
 Run from the repository root:  uv run python report/build_overleaf.py
@@ -104,6 +105,42 @@ def check_hidden_cells(notebook: nbformat.NotebookNode) -> None:
         )
 
 
+_MD_TABLE_SEP = re.compile(r"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$")
+
+
+def check_table_captions(notebook: nbformat.NotebookNode) -> None:
+    """Fail when a Markdown table lacks a following 'Table:' caption or a tabular output lacks table_caption."""
+    problems = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type == "code":
+            has_tabular = any(
+                r"\begin{tabular}" in str(out.get("data", {}).get("text/latex", ""))
+                for out in cell.get("outputs", [])
+                if out.get("output_type") in ("display_data", "execute_result")
+            )
+            if has_tabular and not str(cell.metadata.get("table_caption", "")).strip():
+                problems.append(f"cell {index}: LaTeX tabular output missing table_caption metadata")
+        elif cell.cell_type == "markdown":
+            lines = cell.source.splitlines()
+            i = 0
+            while i < len(lines) - 1:
+                if "|" in lines[i] and _MD_TABLE_SEP.match(lines[i + 1]):
+                    start = i
+                    j = i + 2
+                    while j < len(lines) and lines[j].strip() and "|" in lines[j]:
+                        j += 1
+                    k = j
+                    while k < len(lines) and not lines[k].strip():
+                        k += 1
+                    if k >= len(lines) or not lines[k].lstrip().startswith("Table:"):
+                        problems.append(f"cell {index}: Markdown table at line {start + 1} missing 'Table:' caption")
+                    i = j
+                else:
+                    i += 1
+    if problems:
+        raise RuntimeError("tables without captions in the report:\n" + "\n".join(problems))
+
+
 def justify_tables(tex: str) -> str:
     """Justify the paragraph columns of pandoc's tables (pandoc sets them ragged right)."""
     return tex.replace(r">{\raggedright\arraybackslash}p{", r">{\justifying\arraybackslash}p{")
@@ -131,6 +168,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     check_no_em_dash(notebook)
     check_self_contained(notebook)
     check_hidden_cells(notebook)
+    check_table_captions(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":
