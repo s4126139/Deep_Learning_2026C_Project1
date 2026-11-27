@@ -6,24 +6,31 @@ Outputs in report/build/ (git-ignored):
   report/report.ipynb exported to LaTeX (notebook-preamble.tex, notebook.tex,
   notebook_files/). Overleaf names an uploaded project after its zip file.
 - COSC3007_Project1_Report/: the same bundle unzipped.
+- unpinned_numbers.txt: numeric tokens in the Markdown of Sections 1-3 that
+  are neither pinned via pin(...) nor present in a visible output or table.
 
 The notebook is exported as saved: execute it first so its outputs are current.
 
-Code prints in the body next to its outputs (8 pt, set in the preamble). A cell tagged
-"hide-code" draws a figure or lays out a table from values computed in printed cells: the
-PDF shows its outputs only, and the build stops if such a cell contains ``assert`` or
-``print(``.
-The build also stops if a Markdown cell contains an em dash (the report's style avoids them),
-if any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md), or
-if any table (a Markdown pipe table or a code cell emitting a LaTeX tabular) lacks a caption:
-the report is the only submitted record of the work, so it must stand on its own.
+Cell display tags:
+- no hide tag: code and outputs both print in the PDF (method code only).
+- "hide-code": code is omitted; outputs (tables/figures) stay in the PDF.
+- "hide-cell": cell is omitted completely from the PDF (runs during execution).
+
+Build checks that stop the build:
+- em dashes in Markdown prose;
+- \\repolink{path}{text} whose path is not tracked by git (`git ls-files`);
+- bare local repo paths outside \\repolink{...}{...};
+- tables (Markdown pipe tables or pandas LaTeX tabular outputs) without captions;
+- stale pin(text, ...) calls whose quoted text does not appear in Markdown or captions.
 
 Run from the repository root:  uv run python report/build_overleaf.py
 """
 
+import ast
 import os
 import re
 import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -32,13 +39,15 @@ import pypandoc
 from nbconvert import LatexExporter
 
 REPORT = Path(__file__).resolve().parent
+REPO_ROOT = REPORT.parent
 SOURCES_DIR = REPORT / "overleaf"
 NOTEBOOK = REPORT / "report.ipynb"
 NOTEBOOK_TEMPLATE = REPORT / "notebook-latex.tex.j2"
 BUILD = REPORT / "build"
 FIGURES_DIR = "notebook_files"
 BEGIN, END = r"\begin{document}", r"\end{document}"
-HIDE_TAG = "hide-code"
+HIDE_CODE_TAG = "hide-code"
+HIDE_CELL_TAG = "hide-cell"
 
 
 def latex_body(tex: str) -> str:
@@ -63,56 +72,62 @@ def check_no_em_dash(notebook: nbformat.NotebookNode) -> None:
         raise RuntimeError("em dashes in the report text:\n" + "\n".join(problems))
 
 
-# Files the grader never receives. The dataset and the three submission files are fine.
-_UNSUBMITTED = re.compile(
-    r"notebooks/|artifacts/|PROGRESS\.md|split\.json|suspects\.csv|experiments\.csv"
-    r"|\b\d\d[a-z]?_[a-z_]+\.ipynb"
+_REPOLINK_RE = re.compile(r"\\repolink\{([^}]+)\}\{([^}]*)\}")
+_BARE_LOCAL_PATH = re.compile(
+    r"notebooks/|artifacts/|report/|explainer/|PROGRESS\.md|split\.json|suspects\.csv"
+    r"|experiments\.csv|\b\d\d[a-z]?_[a-z_]+\.ipynb"
 )
 
 
-def check_self_contained(notebook: nbformat.NotebookNode) -> None:
-    """Fail when the report's text, code, or captions point to a file that is not submitted."""
-    problems = []
+def tracked_repo_files() -> set[str]:
+    out = subprocess.check_output(["git", "ls-files"], cwd=REPO_ROOT, text=True)
+    return {line.strip() for line in out.splitlines() if line.strip()}
+
+
+def check_repolinks_and_paths(notebook: nbformat.NotebookNode) -> None:
+    """Verify every \\repolink path is tracked in git and no bare repo paths appear outside \\repolink."""
+    tracked = tracked_repo_files()
+    bad_links = []
+    bare_paths = []
     for index, cell in enumerate(notebook.cells):
-        texts = [
-            cell.source,
-            str(cell.metadata.get("caption", "")),
-            str(cell.metadata.get("table_caption", "")),
-        ]
-        for line in "\n".join(texts).splitlines():
-            if _UNSUBMITTED.search(line):
-                problems.append(f"cell {index}: {line.strip()[:100]}")
-    if problems:
-        raise RuntimeError("the report points to files that are not submitted:\n" + "\n".join(problems))
-
-
-_HIDDEN_FORBIDDEN = re.compile(r"\bassert\b|\bprint\s*\(")
-
-
-def check_hidden_cells(notebook: nbformat.NotebookNode) -> None:
-    """Fail when a hide-code cell contains assert or print( (only plotting/layout belongs there)."""
-    problems = []
-    for index, cell in enumerate(notebook.cells):
-        if cell.cell_type != "code" or HIDE_TAG not in cell.metadata.get("tags", []):
-            continue
-        for line in cell.source.splitlines():
-            if _HIDDEN_FORBIDDEN.search(line):
-                problems.append(f"cell {index}: {line.strip()[:100]}")
-    if problems:
-        raise RuntimeError(
-            f"cells tagged {HIDE_TAG!r} must not contain assert or print(:\n"
-            + "\n".join(problems)
-        )
+        tags = set(cell.metadata.get("tags", []))
+        if cell.cell_type == "code" and (HIDE_CODE_TAG in tags or HIDE_CELL_TAG in tags):
+            texts = [
+                str(cell.metadata.get("caption", "")),
+                str(cell.metadata.get("table_caption", "")),
+            ]
+        else:
+            texts = [
+                cell.source,
+                str(cell.metadata.get("caption", "")),
+                str(cell.metadata.get("table_caption", "")),
+            ]
+        joined = "\n".join(texts)
+        for match in _REPOLINK_RE.finditer(joined):
+            rel_path = match.group(1).strip()
+            if rel_path not in tracked:
+                bad_links.append(f"cell {index}: \\repolink{{{rel_path}}} is not tracked in git")
+        stripped = _REPOLINK_RE.sub("", joined)
+        for line in stripped.splitlines():
+            if _BARE_LOCAL_PATH.search(line):
+                bare_paths.append(f"cell {index}: {line.strip()[:100]}")
+    if bad_links:
+        raise RuntimeError("invalid \\repolink targets:\n" + "\n".join(bad_links))
+    if bare_paths:
+        raise RuntimeError("bare local repository paths outside \\repolink:\n" + "\n".join(bare_paths))
 
 
 _MD_TABLE_SEP = re.compile(r"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$")
 
 
 def check_table_captions(notebook: nbformat.NotebookNode) -> None:
-    """Fail when a Markdown table lacks a following 'Table:' caption or a tabular output lacks table_caption."""
+    """Fail when a Markdown table lacks a following 'Table:' caption or a visible tabular output lacks table_caption."""
     problems = []
     for index, cell in enumerate(notebook.cells):
+        tags = set(cell.metadata.get("tags", []))
         if cell.cell_type == "code":
+            if HIDE_CELL_TAG in tags:
+                continue
             has_tabular = any(
                 r"\begin{tabular}" in str(out.get("data", {}).get("text/latex", ""))
                 for out in cell.get("outputs", [])
@@ -141,16 +156,140 @@ def check_table_captions(notebook: nbformat.NotebookNode) -> None:
         raise RuntimeError("tables without captions in the report:\n" + "\n".join(problems))
 
 
+def extract_pin_calls(notebook: nbformat.NotebookNode) -> list[tuple[int, str]]:
+    """Return (cell_index, quoted_text) for every pin(text, value, fmt) call in code cells."""
+    pins = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type != "code":
+            continue
+        try:
+            tree = ast.parse(cell.source)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "pin"
+                and node.args
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
+                pins.append((index, node.args[0].value))
+    return pins
+
+
+def _normalize_tex_text(text: str) -> str:
+    """Normalize LaTeX thousand-separators ({,}) and escaped percent (\\%) for literal matching."""
+    return text.replace("{,}", ",").replace(r"\%", "%").replace(r"\times", "×")
+
+
+def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
+    """Stop on stale pin(...) calls; write report/build/unpinned_numbers.txt for Sections 1-3."""
+    all_prose_parts = []
+    for cell in notebook.cells:
+        tags = set(cell.metadata.get("tags", []))
+        if cell.cell_type == "markdown":
+            all_prose_parts.append(cell.source)
+        elif cell.cell_type == "code" and HIDE_CELL_TAG not in tags:
+            all_prose_parts.append(str(cell.metadata.get("caption", "")))
+            all_prose_parts.append(str(cell.metadata.get("table_caption", "")))
+    all_prose_norm = _normalize_tex_text("\n".join(all_prose_parts))
+
+    pins = extract_pin_calls(notebook)
+    stale = []
+    pinned_texts = set()
+    for cell_idx, text in pins:
+        norm_text = _normalize_tex_text(text)
+        pinned_texts.add(norm_text)
+        pinned_texts.add(norm_text.rstrip("%"))
+        if norm_text not in all_prose_norm:
+            stale.append(f"cell {cell_idx}: pin({text!r}, ...) not found in Markdown or captions")
+    if stale:
+        raise RuntimeError("stale pin(...) calls:\n" + "\n".join(stale))
+
+    # Collect visible output and table text from non-hidden code cells.
+    visible_chunks = []
+    for cell in notebook.cells:
+        tags = set(cell.metadata.get("tags", []))
+        if cell.cell_type != "code" or HIDE_CELL_TAG in tags:
+            continue
+        for out in cell.get("outputs", []):
+            if out.get("output_type") == "stream" and out.get("name") == "stdout":
+                visible_chunks.append(str(out.get("text", "")))
+            elif out.get("output_type") in ("display_data", "execute_result"):
+                data = out.get("data", {})
+                if "text/latex" in data:
+                    visible_chunks.append(str(data["text/latex"]))
+                elif "text/plain" in data:
+                    visible_chunks.append(str(data["text/plain"]))
+    visible_norm = _normalize_tex_text("\n".join(visible_chunks))
+
+    # Scan Sections 1-3 Markdown (cells before "# Model Architecture") for numeric tokens.
+    skip_patterns = [
+        re.compile(r"\\parencites?(?:\[[^\]]*\])*\{[^}]*\}"),
+        re.compile(r"\\textcite(?:\[[^\]]*\])*\{[^}]*\}"),
+        re.compile(r"\\repolink\{[^}]*\}"),
+        re.compile(r"\\(?:tabref|figref|secref|label)\{[^}]*\}"),
+        re.compile(r"`[0-9a-f]{16,}`"),  # hex SHA-256 digests
+        re.compile(r"\b(?:Sections?|Steps?|steps?|Tables?|Fig\.|Figs\.|Cells?|Tiers?|Bins?|bins?|NEP|ch\.|§)\s*[~]?\d+(?:\.\d+)?(?:\s*(?:--|–|-|to|and)\s*\d+(?:\.\d+)?)?"),
+        re.compile(r"\b(?:float32|float64|SHA-256|2D|1-NN|batch-1|p90|L1|L2)\b"),
+    ]
+    num_re = re.compile(r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)?%?(?:\s*[×x]\s*10\^\{?-?\d+\}?)?|\b\d+(?:\.\d+)?%?")
+    unpinned = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type != "markdown":
+            continue
+        if cell.source.lstrip().startswith("# Model Architecture"):
+            break
+        for line_no, raw_line in enumerate(cell.source.splitlines(), 1):
+            if re.fullmatch(r"[\s|:-]*", raw_line):
+                continue
+            cleaned = _normalize_tex_text(raw_line)
+            for pat in skip_patterns:
+                cleaned = pat.sub(" ", cleaned)
+            for match in num_re.finditer(cleaned):
+                tok = match.group(0).strip()
+                bare = tok.rstrip("%")
+                # Skip 4-digit years (1900-2099).
+                if re.fullmatch(r"(?:19|20)\d\d", bare):
+                    continue
+                if tok in pinned_texts or bare in pinned_texts:
+                    continue
+                if tok in visible_norm or (len(bare) >= 2 and bare in visible_norm):
+                    continue
+                # Also allow matching comma-less tokens or pinned mantissa of scientific notation.
+                bare_no_comma = bare.replace(",", "")
+                if bare_no_comma in pinned_texts or (len(bare_no_comma) >= 3 and bare_no_comma in visible_norm):
+                    continue
+                if "×" in tok:
+                    mant = tok.split("×", 1)[0].strip()
+                    if mant in pinned_texts:
+                        continue
+                unpinned.append(f"cell {index:02d} L{line_no:02d}: {tok:12s} | {raw_line.strip()[:95]}")
+
+    BUILD.mkdir(exist_ok=True)
+    out_path = BUILD / "unpinned_numbers.txt"
+    out_path.write_text("\n".join(unpinned) + ("\n" if unpinned else ""), encoding="utf-8")
+    print(f"pins checked: {len(pins)}; unpinned_numbers.txt: {len(unpinned)} tokens")
+
+
 def justify_tables(tex: str) -> str:
     """Justify the paragraph columns of pandoc's tables (pandoc sets them ragged right)."""
     return tex.replace(r">{\raggedright\arraybackslash}p{", r">{\justifying\arraybackslash}p{")
 
 
-def hide_drawing_code(notebook: nbformat.NotebookNode) -> None:
-    """Drop the code of cells tagged "hide-code" from the export; their outputs stay."""
+def apply_hide_tags(notebook: nbformat.NotebookNode) -> None:
+    """Drop hide-cell cells completely and strip source from hide-code cells."""
+    kept = []
     for cell in notebook.cells:
-        if cell.cell_type == "code" and HIDE_TAG in cell.metadata.get("tags", []):
+        tags = set(cell.metadata.get("tags", []))
+        if HIDE_CELL_TAG in tags:
+            continue
+        if cell.cell_type == "code" and HIDE_CODE_TAG in tags:
             cell.metadata["transient"] = {"remove_source": True}
+        kept.append(cell)
+    notebook.cells = kept
 
 
 def export_notebook() -> tuple[str, str, dict[str, bytes]]:
@@ -166,9 +305,9 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     )
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     check_no_em_dash(notebook)
-    check_self_contained(notebook)
-    check_hidden_cells(notebook)
+    check_repolinks_and_paths(notebook)
     check_table_captions(notebook)
+    check_pins_and_report_unpinned(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":
@@ -176,7 +315,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
                 out for out in cell.outputs
                 if not (out.output_type == "stream" and out.name == "stderr")
             ]
-    hide_drawing_code(notebook)
+    apply_hide_tags(notebook)
     tex, resources = exporter.from_notebook_node(
         notebook, resources={"output_files_dir": FIGURES_DIR, "unique_key": "notebook"}
     )
