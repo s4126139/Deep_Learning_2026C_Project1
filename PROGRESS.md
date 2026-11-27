@@ -8,13 +8,13 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 3 — Beat a baseline, plan phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11).
+- **Current step:** 3 — Beat a baseline, build (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 plan approved 27/11).
 - **Next:**
-  - Step 3 plan: omp and Neon research independently (each with its own model), compare by Orca mail, agree on one source list; omp then proposes the plan and discusses it with the student item by item. No step 3 build before the student approves.
-  - Neon, meanwhile: mirror the report sources and the PDF of record to Overleaf.
+  - Neon builds `notebooks/03_baseline.ipynb` (brief sent 27/11): harness, sanity checks, the five-rung ladder with seeds 0–4, ten seeds on the best rung, and the free-exploration screens. omp then reproduces and reviews, and shows the student the seed SD with options for the tie band and X.
+  - In parallel: concepts batch 2 (ten neural-network pages) by an Opus worker that Neon starts.
+  - Done 27/11: Overleaf mirror of the report sources and the PDF of record (Neon).
   - Report sections 1–3 are accepted for now (the student, 27/11); they stay open to revision, and the whole report is trimmed only at step 7.
   - The student looks over the rebuilt explainer (overhaul done 26/11; see the Log). Left for later on the explainer: three small label-size or touch warnings on figures round G did not edit; two `site.css` defects on concept pages.
-  - Before step 3's build: concepts batch 2 (10 neural-network pages), with visuals by the same Opus worker process.
 - **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 3.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
