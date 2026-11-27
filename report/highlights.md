@@ -22,7 +22,9 @@ Report treatment by rank:
 
 ## Step 1: Define the task (Sections 1 and 2)
 
-Approved by the student on 26/11 (insight 5 was added afterwards for completeness).
+Approved by the student on 26/11 (insight 5 was added afterwards for completeness). Revised
+on 27/11 after the final check (omp plus three independent reviews): evidence and wording
+corrected in insights 1, 3, and 6; ranks unchanged.
 
 ### Ranked insights
 
@@ -31,20 +33,28 @@ Approved by the student on 26/11 (insight 5 was added afterwards for completenes
 - *Finding.* Images whose energy sits on one thin line through the centre (high
   `line_ratio`, the brightest line's on-line over off-line mean intensity) carry almost no
   label information. Above `line_ratio` 2.6 there are 2,124 images (7.1%), spread evenly
-  over the classes (222 to 250 each), and only 12.1% of them share their nearest
-  neighbour's label, against 73.2% for images at 2.2 or below and 11.12% by chance.
-  Treating everything above 2.2 as a mixture of informative and chance images gives about
-  2,981 such images (9.9%).
-- *Evidence.* Independent views agree: the nearest-neighbour rates per band, χ² against
-  the class shares per band, a separate island of 10.0% in a t-SNE map that `line_ratio`
-  alone separates (ROC-AUC 0.9927), and the outlier audit in `notebooks/01_eda.ipynb`.
-  All tests are model-free, so a CNN might still find some signal: steps 3 and 5 check.
+  over the classes (222 to 250 each); 12.10% of them share their nearest neighbour's label
+  (95% Wilson interval [10.78%, 13.56%], which contains chance, 11.12%), against 73.2% for
+  images at 2.2 or below. Taken alone, the (2.6, 2.8] band is still slightly above chance
+  (13.74%, interval [11.51%, 16.32%]); above 2.8 the rate is 11.14%. Treating everything
+  above 2.2 as a mixture of informative and chance images gives about 3,000 such images
+  (≈10%). These are irrelevant images carrying random labels (open-set noise), not
+  mislabelled pattern images.
+- *Evidence.* Three band tests: class counts against the class shares (χ²), label against
+  line direction (near-horizontal or not), and the nearest-neighbour rate with a Wilson
+  interval against chance. A cluster found in a t-SNE map without `line_ratio` (500 of
+  5,000 images; size stable for DBSCAN eps 3.0 to 4.0) coincides with high `line_ratio`
+  (ROC-AUC 0.9927; it holds 336 of the sample's 341 images above 2.6) and has chance-level
+  labels; it reuses the same label tests, so it confirms the population, not the label
+  result. All tests are model-free, so a CNN might still find some signal: steps 3 and 5
+  check.
 - *Within step 1.* It answers the spec's warning about irrelevant or mislabelled images
   with a size, a label-free detector, and a test of whether the labels carry signal.
-- *For the whole project.* It sets the ceiling: if the instructor set holds the same
-  share, accuracy is capped near 91% (0.90 + 0.10 × 1/9). It drives step 2 (the noise flag
-  for stratification, the train-only threshold τ, the cleaning arms) and how every later
-  accuracy is read.
+- *For the whole project.* It bounds accuracy: if the instructor set holds the same share,
+  accuracy cannot exceed about 91% (0.90 + 0.10 × 1/9, with every other image right). It
+  drives step 2 (the noise flag for stratification, the train-only threshold τ, the
+  cleaning arms) and how every later accuracy is read. The slight excess in (2.6, 2.8] is
+  why the train-only rule of step 2 lands above 2.6.
 
 **2. The images are centred Fourier magnitude spectra with exact point symmetry (Lead).**
 
@@ -61,17 +71,26 @@ Approved by the student on 26/11 (insight 5 was added afterwards for completenes
   (feeding a half-plane, or building the symmetry into the model). The point reflection is
   the only transform that leaves an image unchanged, which constrains augmentation.
 
-**3. Classes are defined by streak angle, so geometric augmentation changes the label (Lead).**
+**3. Streak angle orders the classes into three overlapping groups, and flips or quarter turns move images to angles the data does not contain (Lead).**
 
-- *Finding.* The dominant streak direction separates the classes into three angle groups:
-  near-vertical (`e`, `c`), intermediate (`b`, `g`), and diagonal (`h`, `k`, `f`, `a`,
-  `d`), whose medians lie only 0.7° to 4.6° apart; the 15° to 75° range is nearly empty.
-  Left–right and up–down flips and 90° rotations map one class onto another or onto that
-  empty range.
-- *Evidence.* Per-class angle distributions on all images (`notebooks/01_eda.ipynb`).
+- *Finding.* The dominant streak direction θ is measured on the 78.5% of images with a
+  clear direction. θ is an axial angle (period 180°), so it is unwrapped at 45°, inside the
+  nearly empty sector, before taking medians: `e` 99.9°, `c` 102.3°, `b` 114.9°, `g`
+  128.2°, `h` 137.3°, `f` 139.0°, `k` 139.6°, `a` 146.4°, `d` 150.7° (near-vertical,
+  intermediate, and diagonal groups; adjacent medians 0.6° to 13.3° apart). Within a class
+  the spread is wide (interquartile ranges of about 24° to 42°), so angle alone does not
+  identify the class: inside a group, classes differ by texture. The 15° to 75° sector
+  holds 3.8% of the directional images.
+- *Evidence.* Per-class angle distributions on all images. A left–right or up–down flip
+  sends θ to 180° − θ, which moves the intermediate and diagonal classes into the nearly
+  empty sector (out of distribution); a 90° rotation sends `e` and `c` (≈100°) to ≈10°,
+  where `a` and `d` have 17% to 23% of their images. (An earlier version used linear
+  medians, which are biased for classes that wrap around 0°/180°, and called horizontal
+  angles unseen; both were wrong.)
 - *Within step 1.* It produces the augmentation-safety table, one of the step's outputs.
-- *For the whole project.* Standard image augmentation would add label noise; only small
-  rotations, zoom, and noise remain as candidates, tested in step 5.
+- *For the whole project.* Flips and quarter turns cannot be assumed label-preserving; small
+  rotations (well inside each class's spread), zoom, and noise remain as candidates, tested
+  in step 5.
 
 **4. Accuracy is the metric, with efficiency and reliability measured beside it (Supporting).**
 
@@ -93,19 +112,21 @@ Approved by the student on 26/11 (insight 5 was added afterwards for completenes
 - *Within step 1.* It describes where the information sits.
 - *For the whole project.* A central crop is a second step 5 efficiency candidate.
 
-**6. No easy shortcut and no near-duplicate groups (Supporting).**
+**6. No single-statistic shortcut and no near-duplicate groups (Supporting).**
 
-- *Finding.* Five global summary statistics explain at most η² = 0.116 of the class
-  variance. The highest nearest-neighbour correlation is 0.972, no pair reaches 0.98, and
+- *Finding.* No single global summary statistic explains more than 12% of the class
+  variance (η² ≤ 0.116 over five statistics); η² is a one-statistic measure, so whether
+  the statistics predict the class jointly is tested by step 3's simple-statistics
+  baseline. The highest nearest-neighbour correlation is 0.972, no pair reaches 0.98, and
   of the 34 images with a neighbour at r ≥ 0.95, 32 have a different label.
-- *Within step 1.* It rules out the two failure modes the inspection screens for.
-- *For the whole project.* Nothing to remove or group before splitting; step 3's
-  simple-statistics baseline re-checks the shortcut.
+- *Within step 1.* It screens for the two failure modes the inspection looks for.
+- *For the whole project.* Nothing to remove or group before splitting.
 
 **7. The data are clean and shuffled (Brief).**
 
-- `float32` in [0, 1], no NaN or Inf, labels shuffled in the file, the dataset's SHA-256
-  recorded. Datasheet table only.
+- `float32` in [0, 1] (every image has minimum 0 and maximum 1), no NaN or Inf, nine
+  labels, shuffled order, the dataset's SHA-256 asserted. Datasheet table, each field
+  checked in code.
 
 ### Order in the report
 
@@ -118,49 +139,64 @@ Approved by the student on 26/11 (insight 5 was added afterwards for completenes
 
 ## Step 2: Data and evaluation protocol (Section 3)
 
-Approved by the student on 26/11.
+Approved by the student on 26/11. Revised on 27/11 after the final check: evidence and
+wording corrected in insights 1 to 5; ranks unchanged.
 
 ### Ranked insights
 
 **1. The noise threshold τ is derived on the training split alone (Lead).**
 
-- *Finding.* Training images are put into 20 equal-count bins by `line_ratio`. In each
-  bin, the within-train nearest-neighbour same-label rate gets a 95% Wilson interval. τ is
-  the lowest bin edge above which every bin's interval contains chance (11.12%):
-  τ = 2.7595, the lower edge of bin 19 (127 of 1,050 = 12.10%, interval [10.26%, 14.21%]);
-  bin 18's lower bound, 16.70%, is above chance. `transition_low` = 2.1633 is the lowest
-  edge above which every bin's upper bound is below the clean anchor (71.48%).
-- *Evidence.* Both thresholds stay the same for any z from 1.01 to 5.70, so they do not
-  depend on the 95% choice. The step 1 cut of 2.6 used all 30,000 labels; this one reads
-  no validation or test label.
+- *Finding.* Training images are put into 20 equal-count bins by `line_ratio` (about 1,050
+  images each). In each bin, the within-train nearest-neighbour same-label rate gets a 95%
+  Wilson interval. τ is the lowest bin edge above which every bin's interval contains
+  chance (11.12%): τ = 2.7595, the lower edge of bin 19 (127 of 1,050 = 12.10%, interval
+  [10.26%, 14.21%]); bin 18's lower bound, 16.70%, is above chance. `transition_low` =
+  2.1633 is the lowest edge above which every bin's upper bound is below the clean anchor
+  (71.48%). By the mixture formula of step 1, the noisy share is about 13% in bin 17, 87%
+  in bin 18, and 98% in bin 19, so τ isolates the purest half of the noise and the
+  transition zone holds the rest.
+- *Evidence.* Both thresholds stay the same for every z from 1.01 to 5.70 (Wilson intervals
+  are nested in z, so the two endpoint checks cover the range). The larger free choice is
+  the number of bins: the same rule gives τ from 2.64 (15 bins) to 3.00 (40 bins) and
+  `transition_low` from 2.16 to 2.28, and has no solution with 12 bins or fewer. τ is
+  therefore the cut-off at 5% resolution, a non-rejection rule, not a sharp boundary. The
+  step 1 cut of 2.6 used all 30,000 labels; this one reads no validation or test label.
 - *Within step 2.* It fixes the inputs to the cleaning arms A to E without leakage.
-- *For the whole project.* Whether cleaning helps accuracy is decided on these thresholds
-  in step 3 onwards.
+- *For the whole project.* Whether cleaning helps accuracy is decided by experiment on
+  these thresholds in step 3 onwards, not by the thresholds themselves.
 
-**2. Joint stratification fixes the noise share of validation and test (Lead).**
+**2. Joint stratification fixes the flagged share of validation and test (Lead).**
 
 - *Finding.* Splitting within 18 strata (class × flag, the flag being the 3,000 highest
   `line_ratio` values) gives exactly 450 flagged images in each of validation and test
-  (9.996%), and class shares within 0.0095 pp. A split without the flag would let the
-  noise share vary with an SD of 0.41 pp.
+  (9.996%), and class shares within 0.0095 pp. A split without the flag would let that
+  share vary with an SD of 0.41 pp. The flag is a proxy for the noise: inside the flagged
+  group, the number of images above τ still varies by chance (238 in validation, 207 in
+  test; hypergeometric SD about 10 images, 0.22 pp), so the variation is roughly halved,
+  not removed.
 - *Within step 2.* It is the split's design decision.
-- *For the whole project.* Validation and test mirror the instructor set's expected noise,
-  so model comparisons and the final test estimate are not distorted by split luck.
+- *For the whole project.* Validation and test carry the expected noise of the instructor
+  set, and model comparisons and the final test estimate vary less with the split.
 
 **3. Models are compared with a paired, noise-aware protocol (Supporting).**
 
-- *Finding.* Exact McNemar on the same validation images (for example 46 against 68
-  discordant images gives p = 0.0487); close calls get 5 paired seeds; a gap under 0.5 pp
-  (about 2.2 seed SDs on CIFAR-10, Picard 2021) is a tie settled by efficiency; a cleaning
-  arm is adopted only if its mean paired gain exceeds 2 SE.
+- *Finding.* Exact McNemar on the same validation images measures validation-sampling
+  variation for one pair of runs; training variation is handled by five paired seeds for
+  close calls. A gap under 0.5 pp is a tie settled by efficiency whatever the single-run
+  p-value (46 against 68 discordant images is a 0.49 pp gap with p = 0.0487). 0.5 pp is
+  about 2.2 seed SDs on CIFAR-10 (0.23 pp, Picard 2021), to be replaced by this project's
+  seed SD from step 3. A cleaning arm is adopted only if its mean paired gain exceeds 2 SE
+  over five seeds (a screening gate: about a one-sided 6% level on 4 degrees of freedom).
+  K-fold is kept only for a final choice this protocol leaves unresolved.
 - *Within step 2.* It is the evaluation protocol the step had to define.
 - *For the whole project.* Every model selection in steps 3 to 5 follows it.
 
 **4. The split is reproducible from the data alone (Supporting).**
 
 - *Finding.* Each stratum is ordered by SHA-256 of `"3007:index"`, which does not depend
-  on NumPy's random streams (which may change between versions, NEP 19). Cell 1 rebuilds
-  the split in about 0.6 s and asserts the dataset and split hashes.
+  on NumPy's random streams (which may change between versions, NEP 19). The report
+  rebuilds the split from the loaded arrays and asserts the three split hashes; Cell 1 of
+  the reduced notebook must assert the same hashes (a step 7 check).
 - *For the whole project.* The submitted Cell 1 trains on exactly the documented split.
 
 **5. Leakage is prevented by construction and checked (Supporting).**
@@ -168,8 +204,10 @@ Approved by the student on 26/11.
 - *Finding.* Everything fitted (`Normalization`, τ, early stopping, tuning) uses training
   or validation data only; `Normalization` is adapted on train inside the saved model.
   Nine cross-split nearest-neighbour pairs reach r ≥ 0.95 (13 counting every pair), none
-  with the same label, so no grouping is needed. The test split stays unopened until
-  step 6.
+  with the same label, so no grouping is needed. Step 1's model-free inspection read all
+  30,000 labels before the split existed; its only downstream uses are coarse choices (the
+  augmentation verdicts, the candidate lists, the 10% flag size), every threshold used in
+  training is re-derived on train, and the test split is first scored in step 6.
 - *For the whole project.* The spec requires this explanation, and the final estimate
   depends on it.
 
