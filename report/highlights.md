@@ -81,18 +81,21 @@ corrected in insights 1, 3, and 6; ranks unchanged.
   (feeding a half-plane, or building the symmetry into the model). The point reflection is
   the only transform that leaves an image unchanged, which constrains augmentation.
 
-**3. Streak angle orders the classes into three overlapping groups, and flips or quarter turns move images to angles the data does not contain (Lead).**
+**3. Streak angle orders the classes, and flips or quarter turns move images to angles the data does not contain (Lead).**
 
 - *Finding.* The dominant streak direction θ is measured on the 78.5% of images with a
   clear direction. θ is an axial angle (period 180°), so it is unwrapped at 45°, inside the
   nearly empty sector, before taking medians: `e` 99.9°, `c` 102.3°, `b` 114.9°, `g`
   128.2°, `h` 137.3°, `f` 139.0°, `k` 139.6°, `a` 146.4°, `d` 150.7° (consecutive medians
-  0.6° to 13.3° apart). The ordering runs from two near-vertical classes (`e`, `c`) through
-  `b` and `g` to five diagonal classes; these three groups are a description of the
-  ordering, not the result of a clustering rule (the widest gap, 13.3°, lies between `b`
-  and `g`). Within a class the spread is wide (interquartile ranges of about 24° to 42°),
-  so angle alone does not identify the class: neighbouring classes differ by texture. The
-  15° to 75° sector holds 3.8% of the directional images.
+  0.6° to 13.3° apart). The ordering runs from `e` and `c` near vertical, through `b` and
+  `g`, to five classes between 137° and 151°; it is an ordering, not a clustering (the
+  widest gap, 13.3°, lies between `b` and `g`). It is robust to the elongation threshold:
+  at 0.10 and 0.25 (90.0% and 48.2% of images kept) `e`, `c`, `b`, `g` and the cluster of
+  five keep their places, while the order inside the cluster changes, so that order
+  carries no meaning. The share of images without a clear direction differs by class
+  (11.7% for `d` to 32.9% for `h`). Within a class the spread is wide (interquartile
+  ranges of about 24° to 42°), so angle alone does not identify the class: neighbouring
+  classes differ by texture. The 15° to 75° sector holds 3.8% of the directional images.
 - *Evidence.* Per-class angle distributions on all images. A left–right or up–down flip
   sends θ to 180° − θ, which moves the intermediate and diagonal classes into the nearly
   empty sector (out of distribution); a 90° rotation sends `e` and `c` (≈100°) to ≈10°,
@@ -205,24 +208,34 @@ wording corrected in insights 1 to 5; ranks unchanged.
 - *Finding.* Splitting within 18 strata (class × flag, the flag being the 3,000 highest
   `line_ratio` values) gives exactly 450 flagged images in each of validation and test
   (9.996%), and class shares within 0.0095 pp. A split without the flag would let that
-  share vary with an SD of 0.41 pp. The flag is a proxy for the noise: inside the flagged
-  group, the number of images above τ still varies by chance (238 in validation, 207 in
-  test). Like for like, the share above τ has an SD of 0.30 pp without the flag and 0.22 pp
-  with it (hypergeometric, about 10 images): the variance is roughly halved, not removed.
+  share vary with an SD of 0.41 pp, which moves an absolute accuracy by about 0.30 pp
+  (0.41 × (0.85 − 0.11), with 85% assumed on clean images). The flag is a proxy for the
+  noise: the count above τ still differs between validation and test (238 against 207;
+  like for like its SD is 13.5 images without the flag and 9.8 with it, a variance 0.53
+  times as large). The noise is not only above τ, though: estimating each split's noisy
+  images with the training bins' noisy shares gives 10.06% in validation and 9.98% in
+  test (453 and 449 images), because validation has fewer images just below τ. The
+  estimated noisy share differs by less than 0.1 pp.
 - *Within step 2.* It is the split's design decision.
-- *For the whole project.* Validation and test carry the expected noise of the instructor
-  set, and model comparisons and the final test estimate vary less with the split.
+- *For the whole project.* Validation, test, and (if its noise rate is similar) the
+  instructor set measure the same quantity, so a validation accuracy predicts the test
+  accuracy. It does not matter for comparing two models on the same validation images,
+  where any drift cancels.
 
 **3. Models are compared with a paired, noise-aware protocol (Supporting).**
 
-- *Finding.* Exact McNemar on the same validation images measures validation-sampling
-  variation for one pair of runs; training variation is handled by five paired seeds for
-  close calls. A gap under 0.5 pp is a tie settled by efficiency whatever the single-run
-  p-value (46 against 68 discordant images is a 0.49 pp gap with p = 0.0487). 0.5 pp is
-  about 2.2 seed SDs on CIFAR-10 (0.23 pp, Picard 2021), to be replaced by this project's
-  seed SD from step 3. A cleaning arm is adopted only if its mean paired gain exceeds 2 SE
-  over five seeds (a screening gate: about a one-sided 6% level on 4 degrees of freedom).
-  K-fold is kept only for a final choice this protocol leaves unresolved.
+- *Finding.* Exact McNemar on the same validation images screens one pair of runs
+  (validation-sampling variation); pairs closer than 1 pp (the ±1.04 pp interval of one
+  validation accuracy) go to five paired seeds, whose mean difference decides (training
+  variation). A mean gap under 0.5 pp is a tie whatever a single-run p-value says (46
+  against 68 discordant images is a 0.49 pp gap with p = 0.0487): ties go to the smaller
+  and faster model, and for cleaning arms, which cost the same, to arm A. 0.5 pp is about
+  2.2 single-run seed SDs on CIFAR-10 (0.23 pp, Picard 2021), a placeholder until step 3
+  measures this project's seed SD. A cleaning arm must also clear 2 SE over five seeds
+  (about a one-sided 6% level on 4 degrees of freedom); with five arms screened, at least
+  one clears it by luck about 26% of the time, which is why a gain inside the tie band is
+  not adopted. K-fold is kept only for two finalists that still tie when neither is both
+  smaller and faster.
 - *Within step 2.* It is the evaluation protocol the step had to define.
 - *For the whole project.* Every model selection in steps 3 to 5 follows it.
 
