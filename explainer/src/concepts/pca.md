@@ -9,7 +9,7 @@ prereqs: matrices-covariance-svd
 
 ## 1. Why it matters here
 
-In [Step 1](../step-1.html), we ran PCA across all $30{,}000 \times 1{,}024$ spectrum pixels (`01_eda.ipynb`, Section 7) to check whether the dataset sits on a tiny low-dimensional linear subspace. It does **not**: capturing $95\%$ of pixel variance requires **$377$ components** (`208` for 80%, `306` for 90%, `468` for 99%), showing a high effective linear dimension and arguing against a tiny linear projection (without by itself proving a CNN is needed).
+In [Step 1](../step-1.html), we ran PCA across all $30{,}000 \times 1{,}024$ spectrum pixels (`01_eda.ipynb`, Section 7) to check whether the dataset sits on a tiny low-dimensional linear subspace. It does **not**: because Fourier point symmetry limits variance to at most $513$ components, capturing $95\%$ of pixel variance requires **$377$ of those $513$ components ($73\%$)** (`208` for 80%, `306` for 90%, `468` for 99%), giving no reason to try linear PCA compression.
 
 ## 2. Prerequisites
 
@@ -173,7 +173,7 @@ print("PC1 direction:", np.round(Vt[0], 4), "EVR:", np.round(evr * 100, 2))
 
 ## 10. Common misconceptions
 
-- **"High-variance PCA directions always separate the classes best."** False! PCA is completely **unsupervised** (ignores labels). A noisy streak artefact or brightness variation can dominate PC1 even if class identity sits in subtler textures.
+- **"High-variance PCA directions always separate the classes best."** False! PCA is completely **unsupervised** (ignores labels). A streak-dominated image or brightness variation can dominate PC1 even if class identity sits in subtler textures.
 - **"PCA can be fitted on all 30,000 images before splitting if you feed PC scores to a classifier."** No — that leaks validation/test covariance into training ([Kapoor & Narayanan, 2023](../references.html#ref-kapoor2023)). Our Step 1 PCA was strictly descriptive and never entered a model.
 
 ## 11. Exercises

@@ -138,7 +138,7 @@ print(f"True p=85.00%, mean best-of-20 val={best_val*100:.2f}% (bias=+{(best_val
 ## 9. Common misconceptions
 
 - **"We only need train and test (two splits)."** Without a separate validation set, you either tune on test (destroying unbiasedness) or never tune hyperparameters at all.
-- **"Hold-out is always worse than 5-fold cross-validation."** At $N = 30{,}000$ ("plenty of data"; [Chollet & Watson, 2025, ch. 5](../references.html#ref-chollet2025)), a 4,502-image validation split already achieves $\pm 1\text{ pp}$ precision while running $5\times$ faster than 5-fold CV; we reserve K-fold only for an unresolved final tie.
+- **"Hold-out is always worse than 5-fold cross-validation."** At $N = 30{,}000$ ("plenty of data"; [Chollet & Watson, 2025, ch. 5](../references.html#ref-chollet2025)), a 4,502-image validation split already achieves $\pm 1\text{ pp}$ precision while running $5\times$ faster than 5-fold CV; we reserve $K$-fold cross-validation on train + val ($K$ not fixed) only if two finalists tie and neither is both smaller and faster.
 
 ## 10. Exercises
 

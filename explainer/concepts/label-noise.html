@@ -54,8 +54,8 @@ href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
 &amp; Mueller, 2021</a>). In <a href="../step-1.html">Step 1</a>,
 roughly
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math></strong>
-of our images turned out to be single-streak artefacts whose labels
-behave like random draws across all nine classes
+of our images turned out to be <strong>streak-dominated images</strong>
+whose labels behave like random draws across all nine classes
 (<code>a</code>–<code>h</code>, <code>k</code>). Because they look like
 <strong>open-set noise</strong> (alien patterns belonging to
 <em>none</em> of <code>{a, b, c, d, e, f, g, h, k}</code>), <a
@@ -264,18 +264,42 @@ test points — removing noisy training examples improves test accuracy
 on the clean images!</li>
 <li><strong>Why test Arms A–F with a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
-gate:</strong> Dropping too aggressively risks discarding genuine
-<code>d</code> and <code>g</code> transition spectra in
-<code>(2.16, 2.76]</code>, whereas reweighting beat hard removal on
-open-set noise in <a href="../references.html#ref-wang2018">Wang et
-al. (2018)</a>; yet bin 18 is ~87% noisy by the mixture estimate, so
+gate and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band:</strong> Classes <code>d</code> and <code>g</code> hold about
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>290</mn><annotation encoding="application/x-tex">290</annotation></semantics></math></strong>
+more images in <code>(2.3, 2.6]</code> than their dataset shares predict
+(<code>d</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>238</mn><annotation encoding="application/x-tex">238</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>150</mn><annotation encoding="application/x-tex">150</annotation></semantics></math>
+expected; <code>g</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>361</mn><annotation encoding="application/x-tex">361</annotation></semantics></math>
+vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>158</mn><annotation encoding="application/x-tex">158</annotation></semantics></math>)—genuine
+class signal inside the transition zone, which is why <strong>Arm
+C</strong> down-weights the transition zone instead of dropping it (<a
+href="../references.html#ref-wang2018">Wang et al., 2018</a>) and what
+<strong>Arm F</strong> pays for removing more noise. Yet bin 18 is ~87%
+noisy by the mixture estimate, so cutting only above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
-alone removes only half the noise. Steps 3–5 therefore compare Arm A
-(keep all + early stop), Arm B (drop
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">&gt; \tau</annotation></semantics></math>),
+removes half the noise. Steps 3–5 therefore compare Arm A (keep all +
+early stop), Arm B (drop above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>),
 Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), Arm E (B
-+ D), and Arm F (drop bins 18–19 above <code>tau_wide = 2.3989</code>,
-2,100 images) across 5 paired seeds.</li>
++ D), and Arm F (drop bins 18–19 above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mtext mathvariant="normal">wide</mtext></msub><mo>=</mo><mn>2.3989</mn></mrow><annotation encoding="application/x-tex">\tau_{\text{wide}} = 2.3989</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,100</mn></mrow><annotation encoding="application/x-tex">2{,}100</annotation></semantics></math>
+images) across 5 paired seeds; because five arms at a one-sided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5.8\%</annotation></semantics></math>
+gate
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>,
+4 df) give about a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">26\%</annotation></semantics></math>
+chance of one false pass (treating arms as independent), a gain inside
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band is not adopted and ties keep Arm A.</li>
 <li><strong>Never clean Val or Test:</strong> Real test sets commonly
 contain label errors (<a
 href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
@@ -312,8 +336,9 @@ on clean images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><mo>=</mo><mn>0.90</mn></mrow><annotation encoding="application/x-tex">A_{\text{clean}} = 0.90</annotation></semantics></math>),
 total validation accuracy is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.90</mn><mo stretchy="false" form="prefix">(</mo><mn>0.90</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0.10</mn><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>82.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.90(0.90) + 0.10(1/9) = 82.11\%</annotation></semantics></math>.
-That is why Tier 3 logs <strong>non-streak accuracy</strong> separately
-alongside overall accuracy!</li>
+That is why Tier 3 logs <strong>accuracy on images at or below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></strong>
+separately alongside overall accuracy!</li>
 </ul>
 <h2 id="runnable-python-code">8. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre
@@ -333,9 +358,10 @@ signal.”</strong> Careful! Step 1 used only <em>model-free</em> checks
 (1-NN, class
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>,
 horizontal-direction independence). That is why our ceiling is
-<em>conditional</em> and Step 3 checks whether a trained CNN scores near
+<em>conditional</em> and Step 3 checks whether trained models score near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.1\%</annotation></semantics></math>
-on the 238 streak-band validation images.</li>
+on the 238 validation images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.</li>
 <li><strong>“Dropping noisy training images always improves validation
 accuracy.”</strong> Not if the threshold also removes hard clean
 examples (<code>d</code>, <code>g</code> in the transition zone) — hence

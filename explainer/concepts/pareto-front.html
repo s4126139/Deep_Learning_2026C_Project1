@@ -245,20 +245,25 @@ percentage points of
 pick the smallest and fastest (breaking ties with Tiers 2 &amp; 3).</li>
 <li><strong>Step 2 tie rule (approved):</strong> <a
 href="../references.html#ref-picard2021">Picard (2021)</a> measured a
-seed SD of
+single-run seed SD of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.23</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.23\text{ pp}</annotation></semantics></math>
 (full range
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math>
 over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10,000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math>
-seeds on CIFAR-10). Supported by that scale
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow><mo>≈</mo><mn>2.2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SD</mtext></mrow><annotation encoding="application/x-tex">0.5\text{ pp} \approx 2.2\,\text{SD}</annotation></semantics></math>),
-our project chooses a
+seeds on CIFAR-10). Supported by that scale as a provisional placeholder
+(recalibrated once Step 3 measures our own seed spread), our project
+sets a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
-practical tie threshold — any accuracy gap
+practical tie band: any mean gap
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.5\text{ pp}</annotation></semantics></math>
-is treated as a tie so the smaller, faster model wins immediately
-without chasing noise!</li>
+is treated as a tie so the smaller, faster model wins immediately (and
+for cleaning arms, which have identical model cost, Arm A wins).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>-fold
+cross-validation on train + val
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+not fixed) is used only if two finalists still tie and neither is both
+smaller and faster.</li>
 </ol>
 <h2 id="worked-example-illustrative-8-model-sweep">7. Worked example
 (illustrative 8-model sweep)</h2>

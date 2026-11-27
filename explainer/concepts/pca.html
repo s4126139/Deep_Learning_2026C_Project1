@@ -51,14 +51,19 @@
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn><mo>×</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">30{,}000 \times 1{,}024</annotation></semantics></math>
 spectrum pixels (<code>01_eda.ipynb</code>, Section 7) to check whether
 the dataset sits on a tiny low-dimensional linear subspace. It does
-<strong>not</strong>: capturing
+<strong>not</strong>: because Fourier point symmetry limits variance to
+at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>
+components, capturing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
 of pixel variance requires
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>377</mn><annotation encoding="application/x-tex">377</annotation></semantics></math>
-components</strong> (<code>208</code> for 80%, <code>306</code> for 90%,
-<code>468</code> for 99%), showing a high effective linear dimension and
-arguing against a tiny linear projection (without by itself proving a
-CNN is needed).</p>
+of those
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>
+components
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">73\%</annotation></semantics></math>)</strong>
+(<code>208</code> for 80%, <code>306</code> for 90%, <code>468</code>
+for 99%), giving no reason to try linear PCA compression.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="matrices-covariance-svd.html">Matrices, Covariance,
 Eigen-Decomposition &amp; SVD</a> · <a
@@ -317,7 +322,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <ul>
 <li><strong>“High-variance PCA directions always separate the classes
 best.”</strong> False! PCA is completely <strong>unsupervised</strong>
-(ignores labels). A noisy streak artefact or brightness variation can
+(ignores labels). A streak-dominated image or brightness variation can
 dominate PC1 even if class identity sits in subtler textures.</li>
 <li><strong>“PCA can be fitted on all 30,000 images before splitting if
 you feed PC scores to a classifier.”</strong> No — that leaks

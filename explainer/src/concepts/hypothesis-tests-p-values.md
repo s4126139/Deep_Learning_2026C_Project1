@@ -9,7 +9,7 @@ prereqs: probability-random-variables
 
 ## 1. Why it matters here
 
-In [Step 1](../step-1.html), we asked whether streak-dominated images carry real labels or random labels using $\chi^2$ and contingency tests (`p = 0.33` and `0.51` above `2.6`, versus $p < 10^{-300}$ in clean bands). In [Step 2](../step-2.html), we compare two classifiers on the same 4,502 validation images with [McNemar's test](mcnemar-test.html). Every one of these checks uses a null hypothesis and a $p$-value.
+In [Step 1](../step-1.html), we asked whether streak-dominated images carry real labels or random labels using $\chi^2$ and $9 \times 2$ direction contingency tests (`p = 0.21` on `(2.6, 2.8]` and `p = 0.48` on `> 2.8`; `p = 0.42` pooled above `2.6`, versus $p < 10^{-300}$ in clean bands). In [Step 2](../step-2.html), we compare two classifiers on the same 4,502 validation images with [McNemar's test](mcnemar-test.html). Every one of these checks uses a null hypothesis and a $p$-value.
 
 ## 2. Prerequisites
 
@@ -124,16 +124,16 @@ A hypothesis test is a four-stage logical filter: assume $H_0$, summarise the da
 
 If you run $m$ independent tests at $\alpha = 0.05$ when every $H_0$ is actually true, the probability of at least one false positive is
 $$1 - (1 - \alpha)^m.$$
-For $m = 20$ unchecked hyperparameter tweaks, $1 - 0.95^{20} = 64.2\%$! That is why our [Step 2](../step-2.html) protocol combines statistical tests with 5-seed repeats, a $0.5\text{ pp}$ practical tie threshold, and a locked test set.
+For $m = 20$ unchecked hyperparameter tweaks, $1 - 0.95^{20} = 64.2\%$! The same calculation applies to our five cleaning arms (B–F): at our one-sided $2\,\text{SE}$ gate ($p = 0.0581$ on 4 df), the chance that at least one arm passes by luck alone is about $1 - (1 - 0.0581)^5 \approx 26\%$ (treating the arms as independent), which is why our [Step 2](../step-2.html) protocol also requires clearing the $0.5\text{ pp}$ practical tie band alongside a locked test set.
 
 </details>
 
 ## 7. Worked example (Step 1 streak-direction tests)
 
-In [Step 1](../step-1.html), we tested $H_0$: "class label is independent of which $45^\circ$ sector the main streak points in."
+In [Step 1](../step-1.html), we tested $H_0$: "class label is independent of whether the brightest line lies within $22.5^\circ$ of horizontal" ($9 \times 2$ contingency table).
 
 - Clean band `(0.0, 2.0]` (`n = 22,598`): $p < 10^{-300}$ — overwhelmingly rejects $H_0$ (orientation strongly signals class).
-- High-streak band `(2.6, 2.8]` (`n = 786`): $p = 0.33$; band `> 2.8` (`n = 1,338`): $p = 0.51$. Neither rejects $H_0$, consistent with random labels (not proof of zero signal, which is why Steps 3 and 5 still test with a CNN).
+- High-ratio band `(2.6, 2.8]` (`n = 786`): $p = 0.21$; band `> 2.8` (`n = 1,338`): $p = 0.48$ (pooled above `2.6`: $p = 0.42$). Neither rejects $H_0$, consistent with random labels (not proof of zero signal, which is why Steps 3 and 5 still test with trained models).
 
 ## 8. Runnable Python code
 
@@ -149,7 +149,7 @@ print(f"Observed k=46/114, two-sided p = {res.pvalue:.4f}")
 ## 9. Common misconceptions
 
 - **"$p = 0.04$ means there is a 4% chance $H_0$ is true."** Wrong! $p = 0.04$ means *if $H_0$ were true*, data this extreme would occur $4\%$ of the time.
-- **"$p > 0.05$ proves $H_0$ is true."** Wrong — "failing to reject" can simply mean low sample size (low power). That is why Step 1 paired non-significant $\chi^2$ tests with 1-NN checks and will still verify streak images using trained CNNs.
+- **"$p > 0.05$ proves $H_0$ is true."** Wrong — "failing to reject" can simply mean low sample size (low power). That is why Step 1 paired non-significant $\chi^2$ tests with 1-NN checks and will still verify streak-dominated images using trained models.
 - **"Statistical significance equals practical importance."** With $n = 100{,}000$ independent examples near $90\%$ accuracy, a modest $0.5\text{ pp}$ gain already yields $p \approx 2 \times 10^{-4}$ (and a paired test with few discordant images can flag even a $0.1\text{ pp}$ gain at $p < 0.01$), yet the gain may still be worthless compared with a faster, smaller model.
 
 ## 10. Exercises

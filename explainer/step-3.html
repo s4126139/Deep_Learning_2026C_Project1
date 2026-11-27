@@ -35,12 +35,12 @@
       <span class="chip todo">not started</span>
     </div>
     <h1>Beat a Baseline (Planned Preview)</h1>
-    <p class="hero-question">Does our end-to-end training and logging pipeline work, and what score does a small Keras convnet set as our baseline to beat?</p>
+    <p class="hero-question">Does our end-to-end training and logging pipeline work, and what scores do the first baseline models—from the simplest trained model upwards—set for later architectures to beat?</p>
     <div class="tldr">
       <p class="tldr-title">In 30 seconds (all items planned — no results yet)</p>
       <ul>
-        <li><b>Official baseline (student note, 25 Nov):</b> a <b>small Keras <a class="term" href="concepts.html#batch2-cnn" data-term="concept-cnn">convnet</a></b> (course W3 / book listings 8.7–8.8), matching the spec's deep learning requirement.</li>
-        <li><b>Reference floors (not the baseline):</b> majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), plus a simple-statistics logistic regression shortcut check trained on <span class="tag tag-train">Train</span> and scored on <span class="tag tag-val">Val</span>.</li>
+        <li><b>Baseline ladder (student decision, 27 Nov):</b> train <b>the first baseline models, from the simplest trained model upwards</b> (the exact ladder is agreed in Step 3's plan phase—not fixed in advance as a CNN), to establish what later architectures must beat.</li>
+        <li><b>Reference floors &amp; shortcut check:</b> majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), plus testing whether Step 1's simple global statistics predict the class jointly on <span class="tag tag-train">Train</span> and <span class="tag tag-val">Val</span>.</li>
         <li>Build the automated <code>log_run()</code> measurement harness recording all three tiers into <code>artifacts/experiments.csv</code>.</li>
       </ul>
     </div>
@@ -70,46 +70,46 @@
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 360 270" role="img" aria-label="Planned Step 3 ladder on a 0 to 100 percent validation accuracy scale. Measured now from the class counts: the reference floors, random guessing 11.11% and always predicting the majority class g 11.64%. Step 1 analysis: about 91% is the ceiling if 10% of labels are noise. Planned and not yet measured: the shortcut check, a logistic regression on simple per-image statistics, and the official baseline, a small Keras convnet that must clearly beat the floors.">
+      <svg viewBox="0 0 360 270" role="img" aria-label="Planned Step 3 ladder on a 0 to 100 percent validation accuracy scale. Measured now from the class counts: the reference floors, random guessing 11.11% and always predicting the majority class g 11.64%. Step 1 analysis: about 91% is the ceiling if 10% of labels are noise. Planned and not yet measured: the shortcut check, a logistic regression on simple per-image statistics, and the first baseline models, from the simplest trained model upwards, with the exact ladder decided in Step 3's plan phase.">
         <defs><marker id="s3a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
         <line x1="46" y1="22" x2="46" y2="232" stroke="#8a94a6"/>
         <line x1="42" y1="232.0" x2="46" y2="232.0" stroke="#8a94a6"/>
-        <text x="39" y="236.0" font-size="11.2" fill="#4a5263" text-anchor="end">0%</text>
+        <text x="39" y="236.0" font-size="11.7" fill="#4a5263" text-anchor="end">0%</text>
         <line x1="42" y1="179.5" x2="46" y2="179.5" stroke="#8a94a6"/>
-        <text x="39" y="183.5" font-size="11.2" fill="#4a5263" text-anchor="end">25%</text>
+        <text x="39" y="183.5" font-size="11.7" fill="#4a5263" text-anchor="end">25%</text>
         <line x1="42" y1="127.0" x2="46" y2="127.0" stroke="#8a94a6"/>
-        <text x="39" y="131.0" font-size="11.2" fill="#4a5263" text-anchor="end">50%</text>
+        <text x="39" y="131.0" font-size="11.7" fill="#4a5263" text-anchor="end">50%</text>
         <line x1="42" y1="74.5" x2="46" y2="74.5" stroke="#8a94a6"/>
-        <text x="39" y="78.5" font-size="11.2" fill="#4a5263" text-anchor="end">75%</text>
+        <text x="39" y="78.5" font-size="11.7" fill="#4a5263" text-anchor="end">75%</text>
         <line x1="42" y1="22.0" x2="46" y2="22.0" stroke="#8a94a6"/>
-        <text x="39" y="26.0" font-size="11.2" fill="#4a5263" text-anchor="end">100%</text>
-        <text x="8" y="252" font-size="11.2" fill="#4a5263">val accuracy</text>
+        <text x="39" y="26.0" font-size="11.7" fill="#4a5263" text-anchor="end">100%</text>
+        <text x="8" y="252" font-size="11.7" fill="#4a5263">val accuracy</text>
         <rect x="50" y="40.6" width="22" height="167.0" fill="#f8fafc" stroke="#8a94a6" stroke-dasharray="3,3"/>
         <text x="61" y="129.1" font-size="15" font-weight="700" fill="#4a5263" text-anchor="middle">?</text>
         <line x1="46" y1="207.6" x2="80" y2="207.6" stroke="#4a5568" stroke-width="2"/>
         <line x1="46" y1="40.7" x2="352" y2="40.7" stroke="#c8102e" stroke-width="1.3" stroke-dasharray="5,3"/>
-        <text x="352" y="35.7" font-size="11.2" fill="#c8102e" text-anchor="end">≈91% ceiling if 10% of labels are noise (Step 1)</text>
+        <text x="352" y="35.7" font-size="11.7" fill="#c8102e" text-anchor="end">≈91% ceiling if 10% of labels are noise (Step 1)</text>
         <rect x="96" y="46" width="256" height="56" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5" stroke-dasharray="5,3"/>
-        <text x="106" y="64" font-size="12" font-weight="700" fill="#005ab5">Official baseline (planned)</text>
-        <text x="106" y="80" font-size="11.2" fill="#4a5263">small Keras convnet with embedded</text>
-        <text x="106" y="94" font-size="11.2" fill="#4a5263">Normalization; must clearly beat the floors</text>
+        <text x="106" y="64" font-size="12" font-weight="700" fill="#005ab5">First baseline models (planned)</text>
+        <text x="106" y="80" font-size="11.7" fill="#4a5263">from the simplest trained model upwards</text>
+        <text x="106" y="94" font-size="11.7" fill="#4a5263">(exact ladder decided in Step 3 plan)</text>
         <rect x="96" y="118" width="256" height="56" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.5" stroke-dasharray="5,3"/>
         <text x="106" y="136" font-size="12" font-weight="700" fill="#a85400">Shortcut check (planned)</text>
-        <text x="106" y="152" font-size="11.2" fill="#4a5263">logistic regression on brightness,</text>
-        <text x="106" y="166" font-size="11.2" fill="#4a5263">contrast, centre vs border statistics</text>
+        <text x="106" y="152" font-size="11.7" fill="#4a5263">logistic regression on brightness,</text>
+        <text x="106" y="166" font-size="11.7" fill="#4a5263">contrast, centre vs border statistics</text>
         <rect x="96" y="190" width="256" height="48" rx="7" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.5"/>
         <text x="106" y="208" font-size="12" font-weight="700" fill="#4a5568">Reference floors (exact now)</text>
-        <text x="106" y="224" font-size="11.2" fill="#4a5263">random 11.11% · majority (g) 11.64%</text>
+        <text x="106" y="224" font-size="11.7" fill="#4a5263">random 11.11% · majority (g) 11.64%</text>
         <line x1="80" y1="207.6" x2="96" y2="214" stroke="#4a5568" stroke-width="1.2"/>
         <line x1="224.0" y1="190" x2="224.0" y2="178" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3a)"/>
         <line x1="224.0" y1="118" x2="224.0" y2="106" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3a)"/>
-        <text x="96" y="256" font-size="11.2" fill="#4a5263">dashed: planned, not yet measured</text>
+        <text x="96" y="256" font-size="11.7" fill="#4a5263">dashed: planned, not yet measured</text>
       </svg>
     </div>
     <div class="idea-body">
-      <h3>1. Small Keras convnet as the official baseline</h3>
-      <p>Per the student's 25 Nov note, the baseline that later architectures compete against must be a deep learning model—specifically a compact Keras convnet with embedded <code>Normalization(axis=None)</code>. The majority floor, random floor, and logistic regression on per-image brightness/contrast/border stats serve strictly as reference points and a shortcut verification.</p>
-      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts.html#batch2-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and setting the Pareto tolerance margin <i>X</i> after seeing baseline accuracy.</div>
+      <h3>1. Baseline ladder from simplest trained model upwards</h3>
+      <p>Per the student's 27 Nov decision, the baseline's model type follows the logic of the analysis rather than being fixed as a CNN ahead of time: Step 3 tests whether simple global statistics predict the class jointly (shortcut check) and trains <b>the first baseline models, from the simplest trained model upwards</b>, with embedded <code>Normalization(axis=None)</code> where appropriate, to establish what later architectures must beat.</p>
+      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> the exact baseline ladder, <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts.html#batch2-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and calibrating the Pareto tolerance margin <i>X</i> and tie band once Step 3 measures this project's seed spread.</div>
     </div>
   </article>
 
@@ -180,7 +180,7 @@
     </div>
     <div class="idea-body">
       <h3>2. Automated measurement harness</h3>
-      <p>Hand-copying scores across dozens of runs invites errors. Step 3 builds <code>log_run()</code> inside <code>notebooks/project1_utils.py</code> so every run automatically records all Tier 1–3 numbers in the exact same way—including a sanity check that streak-band validation accuracy stays near <code>11.1%</code>.</p>
+      <p>Hand-copying scores across dozens of runs invites errors. Step 3 builds <code>log_run()</code> inside <code>notebooks/project1_utils.py</code> so every run automatically records all Tier 1–3 numbers in the exact same way—including a sanity check that validation accuracy above <code>τ</code> stays near <code>11.1%</code>.</p>
     </div>
   </article>
 
@@ -188,9 +188,9 @@
   <div class="compare-grid">
     <article class="compare-card">
       <h3>What counts as "the baseline"</h3>
-      <div class="compare-chosen"><b>Planned:</b> Small Keras convnet (stats logistic regression kept as a shortcut check).</div>
-      <div class="compare-rejected"><b>Rejected:</b> Treating majority guessing or logistic regression as the sole baseline.</div>
-      <p class="compare-why">Matches course W3 ("baseline convnet") and the spec ("design a deep learning classifier") while still proving simple pixel statistics cannot solve the task.</p>
+      <div class="compare-chosen"><b>Planned:</b> First baseline models, from the simplest trained model upwards (exact ladder agreed in Step 3's plan), plus a joint global-statistics shortcut check.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Committing to a CNN baseline before Step 3 decides, or treating majority guessing alone as the baseline.</div>
+      <p class="compare-why">The spec asks only for "a baseline"; climbing from the simplest trained model upwards lets the data justify every jump in model complexity while verifying simple pixel statistics cannot solve the task.</p>
     </article>
     <article class="compare-card">
       <h3>Logging runs</h3>

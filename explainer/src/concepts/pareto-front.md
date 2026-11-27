@@ -139,7 +139,7 @@ where $1 - \operatorname{Acc}_{\text{val}}$ is validation error, $P(m)$ is train
 ## 6. How this connects to our proposed selection rule & 0.5 pp tie rule
 
 1. **Step 1 proposal (still open — margin $X$ set after Step 3 baseline):** Among models on $\mathcal{P}(\mathcal{M})$ whose validation accuracy lies within $X$ percentage points of $\max_{m \in \mathcal{M}} \operatorname{Acc}_{\text{val}}(m)$, pick the smallest and fastest (breaking ties with Tiers 2 & 3).
-2. **Step 2 tie rule (approved):** [Picard (2021)](../references.html#ref-picard2021) measured a seed SD of $0.23\text{ pp}$ (full range $1.82\text{ pp}$ over $10{,}000$ seeds on CIFAR-10). Supported by that scale ($0.5\text{ pp} \approx 2.2\,\text{SD}$), our project chooses a $0.5\text{ pp}$ practical tie threshold — any accuracy gap $< 0.5\text{ pp}$ is treated as a tie so the smaller, faster model wins immediately without chasing noise!
+2. **Step 2 tie rule (approved):** [Picard (2021)](../references.html#ref-picard2021) measured a single-run seed SD of $0.23\text{ pp}$ (full range $1.82\text{ pp}$ over $10{,}000$ seeds on CIFAR-10). Supported by that scale as a provisional placeholder (recalibrated once Step 3 measures our own seed spread), our project sets a $0.5\text{ pp}$ practical tie band: any mean gap $< 0.5\text{ pp}$ is treated as a tie so the smaller, faster model wins immediately (and for cleaning arms, which have identical model cost, Arm A wins). $K$-fold cross-validation on train + val ($K$ not fixed) is used only if two finalists still tie and neither is both smaller and faster.
 
 ## 7. Worked example (illustrative 8-model sweep)
 

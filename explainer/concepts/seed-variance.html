@@ -42,31 +42,61 @@
       <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
     </div>
     <h1>Seed &amp; Seed Variance</h1>
-    <p class="hero-question">Why changing only the random seed shifts CNN validation accuracy, and how paired multi-seed repeats separate real gains from luck.</p>
+    <p class="hero-question">Why changing only the random seed shifts model validation accuracy, and how paired multi-seed repeats separate real gains from luck.</p>
   </section>
 
   <article class="concept-article">
 <h2 id="why-it-matters-here">1. Why it matters here</h2>
-<p>In <a href="../step-2.html">Step 2</a>, we set two multi-seed rules
-for all upcoming Steps 3–5 experiments:</p>
+<p>In <a href="../step-2.html">Step 2</a>, we set four paired comparison
+rules for all upcoming Steps 3–5 experiments:</p>
 <ol type="1">
-<li>Close model comparisons (gap
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mo>≈</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; \approx 1\text{ pp}</annotation></semantics></math>)
-are repeated across <strong>5 fixed seeds</strong>
-(<code>mean ± SD</code>), and any mean gap under
+<li>Single-run screening (<a href="mcnemar-test.html">McNemar’s
+test</a>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.05</annotation></semantics></math>
+and gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\ge 1\text{ pp}</annotation></semantics></math>
+settles the comparison; every other outcome goes to rule 2.</li>
+<li>Close calls (gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 1\text{ pp}</annotation></semantics></math>):
+both models run across <strong>5 paired random seeds</strong> (same data
+order and matching initial weights), and the mean paired difference
+decides.</li>
+<li>Practical tie band
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">&lt; 0.5\text{ pp}</annotation></semantics></math>):
+any mean gap under
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
-is treated as a tie settled by the <a href="pareto-front.html">Pareto
-rule</a>.</li>
-<li>Cleaning arms A–F run with <strong>5 paired seeds</strong> and adopt
-cleaning only if the mean paired gain exceeds
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math></strong>.</li>
+is a tie regardless of single-run McNemar
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
+Ties go to the smaller and faster model (<a
+href="pareto-front.html">Pareto rule</a>), and for cleaning arms
+(identical model cost) to <strong>Arm A</strong>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>-fold
+cross-validation on train + val
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+not fixed) is used only if two finalists tie and neither is both smaller
+and faster.</li>
+<li>Cleaning-arm gate
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>):
+Arms B–F must also beat Arm A by
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">&gt; 2\,\text{SE}</annotation></semantics></math></strong>
+(one-sided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0581</mn></mrow><annotation encoding="application/x-tex">p = 0.0581</annotation></semantics></math>
+on 4 df). Across five arms (treating them as independent), a one-sided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">5.8\%</annotation></semantics></math>
+gate gives about a
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">26\%</annotation></semantics></math></strong>
+chance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.0581</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">1 - (1 - 0.0581)^5</annotation></semantics></math>)
+of at least one false pass by luck alone, so a gain inside rule 3’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band is not adopted either.</li>
 </ol>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="standard-error-ci.html">Standard Error &amp; Confidence
 Interval</a> · <a href="probability-random-variables.html">Probability
 &amp; Random Variables</a>.</p>
 <h2 id="concrete-example">3. Concrete example</h2>
-<p>Train the exact same CNN architecture on the exact same
+<p>Train the exact same model architecture on the exact same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
 training images twice — changing <em>only</em> the random seed (which
 sets initial weights and mini-batch shuffle order). <a
@@ -77,9 +107,11 @@ seeds and measured a mean of
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>90.02</mn><mo>±</mo><mn>0.23</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">90.02 \pm 0.23\%</annotation></semantics></math></strong>
 with an overall range of
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.82</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">1.82\text{ pp}</annotation></semantics></math></strong>
-from worst seed to best seed (this CIFAR-10 SD gives the order of
-magnitude only; our own dataset’s seed SD is measured directly in Steps
-3–5). Thus a single-seed jump of
+from worst seed to best seed (a single-run SD placeholder on CIFAR-10, a
+different scale from a 5-seed mean; our own dataset’s seed SD is
+measured directly in Step 3 to recalibrate the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band). Thus a single-seed jump of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
 can easily be pure seed luck.</p>
 <figure class="stf">
@@ -211,8 +243,17 @@ let
 <li><strong>Standard error of the paired mean gain:</strong>
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>s</mi><mi>d</mi></msub><msqrt><mi>M</mi></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{SE}(\bar{d}) = \frac{s_d}{\sqrt{M}}.</annotation></semantics></math></div></li>
 <li><strong>Our Step 2 cleaning adoption rule:</strong> Adopt a cleaning
-arm over Arm A only if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo>&gt;</mo><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{d} &gt; 2\,\operatorname{SE}(\bar{d})</annotation></semantics></math>.</li>
+arm B–F over Arm A only if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo>&gt;</mo><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{d} &gt; 2\,\operatorname{SE}(\bar{d})</annotation></semantics></math>
+(one-sided
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0581</mn></mrow><annotation encoding="application/x-tex">p = 0.0581</annotation></semantics></math>
+on 4 df; across five arms, treating them as independent, about a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">26\%</annotation></semantics></math>
+chance of one false pass) <strong>and</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><annotation encoding="application/x-tex">\bar{d}</annotation></semantics></math>
+clears rule 3’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band (ties keep Arm A).</li>
 </ul>
 <h2 id="why-pairing-seeds-lowers-variance">6. Why pairing seeds lowers
 variance</h2>
@@ -253,9 +294,16 @@ so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">SE</mi><mo>&#8289;</mo></mrow><mo>=</mo><mn>0.1581</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">2\,\operatorname{SE} = 0.1581\text{ pp}</annotation></semantics></math>.</li>
 <li>Because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>d</mi><mo stretchy="false">¯</mo></mover><mo>=</mo><mn>0.35</mn><mo>&gt;</mo><mn>0.1581</mn></mrow><annotation encoding="application/x-tex">\bar{d} = 0.35 &gt; 0.1581</annotation></semantics></math>,
-Arm B would pass the
+Arm B clears the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
-gate (real numbers will be measured in Steps 3–5).</li>
+statistical gate—yet
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.35</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">+0.35\text{ pp}</annotation></semantics></math>
+still sits inside rule 3’s provisional
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+tie band, so under the combined Step 2 protocol we would still keep Arm
+A unless the gain reaches at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
+(real numbers will be measured in Steps 3–5).</li>
 </ol>
 <h2 id="runnable-python-code">8. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre

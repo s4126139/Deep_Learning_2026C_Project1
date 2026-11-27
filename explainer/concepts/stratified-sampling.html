@@ -42,23 +42,30 @@
       <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
     </div>
     <h1>Stratified Sampling</h1>
-    <p class="hero-question">Splitting inside homogeneous strata (18 class × flag groups) to eliminate random composition drift across Train, Val, and Test.</p>
+    <p class="hero-question">Splitting inside homogeneous strata (18 class × flag strata) so Train, Val, and Test measure the same quantity without composition drift.</p>
   </section>
 
   <article class="concept-article">
 <h2 id="why-it-matters-here">1. Why it matters here</h2>
 <p>Our dataset has nine classes <em>and</em> an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
-streak-dominated noise tail. In <a href="../step-2.html">Step 2</a>, a
-split without flag stratification would let the <strong>flagged
-share</strong> in our
+population of streak-dominated images. In <a href="../step-2.html">Step
+2</a>, joint stratification is <strong>not</strong> needed to compare
+two models on the same validation images (where any drift cancels), but
+so that validation, test, and (if its noise rate is similar) the private
+instructor set measure the same quantity. Without flag stratification,
+the share of top-3,000 <strong>flagged images</strong> in a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
-validation and test splits drift by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>0.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 0.4\text{ pp}</annotation></semantics></math>
-(finite-population SD
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math></strong>).
-Stratifying jointly across <strong>18 <code>class × flag</code>
-strata</strong> locks every split within
+split would drift with finite-population SD
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math></strong>
+(shifting an absolute accuracy estimate by about
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.30\text{ pp}</annotation></semantics></math></strong>,
+assuming
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>85</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">85\%</annotation></semantics></math>
+accuracy on clean images and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
+on streak-dominated images). Stratifying jointly across <strong>18
+<code>class × flag</code> strata</strong> locks every split within
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0095</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0095\text{ pp}</annotation></semantics></math></strong>
 on class share and
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0044</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0044\text{ pp}</annotation></semantics></math></strong>
@@ -70,19 +77,62 @@ or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>,
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.000</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.000\%</annotation></semantics></math>
-overall). Because the top-3,000 flag is a proxy for the noise, the count
+overall). Across all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
+images,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,495</mn></mrow><annotation encoding="application/x-tex">1{,}495</annotation></semantics></math>
+lie above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,050</mn></mrow><annotation encoding="application/x-tex">1{,}050</annotation></semantics></math>
+train,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>238</mn><annotation encoding="application/x-tex">238</annotation></semantics></math>
+validation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>207</mn><annotation encoding="application/x-tex">207</annotation></semantics></math>
+test): like for like on a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
+split, the count above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+has SD
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>13.5</mn><annotation encoding="application/x-tex">13.5</annotation></semantics></math>
+images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.30\text{ pp}</annotation></semantics></math>)</strong>
+without the flag versus
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9.8</mn><annotation encoding="application/x-tex">9.8</annotation></semantics></math>
+images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.22\text{ pp}</annotation></semantics></math>)</strong>
+with it, so the variance is
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.53</mn><annotation encoding="application/x-tex">0.53</annotation></semantics></math>
+times as large</strong>. Applying the training bins’ mixture shares
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.13</mn><mo>,</mo><mn>0.87</mn><mo>,</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">0.13, 0.87, 0.98</annotation></semantics></math>
+in bins
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mtext mathvariant="normal">–</mtext><mn>19</mn></mrow><annotation encoding="application/x-tex">17\text{–}19</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+below) estimates
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.93</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.93\%</annotation></semantics></math></strong>
+noisy images in train
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,085</mn></mrow><annotation encoding="application/x-tex">2{,}085</annotation></semantics></math>),
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.06</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.06\%</annotation></semantics></math></strong>
+in validation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>453</mn><annotation encoding="application/x-tex">453</annotation></semantics></math>),
+and
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.98</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.98\%</annotation></semantics></math></strong>
+in test
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>449</mn><annotation encoding="application/x-tex">449</annotation></semantics></math>):
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>238</mn><annotation encoding="application/x-tex">238</annotation></semantics></math>
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>207</mn><annotation encoding="application/x-tex">207</annotation></semantics></math>
 above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
-inside the flagged group still varies by chance
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>238</mn><annotation encoding="application/x-tex">238</annotation></semantics></math>
-in validation,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>207</mn><annotation encoding="application/x-tex">207</annotation></semantics></math>
-in test; SD about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>
-images, or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.22\text{ pp}</annotation></semantics></math>),
-so split-to-split noise variation is roughly halved rather than removed
-completely.</p>
+is offset just below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>τ</mi><mtext mathvariant="normal">wide</mtext></msub><mo>,</mo><mi>τ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">(\tau_{\text{wide}}, \tau]</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>213</mn><annotation encoding="application/x-tex">213</annotation></semantics></math>
+validation against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>243</mn><annotation encoding="application/x-tex">243</annotation></semantics></math>
+test), leaving validation and test within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.1\text{ pp}</annotation></semantics></math>.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="standard-error-ci.html">Standard Error &amp; Confidence
 Interval</a> · <a href="probability-random-variables.html">Probability
@@ -93,9 +143,9 @@ Interval</a> · <a href="probability-random-variables.html">Probability
 marbles where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3,000</mn></mrow><annotation encoding="application/x-tex">3{,}000</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10\%</annotation></semantics></math>)
-are red (streak-flagged) and
+are red (flagged) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27,000</mn></mrow><annotation encoding="application/x-tex">27{,}000</annotation></semantics></math>
-are blue (clean). If you scoop out
+are blue (unflagged). If you scoop out
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 marbles blindly (simple random sampling without replacement), you expect
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>450</mn><annotation encoding="application/x-tex">450</annotation></semantics></math>
@@ -247,7 +297,7 @@ images without replacement from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30,000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
 images containing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3,000</mn></mrow><annotation encoding="application/x-tex">K = 3{,}000</annotation></semantics></math>
-streak-flagged images
+flagged images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">p = 0.10</annotation></semantics></math>).</li>
 <li>Plug into the hypergeometric standard deviation formula:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>0.10</mn><mo>×</mo><mn>0.90</mn></mrow><mrow><mn>4,502</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>30,000</mn><mo>−</mo><mn>4,502</mn></mrow><mrow><mn>30,000</mn><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mn>1.9991</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>×</mo><mn>0.84996</mn></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.6992</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.004122</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &amp;= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &amp;= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}</annotation></semantics></math></div></li>

@@ -9,7 +9,7 @@ prereqs: wilson-interval, correlation-nearest-neighbour
 
 ## 1. Why it matters here
 
-The assignment warns that `student_dataset.npz` may contain irrelevant or mislabelled images (just as real test benchmarks frequently contain label errors; [Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)). In [Step 1](../step-1.html), roughly **$\approx 10\%$** of our images turned out to be single-streak artefacts whose labels behave like random draws across all nine classes (`a`–`h`, `k`). Because they look like **open-set noise** (alien patterns belonging to *none* of `{a, b, c, d, e, f, g, h, k}`), [Step 2](../step-2.html) ruled out relabelling ([Wang et al., 2018](../references.html#ref-wang2018)), kept Val and Test unmodified by our own project rule to preserve parity with `instructor_dataset.npz`, and designed six planned cleaning arms (A–F) to test in Steps 3–5.
+The assignment warns that `student_dataset.npz` may contain irrelevant or mislabelled images (just as real test benchmarks frequently contain label errors; [Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)). In [Step 1](../step-1.html), roughly **$\approx 10\%$** of our images turned out to be **streak-dominated images** whose labels behave like random draws across all nine classes (`a`–`h`, `k`). Because they look like **open-set noise** (alien patterns belonging to *none* of `{a, b, c, d, e, f, g, h, k}`), [Step 2](../step-2.html) ruled out relabelling ([Wang et al., 2018](../references.html#ref-wang2018)), kept Val and Test unmodified by our own project rule to preserve parity with `instructor_dataset.npz`, and designed six planned cleaning arms (A–F) to test in Steps 3–5.
 
 ## 2. Prerequisites
 
@@ -146,7 +146,7 @@ Because $\min_c p_c \le \sum_c q_c p_c \le \max_c p_c$, the noisy component scor
 
 1. **Early-learning phenomenon:** Deep networks learn clean, shared patterns first and memorise random labels only in later epochs ([Arpit et al., 2017](../references.html#ref-arpit2017)); gradient descent with early stopping is provably robust to label noise ([Li et al., 2020](../references.html#ref-li2020)).
 2. **Memorisation on equally noisy test sets:** [Chen et al. (2019)](../references.html#ref-chen2019) proved that memorising random training labels costs nothing on equally noisy test points — removing noisy training examples improves test accuracy *only* if it improves accuracy $A_{\text{clean}}$ on the clean images!
-3. **Why test Arms A–F with a $2\,\text{SE}$ gate:** Dropping too aggressively risks discarding genuine `d` and `g` transition spectra in `(2.16, 2.76]`, whereas reweighting beat hard removal on open-set noise in [Wang et al. (2018)](../references.html#ref-wang2018); yet bin 18 is ~87% noisy by the mixture estimate, so $\tau$ alone removes only half the noise. Steps 3–5 therefore compare Arm A (keep all + early stop), Arm B (drop $> \tau$), Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), Arm E (B + D), and Arm F (drop bins 18–19 above `tau_wide = 2.3989`, 2,100 images) across 5 paired seeds.
+3. **Why test Arms A–F with a $2\,\text{SE}$ gate and $0.5\text{ pp}$ tie band:** Classes `d` and `g` hold about **$290$** more images in `(2.3, 2.6]` than their dataset shares predict (`d`: $238$ vs $150$ expected; `g`: $361$ vs $158$)—genuine class signal inside the transition zone, which is why **Arm C** down-weights the transition zone instead of dropping it ([Wang et al., 2018](../references.html#ref-wang2018)) and what **Arm F** pays for removing more noise. Yet bin 18 is ~87% noisy by the mixture estimate, so cutting only above $\tau$ removes half the noise. Steps 3–5 therefore compare Arm A (keep all + early stop), Arm B (drop above $\tau = 2.7595$), Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), Arm E (B + D), and Arm F (drop bins 18–19 above $\tau_{\text{wide}} = 2.3989$, $2{,}100$ images) across 5 paired seeds; because five arms at a one-sided $5.8\%$ gate ($2\,\text{SE}$, 4 df) give about a $26\%$ chance of one false pass (treating arms as independent), a gain inside the $0.5\text{ pp}$ tie band is not adopted and ties keep Arm A.
 4. **Never clean Val or Test:** Real test sets commonly contain label errors ([Northcutt, Athalye, & Mueller, 2021](../references.html#ref-northcutt2021pervasive)); keeping Val and Test unmodified is our own project rule so our evaluation matches `instructor_dataset.npz`. In Step 5, we also revisit closed-set label errors in training using out-of-fold confident learning ([Northcutt, Jiang, & Chuang, 2021](../references.html#ref-northcutt2021confident)).
 
 ## 7. Worked example (Project 1 conditional accuracy cap)
@@ -155,7 +155,7 @@ Using $\eta \approx 0.10$ (from Step 1's mixture estimate $9.9\%$ and t-SNE isla
 - Under uniform predictions on noisy images ($q_c = 1/9$):
   $$\operatorname{Acc}_{\text{unif}} = 0.90 \times 1.00 + 0.10 \times \frac{1}{9} = 0.9000 + 0.0111 = \mathbf{91.11\% \approx 91\%}.$$
 - Across all possible prediction mixes $q$ on noisy images, the cap ranges from $0.90 + 0.10 \times 0.1022 = \mathbf{91.02\%}$ (all `e`) to $0.90 + 0.10 \times 0.1164 = \mathbf{91.16\%}$ (all `g`).
-If a model scores $90\%$ on clean images ($A_{\text{clean}} = 0.90$), total validation accuracy is $0.90(0.90) + 0.10(1/9) = 82.11\%$. That is why Tier 3 logs **non-streak accuracy** separately alongside overall accuracy!
+If a model scores $90\%$ on clean images ($A_{\text{clean}} = 0.90$), total validation accuracy is $0.90(0.90) + 0.10(1/9) = 82.11\%$. That is why Tier 3 logs **accuracy on images at or below $\tau$** separately alongside overall accuracy!
 
 ## 8. Runnable Python code
 
@@ -173,7 +173,7 @@ print(f"Conditional cap: uniform={cap_unif*100:.2f}% (range {cap_min*100:.2f}%�
 
 ## 9. Common misconceptions
 
-- **"We already proved those 10% images have zero class signal."** Careful! Step 1 used only *model-free* checks (1-NN, class $\chi^2$, horizontal-direction independence). That is why our ceiling is *conditional* and Step 3 checks whether a trained CNN scores near $11.1\%$ on the 238 streak-band validation images.
+- **"We already proved those 10% images have zero class signal."** Careful! Step 1 used only *model-free* checks (1-NN, class $\chi^2$, horizontal-direction independence). That is why our ceiling is *conditional* and Step 3 checks whether trained models score near $11.1\%$ on the 238 validation images above $\tau$.
 - **"Dropping noisy training images always improves validation accuracy."** Not if the threshold also removes hard clean examples (`d`, `g` in the transition zone) — hence our 5-seed paired $2\,\text{SE}$ decision rule!
 
 ## 10. Exercises

@@ -41,8 +41,8 @@
       <p class="tldr-title">In 30 seconds</p>
       <ul>
         <li>Froze one deterministic <b>70 / 15 / 15</b> split: <span class="tag tag-train">Train 20,996</span> · <span class="tag tag-val">Val 4,502</span> · <span class="tag tag-test">🔒 Test 4,502</span>, stratified across 18 <code>class × flag</code> strata and ordered by <code>SHA-256("3007:index")</code>.</li>
-        <li>Derived cleaning thresholds strictly on <span class="tag tag-train">Train</span> only: <code>transition_low = 2.1633</code>, <code>tau_wide = 2.3989</code> (bin 18), and <code>τ = 2.7595</code> (bin 19). <span class="tag tag-val">Val</span> and <span class="tag tag-test">🔒 Test</span> are never cleaned; cleaning arms A–F remain open until Steps 3–5.</li>
-        <li>Embedded <code>Normalization(axis=None)</code> inside the model (adapted on train only) and set fair comparison rules: exact two-sided McNemar, 5 fixed seeds on close calls, and Pareto tie-breaking below <code>0.5 pp</code>.</li>
+        <li>Derived cleaning thresholds strictly on <span class="tag tag-train">Train</span> only: <code>transition_low = 2.1633</code>, <code>τ<sub>wide</sub> = 2.3989</code> (bin 18, for arm F), and <code>τ = 2.7595</code> (bin 19). <span class="tag tag-val">Val</span> and <span class="tag tag-test">🔒 Test</span> are never cleaned; cleaning arms A–F remain open until Steps 3–5.</li>
+        <li>Embedded <code>Normalization(axis=None)</code> inside the model (adapted on train only) and set four fair comparison rules: exact two-sided McNemar, 5 paired seeds on close calls, ties under <code>0.5 pp</code> to the smaller/faster model (or arm A), and a <code>2 SE</code> cleaning-arm screening gate.</li>
       </ul>
     </div>
   </section>
@@ -116,7 +116,7 @@
     <div class="idea-body">
       <h3>1. Why 70/15/15 — and why Test opens once</h3>
       <p>Every time you pick a winner on <span class="tag tag-val">Val</span>, decisions adapt slightly to that split (Chollet &amp; Watson, 2025, §5.2). Locking away <span class="tag tag-test">🔒 Test</span> stands in for the unseen <code>instructor_dataset.npz</code>.</p>
-      <p>At 15% (<code>n ≈ 4,500</code>), the 95% <a class="term" href="concepts/standard-error-ci.html" data-term="concept-se-ci">confidence interval</a> around 85%–90% accuracy is <b>±1.04 pp</b> to <b>±0.88 pp</b>: tight enough to spot real gains while preserving 20,996 training images. K-fold CV is reserved only if two final models tie.</p>
+      <p>At 15% (<code>n ≈ 4,500</code>), the 95% <a class="term" href="concepts/standard-error-ci.html" data-term="concept-se-ci">confidence interval</a> around 85%–90% accuracy is <b>±1.04 pp</b> to <b>±0.88 pp</b>: tight enough to spot real gains while preserving 20,996 training images. <b><i>K</i>-fold cross-validation</b> on train + val (<i>K</i> not fixed) is reserved only if two finalists tie and neither is both smaller and faster.</p>
       <details>
         <summary>Compare 80/10/10, 70/15/15, and 60/20/20 CI table</summary>
         <div class="table-wrap">
@@ -165,7 +165,7 @@
     </div>
     <div class="idea-body">
       <h3>2. Exact <code>float64</code> fix, 18 strata, and SHA-256</h3>
-      <p>Stratifying jointly on <b>18 <code>class × flag</code> strata</b> (flag = top 3,000 images by label-free <code>line_ratio</code>) removes ~<b>±0.4 pp</b> of random drift in the flagged share (finite-population SD <code>0.41 pp</code>). Every split sits within <b>0.0095 pp</b> on class share and <b>0.0044 pp</b> on flagged share (<code>10.002%</code> train, <code>9.996%</code> val &amp; test — 450 of 4,502 images). Because the flag is a proxy, the count above <code>τ</code> inside the flagged group still varies by chance (<b>238</b> in validation, <b>207</b> in test; hypergeometric SD about <b>10 images</b>, or <code>0.22 pp</code>), so split-to-split noise variation is roughly halved rather than removed completely.</p>
+      <p><b>Why stratify on the flag?</b> Not for comparing two models—any drift cancels when both models are scored on the same validation images—but so that validation, test, and (if its noise rate matches) the private instructor set measure the same quantity. Without flag stratification, the share of top-3,000 <b>flagged images</b> drifts with finite-population SD <b>0.41 pp</b> (shifting an absolute accuracy estimate by about <b>0.30 pp</b> assuming 85% clean accuracy). Stratifying jointly on <b>18 <code>class × flag</code> strata</b> locks every split within <b>0.0095 pp</b> on class share and <b>0.0044 pp</b> on flagged share (<code>10.002%</code> train, <code>9.996%</code> val &amp; test — 450 of 4,502 images). Across all 30,000 images, <b>1,495</b> lie above <code>τ</code> (1,050 train, <b>238</b> val, <b>207</b> test): like for like on a 4,502-image split, the count above <code>τ</code> has SD <b>13.5 images (0.30 pp)</b> without the flag versus <b>9.8 images (0.22 pp)</b> with it, so the variance is <b>0.53 times as large</b>. Applying the training bins' mixture shares (<code>0.13, 0.87, 0.98</code> in bins 17–19; <code>0</code> below) estimates <b>2,085 (9.93%)</b> noisy images in train, <b>453 (10.06%)</b> in validation, and <b>449 (9.98%)</b> in test: the <code>238</code> vs <code>207</code> above <code>τ</code> is offset just below <code>τ</code> in <code>(τ<sub>wide</sub>, τ]</code> (<b>213</b> val vs <b>243</b> test), so validation and test differ by less than <b>0.1 pp</b>.</p>
       <p>Because NumPy's RNG may change across versions (Kern, 2018, NEP 19), we order each stratum by <a class="term" href="concepts/sha256-hashing.html" data-term="concept-sha256"><code>SHA-256("3007:index")[:8]</code></a> using only Python <code>hashlib</code> + <code>numpy</code>. Cell 1 rebuilds the exact split standalone in <b>0.58–0.59 s</b> and asserts all four SHA-256 hashes.</p>
       <details>
         <summary>Inspect the exact frozen SHA-256 hashes (<code>artifacts/split.json</code>)</summary>
@@ -194,7 +194,7 @@
         <summary>Band totals across Train, Val, and locked Test</summary>
         <div class="table-wrap">
           <table>
-            <tr><th>Split</th><th class="num">Clean ≤ 2.1633</th><th class="num">Transition (2.1633, 2.7595]</th><th class="num">Streak &gt; 2.7595</th></tr>
+            <tr><th>Split</th><th class="num">At or below 2.1633</th><th class="num">Transition (2.1633, 2.7595]</th><th class="num">Above τ (&gt; 2.7595)</th></tr>
             <tr><td><span class="tag tag-train">Train</span> (20,996)</td><td class="num">17,846 (85.0%)</td><td class="num">2,100 (10.0%)</td><td class="num">1,050 (5.0%)</td></tr>
             <tr><td><span class="tag tag-val">Val</span> (4,502)</td><td class="num">3,799 (84.4%)</td><td class="num">465 (10.3%)</td><td class="num">238 (5.3%)</td></tr>
             <tr><td><span class="tag tag-test">🔒 Test</span> (totals only*)</td><td class="num">3,793 (84.3%)</td><td class="num">502 (11.2%)</td><td class="num">207 (4.6%)</td></tr>
@@ -207,22 +207,22 @@
 
   <article class="idea-card">
     <div class="idea-visual s2-fig">
-      <svg viewBox="0 0 430 292" role="img" aria-label="What each planned cleaning arm does to the 20,996 training images in the three line_ratio bands, clean 17,846, transition 2,100 and streak 1,050, drawn to scale: A keeps all, B drops the streak band, C drops the streak band and halves the weight of the transition band, D keeps all with label smoothing 0.1, E is B plus label smoothing, F drops bins 18 and 19 above tau_wide = 2.3989, 2,100 images, keeping bin 17, the lower half of the transition band. An arm is adopted only if its mean paired gain over A exceeds 2 SE across 5 seeds; Val and Test are never cleaned.">
+      <svg viewBox="0 0 430 292" role="img" aria-label="What each planned cleaning arm does to the 20,996 training images in the three line_ratio bands, clean 17,846, transition 2,100 and above tau (line_ratio above 2.7595) 1,050, drawn to scale: A keeps all, B drops the images above tau, C drops the images above tau and halves the weight of the transition band, D keeps all with label smoothing 0.1, E is B plus label smoothing, F drops the images above tau_wide = 2.3989 (bins 18 and 19, 2,100 images), keeping bin 17, the lower half of the transition band. An arm is adopted only if its 5-seed mean paired gain over A exceeds 2 SE and is at least 0.5 pp; ties keep A. Val and Test are never cleaned.">
         <defs><pattern id="s2-drop" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#c8102e" stroke-width="1.2"/></pattern></defs>
         <text x="12" y="14" font-size="12" font-weight="700" fill="#1b202b">Train images each arm uses (bands to scale, 20,996 in all)</text>
         <rect x="12" y="24" width="10" height="10" fill="#005ab5"/>
         <text x="27" y="33" font-size="11" fill="#1b202b">clean ≤ 2.1633: 17,846</text>
-        <rect x="168" y="24" width="10" height="10" fill="#e69f00"/>
-        <text x="183" y="33" font-size="11" fill="#1b202b">transition: 2,100</text>
-        <rect x="292" y="24" width="10" height="10" fill="#c8102e"/>
-        <text x="307" y="33" font-size="11" fill="#1b202b">streak &gt; 2.7595: 1,050</text>
+        <rect x="158" y="24" width="10" height="10" fill="#e69f00"/>
+        <text x="173" y="33" font-size="11" fill="#1b202b">transition: 2,100</text>
+        <rect x="270" y="24" width="10" height="10" fill="#c8102e"/>
+        <text x="285" y="33" font-size="11" fill="#1b202b">above τ (&gt; 2.7595): 1,050</text>
         <g font-size="11" fill="#1b202b">
           <text x="12" y="60"><tspan font-weight="700">A</tspan> keep all + early stopping</text>
-          <text x="12" y="84"><tspan font-weight="700">B</tspan> drop the streak band</text>
+          <text x="12" y="84"><tspan font-weight="700">B</tspan> drop above τ (&gt; 2.7595)</text>
           <text x="12" y="108"><tspan font-weight="700">C</tspan> B + weight 0.5 on transition</text>
           <text x="12" y="132"><tspan font-weight="700">D</tspan> keep all + label smoothing</text>
           <text x="12" y="156"><tspan font-weight="700">E</tspan> B + D</text>
-          <text x="12" y="180"><tspan font-weight="700">F</tspan> drop bins 18–19 (&gt; 2.3989)</text>
+          <text x="12" y="180"><tspan font-weight="700">F</tspan> drop above τ<tspan baseline-shift="sub" font-size="75%">wide</tspan> (&gt; 2.3989)</text>
         </g>
         <g>
           <rect x="196" y="49" width="153" height="14" fill="#005ab5"/><rect x="349" y="49" width="18" height="14" fill="#e69f00"/><rect x="367" y="49" width="9" height="14" fill="#c8102e"/>
@@ -237,7 +237,7 @@
           <text x="384" y="156">LS 0.1</text>
         </g>
         <text x="12" y="206" font-size="11" fill="#4a5263">solid = weight 1 · pale = weight 0.5 · hatched = dropped · LS = label smoothing</text>
-        <text x="12" y="226" font-size="11" font-weight="700" fill="#1e6b43">Adopt an arm only if its mean paired gain over A &gt; 2 SE (5 seeds)</text>
+        <text x="12" y="226" font-size="11" font-weight="700" fill="#1e6b43">Adopt only if 5-seed gain &gt; 2 SE and ≥ 0.5 pp (ties keep A)</text>
         <rect x="10" y="240" width="410" height="42" rx="8" fill="#fdf1f3" stroke="#c8102e" stroke-width="1.4"/>
         <text x="215" y="266" text-anchor="middle" font-weight="700" font-size="11" fill="#c8102e">Never clean Val or 🔒 Test · Never relabel open-set noise</text>
       </svg>
@@ -245,8 +245,8 @@
     <div class="idea-body">
       <h3>4. Preprocessing, cleaning arms A–F &amp; leakage checks</h3>
       <p><b>In-model preprocessing:</b> We embed <code>keras.layers.Normalization(axis=None)</code> inside the <code>.keras</code> model, adapted on <span class="tag tag-train">Train</span> only (LeCun et al., 2012). Per-pixel and no normalisation are Step 5 ablations.</p>
-      <p><b>Why test before dropping?</b> Networks learn clean patterns before memorising noise (Arpit et al., 2017; Li et al., 2020), and Chen et al. (2019) proved memorising random labels costs nothing on equally noisy test images—cleaning only helps if it lifts accuracy on <i>clean</i> images. Relabelling fails on <a class="term" href="concepts/label-noise.html" data-term="concept-label-noise">open-set noise</a> (Wang et al., 2018). Because bin 18 is ~87% noisy by the mixture estimate so <code>τ</code> alone removes only half the noise, <b>arm F</b> also tests dropping both bins 18 and 19 above <code>tau_wide = 2.3989</code> (2,100 training images) at the cost of some clean images.</p>
-      <div class="open-note"><b>Open until Steps 3–5:</b> No cleaning arm is adopted yet. Sanity check: streak-band validation accuracy should sit near <code>≈11.1%</code>.</div>
+      <p><b>Why test before dropping?</b> Networks learn clean patterns before memorising noise (Arpit et al., 2017; Li et al., 2020), and Chen et al. (2019) proved memorising random labels costs nothing on equally noisy test images—cleaning only helps if it lifts accuracy on <i>clean</i> images. Relabelling fails on <a class="term" href="concepts/label-noise.html" data-term="concept-label-noise">open-set noise</a> (Wang et al., 2018). Because classes <code>d</code> and <code>g</code> hold about <b>290</b> more images in <code>(2.3, 2.6]</code> than their shares predict (<code>d</code>: 238 vs 150; <code>g</code>: 361 vs 158), <b>arm C</b> down-weights the transition zone instead of dropping it, while <b>arm F</b> tests dropping both bins 18 and 19 <b>above <code>τ<sub>wide</sub> = 2.3989</code></b> (2,100 training images; bin 18 is ~87% noisy so cutting only <b>above <code>τ</code></b> removes half the noise) and pays the cost of losing that genuine transition signal.</p>
+      <div class="open-note"><b>Open until Steps 3–5:</b> No cleaning arm is adopted yet. Sanity check: validation accuracy above <code>τ</code> should sit near <code>≈11.1%</code>.</div>
       <details>
         <summary>Cross-split near-duplicate audit &amp; Kapoor &amp; Narayanan checklist</summary>
         <p>Exhaustive search: <b>34</b> images have 1-NN <code>r ≥ 0.95</code>, <b>15</b> cross splits, giving <b>9 unique cross-split 1-NN pairs</b> (<b>13</b> across all 28 unordered pairs ≥ 0.95)—with <b>0 same-label pairs</b>, so no grouping is needed. Step 1's model-free inspection read all 30,000 labels before the split existed and fixed only coarse choices (augmentation verdicts, candidate lists, and the 10% flag size); every threshold used in training is re-derived strictly on <span class="tag tag-train">Train</span>, and <span class="tag tag-test">🔒 Test</span> is first scored in Step 6.</p>
@@ -275,9 +275,14 @@
       <p style="font-size:.84rem;color:var(--muted);margin-top:6px">Exact two-sided binomial p-value for <code>(b = 46, c = 68)</code>: <b><code>p = 0.0487</code> (≈ 0.049)</b>. Only the <code>b + c = 114</code> disagreements matter.</p>
     </div>
     <div class="idea-body">
-      <h3>5. Fair model comparison: McNemar, 5 seeds, Pareto ties</h3>
-      <p>Individual 95% CIs are ~±1 pp wide, so comparing them separately misses real gains on the <i>same</i> 4,502 validation images. <a class="term" href="concepts/mcnemar-test.html" data-term="concept-mcnemar">Exact two-sided McNemar's test</a> (Dietterich, 1998) measures <b>validation-sampling variation</b> for one pair of runs by checking whether the split between discordant counts <code>b</code> and <code>c</code> is too lopsided in <i>either</i> direction for a fair coin.</p>
-      <p><b>Training variation matters too:</b> <a href="references.html#ref-picard2021">Picard (2021)</a> found a <b>1.82 pp range</b> over 10,000 seeds on CIFAR-10 (<code>90.02 ± 0.23%</code>), so a <b>0.5 pp gap can be seed noise alone</b> (Bouthillier et al., 2021). Close calls (<code>&lt; 1 pp</code>) therefore run <b>five paired seeds</b> (<code>mean ± SD</code>) to handle training variation; any gap <b>&lt; 0.5 pp</b> is a tie settled by the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a> whatever the single-run <i>p</i>-value (e.g., 46 vs 68 discordant images is a 0.49 pp gap with <code>p = 0.0487</code>); and the <b>2 SE gate</b> over five paired seeds for cleaning arms is a <b>screening rule</b> (about a one-sided 6% level on 4 df, <code>p = 0.0581</code>).</p>
+      <h3>5. Fair model comparison: four rules (McNemar, 5 seeds, ties, 2 SE)</h3>
+      <p>Model comparisons face two noise sources—which 4,502 images landed in validation (sampling variation) and random weight init / batch order (training variation; Bouthillier et al., 2021; <a href="references.html#ref-picard2021">Picard, 2021</a>)—governed by four rules:</p>
+      <ol>
+        <li><b>Single-run screening (sampling variation):</b> <a class="term" href="concepts/mcnemar-test.html" data-term="concept-mcnemar">Exact two-sided McNemar's test</a> (Dietterich, 1998) checks whether discordant counts <code>b</code> and <code>c</code> depart from 50/50. A result with <code>p &lt; 0.05</code> and a gap <b>≥ 1 pp</b> (matching ±1.04 pp) settles the comparison; every other outcome goes to rule 2.</li>
+        <li><b>Close calls (&lt; 1 pp, training variation):</b> Train both models across <b>five paired random seeds</b> (same data order and matching initial weights); the mean of the five paired differences decides.</li>
+        <li><b>Practical tie band (&lt; 0.5 pp):</b> Mean gaps under <b>0.5 pp</b> are ties regardless of single-run McNemar <i>p</i> (e.g., 46 vs 68 discordant images gives 0.49 pp with <code>p = 0.0487</code>). Ties go to the <b>smaller and faster model</b> (<a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a>), and for cleaning arms (identical model cost) to <b>arm A</b>. The 0.5 pp band is a provisional placeholder from CIFAR-10's 1-run SD (<code>0.23 pp</code>, <code>1.82 pp</code> range across 10,000 seeds; recalibrated after Step 3). <b><i>K</i>-fold cross-validation</b> on train + val (<i>K</i> not fixed) is used only if two finalists tie and neither is both smaller and faster.</li>
+        <li><b>Cleaning-arm gate (2 SE):</b> Arms B–F must also beat arm A by <b>&gt; 2 SE</b> of the five-seed mean (one-sided <code>p = 0.0581</code>, 4 df). Across five arms (treating them as independent), a one-sided 5.8% gate gives about a <b>26%</b> chance (<code>1 − (1 − 0.0581)<sup>5</sup></code>) of at least one false pass by luck alone, so a gain inside rule 3's <b>0.5 pp tie band</b> is not adopted either.</li>
+      </ol>
     </div>
   </article>
 
@@ -313,7 +318,7 @@
       <button type="button" class="btn" data-ss-step="100">+100 draws</button>
     </div>
     <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Unstratified splitting lets the flagged share drift by ~±0.4 pp by luck alone, and stratifying on class alone leaves that drift almost unchanged, because the flag is spread across all nine classes. Stratifying on <code>class × flag</code> locks the flagged share at exactly <b>9.996%</b> (<code>450 / 4,502</code>) every single time (roughly halving split-to-split variation in the count above <code>τ</code>).</p>
+    <p class="takeaway"><b>Takeaway:</b> Stratifying on <code>class × flag</code> ensures validation, test, and the instructor set measure the same quantity (it is not needed to compare two models on the same validation images, where drift cancels). Unstratified or class-only splitting lets the flagged share drift by SD <code>0.41 pp</code> (~<code>0.30 pp</code> accuracy shift); 18-stratum splitting locks the flagged share at <b>9.996%</b> (<code>450 / 4,502</code>), cutting the above-<code>τ</code> SD from <b>13.5</b> to <b>9.8 images</b> (variance <b>0.53 times as large</b>) and keeping estimated noisy shares at <code>9.93%</code> train, <code>10.06%</code> val, and <code>9.98%</code> test.</p>
   </section>
 
   <!-- Widget 6: CI Calculator -->
@@ -470,7 +475,7 @@
     </article>
     <article class="compare-card">
       <h3>Handling the ~10% noisy tail</h3>
-      <div class="compare-chosen"><b>Chosen:</b> Start with keep-all + early stopping; test arms A–F (including arm F dropping bins 18–19 above <code>tau_wide = 2.3989</code>) with a 2-SE gate over five paired seeds.</div>
+      <div class="compare-chosen"><b>Chosen:</b> Start with keep-all + early stopping; test arms A–F (including arm F dropping bins 18–19 above <code>τ<sub>wide</sub> = 2.3989</code>) requiring both &gt; 2 SE and ≥ 0.5 pp over five paired seeds.</div>
       <div class="compare-rejected"><b>Rejected:</b> Blindly dropping <code>&gt; 2.6</code>, cleaning val/test, or relabelling streaks.</div>
       <p class="compare-why">Relabelling fails on open-set noise (Wang et al., 2018), cleaning val/test fakes scores, and Chen et al. (2019) showed cleaning must be proven on clean accuracy.</p>
     </article>
@@ -491,15 +496,15 @@
   <div class="worked-example">
     <h3>Worked Example</h3>
     <p><b>Question:</b> Model A scores 88.1% and Model B scores 88.4% (+0.3 pp) on one seed, while Model A has half the parameters and runs twice as fast. Which model wins under our Step 2 protocol?</p>
-    <p><b>Reasoning:</b> A 0.3 pp gap is below our <code>0.5 pp</code> tie threshold (well within single-seed variance; Picard, 2021). Under our protocol, gaps under 0.5 pp are treated as ties and settled by the Pareto rule—so smaller, faster <b>Model A</b> wins (or we run 5 seeds if it's a pivotal decision).</p>
+    <p><b>Reasoning:</b> A 0.3 pp gap is below our provisional <code>0.5 pp</code> tie threshold (well within single-seed variance; Picard, 2021). Under rule 3, mean gaps under 0.5 pp are treated as ties and go to the smaller, faster model—so <b>Model A</b> wins (for cleaning arms with identical model cost, ties go to <b>arm A</b>; 5 paired seeds are run for close calls under 1 pp).</p>
   </div>
 
   <div class="quiz-group">
-    <div class="quiz-item" data-explain="Without stratifying on the top-10% line_ratio flag, random splits let the flagged share drift by ~±0.4 pp (SD 0.41 pp). Stratifying across 18 class × flag strata locks every split's flagged share to within 0.0044 pp of 10% (450 of 4,502 in val and test), roughly halving split-to-split noise variation.">
+    <div class="quiz-item" data-explain="Stratification is not for comparing two models (drift cancels on the same validation images), but so validation, test, and the instructor set measure the same quantity. Without the flag, the flagged share drifts by SD 0.41 pp (~0.30 pp accuracy shift) and the above-τ count has SD 13.5 images; 18 class × flag strata lock flagged images at 450/4,502 (9.996%), cut above-τ SD to 9.8 images (variance 0.53 times as large), and hold estimated noisy shares at 9.93% train, 10.06% val, and 9.98% test.">
       <p class="quiz-q">1. Why did we stratify across 18 <code>class × flag</code> strata instead of just 9 class strata?</p>
       <div class="quiz-options">
         <button type="button" class="quiz-opt" data-correct="false">To remove noisy images from the test split.</button>
-        <button type="button" class="quiz-opt" data-correct="true">To lock the streak-flagged share across validation and test and remove ~±0.4 pp of random flagged-share drift.</button>
+        <button type="button" class="quiz-opt" data-correct="true">So validation, test, and the instructor set measure the same quantity, locking flagged images at 9.996% and cutting above-<code>τ</code> variance to 0.53 times as large.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because SHA-256 only works on 18 strata.</button>
       </div>
       <div class="quiz-feedback" aria-live="polite"></div>
@@ -510,7 +515,7 @@
       <div class="quiz-options">
         <button type="button" class="quiz-opt" data-correct="true">Because 5%-wide Bin 18 mixes transition and tail images (1-NN 19.0%), so only Bin 19's CI reaches 11.12% chance.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because we accidentally used float32 in Step 2.</button>
-        <button type="button" class="quiz-opt" data-correct="false">Because the validation set had no streak images.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because the validation set had no streak-dominated images.</button>
       </div>
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>

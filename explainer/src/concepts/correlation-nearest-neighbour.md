@@ -187,7 +187,7 @@ print("1-NN idx:", nn, "max r:", np.round(R.max(axis=1), 4), "same:", (y == y[nn
 ## 9. Common misconceptions
 
 - **"High correlation $r = 0.96$ means two images are duplicates."** Not necessarily! Our highest-correlation pairs ($r = 0.956\text{–}0.972$) are thin horizontal-line spectra that look alike on raw pixels yet carry completely different labels.
-- **"A low raw-pixel 1-NN rate proves no model can classify those images."** False — raw-pixel 1-NN weights all 1,024 pixels equally and ignores local spatial filters. Steps 3 and 5 must check whether a CNN finds signal where 1-NN cannot.
+- **"A low raw-pixel 1-NN rate proves no model can classify those images."** False — raw-pixel 1-NN weights all 1,024 pixels equally and ignores local spatial patterns. Steps 3 and 5 must check whether trained models find signal where 1-NN cannot.
 
 ## 10. Exercises
 

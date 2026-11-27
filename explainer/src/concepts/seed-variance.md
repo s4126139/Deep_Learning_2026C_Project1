@@ -3,15 +3,17 @@ title: Seed & Seed Variance
 topic: stats
 step_link: step-2.html
 step_label: Step 2
-one_line: Why changing only the random seed shifts CNN validation accuracy, and how paired multi-seed repeats separate real gains from luck.
+one_line: Why changing only the random seed shifts model validation accuracy, and how paired multi-seed repeats separate real gains from luck.
 prereqs: standard-error-ci
 ---
 
 ## 1. Why it matters here
 
-In [Step 2](../step-2.html), we set two multi-seed rules for all upcoming Steps 3–5 experiments:
-1. Close model comparisons (gap $< \approx 1\text{ pp}$) are repeated across **5 fixed seeds** (`mean ± SD`), and any mean gap under $0.5\text{ pp}$ is treated as a tie settled by the [Pareto rule](pareto-front.html).
-2. Cleaning arms A–F run with **5 paired seeds** and adopt cleaning only if the mean paired gain exceeds **$2\,\text{SE}$**.
+In [Step 2](../step-2.html), we set four paired comparison rules for all upcoming Steps 3–5 experiments:
+1. Single-run screening ([McNemar's test](mcnemar-test.html)): $p < 0.05$ and gap $\ge 1\text{ pp}$ settles the comparison; every other outcome goes to rule 2.
+2. Close calls (gap $< 1\text{ pp}$): both models run across **5 paired random seeds** (same data order and matching initial weights), and the mean paired difference decides.
+3. Practical tie band ($< 0.5\text{ pp}$): any mean gap under $0.5\text{ pp}$ is a tie regardless of single-run McNemar $p$. Ties go to the smaller and faster model ([Pareto rule](pareto-front.html)), and for cleaning arms (identical model cost) to **Arm A**. $K$-fold cross-validation on train + val ($K$ not fixed) is used only if two finalists tie and neither is both smaller and faster.
+4. Cleaning-arm gate ($2\,\text{SE}$): Arms B–F must also beat Arm A by **$> 2\,\text{SE}$** (one-sided $p = 0.0581$ on 4 df). Across five arms (treating them as independent), a one-sided $5.8\%$ gate gives about a **$26\%$** chance ($1 - (1 - 0.0581)^5$) of at least one false pass by luck alone, so a gain inside rule 3's $0.5\text{ pp}$ tie band is not adopted either.
 
 ## 2. Prerequisites
 
@@ -19,7 +21,7 @@ In [Step 2](../step-2.html), we set two multi-seed rules for all upcoming Steps 
 
 ## 3. Concrete example
 
-Train the exact same CNN architecture on the exact same $20{,}996$ training images twice — changing *only* the random seed (which sets initial weights and mini-batch shuffle order). [Picard (2021)](../references.html#ref-picard2021) trained a CIFAR-10 vision network across $10{,}000$ seeds and measured a mean of **$90.02 \pm 0.23\%$** with an overall range of **$1.82\text{ pp}$** from worst seed to best seed (this CIFAR-10 SD gives the order of magnitude only; our own dataset's seed SD is measured directly in Steps 3–5). Thus a single-seed jump of $0.5\text{ pp}$ can easily be pure seed luck.
+Train the exact same model architecture on the exact same $20{,}996$ training images twice — changing *only* the random seed (which sets initial weights and mini-batch shuffle order). [Picard (2021)](../references.html#ref-picard2021) trained a CIFAR-10 vision network across $10{,}000$ seeds and measured a mean of **$90.02 \pm 0.23\%$** with an overall range of **$1.82\text{ pp}$** from worst seed to best seed (a single-run SD placeholder on CIFAR-10, a different scale from a 5-seed mean; our own dataset's seed SD is measured directly in Step 3 to recalibrate the $0.5\text{ pp}$ tie band). Thus a single-seed jump of $0.5\text{ pp}$ can easily be pure seed luck.
 
 <figure class="stf">
 <svg viewBox="0 0 600 214" font-size="11.5" fill="#4a5263" role="img" aria-label="Picard (2021), 10,000 seeds of one CIFAR-10 network: mean 90.02% with SD 0.23 pp, shown as bands of plus or minus 1 and 2 SD on an axis from 89% to 91%. Below, three lengths on the same scale: 1 SD is 0.23 pp, a 0.5 pp single-run gap is 2.2 SD, and the best-minus-worst range of 1.82 pp is 7.9 SD.">
@@ -99,7 +101,7 @@ Let $A_1, \dots, A_M$ be validation accuracies of one configuration across $M$ i
   $$\bar{d} = \frac{1}{M}\sum_{s=1}^{M} d_s, \qquad s_d = \sqrt{\frac{1}{M - 1}\sum_{s=1}^{M} (d_s - \bar{d})^2}.$$
 - **Standard error of the paired mean gain:**
   $$\operatorname{SE}(\bar{d}) = \frac{s_d}{\sqrt{M}}.$$
-- **Our Step 2 cleaning adoption rule:** Adopt a cleaning arm over Arm A only if $\bar{d} > 2\,\operatorname{SE}(\bar{d})$.
+- **Our Step 2 cleaning adoption rule:** Adopt a cleaning arm B–F over Arm A only if $\bar{d} > 2\,\operatorname{SE}(\bar{d})$ (one-sided $p = 0.0581$ on 4 df; across five arms, treating them as independent, about a $26\%$ chance of one false pass) **and** $\bar{d}$ clears rule 3's $0.5\text{ pp}$ tie band (ties keep Arm A).
 
 ## 6. Why pairing seeds lowers variance
 
@@ -114,7 +116,7 @@ Suppose Arm B (drop `line_ratio > τ`) vs Arm A (keep all) across 5 paired seeds
 2. Squared deviations from $0.35$: $0.0025 + 0.0100 + 0.0400 + 0.0625 + 0.0100 = 0.1250$.
 3. Sample SD: $s_d = \sqrt{0.1250 / 4} = \sqrt{0.03125} = 0.1768\text{ pp}$.
 4. Paired SE: $\operatorname{SE}(\bar{d}) = 0.1768 / \sqrt{5} = 0.0791\text{ pp}$, so $2\,\operatorname{SE} = 0.1581\text{ pp}$.
-5. Because $\bar{d} = 0.35 > 0.1581$, Arm B would pass the $2\,\text{SE}$ gate (real numbers will be measured in Steps 3–5).
+5. Because $\bar{d} = 0.35 > 0.1581$, Arm B clears the $2\,\text{SE}$ statistical gate—yet $+0.35\text{ pp}$ still sits inside rule 3's provisional $0.5\text{ pp}$ tie band, so under the combined Step 2 protocol we would still keep Arm A unless the gain reaches at least $0.5\text{ pp}$ (real numbers will be measured in Steps 3–5).
 
 ## 8. Runnable Python code
 

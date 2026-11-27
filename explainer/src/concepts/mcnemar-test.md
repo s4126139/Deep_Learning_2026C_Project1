@@ -99,7 +99,7 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
    Just below $0.05$ — yet notice that shifting just 2 images to $b = 46, c = 66$ ($m = 112$) gives:
 2. **$b = 46, c = 66$ ($m = 112, k = 46$):**
    $$p = 2 \sum_{i=0}^{46} \binom{112}{i} 2^{-112} = 2 \times 0.036063 = \mathbf{0.0721}.$$
-   That fragility is exactly why our [Step 2](../step-2.html) protocol also requires **5 fixed seeds** for any gap under $\approx 1\text{ pp}$.
+   That fragility—together with a $+0.49\text{ pp}$ gap sitting inside rule 3's $0.5\text{ pp}$ tie band—is why our [Step 2](../step-2.html) protocol settles a single-run comparison only when $p < 0.05$ and the gap is at least $1\text{ pp}$; every other outcome runs **5 paired seeds** (rule 2), and any mean gap under $0.5\text{ pp}$ is a tie (rule 3).
 
 ## 8. Try it: Exact Two-Sided McNemar Coin Demo
 

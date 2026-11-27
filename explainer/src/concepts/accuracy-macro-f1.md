@@ -17,7 +17,7 @@ In [Step 1](../step-1.html), the student chose **classification accuracy** as ou
 
 ## 3. Concrete example
 
-A **confusion matrix** $C$ is a $K \times K$ table where row $i$ is the true class and column $j$ is the predicted class. Every correct prediction sits on the main diagonal $C_{ii}$; every mistake sits off-diagonal $C_{ij}$ ($i \ne j$), immediately revealing *which* classes get confused (for example classes `k` and `f`, whose streaks run diagonally with medians only $0.7^\circ$ apart!).
+A **confusion matrix** $C$ is a $K \times K$ table where row $i$ is the true class and column $j$ is the predicted class. Every correct prediction sits on the main diagonal $C_{ii}$; every mistake sits off-diagonal $C_{ij}$ ($i \ne j$), immediately revealing *which* classes get confused (for example classes `f` and `k`, whose streaks run diagonally with unwrapped medians only $0.6^\circ$ apart: $139.0^\circ$ versus $139.6^\circ$!).
 
 <figure>
 <svg viewBox="0 0 600 248" role="img" aria-label="The 3 by 3 confusion matrix of the worked example: rows are true classes a, b, c and columns predicted classes. The diagonal 88, 86, 89 holds the correct predictions. Row c sums to 100 true c images, the recall denominator; column c sums to 102 images predicted c, the precision denominator. Accuracy is 263 of 300 = 87.67%, recall of c 89/100 = 89.0%, precision of c 89/102 = 87.25%, F1 of c 178/202 = 88.12%.">

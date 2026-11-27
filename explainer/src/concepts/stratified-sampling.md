@@ -3,13 +3,13 @@ title: Stratified Sampling
 topic: data
 step_link: step-2.html
 step_label: Step 2
-one_line: Splitting inside homogeneous strata (18 class × flag groups) to eliminate random composition drift across Train, Val, and Test.
+one_line: Splitting inside homogeneous strata (18 class × flag strata) so Train, Val, and Test measure the same quantity without composition drift.
 prereqs: standard-error-ci
 ---
 
 ## 1. Why it matters here
 
-Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail. In [Step 2](../step-2.html), a split without flag stratification would let the **flagged share** in our $4{,}502$-image validation and test splits drift by $\approx \pm 0.4\text{ pp}$ (finite-population SD **$0.41\text{ pp}$**). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class share and **$0.0044\text{ pp}$** on flagged share ($450$ of $4{,}502$, or $9.996\%$, against $10.000\%$ overall). Because the top-3,000 flag is a proxy for the noise, the count above $\tau$ inside the flagged group still varies by chance ($238$ in validation, $207$ in test; SD about $10$ images, or $0.22\text{ pp}$), so split-to-split noise variation is roughly halved rather than removed completely.
+Our dataset has nine classes *and* an $\approx 10\%$ population of streak-dominated images. In [Step 2](../step-2.html), joint stratification is **not** needed to compare two models on the same validation images (where any drift cancels), but so that validation, test, and (if its noise rate is similar) the private instructor set measure the same quantity. Without flag stratification, the share of top-3,000 **flagged images** in a $4{,}502$-image split would drift with finite-population SD **$0.41\text{ pp}$** (shifting an absolute accuracy estimate by about **$0.30\text{ pp}$**, assuming $85\%$ accuracy on clean images and $11.12\%$ on streak-dominated images). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class share and **$0.0044\text{ pp}$** on flagged share ($450$ of $4{,}502$, or $9.996\%$, against $10.000\%$ overall). Across all $30{,}000$ images, $1{,}495$ lie above $\tau$ ($1{,}050$ train, $238$ validation, $207$ test): like for like on a $4{,}502$-image split, the count above $\tau$ has SD **$13.5$ images ($0.30\text{ pp}$)** without the flag versus **$9.8$ images ($0.22\text{ pp}$)** with it, so the variance is **$0.53$ times as large**. Applying the training bins' mixture shares ($0.13, 0.87, 0.98$ in bins $17\text{–}19$; $0$ below) estimates **$9.93\%$** noisy images in train ($2{,}085$), **$10.06\%$** in validation ($453$), and **$9.98\%$** in test ($449$): the $238$ against $207$ above $\tau$ is offset just below $\tau$ in $(\tau_{\text{wide}}, \tau]$ ($213$ validation against $243$ test), leaving validation and test within $0.1\text{ pp}$.
 
 ## 2. Prerequisites
 
@@ -17,7 +17,7 @@ Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail
 
 ## 3. Concrete example
 
-Imagine a jar of $30{,}000$ marbles where $3{,}000$ ($10\%$) are red (streak-flagged) and $27{,}000$ are blue (clean). If you scoop out $4{,}502$ marbles blindly (simple random sampling without replacement), you expect $450$ red marbles, but by luck you might get $420$ ($9.33\%$) or $485$ ($10.77\%$). If instead you first sort marbles into 18 separate jars (`a_flag0`, `a_flag1`, …, `k_flag1`) and take exactly $15\%$ from each jar, you get **exactly $450$ red marbles ($9.996\%$) every single time**.
+Imagine a jar of $30{,}000$ marbles where $3{,}000$ ($10\%$) are red (flagged) and $27{,}000$ are blue (unflagged). If you scoop out $4{,}502$ marbles blindly (simple random sampling without replacement), you expect $450$ red marbles, but by luck you might get $420$ ($9.33\%$) or $485$ ($10.77\%$). If instead you first sort marbles into 18 separate jars (`a_flag0`, `a_flag1`, …, `k_flag1`) and take exactly $15\%$ from each jar, you get **exactly $450$ red marbles ($9.996\%$) every single time**.
 
 <figure>
 <svg viewBox="0 0 600 234" role="img" aria-label="Probability of each red-marble count in one blind scoop of 4,502 from a jar of 30,000 with 3,000 red: a hypergeometric hump centred at 450.2 with SD 18.6 marbles (0.412 pp), where 420 (9.33%) and 485 (10.77%) are both plausible; the 18-jar stratified scoop is a single spike at exactly 450">
@@ -94,7 +94,7 @@ Let a finite population of size $N$ contain $K$ flagged items ($p = K/N$).
 
 ## 6. Derivation of the $0.41\text{ pp}$ finite-population SD
 
-1. Without flag stratification, our Test split draws $n = 4{,}502$ images without replacement from $N = 30{,}000$ images containing $K = 3{,}000$ streak-flagged images ($p = 0.10$).
+1. Without flag stratification, our Test split draws $n = 4{,}502$ images without replacement from $N = 30{,}000$ images containing $K = 3{,}000$ flagged images ($p = 0.10$).
 2. Plug into the hypergeometric standard deviation formula:
    $$\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}$$
 3. In percentage points, that is **$0.412\text{ pp} \approx 0.41\text{ pp}$** — matching the exact number reported in `report/report.ipynb` Section 3.1!
