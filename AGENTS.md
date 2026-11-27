@@ -219,6 +219,15 @@ Create a folder when its first file is written; no placeholder files.
 - Report writing:
   - Rank decides what goes in and how much space it gets (`report/highlights.md`);
     the text follows logical order, each insight after those it builds on.
+  - Clarity outranks terseness (the student's rule, 27/11). The reader knows deep learning
+    but has not seen this project or its code. Every number says what it measures and on
+    what (write "the largest class is 1.14 times the smallest", never "ratio 1.14"); every
+    term, symbol, and abbreviation is defined in plain words at first use; every check
+    gives its question, method, result, and consequence. Full sentences, one idea each: no
+    stacked brackets, slash-compressed lists, or noun stacks. Printed outputs, table
+    headers, and captions follow the same rule. Fit the page budget by cutting low-rank
+    content and moving implementation detail into code comments, never by compressing
+    sentences into notes.
   - No em dashes (the build stops on one). No marks, points, or rubric levels in the
     text: state the goals (accuracy, efficiency, reliability) in the report's own words.
   - Text and table cells are justified (set in the preamble).
@@ -236,9 +245,10 @@ Create a folder when its first file is written; no placeholder files.
   - Printed code is readable: one short comment per logical block (what it computes and
     why), one assignment per line, descriptive names, shared helpers instead of repeats.
   - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 with their code
-    at most 12; sections 4–9 with their code about 14; references at most 2. Steps 3–5 use
+    at most 13; sections 4–9 with their code about 13; references at most 2. Steps 3–5 use
     one experiment harness defined once (model builder and a run function), so each
-    experiment adds a configuration, not code.
+    experiment adds a configuration, not code. If sections 4–9 need more room, sections
+    1–3 are trimmed by rank at step 7, not by compression.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
