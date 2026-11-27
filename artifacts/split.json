@@ -30161,6 +30161,8 @@
     ],
     "transition_low": 2.1633110901703367,
     "transition_bin": 17,
+    "tau_wide": 2.3989439827618417,
+    "tau_wide_bin": 18,
     "tau": 2.759491471890194,
     "tau_bin": 19,
     "bins": [
