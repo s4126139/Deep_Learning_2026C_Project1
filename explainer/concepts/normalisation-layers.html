@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normalisation Layers (Normalization &amp; BatchNormalization) — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-nn">Neural Networks &amp; Training</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Normalisation Layers (Normalization &amp; BatchNormalization)</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Neural Networks &amp; Training</span>
+      <a class="tag tag-train" href="../step-3.html">Used in Steps 2–5</a>
+    </div>
+    <h1>Normalisation Layers (Normalization &amp; BatchNormalization)</h1>
+    <p class="hero-question">Centring and scaling inputs with statistics adapted on the training split inside the saved model, why one pooled mean and variance keep the shape of a spectrum, and how BatchNormalization switches statistics between training and inference.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p><a href="../step-2.html">Step 2</a> fixed the preprocessing rule used
+from <a href="../step-3.html">Step 3</a> on: a
+<code>keras.layers.Normalization(axis=None)</code> layer at the start of
+every model, adapted on the training split only, so the learned
+statistics travel inside the <code>.keras</code> file and the grader’s
+Cell 2 needs no separate preprocessing. Inputs centred near zero with
+similar spread make gradient descent better conditioned (<a
+href="../references.html#ref-lecun2012">LeCun et al., 2012</a>). The
+choice of <strong>one</strong> pooled mean and variance, rather than one
+per pixel, keeps the relative strength of the spatial frequencies in
+each spectrum intact; per-pixel and no normalisation are Step 5
+ablations. <code>BatchNormalization</code>, a Step 5 architecture
+option, normalises inside the network instead and behaves differently in
+training and inference (<a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson,
+2025</a>).</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="train-val-test-generalisation.html">Train / Validation /
+Test Sets</a> · <a href="data-leakage.html">Data Leakage</a> · <a
+href="gradient-descent-backprop.html">Gradient Descent &amp;
+Backpropagation</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Four pixels of one spectrum on a line from the centre outwards
+(example values):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.90</mn><mo>,</mo><mn>0.40</mn><mo>,</mo><mn>0.10</mn><mo>,</mo><mn>0.02</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x = (0.90, 0.40, 0.10, 0.02)</annotation></semantics></math>.
+A pooled normaliser uses one training mean and standard deviation for
+every pixel (example:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\mu = 0.2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\sigma = 0.25</annotation></semantics></math>).
+A per-pixel normaliser uses each pixel’s own (example: means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.85</mn><mo>,</mo><mn>0.35</mn><mo>,</mo><mn>0.07</mn><mo>,</mo><mn>0.015</mn></mrow><annotation encoding="application/x-tex">0.85, 0.35, 0.07, 0.015</annotation></semantics></math>
+and standard deviations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.08</mn><mo>,</mo><mn>0.10</mn><mo>,</mo><mn>0.05</mn><mo>,</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">0.08, 0.10, 0.05, 0.01</annotation></semantics></math>).</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 244" role="img" aria-label="Raw pixels 0.90, 0.40, 0.10, 0.02 from centre to edge. Pooled normalisation with mean 0.2 and standard deviation 0.25 gives 2.80, 0.80, −0.40, −0.72: the same shape, shifted and scaled. Per-pixel normalisation gives 0.63, 0.50, 0.60, 0.50: the profile is flattened and pixel 3 now exceeds pixel 2.">
+<text x="110" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">raw x (example)</text>
+<text x="310" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#005ab5">pooled: (x − 0.2) / 0.25</text>
+<text x="500" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a85400">per-pixel: (x − μ<tspan baseline-shift="sub" font-size="75%">j</tspan>) / σ<tspan baseline-shift="sub" font-size="75%">j</tspan></text>
+<line x1="44" y1="180" x2="196" y2="180" stroke="#8a94a6"/>
+<line x1="234" y1="147.5" x2="386" y2="147.5" stroke="#8a94a6"/>
+<line x1="424" y1="147.5" x2="576" y2="147.5" stroke="#8a94a6"/>
+<rect x="50" y="63" width="26" height="117" fill="#4a5568"/>
+<rect x="88" y="128" width="26" height="52" fill="#4a5568"/>
+<rect x="126" y="167" width="26" height="13" fill="#4a5568"/>
+<rect x="164" y="177.4" width="26" height="2.6" fill="#4a5568"/>
+<text x="63" y="58" text-anchor="middle" font-size="11.5" fill="#1b202b">0.90</text>
+<text x="101" y="123" text-anchor="middle" font-size="11.5" fill="#1b202b">0.40</text>
+<text x="139" y="162" text-anchor="middle" font-size="11.5" fill="#1b202b">0.10</text>
+<text x="177" y="172" text-anchor="middle" font-size="11.5" fill="#1b202b">0.02</text>
+<rect x="240" y="56.5" width="26" height="91" fill="#005ab5"/>
+<rect x="278" y="121.5" width="26" height="26" fill="#005ab5"/>
+<rect x="316" y="147.5" width="26" height="13" fill="#005ab5"/>
+<rect x="354" y="147.5" width="26" height="23.4" fill="#005ab5"/>
+<text x="253" y="51.5" text-anchor="middle" font-size="11.5" fill="#1b202b">2.80</text>
+<text x="291" y="116.5" text-anchor="middle" font-size="11.5" fill="#1b202b">0.80</text>
+<text x="329" y="174" text-anchor="middle" font-size="11.5" fill="#1b202b">−0.40</text>
+<text x="367" y="184.5" text-anchor="middle" font-size="11.5" fill="#1b202b">−0.72</text>
+<rect x="430" y="127.2" width="26" height="20.3" fill="#e69f00"/>
+<rect x="468" y="131.3" width="26" height="16.2" fill="#e69f00"/>
+<rect x="506" y="128" width="26" height="19.5" fill="#e69f00"/>
+<rect x="544" y="131.3" width="26" height="16.2" fill="#e69f00"/>
+<text x="443" y="121" text-anchor="middle" font-size="11.5" fill="#1b202b">0.63</text>
+<text x="481" y="121" text-anchor="middle" font-size="11.5" fill="#1b202b">0.50</text>
+<text x="519" y="121" text-anchor="middle" font-size="11.5" fill="#1b202b">0.60</text>
+<text x="557" y="121" text-anchor="middle" font-size="11.5" fill="#1b202b">0.50</text>
+<text x="63" y="200" text-anchor="middle" font-size="11" fill="#4a5263">centre</text>
+<text x="177" y="200" text-anchor="middle" font-size="11" fill="#4a5263">edge</text>
+<text x="253" y="200" text-anchor="middle" font-size="11" fill="#4a5263">centre</text>
+<text x="367" y="200" text-anchor="middle" font-size="11" fill="#4a5263">edge</text>
+<text x="443" y="200" text-anchor="middle" font-size="11" fill="#4a5263">centre</text>
+<text x="557" y="200" text-anchor="middle" font-size="11" fill="#4a5263">edge</text>
+<text x="310" y="228" text-anchor="middle" font-size="12" fill="#005ab5">same shape, shifted and scaled</text>
+<text x="500" y="228" text-anchor="middle" font-size="12" fill="#a85400">flattened; pixel 3 now above pixel 2</text>
+<text x="110" y="228" text-anchor="middle" font-size="12" fill="#4a5568">centre 45 times the edge</text>
+</svg>
+</div>
+<figcaption>
+Pooled normalisation applies one shift and one scale to every pixel, so
+the profile keeps its shape (the pooled and per-pixel panels share one
+vertical scale). Per-pixel normalisation measures each pixel against its
+own history: the strong centre and the faint edge end up the same size,
+and the order of pixels 2 and 3 flips.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p><code>Normalization</code> uses fixed statistics, the same in
+training and inference. <code>BatchNormalization</code> uses the current
+batch’s statistics during <code>fit()</code> and switches to running
+averages for <code>predict()</code> and <code>evaluate()</code>.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 270" role="img" aria-label="Training lane: a mini-batch of 128 feeds per-channel batch mean and variance, then normalise and scale by gamma and shift by beta, then output; the batch statistics also update the moving mean and variance with momentum 0.99. Inference lane: any batch, even one image, is normalised with the moving mean and variance, so its output does not depend on its batch-mates.">
+<text x="20" y="22" font-size="12.5" font-weight="700" fill="#005ab5">fit(): training=True</text>
+<rect x="20" y="34" width="112" height="44" rx="6" fill="#eef5fc" stroke="#005ab5"/>
+<text x="76" y="53" text-anchor="middle" font-size="12" fill="#1b202b">mini-batch</text>
+<text x="76" y="69" text-anchor="middle" font-size="12" fill="#1b202b">of 128 images</text>
+<rect x="166" y="34" width="150" height="44" rx="6" fill="#eef5fc" stroke="#005ab5"/>
+<text x="241" y="53" text-anchor="middle" font-size="12" fill="#1b202b">batch mean and</text>
+<text x="241" y="69" text-anchor="middle" font-size="12" fill="#1b202b">variance per channel</text>
+<rect x="350" y="34" width="150" height="44" rx="6" fill="#eef5fc" stroke="#005ab5"/>
+<text x="425" y="53" text-anchor="middle" font-size="12" fill="#1b202b">normalise, then</text>
+<text x="425" y="69" text-anchor="middle" font-size="12" fill="#1b202b">γ · x + β (learned)</text>
+<rect x="524" y="34" width="60" height="44" rx="6" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="554" y="61" text-anchor="middle" font-size="12" fill="#1b202b">output</text>
+<line x1="132" y1="56" x2="158" y2="56" stroke="#005ab5" stroke-width="1.5"/>
+<path d="M158,51 L166,56 L158,61 Z" fill="#005ab5"/>
+<line x1="316" y1="56" x2="342" y2="56" stroke="#005ab5" stroke-width="1.5"/>
+<path d="M342,51 L350,56 L342,61 Z" fill="#005ab5"/>
+<line x1="500" y1="56" x2="516" y2="56" stroke="#005ab5" stroke-width="1.5"/>
+<path d="M516,51 L524,56 L516,61 Z" fill="#005ab5"/>
+<line x1="241" y1="78" x2="241" y2="112" stroke="#a85400" stroke-width="1.5" stroke-dasharray="5,3"/>
+<path d="M236,112 L241,120 L246,112 Z" fill="#a85400"/>
+<rect x="150" y="120" width="182" height="44" rx="6" fill="#fff6eb" stroke="#a85400"/>
+<text x="241" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#a85400">moving mean and variance</text>
+<text x="241" y="155" text-anchor="middle" font-size="12" fill="#a85400">0.99 × old + 0.01 × batch</text>
+<text x="20" y="192" font-size="12.5" font-weight="700" fill="#4a5568">predict(), evaluate(): training=False</text>
+<rect x="20" y="206" width="112" height="44" rx="6" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="76" y="225" text-anchor="middle" font-size="12" fill="#1b202b">any batch,</text>
+<text x="76" y="241" text-anchor="middle" font-size="12" fill="#1b202b">even 1 image</text>
+<rect x="350" y="206" width="150" height="44" rx="6" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="425" y="225" text-anchor="middle" font-size="12" fill="#1b202b">normalise with moving</text>
+<text x="425" y="241" text-anchor="middle" font-size="12" fill="#1b202b">stats, then γ · x + β</text>
+<rect x="524" y="206" width="60" height="44" rx="6" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="554" y="233" text-anchor="middle" font-size="12" fill="#1b202b">output</text>
+<line x1="132" y1="228" x2="342" y2="228" stroke="#4a5568" stroke-width="1.5"/>
+<path d="M342,223 L350,228 L342,233 Z" fill="#4a5568"/>
+<line x1="500" y1="228" x2="516" y2="228" stroke="#4a5568" stroke-width="1.5"/>
+<path d="M516,223 L524,228 L516,233 Z" fill="#4a5568"/>
+<line x1="332" y1="150" x2="410" y2="198" stroke="#a85400" stroke-width="1.5" stroke-dasharray="5,3"/>
+<path d="M403,200 L414,201 L408,192 Z" fill="#a85400"/>
+</svg>
+</div>
+<figcaption>
+BatchNormalization in its two modes. During <code>fit()</code> each
+batch is normalised with its own statistics, which also feed slow
+running averages; at inference the running averages are used, so a
+prediction never depends on which other images share its batch. Here the
+input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\gamma \cdot x + \beta</annotation></semantics></math>
+is the normalised value.
+</figcaption>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p><strong><code>Normalization</code>.</strong> Given training inputs,
+<code>adapt()</code> computes the mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and the population variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+over every axis that is <em>not</em> listed in <code>axis</code>. The
+layer then outputs
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msqrt><msup><mi>σ</mi><mn>2</mn></msup></msqrt><mo>,</mo><mspace width="0.167em"></mspace><mi>ϵ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ϵ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">y = \frac{x - \mu}{\max\big(\sqrt{\sigma^2},\, \epsilon\big)}, \qquad \epsilon = 10^{-7},</annotation></semantics></math></div>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+stored as non-trainable weights. With <code>axis=None</code> they are
+single numbers pooled over all images and all pixels; with
+<code>axis=(1, 2, 3)</code> on inputs of shape
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mn>32</mn><mo>,</mo><mn>32</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(N, 32, 32, 1)</annotation></semantics></math>
+there is one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_j^2</annotation></semantics></math>
+per pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+(The default <code>axis=-1</code> keeps the channel axis; with one
+channel it pools like <code>axis=None</code>.)</p>
+<p><strong><code>BatchNormalization</code></strong> on a feature map
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+channels. During training, for each channel and a batch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℬ</mi><annotation encoding="application/x-tex">\mathcal{B}</annotation></semantics></math>
+of values (all images and all positions in the batch),
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi mathvariant="script">ℬ</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">mean</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℬ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><msubsup><mi>σ</mi><mi mathvariant="script">ℬ</mi><mn>2</mn></msubsup><mo>=</mo><mrow><mi mathvariant="normal">var</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℬ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mover accent="true"><mi>x</mi><mo stretchy="false">ˆ</mo></mover><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi mathvariant="script">ℬ</mi></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mi mathvariant="script">ℬ</mi><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo>=</mo><mi>γ</mi><mspace width="0.167em"></mspace><mover accent="true"><mi>x</mi><mo stretchy="false">ˆ</mo></mover><mo>+</mo><mi>β</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\mu_{\mathcal{B}} = \operatorname{mean}(\mathcal{B}), \quad \sigma^2_{\mathcal{B}} = \operatorname{var}(\mathcal{B}), \quad \hat{x} = \frac{x - \mu_{\mathcal{B}}}{\sqrt{\sigma^2_{\mathcal{B}} + \epsilon}}, \quad y = \gamma\,\hat{x} + \beta,</annotation></semantics></math></div>
+and the running statistics update as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mtext mathvariant="normal">mov</mtext></msub><mo>←</mo><mi>ρ</mi><mspace width="0.167em"></mspace><msub><mi>μ</mi><mtext mathvariant="normal">mov</mtext></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>μ</mi><mi mathvariant="script">ℬ</mi></msub></mrow><annotation encoding="application/x-tex">\mu_{\text{mov}} \leftarrow \rho\,\mu_{\text{mov}} + (1 - \rho)\,\mu_{\mathcal{B}}</annotation></semantics></math>
+(likewise for the variance). At inference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mtext mathvariant="normal">mov</mtext></msub><annotation encoding="application/x-tex">\mu_{\text{mov}}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mtext mathvariant="normal">mov</mtext><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma^2_{\text{mov}}</annotation></semantics></math>
+replace the batch statistics. Keras defaults: momentum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\rho = 0.99</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\epsilon = 10^{-3}</annotation></semantics></math>.
+Per channel,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+are trainable and the two running statistics are not:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>C</mi></mrow><annotation encoding="application/x-tex">4C</annotation></semantics></math>
+weights,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>C</mi></mrow><annotation encoding="application/x-tex">2C</annotation></semantics></math>
+of them trainable.</p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<p><strong>Why one shared affine map keeps the shape of a
+spectrum.</strong></p>
+<ol type="1">
+<li>Pooled normalisation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>j</mi></msub><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">y_j = a\,x_j + c</annotation></semantics></math>
+for every pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+with the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>σ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a = 1/\sigma &gt; 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mi>−</mi><mi>μ</mi><mi>/</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">c = -\mu/\sigma</annotation></semantics></math>.</li>
+<li>Differences scale uniformly:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mi>a</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_j - y_k = a\,(x_j - x_k)</annotation></semantics></math>.</li>
+<li>So every ratio of differences is unchanged,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub></mrow><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>l</mi></msub></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub></mrow><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>x</mi><mi>l</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{y_j - y_k}{y_k - y_l} = \dfrac{x_j - x_k}{x_k - x_l}</annotation></semantics></math>,
+and the order of pixels is unchanged because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a &gt; 0</annotation></semantics></math>.
+In Section 3:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>0.90</mn><mo>−</mo><mn>0.40</mn></mrow><mrow><mn>0.40</mn><mo>−</mo><mn>0.10</mn></mrow></mfrac></mstyle><mo>=</mo><mn>1.667</mn><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>2.80</mn><mo>−</mo><mn>0.80</mn></mrow><mrow><mn>0.80</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.40</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{0.90 - 0.40}{0.40 - 0.10} = 1.667 = \dfrac{2.80 - 0.80}{0.80 - (-0.40)}</annotation></semantics></math>.</li>
+<li>Per-pixel normalisation uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mi>σ</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a_j = 1/\sigma_j</annotation></semantics></math>,
+different for each pixel, so step 2 fails:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><msub><mi>x</mi><mi>j</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>j</mi></msub><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>k</mi></msub><mo>+</mo><mtext mathvariant="normal">const</mtext></mrow><annotation encoding="application/x-tex">y_j - y_k = x_j/\sigma_j - x_k/\sigma_k + \text{const}</annotation></semantics></math>.
+Pixels with a small training spread (quiet high frequencies near the
+edge) are magnified the most.</li>
+</ol>
+<details>
+<summary>Go deeper: why centring and scaling help gradient descent</summary>
+<p>For a linear unit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msup><mi>w</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">z = w^\top x</annotation></semantics></math>
+trained with squared error, the Hessian of the loss with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+is the input second-moment matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>x</mi><msup><mi>x</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi mathvariant="normal">Σ</mi><mo>+</mo><mi>μ</mi><msup><mi>μ</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbb{E}[x x^\top] = \Sigma + \mu\mu^\top</annotation></semantics></math>.
+A large common mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+adds one big eigenvalue along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
+and very different input variances spread the eigenvalues apart; both
+raise the ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>λ</mi><mi mathvariant="normal">min</mi></msub></mrow><annotation encoding="application/x-tex">\lambda_{\max}/\lambda_{\min}</annotation></semantics></math>
+that limits the step size and slows the descent (<a
+href="gradient-descent-backprop.html">Gradient Descent</a>, Go deeper).
+Subtracting the mean removes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><msup><mi>μ</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mu\mu^\top</annotation></semantics></math>,
+and scaling to unit variance brings the diagonal to 1 (<a
+href="../references.html#ref-lecun2012">LeCun et al., 2012</a>). Pooled
+normalisation does the centring and fixes the overall scale; it
+deliberately keeps the differences between pixels, because in a spectrum
+those differences are the signal.</p>
+<p>Running statistics in BatchNormalization forget old batches
+geometrically: after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+steps an old batch’s weight is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>0.99</mn><mi>n</mi></msup><annotation encoding="application/x-tex">0.99^{n}</annotation></semantics></math>,
+so the averages reflect roughly the last
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0.99</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">1/(1 - 0.99) = 100</annotation></semantics></math>
+steps, about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math>
+of an epoch at batch 128.</p>
+</details>
+<h2 id="worked-example-project-1-what-is-stored-and-what-is-pooled">7.
+Worked example (Project 1, what is stored and what is pooled)</h2>
+<ol type="1">
+<li><strong>What <code>adapt()</code> sees.</strong> The training split
+only:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+images of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">32 \times 32 = 1{,}024</annotation></semantics></math>
+pixels,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn><mo>×</mo><mn>1,024</mn><mo>=</mo><mn>21,499,904</mn></mrow><annotation encoding="application/x-tex">20{,}996 \times 1{,}024 = 21{,}499{,}904</annotation></semantics></math>
+values in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>,
+pooled into one mean and one variance. Validation and test images never
+enter <code>adapt()</code> (<a href="data-leakage.html">Data
+Leakage</a>).</li>
+<li><strong>What is stored in the <code>.keras</code> file.</strong>
+<code>Normalization(axis=None)</code> stores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>
+non-trainable values (mean, variance, and a count);
+<code>axis=(1, 2, 3)</code> stores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>+</mo><mn>1,024</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2,049</mn></mrow><annotation encoding="application/x-tex">1{,}024 + 1{,}024 + 1 = 2{,}049</annotation></semantics></math>
+(both checked in Keras 3.15.1, Section 9). Neither adds trainable
+parameters.</li>
+<li><strong>Per-pixel statistics are thinner.</strong> Each of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn></mrow><annotation encoding="application/x-tex">1{,}024</annotation></semantics></math>
+per-pixel means rests on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+values instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21,499,904</mn></mrow><annotation encoding="application/x-tex">21{,}499{,}904</annotation></semantics></math>.
+That is still plenty for a mean, but the variance of the quietest edge
+pixels is small, and dividing by it magnifies their noise.</li>
+<li><strong>BatchNormalization after a first convolution.</strong> For a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+<code>Conv2D</code> with 64 filters and <code>padding="valid"</code> on
+a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+input, the feature map is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>30</mn><mo>×</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">30 \times 30 \times 64</annotation></semantics></math>.
+A BatchNormalization layer there adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>64</mn><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">4 \times 64 = 256</annotation></semantics></math>
+weights,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>128</mn><annotation encoding="application/x-tex">128</annotation></semantics></math>
+trainable; at batch 128 each channel’s batch statistics come from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>×</mo><mn>30</mn><mo>×</mo><mn>30</mn><mo>=</mo><mn>115,200</mn></mrow><annotation encoding="application/x-tex">128 \times 30 \times 30 = 115{,}200</annotation></semantics></math>
+values. The final batch of an epoch holds only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
+images (<a href="gradient-descent-backprop.html">Gradient Descent</a>,
+Section 7), so its statistics rest on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3,600</mn></mrow><annotation encoding="application/x-tex">3{,}600</annotation></semantics></math>
+values per channel.</li>
+</ol>
+<h2 id="try-it-normalisation-mode-explorer">8. Try it: Normalisation
+Mode Explorer</h2>
+<div>
+<section class="widget-card" data-widget="nn-norm">
+  <div class="widget-head">
+    <h3>Normalisation Mode Explorer</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Six pixels run from the centre of a spectrum to its edge (four example training images). Which mode keeps the falling profile of image 1, and which makes the faint edge look as important as the bright centre? Then compare <i>BatchNorm, training</i> with two different batch-mates.</p>
+  <div class="widget-controls" role="group" aria-label="Normalisation mode">
+    <button type="button" class="btn" data-nn-set="mode:raw">Raw</button>
+    <button type="button" class="btn" data-nn-set="mode:pooled">Normalization(axis=None)</button>
+    <button type="button" class="btn" data-nn-set="mode:pixel">Per-pixel</button>
+    <button type="button" class="btn" data-nn-set="mode:bntrain">BatchNorm, training</button>
+    <button type="button" class="btn" data-nn-set="mode:bninfer">BatchNorm, inference</button>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Image shown">
+    <button type="button" class="btn" data-nn-set="img:0">Image 1</button>
+    <button type="button" class="btn" data-nn-set="img:1">Image 2</button>
+    <button type="button" class="btn" data-nn-set="img:2">Image 3</button>
+    <button type="button" class="btn" data-nn-set="img:3">Image 4</button>
+  </div>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="nm-mate"><span>BatchNorm batch-mate (training mode):</span> <span data-nn-out="mate"></span></label>
+      <input id="nm-mate" type="range" min="0" max="3" step="1" value="1" data-nn="mate">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="pooled">Pooled (Project 1 rule)</button>
+    <button type="button" class="btn" data-nn-preset="pixel">Per-pixel (Step 5 ablation)</button>
+    <button type="button" class="btn" data-nn-preset="bn">BatchNorm, training</button>
+  </div>
+  <div class="nn-plot" tabindex="0" aria-label="Raw and normalised pixel values. Use the left and right arrow keys to morph from raw to normalised.">
+    <svg class="nn-svg" role="img" aria-label="Bars of the six pixel values before and after normalisation"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Morph from raw to normalised">
+    <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-nn-step="1">Next ▶</button>
+  </div>
+  <p class="nn-step" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Pooled normalisation is one shift and one scale, so the spectrum keeps its shape and every ratio of differences. Per-pixel normalisation rescales each frequency separately and erases the centre-to-edge contrast. BatchNorm in training mode makes an image's output depend on its batch-mates; inference mode removes that dependence.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Stand-in training spectra in [0, 1]: bright centre (16, 16), fading with distance r</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>i, j <span class="op">=</span> np.indices((<span class="dv">32</span>, <span class="dv">32</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> np.hypot(i <span class="op">-</span> <span class="dv">16</span>, j <span class="op">-</span> <span class="dv">16</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>x_train <span class="op">=</span> (np.exp(<span class="op">-</span>r <span class="op">/</span> <span class="dv">5</span>) <span class="op">*</span> rng.uniform(<span class="fl">0.6</span>, <span class="fl">1.0</span>, (<span class="dv">500</span>, <span class="dv">32</span>, <span class="dv">32</span>)))[..., <span class="va">None</span>].astype(<span class="st">&quot;float32&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>pooled <span class="op">=</span> keras.layers.Normalization(axis<span class="op">=</span><span class="va">None</span>)        <span class="co"># one mean, one variance</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>pooled.adapt(x_train)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>per_pixel <span class="op">=</span> keras.layers.Normalization(axis<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))  <span class="co"># 1,024 means, 1,024 variances</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>per_pixel.adapt(x_train)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;stored values:&quot;</span>, pooled.count_params(), <span class="st">&quot;vs&quot;</span>, per_pixel.count_params(),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;| trainable:&quot;</span>, <span class="bu">len</span>(pooled.trainable_weights) <span class="op">+</span> <span class="bu">len</span>(per_pixel.trainable_weights))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># adapt() uses the population mean and variance of every training value</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>mean, var <span class="op">=</span> pooled.get_weights()[:<span class="dv">2</span>]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;matches numpy:&quot;</span>, np.isclose(mean, x_train.mean(), atol<span class="op">=</span><span class="fl">1e-6</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      np.isclose(var, x_train.var(), atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># One shared affine map keeps every ratio of pixel differences; per-pixel scaling does not</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x_train[:<span class="dv">1</span>]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>a, b, c <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">16</span>, <span class="dv">16</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">16</span>, <span class="dv">20</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">16</span>, <span class="dv">24</span>, <span class="dv">0</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> <span class="kw">lambda</span> t: (t[a] <span class="op">-</span> t[b]) <span class="op">/</span> (t[b] <span class="op">-</span> t[c])</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;ratio raw </span><span class="sc">{</span>ratio(x)<span class="sc">:.4f}</span><span class="ss">  pooled </span><span class="sc">{</span>ratio(pooled(x).numpy())<span class="sc">:.4f}</span><span class="ss">  &quot;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;per-pixel </span><span class="sc">{</span>ratio(per_pixel(x).numpy())<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co"># stored values: 3 vs 2049 | trainable: 0</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co"># matches numpy: True True</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ratio raw 1.7806  pooled 1.7806  per-pixel -0.3186</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Normalising with all 30,000 images is harmless because no
+labels are used.”</strong> The statistics would then carry information
+from the validation and test images into the model, which the Step 2
+protocol forbids; <code>adapt()</code> sees the training split
+only.</li>
+<li><strong>“Per-pixel normalisation is always more careful.”</strong>
+For natural images it can help; for a centred spectrum it discards the
+very contrast between frequencies that distinguishes the classes, and it
+magnifies noise in quiet pixels.</li>
+<li><strong>“BatchNormalization behaves the same at test time.”</strong>
+It uses batch statistics in <code>fit()</code> and running averages in
+<code>predict()</code>; Keras switches automatically, but a model called
+directly with <code>training=True</code> would normalise each test batch
+by its own statistics.</li>
+<li><strong>“<code>Normalization</code> adds parameters to the
+efficiency count.”</strong> Its mean and variance are non-trainable; the
+ranking counts trainable parameters.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: With pooled
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\mu = 0.2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\sigma = 0.25</annotation></semantics></math>,
+which raw value maps to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+and which to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>?
+What does a raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+map to?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+comes from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>μ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">x = \mu = 0.2</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mi>σ</mi><mo>=</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">x = \mu + \sigma = 0.45</annotation></semantics></math>;
+a raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+maps to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>−</mo><mn>0.2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0.25</mn><mo>=</mo><mi>−</mi><mn>0.8</mn></mrow><annotation encoding="application/x-tex">(0 - 0.2)/0.25 = -0.8</annotation></semantics></math>.</p>
+</details>
+<details>
+<summary>Exercise 2: How many weights, and how many trainable, does
+BatchNormalization add after a 128-filter convolution?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>128</mn><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">4 \times 128 = 512</annotation></semantics></math>
+weights:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>,
+trainable) and the moving mean and variance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>,
+not trainable).</p>
+</details>
+<details>
+<summary>Exercise 3: In Section 3, compute the per-pixel ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(y_1 - y_2)/(y_2 - y_3)</annotation></semantics></math>
+and compare it with the raw ratio.</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.625</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>0.6</mn><mo>,</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y = (0.625, 0.5, 0.6, 0.5)</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.625</mn><mo>−</mo><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><mo>−</mo><mn>0.6</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.125</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>1.25</mn></mrow><annotation encoding="application/x-tex">(0.625 - 0.5)/(0.5 - 0.6) = 0.125 / (-0.1) = -1.25</annotation></semantics></math>,
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1.667</mn></mrow><annotation encoding="application/x-tex">+1.667</annotation></semantics></math>
+for the raw and pooled values: even the sign of the second difference
+flips.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-lecun2012">LeCun et al. (2012)</a>
+(centring and scaling inputs for efficient training) · <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a> (<code>Normalization</code> inside the model,
+BatchNormalization) · <a href="../references.html#ref-kapoor2023">Kapoor
+&amp; Narayanan (2023)</a> (preprocessing fitted on all data as a
+leakage path) · Step 2 rule (<a href="../step-2.html">Step 2</a>) and
+Step 5 ablations (<a href="../step-5.html">Step 5</a>).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="adam-optimisers.html">← Previous in Neural Networks &amp; Training: Adam &amp; Adaptive Optimisers</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="conv-pooling-coordconv.html">Next in Neural Networks &amp; Training: Convolution, Pooling, GAP vs Flatten &amp; CoordConv →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

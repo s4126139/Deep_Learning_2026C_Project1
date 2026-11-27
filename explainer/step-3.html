@@ -48,11 +48,11 @@
 
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="concepts.html#batch2-cnn">
+    <a class="term-chip" href="concepts/conv-pooling-coordconv.html">
       <b>Convolutional neural network</b>
       <span>Sliding filters and pooling layers that learn spatial textures with far fewer weights than dense nets.</span>
     </a>
-    <a class="term-chip" href="concepts.html#batch2-normalisation">
+    <a class="term-chip" href="concepts/normalisation-layers.html">
       <b>Normalisation layer</b>
       <span><code>Normalization(axis=None)</code> adapted on train only and stored inside the saved <code>.keras</code> model.</span>
     </a>
@@ -109,7 +109,7 @@
     <div class="idea-body">
       <h3>1. Baseline ladder from simplest trained model upwards</h3>
       <p>Per the student's 27 Nov decision, the baseline's model type follows the logic of the analysis rather than being fixed as a CNN ahead of time: Step 3 tests whether simple global statistics predict the class jointly (shortcut check) and trains <b>the first baseline models, from the simplest trained model upwards</b>, with embedded <code>Normalization(axis=None)</code> where appropriate, to establish what later architectures must beat.</p>
-      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> the exact baseline ladder, <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts.html#batch2-label-smoothing" data-term="concept-label-smoothing">label smoothing</a>), and calibrating the Pareto tolerance margin <i>X</i> and tie band once Step 3 measures this project's seed spread.</div>
+      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> the exact baseline ladder, <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts/label-smoothing.html" data-term="concept-label-smoothing">label smoothing</a>), and calibrating the Pareto tolerance margin <i>X</i> and tie band once Step 3 measures this project's seed spread.</div>
     </div>
   </article>
 

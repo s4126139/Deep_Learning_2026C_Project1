@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label Smoothing — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-nn">Neural Networks &amp; Training</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Label Smoothing</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Neural Networks &amp; Training</span>
+      <a class="tag tag-train" href="../step-5.html">Used in Step 5</a>
+    </div>
+    <h1>Label Smoothing</h1>
+    <p class="hero-question">Replacing the one-hot target by (1 − ε)y + ε/K, which gives the true class 0.9111 and every other class 0.0111 for K = 9 and ε = 0.1, keeps the optimal logits finite, and softens the pull of random labels.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Label smoothing with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>
+is <strong>cleaning arm D</strong> of the <a href="../step-5.html">Step
+5</a> comparison, and arm E combines it with dropping the images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+(arm B). It changes no image and drops no label; it only changes the
+target the network is trained towards. With about 10% of the images
+carrying labels close to random (<a href="label-noise.html">Label
+Noise</a>), a hard one-hot target asks the network to become arbitrarily
+confident in each of those random labels, which it can only do by
+memorising them (<a href="../references.html#ref-arpit2017">Arpit et
+al., 2017</a>). A smoothed target asks for at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>91.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">91.1\%</annotation></semantics></math>
+confidence, so the optimal logits stay finite. The method is a standard
+Keras loss option and needs no bibliography entry of its own; it is
+applied with the Keras loss described by <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a>.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy
+Loss</a> · <a href="label-noise.html">Label Noise</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>An image labelled <code>g</code> (class index 6 of 9). The hard
+target puts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+on <code>g</code> and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+elsewhere. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>,
+a tenth of the probability mass is taken from the target and spread
+evenly over all nine classes, <code>g</code> included.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 232" role="img" aria-label="Left: the hard one-hot target for label g, 1 on g and 0 on the other eight classes. Right: the smoothed target with epsilon 0.1 and nine classes, 0.9111 on g and 0.0111 on each of the other eight classes; the values still sum to 1.">
+<text x="154" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4a5568">hard target (one-hot)</text>
+<text x="434" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#005ab5">smoothed target, ε = 0.1</text>
+<line x1="36" y1="190" x2="272" y2="190" stroke="#8a94a6"/>
+<line x1="316" y1="190" x2="552" y2="190" stroke="#8a94a6"/>
+<rect x="196" y="40" width="20" height="150" fill="#4a5568"/>
+<text x="206" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#1b202b">1</text>
+<text x="118" y="180" text-anchor="middle" font-size="11.5" fill="#4a5263">0 for the other eight</text>
+<rect x="476" y="53.3" width="20" height="136.7" fill="#005ab5"/>
+<g fill="#9bc0e6"><rect x="320" y="188.3" width="20" height="1.7"/><rect x="346" y="188.3" width="20" height="1.7"/><rect x="372" y="188.3" width="20" height="1.7"/><rect x="398" y="188.3" width="20" height="1.7"/><rect x="424" y="188.3" width="20" height="1.7"/><rect x="450" y="188.3" width="20" height="1.7"/><rect x="502" y="188.3" width="20" height="1.7"/><rect x="528" y="188.3" width="20" height="1.7"/></g>
+<text x="486" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">0.9111</text>
+<text x="395" y="180" text-anchor="middle" font-size="11.5" fill="#005ab5">0.0111 for each of the other eight</text>
+<g font-size="11.5" fill="#4a5263" text-anchor="middle">
+<text x="50" y="206">a</text><text x="76" y="206">b</text><text x="102" y="206">c</text><text x="128" y="206">d</text><text x="154" y="206">e</text><text x="180" y="206">f</text><text x="206" y="206" font-weight="700" fill="#1b202b">g</text><text x="232" y="206">h</text><text x="258" y="206">k</text>
+<text x="330" y="206">a</text><text x="356" y="206">b</text><text x="382" y="206">c</text><text x="408" y="206">d</text><text x="434" y="206">e</text><text x="460" y="206">f</text><text x="486" y="206" font-weight="700" fill="#1b202b">g</text><text x="512" y="206">h</text><text x="538" y="206">k</text>
+</g>
+<text x="434" y="226" text-anchor="middle" font-size="11.5" fill="#4a5263">0.9 × 1 + 0.1 / 9 = 0.9111;  0.9 × 0 + 0.1 / 9 = 0.0111;  sum = 1</text>
+</svg>
+</div>
+<figcaption>
+Hard and smoothed targets for one image labelled <code>g</code>.
+Smoothing keeps the order (the labelled class is still by far the
+largest target) but no longer asks for probability exactly 1.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Let the network give the labelled class a logit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+above eight equal others. With the hard target the loss keeps falling as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+grows, so training pushes the logit gap towards infinity. With the
+smoothed target the loss has a minimum at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>82</mn><mo>=</mo><mn>4.407</mn></mrow><annotation encoding="application/x-tex">\Delta^\ast = \ln 82 = 4.407</annotation></semantics></math>
+and rises beyond it: overconfidence is now penalised.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 262" role="img" aria-label="Loss against the logit gap Delta from 0 to 10. Both curves start at ln 9 = 2.197. The hard-target loss falls towards 0 without a minimum. The smoothed loss falls to its minimum 0.485 at Delta = 4.407, where the predicted probability equals the target 0.9111, and then rises again, to 0.889 at Delta = 10.">
+<line x1="60" y1="210" x2="570" y2="210" stroke="#8a94a6"/>
+<line x1="60" y1="30" x2="60" y2="210" stroke="#8a94a6"/>
+<line x1="60" y1="172.5" x2="570" y2="172.5" stroke="#e3e8ef"/>
+<line x1="60" y1="135" x2="570" y2="135" stroke="#e3e8ef"/>
+<line x1="60" y1="97.5" x2="570" y2="97.5" stroke="#e3e8ef"/>
+<line x1="60" y1="60" x2="570" y2="60" stroke="#e3e8ef"/>
+<text x="54" y="214" text-anchor="end" font-size="11" fill="#4a5263">0</text>
+<text x="54" y="176.5" text-anchor="end" font-size="11" fill="#4a5263">0.5</text>
+<text x="54" y="139" text-anchor="end" font-size="11" fill="#4a5263">1.0</text>
+<text x="54" y="101.5" text-anchor="end" font-size="11" fill="#4a5263">1.5</text>
+<text x="54" y="64" text-anchor="end" font-size="11" fill="#4a5263">2.0</text>
+<g font-size="11" fill="#4a5263" text-anchor="middle"><text x="60" y="226">0</text><text x="162" y="226">2</text><text x="264" y="226">4</text><text x="366" y="226">6</text><text x="468" y="226">8</text><text x="570" y="226">10</text></g>
+<text x="570" y="242" text-anchor="end" font-size="11.5" fill="#4a5263">logit gap Δ of the labelled class over the other eight</text>
+<text x="16" y="120" text-anchor="middle" font-size="11.5" fill="#4a5263" transform="rotate(-90 16 120)">loss</text>
+<polyline points="60,45 73,62 86,77 98,93 111,107 124,121 136,133 149,145 162,155 175,164 188,172 200,179 213,185 226,190 238,194 251,197 264,200 277,202 290,204 302,205 315,206 328,207 340,208 353,208 366,209 379,209 392,209 404,209 417,209 430,210 442,210 455,210 468,210 481,210 494,210 506,210 519,210 532,210 544,210 557,210 570,210" fill="none" stroke="#4a5568" stroke-width="2.2"/>
+<polyline points="60,45 73,60 86,74 98,88 111,100 124,112 136,123 149,133 162,142 175,149 188,155 200,161 213,165 226,168 238,170 251,172 264,173 277,174 290,174 302,173 315,173 328,172 340,171 353,170 366,169 379,167 392,166 404,164 417,163 430,161 442,160 455,158 468,156 481,155 494,153 506,152 519,150 532,148 544,147 557,145 570,143" fill="none" stroke="#005ab5" stroke-width="2.4"/>
+<line x1="284.7" y1="173.6" x2="284.7" y2="210" stroke="#005ab5" stroke-dasharray="3,3"/>
+<circle cx="284.7" cy="173.6" r="5" fill="#005ab5" stroke="#fff" stroke-width="1.5"/>
+<circle cx="60" cy="45" r="4.5" fill="#a85400" stroke="#fff" stroke-width="1.5"/>
+<text x="70" y="40" font-size="11.5" fill="#a85400">start: ln 9 = 2.197</text>
+<text x="290" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">minimum 0.485 at Δ = 4.407</text>
+<text x="565" y="134" text-anchor="end" font-size="12" font-weight="700" fill="#005ab5">smoothed, ε = 0.1: rises again</text>
+<text x="565" y="200" text-anchor="end" font-size="12" font-weight="700" fill="#4a5568">hard target: keeps falling</text>
+<line x1="60" y1="254" x2="82" y2="254" stroke="#4a5568" stroke-width="2.5"/>
+<text x="88" y="258" font-size="12" fill="#4a5568">hard target</text>
+<line x1="190" y1="254" x2="212" y2="254" stroke="#005ab5" stroke-width="2.5"/>
+<text x="218" y="258" font-size="12" fill="#005ab5">smoothed target</text>
+</svg>
+</div>
+<figcaption>
+Cross-entropy against the logit gap for an image whose label the network
+has learned. The hard target rewards ever larger logits; the smoothed
+target’s loss is lowest where the predicted probability of the labelled
+class equals its target,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9111</mn><annotation encoding="application/x-tex">0.9111</annotation></semantics></math>,
+and its minimum,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.485</mn><annotation encoding="application/x-tex">0.485</annotation></semantics></math>,
+is the entropy of the smoothed target.
+</figcaption>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+classes, a one-hot target
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+and a smoothing strength
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varepsilon \in [0, 1)</annotation></semantics></math>,
+the <strong>smoothed target</strong> is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>y</mi><mo>+</mo><mfrac><mi>ε</mi><mi>K</mi></mfrac><mspace width="0.167em"></mspace><mn mathvariant="bold">𝟏</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>+</mo><mfrac><mi>ε</mi><mi>K</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mfrac><mi>ε</mi><mi>K</mi></mfrac><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>≠</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">q = (1 - \varepsilon)\,y + \frac{\varepsilon}{K}\,\mathbf{1}, \qquad q_t = 1 - \varepsilon + \frac{\varepsilon}{K}, \qquad q_k = \frac{\varepsilon}{K}\ (k \ne t),</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+is the labelled class and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn mathvariant="bold">𝟏</mn><annotation encoding="application/x-tex">\mathbf{1}</annotation></semantics></math>
+the all-ones vector. The model is trained with the cross-entropy against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>q</mi><mi>k</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ε</mi><mspace width="0.167em"></mspace><mi>L</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>K</mi></mfrac></mstyle><mn mathvariant="bold">𝟏</mn><mo>,</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">L_{\varepsilon}(q, p) = -\sum_{k=1}^{K} q_k \ln p_k = (1 - \varepsilon)\,L(y, p) + \varepsilon\,L\!\left(\tfrac{1}{K}\mathbf{1},\, p\right),</annotation></semantics></math></div>
+a mixture of the usual loss and the loss against the uniform
+distribution. In Keras 3 (checked in 3.15.1) the option exists on
+<code>CategoricalCrossentropy(label_smoothing=0.1)</code>, which needs
+one-hot labels; <code>SparseCategoricalCrossentropy</code> has no
+<code>label_smoothing</code> argument, so arm D converts the integer
+labels with <code>keras.utils.to_categorical</code>.</p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<p><strong>The optimal logits are finite.</strong></p>
+<ol type="1">
+<li>Give the labelled class logit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+and the other
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K - 1</annotation></semantics></math>
+classes logit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mo>+</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_t = e^{\Delta} / (e^{\Delta} + K - 1)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mo>+</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_k = 1 / (e^{\Delta} + K - 1)</annotation></semantics></math>.</li>
+<li>Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>ε</mi></msub><mo>=</mo><mi>−</mi><msub><mi>q</mi><mi>t</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>q</mi><mi>k</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mo>+</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>q</mi><mi>t</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi></mrow><annotation encoding="application/x-tex">L_\varepsilon = -q_t \ln p_t - (K - 1) q_k \ln p_k = \ln(e^{\Delta} + K - 1) - q_t\,\Delta</annotation></semantics></math>,
+using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_t + (K - 1) q_k = 1</annotation></semantics></math>.</li>
+<li>Differentiate:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mi>d</mi><msub><mi>L</mi><mi>ε</mi></msub></mrow><mrow><mi>d</mi><mi mathvariant="normal">Δ</mi></mrow></mfrac></mstyle><mo>=</mo><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\dfrac{dL_\varepsilon}{d\Delta} = p_t - q_t</annotation></semantics></math>.
+The loss falls while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>&lt;</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t &lt; q_t</annotation></semantics></math>
+and rises once
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t &gt; q_t</annotation></semantics></math>,
+so the minimum is at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t = q_t</annotation></semantics></math>.</li>
+<li>Solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mi mathvariant="normal">Δ</mi></msup><mo>+</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">e^{\Delta}/(e^{\Delta} + K - 1) = q_t</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup></msup><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>q</mi><mi>t</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>t</mi></msub></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><msub><mi>q</mi><mi>t</mi></msub><msub><mi>q</mi><mi>k</mi></msub></mfrac></mstyle><mo>=</mo><mn>1</mn><mo>+</mo><mstyle displaystyle="true"><mfrac><mrow><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>ε</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">e^{\Delta^\ast} = \dfrac{(K - 1)\,q_t}{1 - q_t} = \dfrac{q_t}{q_k} = 1 + \dfrac{K(1 - \varepsilon)}{\varepsilon}</annotation></semantics></math>.</li>
+<li>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">K = 9</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>81</mn><mo>=</mo><mn>82</mn></mrow><annotation encoding="application/x-tex">e^{\Delta^\ast} = 1 + 81 = 82</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>82</mn><mo>=</mo><mn>4.407</mn></mrow><annotation encoding="application/x-tex">\Delta^\ast = \ln 82 = 4.407</annotation></semantics></math>.
+With the hard target
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0</annotation></semantics></math>)
+step 4 has no finite solution: the loss keeps falling as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\Delta \to \infty</annotation></semantics></math>.</li>
+</ol>
+<p><strong>The loss floor.</strong> At the optimum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p = q</annotation></semantics></math>,
+so the minimum loss is the entropy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mi>q</mi><mi>t</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>q</mi><mi>t</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>q</mi><mi>k</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mn>0.0848</mn><mo>+</mo><mn>0.4000</mn><mo>=</mo><mn>0.485</mn></mrow><annotation encoding="application/x-tex">H(q) = -q_t \ln q_t - (K - 1) q_k \ln q_k = 0.0848 + 0.4000 = 0.485</annotation></semantics></math>.
+A smoothed model’s training loss can never go below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.485</mn><annotation encoding="application/x-tex">0.485</annotation></semantics></math>;
+it is not comparable with the hard-target loss of the other arms.</p>
+<details>
+<summary>Go deeper: what smoothing does to an image whose label is random</summary>
+<p>Take an image whose given label
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+is wrong and whose real pattern belongs to class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+A network that has learned the clean classes gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+a large logit and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+a small one. The gradient on the labelled logit is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t - q_t</annotation></semantics></math>:
+with the hard target it is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><mn>1</mn><mo>≈</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">p_t - 1 \approx -1</annotation></semantics></math>,
+a full-strength pull towards the wrong label that persists until the
+image is memorised. With smoothing the pull is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><mn>0.911</mn></mrow><annotation encoding="application/x-tex">p_t - 0.911</annotation></semantics></math>,
+barely weaker, but the push away from the real class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+changes more: its gradient is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>s</mi></msub><mo>−</mo><msub><mi>q</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">p_s - q_s</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mo>=</mo><mn>0.0111</mn></mrow><annotation encoding="application/x-tex">q_s = 0.0111</annotation></semantics></math>
+instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>,
+and the target no longer asks for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>s</mi></msub><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_s \to 0</annotation></semantics></math>.
+Smoothing therefore mainly limits how far the network must deform itself
+to fit the random label, rather than ignoring it, which is why the
+project tests it against simply dropping the images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+(arms B and E) under the same five seeds. Smoothing also limits logit
+magnitudes on the clean images, which acts as a regulariser in its own
+right and tends to make the softmax outputs less extreme.</p>
+</details>
+<h2 id="worked-example-project-1-arm-d-with-k-9-and-ε-0.1">7. Worked
+example (Project 1, arm D with K = 9 and ε = 0.1)</h2>
+<ol type="1">
+<li><strong>Targets.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mn>0.9</mn><mo>+</mo><mn>0.1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.9111</mn></mrow><annotation encoding="application/x-tex">q_t = 0.9 + 0.1/9 = 0.9111</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mn>0.1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.0111</mn></mrow><annotation encoding="application/x-tex">q_k = 0.1/9 = 0.0111</annotation></semantics></math>
+for each of the other eight classes;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9111</mn><mo>+</mo><mn>8</mn><mo>×</mo><mn>0.0111</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0.9111 + 8 \times 0.0111 = 1</annotation></semantics></math>.</li>
+<li><strong>Optimal confidence.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mn>0.9111</mn></mrow><annotation encoding="application/x-tex">p_t = 0.9111</annotation></semantics></math>
+at logit gap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>82</mn><mo>=</mo><mn>4.407</mn></mrow><annotation encoding="application/x-tex">\Delta^\ast = \ln 82 = 4.407</annotation></semantics></math>;
+the hard target would reach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">p_t = 0.9</annotation></semantics></math>
+already at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>72</mn><mo>=</mo><mn>4.277</mn></mrow><annotation encoding="application/x-tex">\ln 72 = 4.277</annotation></semantics></math>
+and keep going.</li>
+<li><strong>Loss floor.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.485</mn></mrow><annotation encoding="application/x-tex">H(q) = 0.485</annotation></semantics></math>
+per image, whatever the model; the hard-target loss can approach
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.
+Arm D’s loss curves must be read against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.485</mn><annotation encoding="application/x-tex">0.485</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.</li>
+<li><strong>What the images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+see.</strong> The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,050</mn></mrow><annotation encoding="application/x-tex">1{,}050</annotation></semantics></math>
+training images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
+keep their labels under arm D, but each asks for at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>91.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">91.1\%</annotation></semantics></math>
+on its label, against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>
+under arm A; arm B instead removes them from training, and arm E does
+both.</li>
+<li><strong>Selection is unchanged.</strong> Validation accuracy is
+still computed from the argmax of the softmax, so smoothing never
+changes which metric selects the model.</li>
+</ol>
+<h2 id="try-it-label-smoothing-explorer">8. Try it: Label-Smoothing
+Explorer</h2>
+<div>
+<section class="widget-card" data-widget="nn-smooth">
+  <div class="widget-head">
+    <h3>Label-Smoothing Explorer</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>, press <i>Play</i> to grow the logit gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> from 0 to 12. Where does the smoothed loss stop falling? Move <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>: what happens to that minimum? Then try <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.3</annotation></semantics></math>.</p>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="ls-e"><span>Smoothing ε:</span> <span data-nn-out="eps"></span></label>
+      <input id="ls-e" type="range" min="0" max="0.5" step="0.01" value="0.1" data-nn="eps">
+    </div>
+    <div class="control-group">
+      <label for="ls-d"><span>Logit gap Δ of the labelled class:</span> <span data-nn-out="gap"></span></label>
+      <input id="ls-d" type="range" min="0" max="12" step="0.1" value="4.4" data-nn="gap">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="hard">ε = 0 (hard target)</button>
+    <button type="button" class="btn" data-nn-preset="armd">ε = 0.1 (arm D)</button>
+    <button type="button" class="btn" data-nn-preset="heavy">ε = 0.3</button>
+    <button type="button" class="btn" data-nn-preset="over">Overconfident (Δ = 10)</button>
+  </div>
+  <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
+    <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Grow the logit gap">
+    <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-nn-step="1">Next ▶</button>
+  </div>
+  <p class="nn-step" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ε</mi><mo>+</mo><mi>ε</mi><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1 - \varepsilon + \varepsilon/K</annotation></semantics></math>, so the loss has a finite best logit gap, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ε</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)</annotation></semantics></math>, and a floor equal to the target's entropy. Larger <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> means a smaller best gap and a higher floor.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>K, eps <span class="op">=</span> <span class="dv">9</span>, <span class="fl">0.1</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> keras.utils.to_categorical([<span class="dv">6</span>], K)          <span class="co"># label &#39;g&#39; as a one-hot row</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> eps) <span class="op">*</span> y <span class="op">+</span> eps <span class="op">/</span> K</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;targets:&quot;</span>, <span class="bu">round</span>(<span class="bu">float</span>(q[<span class="dv">0</span>, <span class="dv">6</span>]), <span class="dv">4</span>), <span class="bu">round</span>(<span class="bu">float</span>(q[<span class="dv">0</span>, <span class="dv">0</span>]), <span class="dv">4</span>), <span class="st">&quot; sum:&quot;</span>, <span class="bu">round</span>(<span class="bu">float</span>(q.<span class="bu">sum</span>()), <span class="dv">6</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Logits at the optimum: gap ln(1 + K(1 - eps)/eps) = ln 82 on the labelled class</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> np.log(<span class="dv">1</span> <span class="op">+</span> K <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> eps) <span class="op">/</span> eps)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> np.zeros((<span class="dv">1</span>, K), dtype<span class="op">=</span><span class="st">&quot;float32&quot;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>logits[<span class="dv">0</span>, <span class="dv">6</span>] <span class="op">=</span> gap</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> keras.losses.CategoricalCrossentropy(from_logits<span class="op">=</span><span class="va">True</span>, label_smoothing<span class="op">=</span>eps)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>entropy <span class="op">=</span> <span class="op">-</span>np.<span class="bu">sum</span>(q <span class="op">*</span> np.log(q))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;gap </span><span class="sc">{</span>gap<span class="sc">:.4f}</span><span class="ss">: keras loss </span><span class="sc">{</span><span class="bu">float</span>(loss(y, logits))<span class="sc">:.4f}</span><span class="ss">, entropy of q </span><span class="sc">{</span>entropy<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># The sparse loss has no label_smoothing option in Keras 3</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    keras.losses.SparseCategoricalCrossentropy(label_smoothing<span class="op">=</span>eps)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">TypeError</span>:</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">&quot;SparseCategoricalCrossentropy: no label_smoothing argument&quot;</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># targets: 0.9111 0.0111  sum: 1.0</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># gap 4.4067: keras loss 0.4848, entropy of q 0.4848</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># SparseCategoricalCrossentropy: no label_smoothing argument</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Label smoothing removes the noisy labels.”</strong> It
+keeps every label and only softens every target; removing images is arms
+B and E.</li>
+<li><strong>“With smoothing the true class gets 0.9.”</strong> It gets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mo>+</mo><mn>0.1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.9111</mn></mrow><annotation encoding="application/x-tex">0.9 + 0.1/9 = 0.9111</annotation></semantics></math>,
+because the spread mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">\varepsilon/K</annotation></semantics></math>
+goes to every class, the labelled one included.</li>
+<li><strong>“A higher training loss means the smoothed model is
+worse.”</strong> Its loss cannot go below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.485</mn><annotation encoding="application/x-tex">0.485</annotation></semantics></math>;
+compare models by validation accuracy.</li>
+<li><strong>“<code>SparseCategoricalCrossentropy</code> can smooth
+too.”</strong> Not in Keras 3; arm D needs one-hot labels and
+<code>CategoricalCrossentropy(label_smoothing=0.1)</code>.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Compute the targets and the optimal logit gap for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math>.</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mn>0.8</mn><mo>+</mo><mn>0.2</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.8222</mn></mrow><annotation encoding="application/x-tex">q_t = 0.8 + 0.2/9 = 0.8222</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mn>0.0222</mn></mrow><annotation encoding="application/x-tex">q_k = 0.0222</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>9</mn><mo>×</mo><mn>0.8</mn><mi>/</mi><mn>0.2</mn><mo>=</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">e^{\Delta^\ast} = 1 + 9 \times 0.8 / 0.2 = 37</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Δ</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>37</mn><mo>=</mo><mn>3.611</mn></mrow><annotation encoding="application/x-tex">\Delta^\ast = \ln 37 = 3.611</annotation></semantics></math>.</p>
+</details>
+<details>
+<summary>Exercise 2: Show that the smoothed loss at the start of training (all
+logits equal) is still
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>9</mn></mrow><annotation encoding="application/x-tex">\ln 9</annotation></semantics></math>.</summary>
+<p>All logits equal gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">p_k = 1/9</annotation></semantics></math>
+for every class, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>ε</mi></msub><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>q</mi><mi>k</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>9</mn><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>9</mn><mo>=</mo><mn>2.197</mn></mrow><annotation encoding="application/x-tex">L_\varepsilon = -\sum_k q_k \ln(1/9) = \ln 9 \sum_k q_k = \ln 9 = 2.197</annotation></semantics></math>:
+smoothing does not change the Step 3 initial-loss check.</p>
+</details>
+<details>
+<summary>Exercise 3: At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\Delta = 10</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>,
+is the gradient on the labelled logit positive or negative, and what
+does that mean?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><msup><mi>e</mi><mn>10</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mn>10</mn></msup><mo>+</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.99964</mn></mrow><annotation encoding="application/x-tex">p_t = e^{10}/(e^{10} + 8) = 0.99964</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mn>0.99964</mn><mo>−</mo><mn>0.9111</mn><mo>=</mo><mi>+</mi><mn>0.0885</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_t - q_t = 0.99964 - 0.9111 = +0.0885 &gt; 0</annotation></semantics></math>:
+gradient descent lowers the logit, pulling the model back from
+overconfidence. With the hard target the gradient would be
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>0.00036</mn></mrow><annotation encoding="application/x-tex">p_t - 1 = -0.00036</annotation></semantics></math>,
+still pushing the gap up.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a> (Keras losses and one-hot targets) · <a
+href="../references.html#ref-arpit2017">Arpit et al. (2017)</a>
+(memorisation of random labels) · <a
+href="../references.html#ref-li2020">Li et al. (2020)</a> (robustness to
+label noise) · Step 2 cleaning arms D and E (<a
+href="../step-2.html">Step 2</a>), run in <a href="../step-5.html">Step
+5</a>.</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="data-augmentation.html">← Previous in Neural Networks &amp; Training: Data Augmentation (and Spectral Safety)</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="../concepts.html">Back to Concept Map →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>
