@@ -50,8 +50,9 @@ corrected in insights 1, 3, and 6; ranks unchanged.
   check.
 - *Within step 1.* It answers the spec's warning about irrelevant or mislabelled images
   with a size, a label-free detector, and a test of whether the labels carry signal.
-- *For the whole project.* It bounds accuracy: if the instructor set holds the same share,
-  accuracy cannot exceed about 91% (0.90 + 0.10 × 1/9, with every other image right). It
+- *For the whole project.* It sets an expected ceiling: if the instructor set holds the same
+  share and those labels cannot be predicted, accuracy is about 91% at best (0.90 + 0.10 ×
+  1/9, with all other images correct). It
   drives step 2 (the noise flag for stratification, the train-only threshold τ, the
   cleaning arms) and how every later accuracy is read. The slight excess in (2.6, 2.8] is
   why the train-only rule of step 2 lands above 2.6.
@@ -76,15 +77,18 @@ corrected in insights 1, 3, and 6; ranks unchanged.
 - *Finding.* The dominant streak direction θ is measured on the 78.5% of images with a
   clear direction. θ is an axial angle (period 180°), so it is unwrapped at 45°, inside the
   nearly empty sector, before taking medians: `e` 99.9°, `c` 102.3°, `b` 114.9°, `g`
-  128.2°, `h` 137.3°, `f` 139.0°, `k` 139.6°, `a` 146.4°, `d` 150.7° (near-vertical,
-  intermediate, and diagonal groups; adjacent medians 0.6° to 13.3° apart). Within a class
-  the spread is wide (interquartile ranges of about 24° to 42°), so angle alone does not
-  identify the class: inside a group, classes differ by texture. The 15° to 75° sector
-  holds 3.8% of the directional images.
+  128.2°, `h` 137.3°, `f` 139.0°, `k` 139.6°, `a` 146.4°, `d` 150.7° (consecutive medians
+  0.6° to 13.3° apart). The ordering runs from two near-vertical classes (`e`, `c`) through
+  `b` and `g` to five diagonal classes; these three groups are a description of the
+  ordering, not the result of a clustering rule (the widest gap, 13.3°, lies between `b`
+  and `g`). Within a class the spread is wide (interquartile ranges of about 24° to 42°),
+  so angle alone does not identify the class: neighbouring classes differ by texture. The
+  15° to 75° sector holds 3.8% of the directional images.
 - *Evidence.* Per-class angle distributions on all images. A left–right or up–down flip
   sends θ to 180° − θ, which moves the intermediate and diagonal classes into the nearly
   empty sector (out of distribution); a 90° rotation sends `e` and `c` (≈100°) to ≈10°,
-  where `a` and `d` have 17% to 23% of their images. (An earlier version used linear
+  the near-horizontal range, where `a`, `d`, `h`, and `k` have 17% to 26% of their
+  directional images. (An earlier version used linear
   medians, which are biased for classes that wrap around 0°/180°, and called horizontal
   angles unseen; both were wrong.)
 - *Within step 1.* It produces the augmentation-safety table, one of the step's outputs.
@@ -114,8 +118,8 @@ corrected in insights 1, 3, and 6; ranks unchanged.
 
 **6. No single-statistic shortcut and no near-duplicate groups (Supporting).**
 
-- *Finding.* No single global summary statistic explains more than 12% of the class
-  variance (η² ≤ 0.116 over five statistics); η² is a one-statistic measure, so whether
+- *Finding.* Class explains at most 11.6% of the variance of any of five global summary
+  statistics (η² ≤ 0.116); η² is a one-statistic measure, so whether
   the statistics predict the class jointly is tested by step 3's simple-statistics
   baseline. The highest nearest-neighbour correlation is 0.972, no pair reaches 0.98, and
   of the 34 images with a neighbour at r ≥ 0.95, 32 have a different label.
@@ -174,8 +178,8 @@ wording corrected in insights 1 to 5; ranks unchanged.
   (9.996%), and class shares within 0.0095 pp. A split without the flag would let that
   share vary with an SD of 0.41 pp. The flag is a proxy for the noise: inside the flagged
   group, the number of images above τ still varies by chance (238 in validation, 207 in
-  test; hypergeometric SD about 10 images, 0.22 pp), so the variation is roughly halved,
-  not removed.
+  test). Like for like, the share above τ has an SD of 0.30 pp without the flag and 0.22 pp
+  with it (hypergeometric, about 10 images): the variance is roughly halved, not removed.
 - *Within step 2.* It is the split's design decision.
 - *For the whole project.* Validation and test carry the expected noise of the instructor
   set, and model comparisons and the final test estimate vary less with the split.
