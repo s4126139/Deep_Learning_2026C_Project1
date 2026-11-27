@@ -180,8 +180,8 @@ Create a folder when its first file is written; no placeholder files.
   whole split, as Cell 3 calls it, in ms per image, median of repeated runs,
   on CPU and GPU (the primary figure); (b) batch-1 latency, median and 90th
   percentile over at least 1,000 calls.
-- Save figures to `artifacts/figures/` as PNG; the report and the explainer
-  both use them.
+- Step notebooks save figures to `artifacts/figures/` as PNG for the explainer.
+  The report draws its own figures from its own code.
 - The report is the full experimental notebook (spec §3C) and the only record of
   the work the grader receives besides the model and the reduced notebook. It
   never points to a file that is not submitted (step notebooks, `artifacts/`,
@@ -222,16 +222,23 @@ Create a folder when its first file is written; no placeholder files.
   - No em dashes (the build stops on one). No marks, points, or rubric levels in the
     text: state the goals (accuracy, efficiency, reliability) in the report's own words.
   - Text and table cells are justified (set in the preamble).
+  - Every table has a number and a caption and is cited by number (`\tabref`); the build
+    stops on a table without one. Figures must be legible at print size.
+  - Claims match their evidence: say what a test supports, give an interval or a decision
+    rule beside a rate, and name the assumptions of an estimate.
   - Code prints in the body next to its outputs, at 8 pt; there is no code appendix (it
     would count toward the 30 pages anyway). Print only code the argument needs: a cell
     that only draws a figure or lays out a table from values computed in printed cells is
     tagged `hide-code` (outputs only), and no computation of a stated number goes in such a
-    cell. The final model's training code is Cell 1 of the reduced notebook (submitted),
-    which the report cites instead of reprinting.
+    cell (the build stops on `assert` or `print(` there). The final model's training code
+    is Cell 1 of the reduced notebook (submitted), which the report cites instead of
+    reprinting.
+  - Printed code is readable: one short comment per logical block (what it computes and
+    why), one assignment per line, descriptive names, shared helpers instead of repeats.
   - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 with their code
-    about 11; sections 4–9 with their code about 13; references 2. Steps 3–5 use one
-    experiment harness defined once (model builder and a run function), so each experiment
-    adds a configuration, not code.
+    at most 12; sections 4–9 with their code about 14; references at most 2. Steps 3–5 use
+    one experiment harness defined once (model builder and a run function), so each
+    experiment adds a configuration, not code.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
