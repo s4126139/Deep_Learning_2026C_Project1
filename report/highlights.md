@@ -16,9 +16,18 @@ builds on; each step below gives that order.
 
 Report treatment by rank:
 
-- **Lead:** must appear, with its own subsection or paragraph and its figure or table.
-- **Supporting:** must appear, as a paragraph or a table.
+- **Lead:** must appear, with its own subsection or paragraph and its figure or table, and
+  a full analysis: the question, the method in words (with its formula), the result with
+  its uncertainty, what would have looked different if the conclusion were false, the
+  limits, and what it changes later.
+- **Supporting:** must appear, as a paragraph or a table: question, result, consequence.
 - **Brief:** a sentence or a row in a summary table.
+- **Tried in the notebook:** everything else the step notebook tried is mentioned with its
+  result, in one line with a link to the notebook (the student's rule, 27/11: the notebooks
+  are the complete record; the report says what was tried and how it came out).
+
+Since 27/11 the report prints only method code; other code stays in the notebooks and is
+linked. The space this frees goes to the lead insights' analysis, not to more topics.
 
 ## Step 1: Define the task (Sections 1 and 2)
 
@@ -141,6 +150,26 @@ corrected in insights 1, 3, and 6; ranks unchanged.
   the streak-dominated group (1), which needs the streak picture from 2 and 3 and comes
   after the screens that rule out simpler explanations; a summary table of consequences.
 
+### Tried in the notebook, mentioned briefly (step 1)
+
+- **Other outliers.** 122 images (0.4%) lie beyond |z| = 4 on a summary statistic: rich
+  ring, spiral, or cross textures that look like valid spectra; kept. No image is a PCA
+  reconstruction outlier (above Q3 + 3 IQR at the 95% components). Of the 300 images least
+  like their own class mean (lowest 1%), 87% have `line_ratio` above 2.6: the same streak
+  population, found a third way.
+- **Suspect list.** 3,601 images (12.0%) are flagged for at least one reason (streak above
+  2.6: 2,124; borderline (2.3, 2.6]: 1,357; statistic outlier: 122; low fit to own class:
+  300; similar pair with different labels: 32). The list is descriptive; no image is
+  removed on it.
+- **Similarity shoulder.** 1,711 images have a nearest neighbour at r ≥ 0.90, and 86% of
+  those neighbours carry a different label: the streak images again, not duplicates.
+- **Direction test, first version.** A 9 × 4 label-by-sector table was tried first and
+  replaced by the 9 × 2 near-horizontal table, because its expected counts in the high
+  bands were close to zero.
+- **Linear angle medians.** Tried first and replaced by unwrapped medians (the angle has
+  period 180°).
+- **`line_ratio` in float32.** The first pass; the split recomputes it in float64.
+
 ## Step 2: Data and evaluation protocol (Section 3)
 
 Approved by the student on 26/11. Revised on 27/11 after the final check: evidence and
@@ -229,6 +258,15 @@ wording corrected in insights 1 to 5; ranks unchanged.
 Split design and sizes (6), joint stratification (2), seeds and reproducibility (4),
 preprocessing (the `Normalization` part of 5), the train-only thresholds (1), the leakage
 audit (rest of 5), then the comparison protocol (3), which uses everything before it.
+
+### Tried in the notebook, mentioned briefly (step 2)
+
+- **Sensitivity of τ.** To z (unchanged from 1.01 to 5.70) and to the number of bins (2.64
+  to 3.00 for 15 to 40 bins); both in the lead analysis of insight 1.
+- **A wider cut (arm F).** The lower edge of bin 18 (2.3989), added on 27/11.
+- **Cell 1 prototype.** A self-contained copy of the split code reproduces the stored split
+  exactly (the three digests), which is what the reduced notebook will run.
+- **Per-band counts** of validation and test (totals only, never per class).
 
 ## Steps 3 to 7
 

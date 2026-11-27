@@ -182,17 +182,31 @@ Create a folder when its first file is written; no placeholder files.
   percentile over at least 1,000 calls.
 - Step notebooks save figures to `artifacts/figures/` as PNG for the explainer.
   The report draws its own figures from its own code.
-- The report is the full experimental notebook (spec §3C) and the only record of
-  the work the grader receives besides the model and the reduced notebook. It
-  never points to a file that is not submitted (step notebooks, `artifacts/`,
-  `PROGRESS.md`; the build stops on one), and every number it states comes from
-  its own code and outputs, computed from
-  `student_dataset.npz`. Step notebooks are working notebooks: whatever the report
-  uses from them is ported into `report/report.ipynb`.
+- The report and the repository (the student's decision, 27/11):
+  - **The report** is the PDF export of `report/report.ipynb`. It analyses and interprets:
+    every claim's evidence (numbers, tables, figures) is in the PDF itself, because the
+    grader may not follow a link. Its notebook still runs top to bottom from
+    `student_dataset.npz` and computes what it shows.
+  - **Code in the PDF** is only code that defines a method of this project (short and worth
+    reading: for example `line_ratio`, the τ rule, the SHA-256 split ordering; later the
+    model and the training step). All other code stays in the notebooks, hidden from the
+    PDF, and the text links to it in the repository.
+  - **Step notebooks** (`notebooks/`) are the complete experimental record: everything
+    tried, including what was dropped, with its result. Every analysis the report states is
+    also in its step notebook.
+  - **Completeness:** the report gives every insight its full treatment and mentions
+    everything else that was tried with its result (one line and a link is enough for
+    minor items). Each step notebook ends with an inventory table (what was tried, the
+    result, where the report treats it); omp checks it against the report.
+  - **Links** use `\repolink{path}{text}`, built from one base URL and one tag defined in
+    the report's metadata, and the build checks that every linked path exists. The
+    repository becomes public at the submission deadline, with the links pinned to a tag;
+    before that, course-data sample images are removed from what is published (step 7).
+    Bare local paths without a link are still not allowed in the report text.
 - Keep three things separate:
   - **the report** (text and `report/overleaf/references.bib`);
-  - **the code behind the report** (the code in `report/report.ipynb`; step
-    notebooks hold the development work);
+  - **the code behind the report** (`report/report.ipynb` for what the PDF shows; step
+    notebooks for the full experiments);
   - **the explainer**.
   Cite every method from outside the course book in the report (APA style):
   add the BibTeX entry to `references.bib` and write `\textcite{key}` or
@@ -235,20 +249,20 @@ Create a folder when its first file is written; no placeholder files.
     stops on a table without one. Figures must be legible at print size.
   - Claims match their evidence: say what a test supports, give an interval or a decision
     rule beside a rate, and name the assumptions of an estimate.
-  - Code prints in the body next to its outputs, at 8 pt; there is no code appendix (it
-    would count toward the 30 pages anyway). Print only code the argument needs: a cell
-    that only draws a figure or lays out a table from values computed in printed cells is
-    tagged `hide-code` (outputs only), and no computation of a stated number goes in such a
-    cell (the build stops on `assert` or `print(` there). The final model's training code
-    is Cell 1 of the reduced notebook (submitted), which the report cites instead of
-    reprinting.
-  - Printed code is readable: one short comment per logical block (what it computes and
-    why), one assignment per line, descriptive names, shared helpers instead of repeats.
-  - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 with their code
-    at most 13; sections 4–9 with their code about 13; references at most 2. Steps 3–5 use
-    one experiment harness defined once (model builder and a run function), so each
-    experiment adds a configuration, not code. If sections 4–9 need more room, sections
-    1–3 are trimmed by rank at step 7, not by compression.
+  - Printed code (method code only, see above) sits in the body next to its outputs, at
+    8 pt; there is no code appendix. A cell tagged `hide-code` shows only its outputs; a
+    cell tagged `hide-cell` shows nothing. A number stated in the text either appears in a
+    visible output or table, or is pinned in the notebook with `pin(...)` (an assert that
+    the computed value formats to the quoted text); the build lists numbers in the text
+    that are neither. The final model's training code is Cell 1 of the reduced notebook
+    (submitted), which the report cites instead of reprinting.
+  - Code is readable wherever it lives (the grader may open the notebooks): one short
+    comment per logical block (what it computes and why), one assignment per line,
+    descriptive names, shared helpers instead of repeats.
+  - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 at most 13;
+    sections 4–9 about 13; references at most 2. Space freed by hiding code goes to deeper
+    analysis of the lead insights, not to more topics. If sections 4–9 need more room,
+    sections 1–3 are trimmed by rank at step 7, not by compression.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
