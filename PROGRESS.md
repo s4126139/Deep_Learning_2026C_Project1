@@ -8,16 +8,14 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 2 — Prepare the data and evaluation protocol (step 0 done 24/11; step 1 done 25/11).
+- **Current step:** 3 — Beat a baseline, plan phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11).
 - **Next:**
-  - **The student reads report sections 1–3 part by part** (PDF of record `report/build/COSC3007_Project1_Report.pdf`, 17 pages; sections 1–3 take 13). The final check of steps 0–2 (27/11) is done: rounds A to F by Neon, each reproduced and reviewed by omp, with two cold-reader reviews by Opus workers (see the Log). The sections are not yet approved in detail, so step 2 stays open.
-  - To confirm with the student: a cleaning arm whose gain clears 2 SE but lies inside the 0.5 pp tie band is not adopted (omp's reading of the two approved rules together; written into Section 3.3).
-  - The explainer follows the report as of round F (round G, `c10f523`, reviewed). Its arms figure states the tie-band rule above ("gain > 2 SE and ≥ 0.5 pp"); change it with the report if the student decides otherwise. Left for later on the explainer: three small label-size or touch warnings on figures round G did not edit.
-  - On approval of sections 1–3: tick step 2 task 10, set the explainer's step chip, mirror the sources and PDF to Overleaf.
-  - Step 3's plan (two-model research first): the ladder of baselines, chosen by logic and not fixed as a convnet (Decisions, 27/11); where experiments run and how the report reads their results (see the notes under step 3).
-  - The student looks over the rebuilt explainer (overhaul done 26/11; see the Log).
+  - Step 3 plan: omp and Neon research independently (each with its own model), compare by Orca mail, agree on one source list; omp then proposes the plan and discusses it with the student item by item. No step 3 build before the student approves.
+  - Neon, meanwhile: mirror the report sources and the PDF of record to Overleaf.
+  - Report sections 1–3 are accepted for now (the student, 27/11); they stay open to revision, and the whole report is trimmed only at step 7.
+  - The student looks over the rebuilt explainer (overhaul done 26/11; see the Log). Left for later on the explainer: three small label-size or touch warnings on figures round G did not edit; two `site.css` defects on concept pages.
   - Before step 3's build: concepts batch 2 (10 neural-network pages), with visuals by the same Opus worker process.
-- **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 2.
+- **Blocked by:** nothing. The lecturer's reply to the 24/11 email is pending and does not block step 3.
 
 Working rules, agent autonomy, commands, layout, and conventions live in `AGENTS.md`.
 
@@ -119,7 +117,7 @@ Decisions are in the Decisions table, row "Step 2 protocol". Neon builds `notebo
 7. [x] Band counts (clean / transition / streak) in val and test, for later per-band accuracy.
 8. [x] Self-contained Cell 1 prototype that recreates the split from `student_dataset.npz` with the SHA-256 asserts, tested against `split.json`.
 9. [x] Update this file, commit, push. omp reviews.
-10. [ ] Report phase: Neon drafts "Validation and Preprocessing" and updates the explainer; omp reviews until it passes.
+10. [x] Report phase: Neon drafts "Validation and Preprocessing" and updates the explainer; omp reviews until it passes (done 27/11 after the final check of steps 0–2; the student accepted sections 1–3 for now).
 
 Used from step 3 on:
 - **Normalisation:** `Normalization(axis=None)` inside the model, adapted on train only; per-pixel and no normalisation are step 5 ablations.

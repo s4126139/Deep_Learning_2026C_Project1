@@ -259,10 +259,13 @@ Create a folder when its first file is written; no placeholder files.
   - Code is readable wherever it lives (the grader may open the notebooks): one short
     comment per logical block (what it computes and why), one assignment per line,
     descriptive names, shared helpers instead of repeats.
-  - Page budget (30 A4 pages in total): cover and contents 2; sections 1–3 at most 13;
-    sections 4–9 about 13; references at most 2. Space freed by hiding code goes to deeper
-    analysis of the lead insights, not to more topics. If sections 4–9 need more room,
-    sections 1–3 are trimmed by rank at step 7, not by compression.
+  - Page budget (30 A4 pages in total) is enforced at step 7, not before (the student's
+    rule, 27/11): until then every section is written in full, with every insight's
+    complete analysis, and no section is shortened to fit a page count. At step 7 the
+    report is trimmed by rank (`report/highlights.md`: Brief items first, then Supporting
+    detail), never by compressing sentences; trimmed material stays in the step notebooks
+    and is linked. Planning figure for the final report: cover and contents 2, references
+    at most 2, the rest shared by sections 1–9.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
