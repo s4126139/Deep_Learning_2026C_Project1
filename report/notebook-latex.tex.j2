@@ -7,11 +7,20 @@
 ((* block author *))((* endblock author *))
 ((* block margins *))((* endblock margins *))
 ((* block maketitle *))((* endblock maketitle *))
-((#- Tables printed by pandas (text/latex): centred and set off from the text. -#))
+((#- Tables printed by pandas (text/latex): [H] table with caption/label when table_caption
+     is set in cell metadata, otherwise centred and set off from the text. -#))
 ((* block data_latex -*))
+((*- if cell.metadata.table_caption -*))
+\begin{table}[H]
+    \centering
+    \caption{((( cell.metadata.table_caption )))}((*- if cell.metadata.table_label -*))\label{tab:((( cell.metadata.table_label )))}((*- endif -*))
+    ((( output.data['text/latex'] | strip_files_prefix )))
+\end{table}
+((*- else -*))
 \begin{center}
     ((( output.data['text/latex'] | strip_files_prefix )))
 \end{center}
+((*- endif -*))
 ((* endblock data_latex *))
 ((#- A code cell whose metadata has "caption" (and "label") draws its PNG as a [H] figure, so
      the image and its caption stay together on one page; cite it with \figref{label}. -#))

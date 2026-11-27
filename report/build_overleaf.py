@@ -11,10 +11,11 @@ The notebook is exported as saved: execute it first so its outputs are current.
 
 Code prints in the body next to its outputs (8 pt, set in the preamble). A cell tagged
 "hide-code" draws a figure or lays out a table from values computed in printed cells: the
-PDF shows its outputs only.
-The build stops if a Markdown cell contains an em dash (the report's style avoids them), or if
-any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md): the
-report is the only submitted record of the work, so it must stand on its own.
+PDF shows its outputs only, and the build stops if such a cell contains ``assert`` or
+``print(``.
+The build also stops if a Markdown cell contains an em dash (the report's style avoids them),
+or if any cell names a file that is not submitted (step notebooks, artifacts/, PROGRESS.md):
+the report is the only submitted record of the work, so it must stand on its own.
 
 Run from the repository root:  uv run python report/build_overleaf.py
 """
@@ -72,12 +73,35 @@ def check_self_contained(notebook: nbformat.NotebookNode) -> None:
     """Fail when the report's text, code, or captions point to a file that is not submitted."""
     problems = []
     for index, cell in enumerate(notebook.cells):
-        texts = [cell.source, str(cell.metadata.get("caption", ""))]
+        texts = [
+            cell.source,
+            str(cell.metadata.get("caption", "")),
+            str(cell.metadata.get("table_caption", "")),
+        ]
         for line in "\n".join(texts).splitlines():
             if _UNSUBMITTED.search(line):
                 problems.append(f"cell {index}: {line.strip()[:100]}")
     if problems:
         raise RuntimeError("the report points to files that are not submitted:\n" + "\n".join(problems))
+
+
+_HIDDEN_FORBIDDEN = re.compile(r"\bassert\b|\bprint\s*\(")
+
+
+def check_hidden_cells(notebook: nbformat.NotebookNode) -> None:
+    """Fail when a hide-code cell contains assert or print( (only plotting/layout belongs there)."""
+    problems = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type != "code" or HIDE_TAG not in cell.metadata.get("tags", []):
+            continue
+        for line in cell.source.splitlines():
+            if _HIDDEN_FORBIDDEN.search(line):
+                problems.append(f"cell {index}: {line.strip()[:100]}")
+    if problems:
+        raise RuntimeError(
+            f"cells tagged {HIDE_TAG!r} must not contain assert or print(:\n"
+            + "\n".join(problems)
+        )
 
 
 def justify_tables(tex: str) -> str:
@@ -106,6 +130,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     check_no_em_dash(notebook)
     check_self_contained(notebook)
+    check_hidden_cells(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":

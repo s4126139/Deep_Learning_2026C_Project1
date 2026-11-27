@@ -93,6 +93,7 @@
 % \textcite{key} (Author, year) or \parencite{key} ((Author, year)).
 \usepackage[style=apa, backend=biber]{biblatex}
 \addbibresource{references.bib}
+\renewcommand*{\bibfont}{\small}
 
 \usepackage{hyperref}
 \hypersetup{
@@ -114,7 +115,7 @@
 % nbconvert's notebook-preamble.tex sets format=nocaption for every caption; undo it.
 \captionsetup{format=plain,aboveskip=4pt,belowskip=6pt}
 \captionsetup[figure]{name=Fig.,labelsep=period}
-\captionsetup[table]{name=TABLE,labelsep=quad,justification=centering,font=small,skip=2pt,position=top}
+\captionsetup[table]{name=Table,labelsep=period,justification=centering,skip=3pt,position=top}
 \setlength{\LTcapwidth}{\textwidth}
 \makeatletter
 \newcommand*{\l@srsentry}{\@dottedtocline{2}{3.8em}{5.4em}}
@@ -132,9 +133,11 @@
   \addcontentsline{toc}{\srsCaptionTocType}{\protect\numberline{Fig.~\thefigure}#2}%
 }
 \newcounter{srssummarytable}
-\renewcommand{\thetable}{\Roman{srssummarytable}}
+\renewcommand{\thetable}{\arabic{table}}
 \setlength{\LTpre}{4pt}
 \setlength{\LTpost}{4pt}
+% Keep vertical spacing tight around [H] tables and figures.
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 % Markdown tables from the notebook arrive as pandoc longtables wrapped in
 % \def\LTcaptype{none}; pandoc's own template defines this counter, nbconvert's does not.
 \makeatletter
