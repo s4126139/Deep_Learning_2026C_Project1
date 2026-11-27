@@ -1,5 +1,6 @@
 # Course data and trained models stay on this machine.
 *.npz
+!artifacts/runs/*.npz
 *.keras
 models/
 
