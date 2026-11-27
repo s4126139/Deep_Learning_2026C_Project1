@@ -11,7 +11,7 @@ prereqs: standard-error-ci
 
 In [Step 2](../step-2.html), we set two multi-seed rules for all upcoming Steps 3–5 experiments:
 1. Close model comparisons (gap $< \approx 1\text{ pp}$) are repeated across **5 fixed seeds** (`mean ± SD`), and any mean gap under $0.5\text{ pp}$ is treated as a tie settled by the [Pareto rule](pareto-front.html).
-2. Cleaning arms A–E run with **5 paired seeds** and adopt cleaning only if the mean paired gain exceeds **$2\,\text{SE}$**.
+2. Cleaning arms A–F run with **5 paired seeds** and adopt cleaning only if the mean paired gain exceeds **$2\,\text{SE}$**.
 
 ## 2. Prerequisites
 

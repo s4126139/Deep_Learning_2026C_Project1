@@ -39,7 +39,7 @@
   <section class="hero">
     <div class="hero-kicker">
       <span>Statistics</span>
-      <a class="tag tag-train" href="../step-2.html">Used in Step 2</a>
+      <a class="tag tag-train" href="../step-2.html">Used in Steps 1–2</a>
     </div>
     <h1>Wilson Confidence Interval</h1>
     <p class="hero-question">Solving the quadratic score equation for a binomial proportion so the 95% CI stays accurate and inside [0%, 100%] even near 0 or 1.</p>
@@ -47,23 +47,38 @@
 
   <article class="concept-article">
 <h2 id="why-it-matters-here">1. Why it matters here</h2>
-<p>In <a href="../step-2.html">Step 2</a>, we binned our
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
-training images into 20 quantile bins
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><mn>1,050</mn></mrow><annotation encoding="application/x-tex">n \approx 1{,}050</annotation></semantics></math>
-each) and defined the noise threshold
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
-as the lowest bin edge above which every bin’s 95% confidence interval
-contains the
+<p>Both <a href="../step-1.html">Step 1</a> and <a
+href="../step-2.html">Step 2</a> rely on the <strong>Wilson score
+interval</strong> (<a href="../references.html#ref-wilson1927">Wilson,
+1927</a>) whenever we judge a nearest-neighbour same-label rate against
+the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
-chance rate. Because the <strong>Wilson score interval</strong> is the
-safe default and stays accurate at any
+random-match chance level. In Step 1, a 95% Wilson interval sits beside
+every <code>line_ratio</code> band’s 1-NN same-label rate, showing that
+pooled images above <code>2.6</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.10\%</annotation></semantics></math>,
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>10.78</mn><mi>%</mi><mo>,</mo><mn>13.56</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[10.78\%, 13.56\%]</annotation></semantics></math>)
+contain chance while the <code>(2.6, 2.8]</code> band alone
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13.74</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">13.74\%</annotation></semantics></math>,
+interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>11.51</mn><mi>%</mi><mo>,</mo><mn>16.32</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[11.51\%, 16.32\%]</annotation></semantics></math>)
+still sits slightly above chance. In Step 2, we bin the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20,996</mn></mrow><annotation encoding="application/x-tex">20{,}996</annotation></semantics></math>
+training images into 20 equal-count quantile bins
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><mn>1,050</mn></mrow><annotation encoding="application/x-tex">n \approx 1{,}050</annotation></semantics></math>
+each) and define the noise threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>2.7595</mn></mrow><annotation encoding="application/x-tex">\tau = 2.7595</annotation></semantics></math>
+as the lowest bin edge above which every bin’s 95% Wilson interval
+contains training chance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>).
+Because the Wilson interval stays accurate at any
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-(including small samples or proportions near
+(including small samples or rates near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math>
 or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>),
-we used it rather than the crude Wald interval.</p>
+it is safer than the crude Wald interval.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="standard-error-ci.html">Standard Error &amp; Confidence
 Interval</a> · <a href="probability-random-variables.html">Probability
@@ -449,10 +464,11 @@ chance line — proving Bin 18 still contains informative non-random
 labels.</p>
 </details>
 <h2 id="sources">12. Sources</h2>
-<p>Standard quadratic score derivation shown directly above; applied to
-Step 2’s train-only threshold derivation in
-<code>notebooks/02_split.ipynb</code> (see <a href="../step-2.html">Step
-2</a>).</p>
+<p><a href="../references.html#ref-wilson1927">Wilson (1927)</a> ·
+Applied to Step 1’s <code>line_ratio</code> band diagnostics (<a
+href="../step-1.html">Step 1</a>) and Step 2’s train-only threshold
+derivation in <code>notebooks/02_split.ipynb</code> (<a
+href="../step-2.html">Step 2</a>).</p>
 
   </article>
 

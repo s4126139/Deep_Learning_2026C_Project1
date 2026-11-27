@@ -40,7 +40,7 @@
       <p class="tldr-title">In 30 seconds (all items planned — decisions open)</p>
       <ul>
         <li>Run controlled <b>ablations</b> (BatchNorm, residuals, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, half-plane/central-crop ideas) using built-in Keras layers only.</li>
-        <li>Test regularisation (dropout, weight decay, safe Step 1 augmentations), hyperparameters, and the <b>5-seed cleaning arms A–E</b> plus model-based label-error review.</li>
+        <li>Test regularisation (dropout, weight decay, safe Step 1 augmentations), hyperparameters, and the <b>5-seed cleaning arms A–F</b> plus model-based label-error review.</li>
         <li>Compare a scratch CNN against an ImageNet-pretrained backbone on the same split, sweep model size, and pick one configuration by the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a>.</li>
       </ul>
     </div>
@@ -74,7 +74,7 @@
     </article>
     <article class="compare-card">
       <h3>Regularisation, cleaning &amp; tuning (planned)</h3>
-      <p>Test dropout, weight decay, safe augmentations, AdamW, cosine LR schedule, batch size, and run the 5-seed paired cleaning arms A–E (adopt cleaning only if mean gain &gt; 2 SE) plus out-of-fold confident-learning review (Northcutt et al., 2021).</p>
+      <p>Test dropout, weight decay, safe augmentations, AdamW, cosine LR schedule, batch size, and run the 5-seed paired cleaning arms A–F (adopt cleaning only if mean gain &gt; 2 SE) plus out-of-fold confident-learning review (Northcutt et al., 2021).</p>
     </article>
     <article class="compare-card">
       <h3>Alternative approach (planned)</h3>
@@ -86,7 +86,7 @@
     </article>
   </div>
 
-  <div class="open-note"><b>Open decisions settled by Step 5 evidence:</b> cleaning arm A–E winner, final architecture, training schedule, and Pareto selection margin <i>X</i>.</div>
+  <div class="open-note"><b>Open decisions settled by Step 5 evidence:</b> cleaning arm A–F winner, final architecture, training schedule, and Pareto selection margin <i>X</i>.</div>
 
   <div class="repo-strip">
     <b>Where Step 5 will live (planned):</b> <code>notebooks/05*.ipynb</code> · <code>artifacts/experiments.csv</code> · <code>artifacts/figures/</code> · <code>report/report.ipynb</code> (Model Architecture, Training Methodology, Experiments &amp; Results).

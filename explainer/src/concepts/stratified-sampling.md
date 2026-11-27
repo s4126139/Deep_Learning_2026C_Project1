@@ -9,7 +9,7 @@ prereqs: standard-error-ci
 
 ## 1. Why it matters here
 
-Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail. In [Step 2](../step-2.html), a split without flag stratification would let the noise share in our $4{,}502$-image validation and test splits drift by $\approx \pm 0.4\text{ pp}$ (finite-population SD **$0.41\text{ pp}$**). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class and **$0.0044\text{ pp}$** on flag ($9.996\%$ vs $10.000\%$).
+Our dataset has nine classes *and* an $\approx 10\%$ streak-dominated noise tail. In [Step 2](../step-2.html), a split without flag stratification would let the **flagged share** in our $4{,}502$-image validation and test splits drift by $\approx \pm 0.4\text{ pp}$ (finite-population SD **$0.41\text{ pp}$**). Stratifying jointly across **18 `class × flag` strata** locks every split within **$0.0095\text{ pp}$** on class share and **$0.0044\text{ pp}$** on flagged share ($450$ of $4{,}502$, or $9.996\%$, against $10.000\%$ overall). Because the top-3,000 flag is a proxy for the noise, the count above $\tau$ inside the flagged group still varies by chance ($238$ in validation, $207$ in test; SD about $10$ images, or $0.22\text{ pp}$), so split-to-split noise variation is roughly halved rather than removed completely.
 
 ## 2. Prerequisites
 
@@ -94,7 +94,7 @@ Let a finite population of size $N$ contain $K$ flagged items ($p = K/N$).
 
 ## 6. Derivation of the $0.41\text{ pp}$ finite-population SD
 
-1. Without noise stratification, our Test split draws $n = 4{,}502$ images without replacement from $N = 30{,}000$ images containing $K = 3{,}000$ flagged images ($p = 0.10$).
+1. Without flag stratification, our Test split draws $n = 4{,}502$ images without replacement from $N = 30{,}000$ images containing $K = 3{,}000$ streak-flagged images ($p = 0.10$).
 2. Plug into the hypergeometric standard deviation formula:
    $$\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}$$
 3. In percentage points, that is **$0.412\text{ pp} \approx 0.41\text{ pp}$** — matching the exact number reported in `report/report.ipynb` Section 3.1!
@@ -148,8 +148,8 @@ N, K, n = 30000, 3000, 4502
 p = K / N
 fpc = (N - n) / (N - 1)
 sd_pp = np.sqrt(p * (1 - p) / n * fpc) * 100
-print(f"Unstratified test noise SD = {sd_pp:.3f} pp; stratified = {450/4502*100:.3f}%")
-# Unstratified test noise SD = 0.412 pp; stratified = 9.996%
+print(f"Unstratified flagged-share SD = {sd_pp:.3f} pp; stratified flagged share = {450/4502*100:.3f}%")
+# Unstratified flagged-share SD = 0.412 pp; stratified flagged share = 9.996%
 ```
 
 ## 10. Common misconceptions

@@ -118,7 +118,7 @@ For $n$ independent observations falling into $K$ mutually exclusive categories 
 $$\chi^2 = \sum_{c=1}^{K} \frac{(O_c - E_c)^2}{E_c}.$$
 Under $H_0$ (for large $E_c \ge 5$), $\chi^2$ follows a chi-squared distribution with **degrees of freedom** $\text{df} = K - 1$.
 
-For an $R \times C$ **contingency table** (used in Step 1 for 9 classes $\times$ 4 orientation sectors), $E_{rc} = (\text{row}_r \cdot \text{col}_c) / n$, $\text{df} = (R - 1)(C - 1) = 24$, and **Cramér's $V$** rescales $\chi^2$ into $[0, 1]$:
+For an $R \times C$ **contingency table** (used in Step 1 for 9 classes $\times$ 2 line-direction groups: whether the brightest line lies within $22.5^\circ$ of horizontal or not), $E_{rc} = (\text{row}_r \cdot \text{col}_c) / n$, $\text{df} = (R - 1)(C - 1) = 8$, and **Cramér's $V$** rescales $\chi^2$ into $[0, 1]$:
 $$V = \sqrt{\frac{\chi^2}{n \cdot \min(R - 1, C - 1)}}.$$
 
 ## 6. Why divide by $E_c$, and why $\text{df} = K - 1$?
@@ -155,8 +155,9 @@ print(f"chi2={stat:.2f}, p={pval:.3f}, 5% crit (df=8)={chi2.ppf(0.95, 8):.2f}")
 
 ## 9. Common misconceptions
 
-- **"Passing $\chi^2$ (small $\chi^2$) proves labels are random."** False — a clean subset with balanced classes also has small $\chi^2$! That is why we combined $\chi^2$ with 1-NN same-label rate and streak-sector contingency tests.
+- **"Passing $\chi^2$ (small $\chi^2$) proves labels are random."** False — a clean subset with balanced classes also has small $\chi^2$! That is why we combined $\chi^2$ with 1-NN same-label rate and line-direction contingency tests.
 - **"$\chi^2$ works on raw percentages."** Never plug percentages into $\chi^2$: multiplying all counts by 10 multiplies $\chi^2$ by 10. Always use raw integer counts.
+- **"You can always split a table into more columns for extra detail."** Only if expected cell counts stay large ($E_{rc} \ge 5$). An earlier $9 \times 4$ version of Step 1's direction test (four $45^\circ$ sectors, $\text{df} = 24$) had expected counts near zero above `line_ratio = 2.0`, because almost every bright streak is near-horizontal — breaking the $\chi^2$ approximation. Collapsing to $9 \times 2$ (within $22.5^\circ$ of horizontal vs other, $\text{df} = 8$) fixes those sparse cells cleanly.
 
 ## 10. Exercises
 

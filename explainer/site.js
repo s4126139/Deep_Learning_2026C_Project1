@@ -10,15 +10,15 @@
 
   // Source: notebooks/01_eda.ipynb (Cell 19) and report/report.ipynb (Section 2.2)
   const CLASS_MEDIANS = [
-    { cls: "e", median: 98.0,  group: "Near-vertical", inMirror: 7.0 },
-    { cls: "c", median: 100.9, group: "Near-vertical", inMirror: 4.1 },
-    { cls: "b", median: 112.6, group: "Intermediate",  inMirror: 4.7 },
-    { cls: "g", median: 125.1, group: "Intermediate",  inMirror: 2.7 },
-    { cls: "h", median: 130.6, group: "Diagonal",      inMirror: 4.6 },
-    { cls: "k", median: 135.1, group: "Diagonal",      inMirror: 2.6 },
-    { cls: "f", median: 135.8, group: "Diagonal",      inMirror: 1.4 },
-    { cls: "a", median: 140.4, group: "Diagonal",      inMirror: 3.6 },
-    { cls: "d", median: 141.8, group: "Diagonal",      inMirror: 4.2 }
+    { cls: "e", median: 99.9,  group: "Near-vertical", inMirror: 7.0, nearHoriz: 7.4  },
+    { cls: "c", median: 102.3, group: "Near-vertical", inMirror: 4.1, nearHoriz: 8.0  },
+    { cls: "b", median: 114.9, group: "Intermediate",  inMirror: 4.7, nearHoriz: 9.1  },
+    { cls: "g", median: 128.2, group: "Intermediate",  inMirror: 2.7, nearHoriz: 10.9 },
+    { cls: "h", median: 137.3, group: "Diagonal",      inMirror: 4.6, nearHoriz: 18.2 },
+    { cls: "f", median: 139.0, group: "Diagonal",      inMirror: 1.4, nearHoriz: 14.5 },
+    { cls: "k", median: 139.6, group: "Diagonal",      inMirror: 2.6, nearHoriz: 16.8 },
+    { cls: "a", median: 146.4, group: "Diagonal",      inMirror: 3.6, nearHoriz: 23.0 },
+    { cls: "d", median: 150.7, group: "Diagonal",      inMirror: 4.2, nearHoriz: 26.2 }
   ];
 
   // Source: artifacts/split.json -> counts.strata (exact 18 class x flag strata)
@@ -922,10 +922,13 @@
 
   /* =====================================================================
      10. WIDGET 4 (STEP 1): FLIP / ROTATE AUGMENTATION SAFETY
-     When the reader applies a transform, the class's streak angle θ moves to 180° − θ (either
-     flip) or θ + 90° (quarter turn), because a mirror reverses one coordinate of the streak's
-     direction; most classes then land in the 15°–75° zone that holds only 1.4–7.0% of each
-     class's real images. The point reflection about (16, 16) maps every streak onto itself.
+     When the reader applies a transform, the class's median streak angle θ (unwrapped at 45°,
+     modulo 180°) moves to 180° − θ (either flip) or θ + 90° (quarter turn), because a mirror
+     reverses one coordinate of the streak's direction. Flips and quarter turns send b, g, h, f,
+     k, a, d into the 15°–75° zone that holds only 1.4–7.0% of each class's directional images
+     (elongation > 0.15); a quarter turn sends near-vertical e and c to about 10°, within 15° of
+     horizontal, where a and d already hold 23.0% and 26.2% of theirs. The point reflection
+     about (16, 16) maps every streak onto itself.
      ===================================================================== */
   function initAngleDemo(root) {
     const dial = root.querySelector(".ad-dial");
@@ -973,9 +976,10 @@
       w3El("line", { x1: cx, y1: cy, x2: cx, y2: cy - R, class: "ad-mirror" + (S.tf === "lr" || S.tf === "ud" ? " on" : "") }, dial);
       w3Text(dial, cx, cy + 16, "90°", { class: "ad-tick", "text-anchor": "middle" });
       // Labels fan out on an outer ring (at least LGAP degrees apart, order kept, total shift
-      // minimised); each tick runs into its own leader line, so close medians (k/f 0.7°, a/d 1.4°,
-      // e/c 2.9°) stay distinct and every letter sits at the end of its own line.
-      const LGAP = 5.5, rLab = R + 31;
+      // minimised); each tick runs into its own leader line, so close medians (f/k 0.6°, h/f 1.7°,
+      // e/c 2.4°, a/d 4.3°; g to d span 22.5° for six letters) stay distinct and every letter
+      // sits at the end of its own line.
+      const LGAP = 6, rLab = R + 37;
       const blocks = [];
       CLASS_MEDIANS.forEach(c => {
         let b = { items: [c], s: c.median };
@@ -992,8 +996,8 @@
       blocks.forEach(b => b.items.forEach((it, i) => { labAng[it.cls] = b.s + i * LGAP; }));
       CLASS_MEDIANS.slice().sort((p, q) => (p.cls === cls.cls) - (q.cls === cls.cls)).forEach(c => {
         const on = c.cls === cls.cls;
-        const a = P(c.median, R - 6), b = P(c.median, R + 4), m = P(labAng[c.cls], rLab - 10), l = P(labAng[c.cls], rLab);
-        w3El("polyline", { points: xy(a) + " " + xy(b) + " " + xy(m), class: "ad-ctick" + (on ? " on" : "") }, dial);
+        const a = P(c.median, R - 6), b = P(c.median, R + 2), m = P(labAng[c.cls], rLab - 15), n = P(labAng[c.cls], rLab - 9), l = P(labAng[c.cls], rLab);
+        w3El("polyline", { points: [a, b, m, n].map(xy).join(" "), class: "ad-ctick" + (on ? " on" : "") }, dial);
         w3Text(dial, l[0], l[1] + 4.5, c.cls, { class: "ad-clab" + (on ? " on" : ""), "text-anchor": "middle" });
       });
       const theta = cls.median;
@@ -1028,7 +1032,7 @@
     }
 
     function render() {
-      const cls = CLASS_MEDIANS.find(c => c.cls === clsSelect.value) || CLASS_MEDIANS[6];
+      const cls = CLASS_MEDIANS.find(c => c.cls === clsSelect.value) || CLASS_MEDIANS.find(c => c.cls === "f");
       const theta = cls.median;
       const d = dirAt(theta, S.tf, S.t);
       const cur = S.tf === "none" ? theta : lineAngle(d);
@@ -1041,16 +1045,24 @@
       });
       if (replayBtn) replayBtn.disabled = S.tf === "none" || W3_REDUCED.matches;
       const next = finalAngle(theta, S.tf);
-      let msg = "<b>Class <code>" + cls.cls + "</code></b> (" + cls.group + "): median streak angle <b>" + theta.toFixed(1) + "°</b>; only <b>" + cls.inMirror.toFixed(1) + "%</b> of its images lie in <code>15°–75°</code>. Pick a transform to see where the streak goes.";
+      const pct = v => "<b>" + v.toFixed(1) + "%</b>";
+      let msg = "<b>Class <code>" + cls.cls + "</code></b> (" + cls.group + "): median streak angle <b>" + theta.toFixed(1) + "°</b>. " +
+        "Of its directional images (elongation above 0.15), " + pct(cls.inMirror) + " lie in the sparse <code>15°–75°</code> zone and " +
+        pct(cls.nearHoriz) + " lie within 15° of horizontal. Pick a transform to see where the streak goes.";
       if (S.tf === "lr" || S.tf === "ud") {
         const inSparse = next >= 15 && next <= 75;
         msg = "<b>" + (S.tf === "lr" ? "Left–right flip" : "Up–down flip") + " (θ → 180° − θ):</b> class <code>" + cls.cls + "</code> moves from <b>" + theta.toFixed(1) + "° to " + next.toFixed(1) + "°</b>. " +
           (inSparse
-            ? "<span class='tag tag-noise'>UNSAFE</span> It lands inside the almost empty <code>15°–75°</code> zone, where only " + cls.inMirror.toFixed(1) + "% of real class <code>" + cls.cls + "</code> images lie."
-            : "<span class='tag tag-noise'>UNSAFE</span> It moves near-vertical <code>" + cls.cls + "</code> to <code>" + next.toFixed(1) + "°</code>, across the 90° mirror line, away from the class's real angles.");
+            ? "<span class='tag tag-noise'>UNSAFE</span> It lands inside the sparse <code>15°–75°</code> zone, which holds only " + pct(cls.inMirror) + " of real class <code>" + cls.cls + "</code> directional images."
+            : "<span class='tag tag-noise'>UNSAFE</span> It moves near-vertical <code>" + cls.cls + "</code> to <code>" + next.toFixed(1) + "°</code>, the mirror image of its median on the other side of the 90° line, away from the class's real angles.");
       } else if (S.tf === "rot90") {
+        const inSparse = next >= 15 && next <= 75;
+        const a = CLASS_MEDIANS.find(c => c.cls === "a"), dd = CLASS_MEDIANS.find(c => c.cls === "d");
         msg = "<b>90° rotation (θ → θ + 90°, mod 180°):</b> class <code>" + cls.cls + "</code> moves from <b>" + theta.toFixed(1) + "° to " + next.toFixed(1) + "°</b>. " +
-          "<span class='tag tag-noise'>UNSAFE</span> The streak turns to a near-horizontal or sparse-zone angle far from every real class.";
+          (inSparse
+            ? "<span class='tag tag-noise'>UNSAFE</span> It lands inside the sparse <code>15°–75°</code> zone, which holds only " + pct(cls.inMirror) + " of real class <code>" + cls.cls + "</code> directional images."
+            : "<span class='tag tag-noise'>UNSAFE</span> It lands within 15° of horizontal, where only " + pct(cls.nearHoriz) + " of real class <code>" + cls.cls + "</code> directional images lie, but classes <code>a</code> and <code>d</code> already have " +
+              pct(a.nearHoriz) + " and " + pct(dd.nearHoriz) + " of theirs: the rotated copy imitates another class.");
       } else if (S.tf === "rot180") {
         msg = "<b>180° point reflection about (16, 16):</b> the angle stays <b>" + theta.toFixed(1) + "°</b>. " +
           "<span class='tag tag-test'>NO-OP (skip)</span> A line through the centre maps onto itself, and every spectrum is already point-symmetric, so the copy is identical pixel for pixel.";

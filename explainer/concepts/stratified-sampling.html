@@ -50,7 +50,8 @@
 <p>Our dataset has nine classes <em>and</em> an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>10</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\approx 10\%</annotation></semantics></math>
 streak-dominated noise tail. In <a href="../step-2.html">Step 2</a>, a
-split without flag stratification would let the noise share in our
+split without flag stratification would let the <strong>flagged
+share</strong> in our
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>-image
 validation and test splits drift by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mi>±</mi><mn>0.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx \pm 0.4\text{ pp}</annotation></semantics></math>
@@ -59,12 +60,29 @@ validation and test splits drift by
 Stratifying jointly across <strong>18 <code>class × flag</code>
 strata</strong> locks every split within
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0095</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0095\text{ pp}</annotation></semantics></math></strong>
-on class and
+on class share and
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.0044</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.0044\text{ pp}</annotation></semantics></math></strong>
-on flag
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>
-vs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.000</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.000\%</annotation></semantics></math>).</p>
+on flagged share
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>450</mn><annotation encoding="application/x-tex">450</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.996</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">9.996\%</annotation></semantics></math>,
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.000</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.000\%</annotation></semantics></math>
+overall). Because the top-3,000 flag is a proxy for the noise, the count
+above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+inside the flagged group still varies by chance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>238</mn><annotation encoding="application/x-tex">238</annotation></semantics></math>
+in validation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>207</mn><annotation encoding="application/x-tex">207</annotation></semantics></math>
+in test; SD about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>
+images, or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.22\text{ pp}</annotation></semantics></math>),
+so split-to-split noise variation is roughly halved rather than removed
+completely.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="standard-error-ci.html">Standard Error &amp; Confidence
 Interval</a> · <a href="probability-random-variables.html">Probability
@@ -223,13 +241,13 @@ Derivation of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.41</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.41\text{ pp}</annotation></semantics></math>
 finite-population SD</h2>
 <ol type="1">
-<li>Without noise stratification, our Test split draws
+<li>Without flag stratification, our Test split draws
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4,502</mn></mrow><annotation encoding="application/x-tex">n = 4{,}502</annotation></semantics></math>
 images without replacement from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>30,000</mn></mrow><annotation encoding="application/x-tex">N = 30{,}000</annotation></semantics></math>
 images containing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3,000</mn></mrow><annotation encoding="application/x-tex">K = 3{,}000</annotation></semantics></math>
-flagged images
+streak-flagged images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">p = 0.10</annotation></semantics></math>).</li>
 <li>Plug into the hypergeometric standard deviation formula:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">SD</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>X</mi><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>0.10</mn><mo>×</mo><mn>0.90</mn></mrow><mrow><mn>4,502</mn></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mn>30,000</mn><mo>−</mo><mn>4,502</mn></mrow><mrow><mn>30,000</mn><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></msqrt></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msqrt><mrow><mn>1.9991</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mo>×</mo><mn>0.84996</mn></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>1.6992</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup></mrow></msqrt><mo>=</mo><mn>0.004122</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned} \operatorname{SD}\!\left(\frac{X}{n}\right) &amp;= \sqrt{\frac{0.10 \times 0.90}{4{,}502} \cdot \frac{30{,}000 - 4{,}502}{30{,}000 - 1}} \\ &amp;= \sqrt{1.9991 \times 10^{-5} \times 0.84996} = \sqrt{1.6992 \times 10^{-5}} = 0.004122. \end{aligned}</annotation></semantics></math></div></li>
@@ -301,8 +319,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> K <span class="op">/</span> N</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fpc <span class="op">=</span> (N <span class="op">-</span> n) <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sd_pp <span class="op">=</span> np.sqrt(p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> n <span class="op">*</span> fpc) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Unstratified test noise SD = </span><span class="sc">{</span>sd_pp<span class="sc">:.3f}</span><span class="ss"> pp; stratified = </span><span class="sc">{</span><span class="dv">450</span><span class="op">/</span><span class="dv">4502</span><span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">%&quot;</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Unstratified test noise SD = 0.412 pp; stratified = 9.996%</span></span></code></pre></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Unstratified flagged-share SD = </span><span class="sc">{</span>sd_pp<span class="sc">:.3f}</span><span class="ss"> pp; stratified flagged share = </span><span class="sc">{</span><span class="dv">450</span><span class="op">/</span><span class="dv">4502</span><span class="op">*</span><span class="dv">100</span><span class="sc">:.3f}</span><span class="ss">%&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Unstratified flagged-share SD = 0.412 pp; stratified flagged share = 9.996%</span></span></code></pre></div>
 <h2 id="common-misconceptions">10. Common misconceptions</h2>
 <ul>
 <li><strong>“Stratifying fixes class imbalance.”</strong> No — it

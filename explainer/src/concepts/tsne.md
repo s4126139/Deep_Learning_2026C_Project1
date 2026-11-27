@@ -9,7 +9,7 @@ prereqs: pca, correlation-nearest-neighbour
 
 ## 1. Why it matters here
 
-Linear [PCA](pca.html) spreads variance across 377 axes, so a 2-D linear shadow blurs classes together. In [Step 1](../step-1.html), running **t-SNE** on 5,000 images (`01_eda.ipynb`, Section 7) immediately revealed a **detached crescent island of 500 images ($10.0\%$)** mixing all nine colours randomly (`1-NN = 12.6%` vs `73.1%` main cloud, $\chi^2 = 4.3$), cleanly separated from the main cloud by `line_ratio` (the brightest line through the centre: on-line over off-line mean intensity) with `ROC-AUC = 0.9927` (probability a random island image has a higher `line_ratio` than a random main-cloud image) — our first visual clue to the ~10% streak-dominated noise population!
+Linear [PCA](pca.html) spreads total pixel variance across 377 axes, so a 2-D linear shadow blurs classes together. In [Step 1](../step-1.html), running **t-SNE** ([van der Maaten & Hinton, 2008](../references.html#ref-vandermaaten2008)) on 5,000 random images (`01_eda.ipynb`, Section 7) and clustering with **DBSCAN** ([Ester et al., 1996](../references.html#ref-ester1996)) isolated a **detached island of 500 images ($10.0\%$)** that coincides with high `line_ratio` ($67.2\%$ above $2.6$, holding $336$ of the sample's $341$ images above $2.6$; `ROC-AUC = 0.9927`, the probability a random island image has a higher `line_ratio` than a non-island image) and carries chance-level labels (`1-NN = 12.6%` vs `73.1%` in the main body, $\chi^2 = 4.3$). Because this check reuses the same nearest-neighbour label tests, it confirms the pixel-space streak population rather than providing an independent label test.
 
 ## 2. Prerequisites
 
@@ -104,10 +104,9 @@ Given high-dimensional points $\mathbf{x}_1, \dots, \mathbf{x}_n \in \mathbb{R}^
 
 In `notebooks/01_eda.ipynb` Cell 30 (5,000-image subsample, PCA-50 pre-reduction):
 
-- **DBSCAN** (density-based clustering that groups nearby points without fixing the cluster count in advance) on the 2-D t-SNE layout isolated the detached crescent (2nd-largest cluster): **$500 / 5{,}000 = 10.0\%$**.
-- Within-island raw-pixel 1-NN same-label rate = **$12.6\%$** (vs **$73.1\%$** in the main cloud).
-- Class-share $\chi^2 = \mathbf{4.3}$ (far below the $15.5$ cutoff — consistent with random labels, to be confirmed by a CNN in Steps 3 and 5).
-- Label-free `line_ratio` (brightest line through the centre: on-line over off-line mean intensity) separates the crescent from the main cloud with **`ROC-AUC = 0.9927`**!
+- **DBSCAN** ([Ester et al., 1996](../references.html#ref-ester1996), density-based clustering that groups nearby points without fixing the cluster count) on the 2-D t-SNE layout isolated the detached island (2nd-largest cluster): **$500 / 5{,}000 = 10.0\%$**, staying stable across $\varepsilon \in \{3.0, 3.5, 4.0\}$ ($506, 500, 505$ images).
+- Label-free `line_ratio` separates the island from the main cloud with **`ROC-AUC = 0.9927`**: $336$ of the $500$ island images ($67.2\%$) exceed `2.6`, capturing $336$ of the sample's $341$ images above `2.6`.
+- Reusing the Step 1 nearest-neighbour labels gives a within-island 1-NN same-label rate of **$12.6\%$** ($63/500$) against **$73.1\%$** ($3{,}290/4{,}500$) in the main cloud, and class-share $\chi^2 = \mathbf{4.3}$ (far below $15.51$). Because these label tests reuse the same 1-NN matches, the island confirms the pixel-space streak population rather than the label test independently.
 
 ## 8. Runnable Python code
 
@@ -147,4 +146,4 @@ By L'Hôpital's rule, $\lim_{p \to 0^+} p \log p = 0$, so distant high-D pairs (
 
 ## 11. Sources
 
-Standard KL-divergence and heavy-tailed kernel formulation derived above; applied strictly as a descriptive Step 1 visual hypothesis verified by model-free statistics (`notebooks/01_eda.ipynb`, Sections 7 and 9).
+[van der Maaten & Hinton (2008)](../references.html#ref-vandermaaten2008) · [Ester et al. (1996)](../references.html#ref-ester1996) · Applied as a descriptive Step 1 pixel-space check verified by model-free statistics (`notebooks/01_eda.ipynb`, Sections 7 and 9).

@@ -239,9 +239,11 @@ freedom</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>×</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">R \times C</annotation></semantics></math>
 <strong>contingency table</strong> (used in Step 1 for 9 classes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-4 orientation sectors),
+2 line-direction groups: whether the brightest line lies within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>22.5</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">22.5^\circ</annotation></semantics></math>
+of horizontal or not),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>r</mi><mi>c</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">row</mtext><mi>r</mi></msub><mo>⋅</mo><msub><mtext mathvariant="normal">col</mtext><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">E_{rc} = (\text{row}_r \cdot \text{col}_c) / n</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">\text{df} = (R - 1)(C - 1) = 24</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\text{df} = (R - 1)(C - 1) = 8</annotation></semantics></math>,
 and <strong>Cramér’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></strong>
 rescales
@@ -343,13 +345,32 @@ classes also has small
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>!
 That is why we combined
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
-with 1-NN same-label rate and streak-sector contingency tests.</li>
+with 1-NN same-label rate and line-direction contingency tests.</li>
 <li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
 works on raw percentages.”</strong> Never plug percentages into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>:
 multiplying all counts by 10 multiplies
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
 by 10. Always use raw integer counts.</li>
+<li><strong>“You can always split a table into more columns for extra
+detail.”</strong> Only if expected cell counts stay large
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>r</mi><mi>c</mi></mrow></msub><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">E_{rc} \ge 5</annotation></semantics></math>).
+An earlier
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">9 \times 4</annotation></semantics></math>
+version of Step 1’s direction test (four
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>45</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">45^\circ</annotation></semantics></math>
+sectors,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">\text{df} = 24</annotation></semantics></math>)
+had expected counts near zero above <code>line_ratio = 2.0</code>,
+because almost every bright streak is near-horizontal — breaking the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+approximation. Collapsing to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">9 \times 2</annotation></semantics></math>
+(within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>22.5</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">22.5^\circ</annotation></semantics></math>
+of horizontal vs other,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">df</mtext><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\text{df} = 8</annotation></semantics></math>)
+fixes those sparse cells cleanly.</li>
 </ul>
 <h2 id="exercises">10. Exercises</h2>
 <details>

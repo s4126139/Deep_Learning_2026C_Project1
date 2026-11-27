@@ -62,8 +62,8 @@ behave like random draws across all nine classes
 href="../step-2.html">Step 2</a> ruled out relabelling (<a
 href="../references.html#ref-wang2018">Wang et al., 2018</a>), kept Val
 and Test unmodified by our own project rule to preserve parity with
-<code>instructor_dataset.npz</code>, and designed five planned cleaning
-arms (A–E) to test in Steps 3–5.</p>
+<code>instructor_dataset.npz</code>, and designed six planned cleaning
+arms (A–F) to test in Steps 3–5.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="wilson-interval.html">Wilson Confidence Interval</a> · <a
 href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
@@ -246,8 +246,8 @@ the noisy component scores between
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 puts all weight on <code>e</code> or on <code>g</code>) — roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>!</p>
-<h2 id="why-our-step-2-strategy-tests-cleaning-empirically-arms-ae">6.
-Why our Step 2 strategy tests cleaning empirically (Arms A–E)</h2>
+<h2 id="why-our-step-2-strategy-tests-cleaning-empirically-arms-af">6.
+Why our Step 2 strategy tests cleaning empirically (Arms A–F)</h2>
 <ol type="1">
 <li><strong>Early-learning phenomenon:</strong> Deep networks learn
 clean, shared patterns first and memorise random labels only in later
@@ -262,17 +262,20 @@ test points — removing noisy training examples improves test accuracy
 <em>only</em> if it improves accuracy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mtext mathvariant="normal">clean</mtext></msub><annotation encoding="application/x-tex">A_{\text{clean}}</annotation></semantics></math>
 on the clean images!</li>
-<li><strong>Why test Arms A–E with a
+<li><strong>Why test Arms A–F with a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
 gate:</strong> Dropping too aggressively risks discarding genuine
 <code>d</code> and <code>g</code> transition spectra in
 <code>(2.16, 2.76]</code>, whereas reweighting beat hard removal on
 open-set noise in <a href="../references.html#ref-wang2018">Wang et
-al. (2018)</a>. So Steps 3–5 compare Arm A (keep all + early stop), Arm
-B (drop
+al. (2018)</a>; yet bin 18 is ~87% noisy by the mixture estimate, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+alone removes only half the noise. Steps 3–5 therefore compare Arm A
+(keep all + early stop), Arm B (drop
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">&gt; \tau</annotation></semantics></math>),
-Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), and Arm
-E (B + D) across 5 paired seeds.</li>
+Arm C (B + 0.5 transition weight), Arm D (label smoothing 0.1), Arm E (B
++ D), and Arm F (drop bins 18–19 above <code>tau_wide = 2.3989</code>,
+2,100 images) across 5 paired seeds.</li>
 <li><strong>Never clean Val or Test:</strong> Real test sets commonly
 contain label errors (<a
 href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
@@ -327,10 +330,10 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <ul>
 <li><strong>“We already proved those 10% images have zero class
 signal.”</strong> Careful! Step 1 used only <em>model-free</em> checks
-(1-NN,
+(1-NN, class
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>,
-45° sectors). That is why our ceiling is <em>conditional</em> and Step 3
-checks whether a trained CNN scores near
+horizontal-direction independence). That is why our ceiling is
+<em>conditional</em> and Step 3 checks whether a trained CNN scores near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.1\%</annotation></semantics></math>
 on the 238 streak-band validation images.</li>
 <li><strong>“Dropping noisy training images always improves validation

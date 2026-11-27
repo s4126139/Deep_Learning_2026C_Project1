@@ -40,8 +40,8 @@
     <div class="tldr">
       <p class="tldr-title">In 30 seconds</p>
       <ul>
-        <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max diff <code>2.38e-15</code>)—matching centred <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels.</li>
-        <li>Classes are balanced (ratio <code>1.14</code>) and shuffled, with no global shortcut (η² ≤ 0.116) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> look consistent with random labels (conditional ceiling <code>~91%</code>).</li>
+        <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max pixel difference <code>2.38e-15</code>)—matching centred <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels (513 varying).</li>
+        <li>Classes are nearly balanced (the largest class is <code>1.14</code> times the smallest) and shuffled, with no single-statistic shortcut (η² ≤ 0.116) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak images</span> are irrelevant open-set noise carrying random-like labels (accuracy bounded above by about <code>91%</code>).</li>
         <li>We chose <b>accuracy</b> as our primary metric, backed by three tiers of performance, efficiency, and reliability measures.</li>
       </ul>
     </div>
@@ -100,7 +100,7 @@
       <p><b>Exact proof:</b> Every real image's magnitude spectrum obeys <code>|F(u, v)| = |F(−u, −v)|</code> (Gonzalez &amp; Woods, 2018). Testing all 30,000 images about <code>(16, 16)</code>—pairing <code>(i, j)</code> with <code>((32−i) mod 32, (32−j) mod 32)</code>—gave correlation <b>1.0000</b> and max pixel difference <b>2.38 × 10<sup>−15</sup></b>! Only <b>514 of 1,024 pixels</b> are independent.</p>
       <details>
         <summary>Integrity, class counts, and common-sense baselines</summary>
-        <p>Dataset SHA-256: <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code>. 0 NaN, 0 Inf, 0 constant images, <b>11,755,392</b> distinct float32 values (not 8-bit). Already shuffled: <b>26,577</b> label changes vs <b>26,662</b> expected. Ratio largest/smallest = <b>1.14</b>. Baselines: majority class <b>11.64%</b> (<code>g</code>), random guessing <b>11.11%</b>.</p>
+        <p>Dataset SHA-256: <code>e4770a89a3208a697ba6ac392b998d409b586e688a1dda833ee8d56f1df45ded</code>. 0 NaN, 0 Inf, 0 constant images, <b>11,755,392</b> distinct float32 values (not 8-bit). Already shuffled: <b>26,577</b> label changes across 29,999 adjacent pairs vs <b>26,662</b> expected for random order. The largest class (<code>g</code>, 3,492) is <b>1.14 times</b> the smallest (<code>e</code>, 3,066). Baselines: majority class <b>11.64%</b> (<code>g</code>), uniform random guessing <b>11.11%</b>.</p>
         <div class="table-wrap">
           <table>
             <tr><th>Class</th><th class="num">a</th><th class="num">b</th><th class="num">c</th><th class="num">d</th><th class="num">e</th><th class="num">f</th><th class="num">g</th><th class="num">h</th><th class="num">k</th></tr>
@@ -114,25 +114,25 @@
   <article class="idea-card">
     <div class="idea-visual">
       <figure>
-        <img src="../artifacts/figures/eda_orientation.png" alt="Histograms of dominant streak orientation angles from 0 to 180 degrees for each of the nine classes showing three groups and an empty 15 to 75 degree quadrant">
-        <figcaption>Streak angles form 3 groups: near-vertical (<code>e, c</code>), intermediate (<code>b, g</code>), diagonal (<code>h, k, f, a, d</code>). Only <code>1.4%–7.0%</code> fall in <code>15°–75°</code>.</figcaption>
+        <img src="../artifacts/figures/eda_orientation.png" alt="Polar histograms of dominant streak orientation angles for each of the nine classes showing three overlapping groups and a sparse 15 to 75 degree sector">
+        <figcaption>Streak angles form <b>three overlapping groups</b>: near-vertical (<code>e, c</code>), intermediate (<code>b, g</code>), and diagonal (<code>h, f, k, a, d</code>). Only <code>1.4%–7.0%</code> of directional images per class (<code>3.8%</code> overall) fall in <code>15°–75°</code>.</figcaption>
       </figure>
     </div>
     <div class="idea-body">
       <h3>2. Angle groups explain why flips are unsafe</h3>
-      <p>Class mean images correlate at <b>0.958–0.996</b>. Inside the diagonal group, adjacent class medians sit just <b>0.7°–4.6°</b> apart (<code>0.7°–12.5°</code> across all nine), so texture must decide the class.</p>
-      <p>Because <a class="term" href="concepts.html#batch2-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard camera-photo flips fail: mirroring sends <code>113°–142°</code> into the almost empty <code>38°–67°</code> zone!</p>
+      <p>Pairwise Pearson correlation across all 36 pairs of class mean images is <b>0.958–0.996</b>. Unwrapping the axial streak angle at <code>45°</code> gives per-class medians from <b>99.9°</b> (<code>e</code>) to <b>150.7°</b> (<code>d</code>): adjacent medians sit <b>0.6°–6.9°</b> apart inside the diagonal group (<code>0.6°–13.3°</code> across all nine). Within-class spread is far wider—interquartile ranges span <b>24°–42°</b> (<code>23.8°–41.7°</code>)—so angle alone cannot identify a class; surrounding texture decides inside each group.</p>
+      <p>Because <a class="term" href="concepts.html#batch2-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard flips fail: mirroring sends <code>115°–151°</code> into the almost empty <code>29°–65°</code> zone!</p>
       <details>
         <summary>Full augmentation-safety table (input to Step 5)</summary>
         <div class="table-wrap">
           <table>
             <tr><th>Transform</th><th>Evidence</th><th>Verdict</th></tr>
             <tr><td>180° reflect <code>(16, 16)</code></td><td>Already exact (<code>r = 1.0000</code>)</td><td><b>No-op; skip</b></td></tr>
-            <tr><td>L–R / U–D flip</td><td>Sends classes into sparse <code>15°–75°</code></td><td><b>Unsafe</b></td></tr>
-            <tr><td>90° rotation</td><td>Turns <code>e, c</code> into unseen horizontal angles</td><td><b>Unsafe</b></td></tr>
+            <tr><td>L–R / U–D flip</td><td>Sends intermediate and diagonal medians (<code>115°–151°</code>) to <code>29°–65°</code>, inside the sparse <code>15°–75°</code> sector</td><td><b>Unsafe</b></td></tr>
+            <tr><td>90° rotation</td><td>Turns <code>e, c</code> (≈100°) to ≈10°, where <code>a</code> and <code>d</code> already have 23%–26% of their images</td><td><b>Unsafe</b></td></tr>
             <tr><td>Translation / shift</td><td>Moves constant peak off <code>(16, 16)</code></td><td><b>Unsafe</b></td></tr>
             <tr><td>Brightness / contrast</td><td>Breaks exact <code>[0, 1]</code> scaling</td><td><b>Unsafe as-is</b></td></tr>
-            <tr><td>Small rotation <code>(16, 16)</code></td><td>Diagonal medians 0.7°–4.6° apart; Keras pivots <code>(15.5, 15.5)</code></td><td><b>Test carefully (±5°)</b></td></tr>
+            <tr><td>Small rotation <code>(16, 16)</code></td><td>Within-class spread is tens of degrees (IQRs 24°–42°), so a few degrees stay inside each class; Keras pivots <code>(15.5, 15.5)</code></td><td><b>Test carefully (±5°)</b></td></tr>
             <tr><td>Zoom / mild noise</td><td>Rescales texture / breaks symmetry unless symmetrised</td><td><b>Test in Step 5</b></td></tr>
           </table>
         </div>
@@ -164,29 +164,29 @@
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images showing a main overlapping cloud and a detached 10 percent crescent island mixing all nine classes">
-        <figcaption><a class="term" href="concepts/tsne.html" data-term="tsne">t-SNE</a> of 5,000 images: the detached <span class="tag tag-noise">500-image crescent (10.0%)</span> mixes all nine colours (1-NN <code>12.6%</code> vs <code>73.1%</code> main cloud, <code>χ² = 4.3</code>, <code>ROC-AUC = 0.9927</code>).</figcaption>
+        <figcaption><a class="term" href="concepts/tsne.html" data-term="tsne">t-SNE</a> of 5,000 images: the detached <span class="tag tag-noise">500-image island (10.0%)</span> coincides with high <code>line_ratio</code> (<code>67%</code> above 2.6; holding <code>336</code> of the sample's <code>341</code> images above 2.6; <code>ROC-AUC = 0.9927</code>) and mixes all nine colours (1-NN <code>12.6%</code> vs <code>73.1%</code> main cloud, <code>χ² = 4.3</code>).</figcaption>
       </figure>
     </div>
     <div class="idea-body">
       <h3>4. Roughly 10% are streak-dominated noise</h3>
       <p>To detect single-streak artefacts <i>without labels</i>, we scan angles <code>φ ∈ {0°, 2°, …, 178°}</code> in ring <code>2 ≤ r ≤ 14</code>:</p>
       <div class="formula">line_ratio = max_φ ( mean_on(d ≤ 1) / mean_off(d ≥ 3) )</div>
-      <p>Three model-free tests—class-share <a class="term" href="concepts/chi-squared-test.html" data-term="concept-chi2"><code>χ²</code></a>, 45° sector <i>p</i>-value, and raw-pixel <a class="term" href="concepts/correlation-nearest-neighbour.html" data-term="concept-corr-nn">1-NN</a>—all look random above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code>/class, 1-NN <b>12.1%</b>). A mixture model above <code>2.2</code> estimates <b>≈2,981 (9.9%)</b>, matching the <b>10.0%</b> t-SNE island.</p>
-      <p><b>Caveats:</b> Steps 3 &amp; 5 must check if a CNN finds hidden signal in them; if truly unpredictable in the instructor set, accuracy caps near <b>~91%</b> (<code>0.90 + 0.10 × 1/9</code>); and Step 2 must re-derive any drop cutoff on <span class="tag tag-train">Train</span> only.</p>
+      <p>Three model-free tests—class-share <a class="term" href="concepts/chi-squared-test.html" data-term="concept-chi2"><code>χ²</code></a>, label against line direction (near-horizontal within 22.5° or not), and the raw-pixel <a class="term" href="concepts/correlation-nearest-neighbour.html" data-term="concept-corr-nn">1-NN</a> same-label rate with a <a class="term" href="concepts/wilson-interval.html" data-term="concept-wilson">95% Wilson interval</a>—are all consistent with random labels when pooled above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code> per class; 1-NN <b>12.1%</b>, 95% interval <code>[10.8%, 13.6%]</code> containing <code>11.1%</code> chance; <code>χ² = 3.8</code>; direction <code>p = 0.42</code>). Taken alone, the <code>(2.6, 2.8]</code> band still sits slightly above chance (<code>13.7%</code>, interval <code>[11.5%, 16.3%]</code>), which is why Step 2's train-only rule lands higher. Treating images above <code>2.2</code> as a mixture estimates <b>about 3,000 (≈10%)</b> noisy images (<code>2,981</code>, <code>9.9%</code>). These are <b>irrelevant images with random labels (open-set noise)</b>, not mislabelled pattern images. The 500-image t-SNE island coincides with high <code>line_ratio</code> (<code>67%</code> above 2.6; <code>336</code> of the sample's <code>341</code> images above 2.6), confirming the pixel-space population rather than the label result independently.</p>
+      <p><b>Caveats:</b> Steps 3 &amp; 5 must check if a CNN finds hidden signal in them; if <code>instructor_dataset.npz</code> carries the same ~10% share, accuracy is bounded above by about <b>91%</b> (<code>0.90 + 0.10 × 1/9</code>); and Step 2 re-derives every training cutoff on <span class="tag tag-train">Train</span> only.</p>
       <details>
         <summary>Full Step 1 band table &amp; visual streak gallery</summary>
         <figure><img src="../artifacts/figures/eda_line_images.png" alt="Streak-dominated images ordered by line_ratio with assigned labels"><figcaption>Top <code>line_ratio</code> images: single bright streaks spread across all nine labels.</figcaption></figure>
         <div class="table-wrap">
           <table>
-            <tr><th>Band (Step 1 float32)</th><th class="num">n</th><th class="num">1-NN</th><th class="num">χ²</th><th class="num">p (dir)</th></tr>
-            <tr><td><code>(0.0, 2.0]</code></td><td class="num">22,598</td><td class="num">72.8%</td><td class="num">1,153.0</td><td class="num">&lt;1e-300</td></tr>
-            <tr><td><code>(2.0, 2.2]</code></td><td class="num">3,192</td><td class="num">75.7%</td><td class="num">3,864.3</td><td class="num">1.8e-282</td></tr>
-            <tr><td><code>(2.2, 2.3]</code></td><td class="num">729</td><td class="num">68.6%</td><td class="num">1,189.3</td><td class="num">1.1e-14</td></tr>
-            <tr><td><code>(2.3, 2.4]</code></td><td class="num">487</td><td class="num">51.5%</td><td class="num">414.9</td><td class="num">6.1e-06</td></tr>
-            <tr><td><code>(2.4, 2.5]</code></td><td class="num">422</td><td class="num">34.1%</td><td class="num">118.1</td><td class="num">0.00045</td></tr>
-            <tr><td><code>(2.5, 2.6]</code></td><td class="num">448</td><td class="num">17.6%</td><td class="num">16.5</td><td class="num">0.82</td></tr>
-            <tr class="hl-row"><td><code>(2.6, 2.8]</code></td><td class="num">786</td><td class="num">13.7%</td><td class="num">3.2</td><td class="num">0.33</td></tr>
-            <tr class="hl-row"><td><code>(2.8, 10.0]</code></td><td class="num">1,338</td><td class="num">11.1%</td><td class="num">7.4</td><td class="num">0.51</td></tr>
+            <tr><th>line_ratio band (float32)</th><th class="num">Images</th><th class="num">1-NN same-label (95% Wilson CI)</th><th class="num">Class χ² (8 df)</th><th class="num">Direction p (9×2)</th></tr>
+            <tr><td><code>(0.0, 2.0]</code></td><td class="num">22,598</td><td class="num">72.8% [72.3%, 73.4%]</td><td class="num">1,153.0</td><td class="num">&lt;1e-300</td></tr>
+            <tr><td><code>(2.0, 2.2]</code></td><td class="num">3,192</td><td class="num">75.7% [74.2%, 77.2%]</td><td class="num">3,864.3</td><td class="num">1.1e-68</td></tr>
+            <tr><td><code>(2.2, 2.3]</code></td><td class="num">729</td><td class="num">68.6% [65.1%, 71.9%]</td><td class="num">1,189.3</td><td class="num">0.00077</td></tr>
+            <tr><td><code>(2.3, 2.4]</code></td><td class="num">487</td><td class="num">51.5% [47.1%, 56.0%]</td><td class="num">414.9</td><td class="num">0.00023</td></tr>
+            <tr><td><code>(2.4, 2.5]</code></td><td class="num">422</td><td class="num">34.1% [29.8%, 38.8%]</td><td class="num">118.1</td><td class="num">0.00012</td></tr>
+            <tr><td><code>(2.5, 2.6]</code></td><td class="num">448</td><td class="num">17.6% [14.4%, 21.4%]</td><td class="num">16.5</td><td class="num">0.75</td></tr>
+            <tr class="hl-row"><td><code>(2.6, 2.8]</code></td><td class="num">786</td><td class="num">13.7% [11.5%, 16.3%]</td><td class="num">3.2</td><td class="num">0.21</td></tr>
+            <tr class="hl-row"><td><code>(2.8, 10.0]</code></td><td class="num">1,338</td><td class="num">11.1% [9.6%, 12.9%]</td><td class="num">7.4</td><td class="num">0.48</td></tr>
           </table>
         </div>
         <p>Borderline <code>(2.3, 2.6]</code> (1,357 images, 4.5%) has excess <code>d</code> (238) and <code>g</code> (361). Other outliers: 122 stat, 0 PCA, 300 lowest-1% fit (87% &gt; 2.6). Total in <code>artifacts/suspects.csv</code>: <b>3,601 (12.0%)</b>.</p>
@@ -217,7 +217,7 @@
     </div>
     <div class="idea-body">
       <h3>5. Metric choice &amp; three tiers of measures</h3>
-      <p>The student chose <a class="term" href="concepts/accuracy-macro-f1.html" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are balanced (<code>1.14</code>), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise accuracy averages ~<code>1/9</code> (<code>10.2%–11.6%</code>) regardless of prediction mix.</p>
+      <p>The student chose <a class="term" href="concepts/accuracy-macro-f1.html" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are nearly balanced (the largest class is <code>1.14</code> times the smallest), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise expected accuracy stays between <code>10.22%</code> and <code>11.64%</code> regardless of predictions (moving overall accuracy by at most about <code>0.14 pp</code>).</p>
       <p>Because the grader's timing script is unpublished, we time inference two ways after a warm-up (hardware, batch size, TF version stated): <b>(a)</b> whole-split <code>predict_fn</code> in ms/image on CPU &amp; GPU (primary); <b>(b)</b> batch-1 median &amp; p90 latency over ≥ 1,000 calls (Reddi et al., 2020).</p>
       <div class="open-note"><b>Open proposal:</b> Pick the smallest, fastest model on the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto front</a> within <b><i>X</i> pp</b> of the best validation accuracy. Margin <i>X</i> is set after Step 3's baseline.</div>
     </div>
@@ -314,19 +314,19 @@
       <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>135.8°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the empty <code>15°–75°</code> quadrant? Watch the streak on the spectrum tile as it flips.</p>
+    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>139.0°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the sparse <code>15°–75°</code> sector? Watch the streak on the spectrum tile as it flips.</p>
     <div class="widget-controls">
       <label for="angle-cls"><b>Class:</b></label>
       <select id="angle-cls">
-        <option value="e">e · 98.0° (near-vertical)</option>
-        <option value="c">c · 100.9° (near-vertical)</option>
-        <option value="b">b · 112.6° (intermediate)</option>
-        <option value="g">g · 125.1° (intermediate)</option>
-        <option value="h">h · 130.6° (diagonal)</option>
-        <option value="k">k · 135.1° (diagonal)</option>
-        <option value="f" selected>f · 135.8° (diagonal)</option>
-        <option value="a">a · 140.4° (diagonal)</option>
-        <option value="d">d · 141.8° (diagonal)</option>
+        <option value="e">e · 99.9° (near-vertical)</option>
+        <option value="c">c · 102.3° (near-vertical)</option>
+        <option value="b">b · 114.9° (intermediate)</option>
+        <option value="g">g · 128.2° (intermediate)</option>
+        <option value="h">h · 137.3° (diagonal)</option>
+        <option value="f" selected>f · 139.0° (diagonal)</option>
+        <option value="k">k · 139.6° (diagonal)</option>
+        <option value="a">a · 146.4° (diagonal)</option>
+        <option value="d">d · 150.7° (diagonal)</option>
       </select>
       <button type="button" class="btn" data-transform="lr">Left–Right Flip</button>
       <button type="button" class="btn" data-transform="ud">Up–Down Flip</button>
@@ -339,7 +339,7 @@
       <svg class="w3-svg ad-tile" viewBox="0 0 224 240" role="img" aria-label="The streak drawn on a dark 32 by 32 spectrum tile through the centre pixel, before and after the transform, with the mirror axis of a flip."></svg>
     </div>
     <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push real classes into angles that barely exist in the dataset—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
+    <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push classes into angles that are rare for them or typical of another class—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
   </section>
 
   <!-- 5. WHY NOT...? -->
@@ -349,7 +349,7 @@
       <h3>Primary grading metric</h3>
       <div class="compare-chosen"><b>Chosen:</b> Accuracy (macro-F1 &amp; non-streak accuracy as Tier 3 diagnostics).</div>
       <div class="compare-rejected"><b>Rejected:</b> Ranking on macro-F1.</div>
-      <p class="compare-why">Classes are balanced (1.14), Cell 3 prints accuracy, and on ~10% random noise accuracy averages ~1/9 regardless of prediction mix whereas macro-F1 varies more (Chollet &amp; Watson, §6.4).</p>
+      <p class="compare-why">The largest class is only 1.14 times the smallest, Cell 3 prints accuracy, and on ~10% random-label noise expected accuracy stays between 10.22% and 11.64% regardless of predictions whereas macro-F1 varies more with the prediction mix (Chollet &amp; Watson, §6.4).</p>
     </article>
     <article class="compare-card">
       <h3>Measuring efficiency</h3>
@@ -388,7 +388,7 @@
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>
 
-    <div class="quiz-item" data-explain="Flipping maps angle θ to 180° − θ, sending intermediate and diagonal streaks (113°–142°) into the almost empty 15°–75° quadrant (38°–67°), which breaks the dataset's true class distribution.">
+    <div class="quiz-item" data-explain="Flipping maps angle θ to 180° − θ, sending intermediate and diagonal streaks (medians 115°–151°) into the almost empty 15°–75° sector (29°–65°), which breaks the dataset's true class distribution.">
       <p class="quiz-q">2. Why did our EDA mark left–right flips as <i>unsafe</i> for data augmentation?</p>
       <div class="quiz-options">
         <button type="button" class="quiz-opt" data-correct="false">Because left–right flips leave every image identical (a no-op).</button>

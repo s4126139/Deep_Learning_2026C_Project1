@@ -47,20 +47,33 @@
 
   <article class="concept-article">
 <h2 id="why-it-matters-here">1. Why it matters here</h2>
-<p>Linear <a href="pca.html">PCA</a> spreads variance across 377 axes,
-so a 2-D linear shadow blurs classes together. In <a
-href="../step-1.html">Step 1</a>, running <strong>t-SNE</strong> on
-5,000 images (<code>01_eda.ipynb</code>, Section 7) immediately revealed
-a <strong>detached crescent island of 500 images
+<p>Linear <a href="pca.html">PCA</a> spreads total pixel variance across
+377 axes, so a 2-D linear shadow blurs classes together. In <a
+href="../step-1.html">Step 1</a>, running <strong>t-SNE</strong> (<a
+href="../references.html#ref-vandermaaten2008">van der Maaten &amp;
+Hinton, 2008</a>) on 5,000 random images (<code>01_eda.ipynb</code>,
+Section 7) and clustering with <strong>DBSCAN</strong> (<a
+href="../references.html#ref-ester1996">Ester et al., 1996</a>) isolated
+a <strong>detached island of 500 images
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">10.0\%</annotation></semantics></math>)</strong>
-mixing all nine colours randomly (<code>1-NN = 12.6%</code> vs
-<code>73.1%</code> main cloud,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>4.3</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 4.3</annotation></semantics></math>),
-cleanly separated from the main cloud by <code>line_ratio</code> (the
-brightest line through the centre: on-line over off-line mean intensity)
-with <code>ROC-AUC = 0.9927</code> (probability a random island image
-has a higher <code>line_ratio</code> than a random main-cloud image) —
-our first visual clue to the ~10% streak-dominated noise population!</p>
+that coincides with high <code>line_ratio</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67.2\%</annotation></semantics></math>
+above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.6</mn><annotation encoding="application/x-tex">2.6</annotation></semantics></math>,
+holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>336</mn><annotation encoding="application/x-tex">336</annotation></semantics></math>
+of the sample’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>341</mn><annotation encoding="application/x-tex">341</annotation></semantics></math>
+images above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.6</mn><annotation encoding="application/x-tex">2.6</annotation></semantics></math>;
+<code>ROC-AUC = 0.9927</code>, the probability a random island image has
+a higher <code>line_ratio</code> than a non-island image) and carries
+chance-level labels (<code>1-NN = 12.6%</code> vs <code>73.1%</code> in
+the main body,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn>4.3</mn></mrow><annotation encoding="application/x-tex">\chi^2 = 4.3</annotation></semantics></math>).
+Because this check reuses the same nearest-neighbour label tests, it
+confirms the pixel-space streak population rather than providing an
+independent label test.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="pca.html">Principal Component Analysis (PCA)</a> · <a
 href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
@@ -221,25 +234,42 @@ and <code>line_ratio</code> ROC-AUC).</li>
 <p>In <code>notebooks/01_eda.ipynb</code> Cell 30 (5,000-image
 subsample, PCA-50 pre-reduction):</p>
 <ul>
-<li><strong>DBSCAN</strong> (density-based clustering that groups nearby
-points without fixing the cluster count in advance) on the 2-D t-SNE
-layout isolated the detached crescent (2nd-largest cluster):
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi>/</mi><mn>5,000</mn><mo>=</mo><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">500 / 5{,}000 = 10.0\%</annotation></semantics></math></strong>.</li>
-<li>Within-island raw-pixel 1-NN same-label rate =
+<li><strong>DBSCAN</strong> (<a
+href="../references.html#ref-ester1996">Ester et al., 1996</a>,
+density-based clustering that groups nearby points without fixing the
+cluster count) on the 2-D t-SNE layout isolated the detached island
+(2nd-largest cluster):
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mi>/</mi><mn>5,000</mn><mo>=</mo><mn>10.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">500 / 5{,}000 = 10.0\%</annotation></semantics></math></strong>,
+staying stable across
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>3.0</mn><mo>,</mo><mn>3.5</mn><mo>,</mo><mn>4.0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\varepsilon \in \{3.0, 3.5, 4.0\}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>506,500,505</mn></mrow><annotation encoding="application/x-tex">506, 500, 505</annotation></semantics></math>
+images).</li>
+<li>Label-free <code>line_ratio</code> separates the island from the
+main cloud with <strong><code>ROC-AUC = 0.9927</code></strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>336</mn><annotation encoding="application/x-tex">336</annotation></semantics></math>
+of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>500</mn><annotation encoding="application/x-tex">500</annotation></semantics></math>
+island images
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>67.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">67.2\%</annotation></semantics></math>)
+exceed <code>2.6</code>, capturing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>336</mn><annotation encoding="application/x-tex">336</annotation></semantics></math>
+of the sample’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>341</mn><annotation encoding="application/x-tex">341</annotation></semantics></math>
+images above <code>2.6</code>.</li>
+<li>Reusing the Step 1 nearest-neighbour labels gives a within-island
+1-NN same-label rate of
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.6\%</annotation></semantics></math></strong>
-(vs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>63</mn><mi>/</mi><mn>500</mn></mrow><annotation encoding="application/x-tex">63/500</annotation></semantics></math>)
+against
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">73.1\%</annotation></semantics></math></strong>
-in the main cloud).</li>
-<li>Class-share
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3,290</mn><mi>/</mi><mn>4,500</mn></mrow><annotation encoding="application/x-tex">3{,}290/4{,}500</annotation></semantics></math>)
+in the main cloud, and class-share
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mn mathvariant="bold">𝟒.𝟑</mn></mrow><annotation encoding="application/x-tex">\chi^2 = \mathbf{4.3}</annotation></semantics></math>
-(far below the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.5</mn><annotation encoding="application/x-tex">15.5</annotation></semantics></math>
-cutoff — consistent with random labels, to be confirmed by a CNN in
-Steps 3 and 5).</li>
-<li>Label-free <code>line_ratio</code> (brightest line through the
-centre: on-line over off-line mean intensity) separates the crescent
-from the main cloud with
-<strong><code>ROC-AUC = 0.9927</code></strong>!</li>
+(far below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.51</mn><annotation encoding="application/x-tex">15.51</annotation></semantics></math>).
+Because these label tests reuse the same 1-NN matches, the island
+confirms the pixel-space streak population rather than the label test
+independently.</li>
 </ul>
 <h2 id="runnable-python-code">8. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre
@@ -293,10 +323,11 @@ contribute almost nothing to the objective — explaining why t-SNE
 focuses on local structure.</p>
 </details>
 <h2 id="sources">11. Sources</h2>
-<p>Standard KL-divergence and heavy-tailed kernel formulation derived
-above; applied strictly as a descriptive Step 1 visual hypothesis
-verified by model-free statistics (<code>notebooks/01_eda.ipynb</code>,
-Sections 7 and 9).</p>
+<p><a href="../references.html#ref-vandermaaten2008">van der Maaten
+&amp; Hinton (2008)</a> · <a
+href="../references.html#ref-ester1996">Ester et al. (1996)</a> ·
+Applied as a descriptive Step 1 pixel-space check verified by model-free
+statistics (<code>notebooks/01_eda.ipynb</code>, Sections 7 and 9).</p>
 
   </article>
 

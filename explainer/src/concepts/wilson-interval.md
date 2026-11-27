@@ -2,14 +2,14 @@
 title: Wilson Confidence Interval
 topic: stats
 step_link: step-2.html
-step_label: Step 2
+step_label: Steps 1–2
 one_line: Solving the quadratic score equation for a binomial proportion so the 95% CI stays accurate and inside [0%, 100%] even near 0 or 1.
 prereqs: standard-error-ci
 ---
 
 ## 1. Why it matters here
 
-In [Step 2](../step-2.html), we binned our $20{,}996$ training images into 20 quantile bins ($n \approx 1{,}050$ each) and defined the noise threshold $\tau = 2.7595$ as the lowest bin edge above which every bin's 95% confidence interval contains the $11.12\%$ chance rate. Because the **Wilson score interval** is the safe default and stays accurate at any $n$ (including small samples or proportions near $0\%$ or $100\%$), we used it rather than the crude Wald interval.
+Both [Step 1](../step-1.html) and [Step 2](../step-2.html) rely on the **Wilson score interval** ([Wilson, 1927](../references.html#ref-wilson1927)) whenever we judge a nearest-neighbour same-label rate against the $11.12\%$ random-match chance level. In Step 1, a 95% Wilson interval sits beside every `line_ratio` band's 1-NN same-label rate, showing that pooled images above `2.6` ($12.10\%$, interval $[10.78\%, 13.56\%]$) contain chance while the `(2.6, 2.8]` band alone ($13.74\%$, interval $[11.51\%, 16.32\%]$) still sits slightly above chance. In Step 2, we bin the $20{,}996$ training images into 20 equal-count quantile bins ($n \approx 1{,}050$ each) and define the noise threshold $\tau = 2.7595$ as the lowest bin edge above which every bin's 95% Wilson interval contains training chance ($11.12\%$). Because the Wilson interval stays accurate at any $n$ (including small samples or rates near $0\%$ or $100\%$), it is safer than the crude Wald interval.
 
 ## 2. Prerequisites
 
@@ -246,4 +246,4 @@ Its 95% Wilson CI is $[16.70\%, 21.43\%]$, whose lower bound $16.70\%$ stays wel
 
 ## 12. Sources
 
-Standard quadratic score derivation shown directly above; applied to Step 2's train-only threshold derivation in `notebooks/02_split.ipynb` (see [Step 2](../step-2.html)).
+[Wilson (1927)](../references.html#ref-wilson1927) · Applied to Step 1's `line_ratio` band diagnostics ([Step 1](../step-1.html)) and Step 2's train-only threshold derivation in `notebooks/02_split.ipynb` ([Step 2](../step-2.html)).
