@@ -3181,6 +3181,564 @@
     render();
   }
 
+  /* =====================================================================
+     Concept Widget 6 (matrices-covariance-svd): SVD of a 2 × 2 matrix, rotate → stretch → rotate.
+     When the reader changes an entry of A, the ellipse's semi-axes σ1, σ2 and the directions
+     v1, u1 move, because σk² and vk are the eigenvalues and eigenvectors of AᵀA (exact 2 × 2
+     closed forms, no iteration) and uk = A vk / σk.
+     ===================================================================== */
+  const SVD_RAD = Math.PI / 180;
+  const svdEase = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const svdClamp01 = u => Math.max(0, Math.min(1, u));
+  const svdRot = (p, deg) => {
+    const c = Math.cos(deg * SVD_RAD), s = Math.sin(deg * SVD_RAD);
+    return [c * p[0] - s * p[1], s * p[0] + c * p[1]];
+  };
+  // Eigen-decomposition of the symmetric 2 × 2 matrix [[p, q], [q, r]]: eigenvalues mu1 ≥ mu2 and
+  // the angle th (degrees, in (−90, 90]) of the eigenvector of mu1. Equal eigenvalues ("tied")
+  // make every direction an eigenvector; th = 0 is then chosen.
+  function svdSymEig(p, q, r) {
+    const half = Math.hypot((p - r) / 2, q);
+    const tied = half < 1e-12 * Math.max(1, p + r);
+    return {
+      mu1: (p + r) / 2 + half,
+      mu2: Math.max(0, (p + r) / 2 - half),
+      th: tied ? 0 : 0.5 * Math.atan2(2 * q, p - r) / SVD_RAD,
+      tied
+    };
+  }
+  // Exact SVD of [[a11, a12], [a21, a22]]. Sign convention: v1 has a non-negative first entry
+  // and v2 is v1 turned by +90°, so V is a rotation; a mirror flip (det A < 0) is carried by U.
+  function svd2x2(a11, a12, a21, a22) {
+    const p = a11 * a11 + a21 * a21, q = a11 * a12 + a21 * a22, r = a12 * a12 + a22 * a22;
+    const eig = svdSymEig(p, q, r);
+    const v1 = [Math.cos(eig.th * SVD_RAD), Math.sin(eig.th * SVD_RAD)], v2 = [-v1[1], v1[0]];
+    const det = a11 * a22 - a12 * a21;
+    const s1 = Math.sqrt(eig.mu1);
+    const s2 = s1 > 1e-12 ? Math.abs(det) / s1 : 0;      // σ1 σ2 = |det A|, more accurate than √mu2
+    const av1 = [a11 * v1[0] + a12 * v1[1], a21 * v1[0] + a22 * v1[1]];
+    const av2 = [a11 * v2[0] + a12 * v2[1], a21 * v2[0] + a22 * v2[1]];
+    const u1 = s1 > 1e-12 ? [av1[0] / s1, av1[1] / s1] : [1, 0];
+    const flip = det < 0;
+    const u2 = flip ? [u1[1], -u1[0]] : [-u1[1], u1[0]];
+    return {
+      ata: [p, q, r], mu1: eig.mu1, mu2: s2 * s2, s1, s2, v1, v2, u1, u2, av1, av2, det, flip, tied: eig.tied,
+      thV: eig.th, thU: Math.atan2(u1[1], u1[0]) / SVD_RAD
+    };
+  }
+  // MathML snippets shared by the two SVD widgets.
+  // Bold vectors as the concept pages typeset them: bold-italic maths letters (𝒗, 𝒖, 𝒆).
+  const SVD_BOLD = { v: "𝒗", u: "𝒖", e: "𝒆" };
+  const svdBold = name => "<mi mathvariant='bold-italic'>" + SVD_BOLD[name] + "</mi>";
+  const svdMv = (name, k) => w3Math("<msub>" + svdBold(name) + "<mn>" + k + "</mn></msub>");
+  const svdMs = k => w3Math("<msub><mi>σ</mi><mn>" + k + "</mn></msub>");
+  const svdMT = name => w3Math("<msup><mi>" + name + "</mi><mo>⊤</mo></msup>");
+  const svdPair = (v, d) => "(" + w3Num(v[0], d) + ", " + w3Num(v[1], d) + ")";
+  // A bracketed matrix of preformatted strings with its top-left corner at (x, y).
+  function svdMatrix(svg, x, y, rows, opt) {
+    const cw = opt.cw, rh = opt.rh || 20;
+    const w = rows[0].length * cw + 8, h = rows.length * rh + 6;
+    const ink = "stroke: var(--ink); fill: none";
+    w3El("path", { d: "M" + (x + 5) + "," + y + " L" + x + "," + y + " L" + x + "," + (y + h) + " L" + (x + 5) + "," + (y + h), style: ink, "stroke-width": 1.1 }, svg);
+    w3El("path", { d: "M" + (x + w - 5) + "," + y + " L" + (x + w) + "," + y + " L" + (x + w) + "," + (y + h) + " L" + (x + w - 5) + "," + (y + h), style: ink, "stroke-width": 1.1 }, svg);
+    rows.forEach((row, i) => row.forEach((txt, j) => {
+      const cx = x + 4 + cw * (j + 0.5), cy = y + 3 + rh * (i + 0.5) + 4.5;
+      const hl = (opt.hl || []).some(c => c[0] === i && c[1] === j);
+      if (hl) w3El("rect", { x: cx - cw / 2 + 2, y: cy - 14, width: cw - 4, height: rh - 1, rx: 3, style: "fill: var(--val-bg); stroke: var(--val-bd)" }, svg);
+      const colour = opt.colour ? opt.colour(i, j) : "var(--ink)";
+      w3Text(svg, cx, cy, txt, { "text-anchor": "middle", style: "fill: " + colour + (hl ? "; font-weight: 700" : "") });
+    }));
+    return { w, h };
+  }
+  const SVD_COL = ["var(--train)", "var(--val)"];
+  function svdMarkers(svg, uid) {
+    const defs = w3El("defs", null, svg);
+    [["b", "pca-head1"], ["o", "pca-head2"]].forEach(([id, cls]) => {
+      const m = w3El("marker", { id: uid + "-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+      w3El("path", { d: "M0,0 L10,5 L0,10 z", class: cls }, m);
+    });
+  }
+  // ←/→ step the widget unless the reader is typing in or dragging a form control.
+  function svdKeys(root, step) {
+    root.addEventListener("keydown", ev => {
+      if (ev.target.closest("input, select, textarea")) return;
+      if (ev.key === "ArrowRight") { ev.preventDefault(); step(1); }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); }
+    });
+  }
+
+  let svdUid = 0;
+  function initSvd2x2(root) {
+    const plane = root.querySelector(".svd-plane");
+    const facs = root.querySelector(".svd-factors");
+    const sliders = Array.from(root.querySelectorAll("[data-svd-a]"));
+    const outs = Array.from(root.querySelectorAll("[data-svd-out]"));
+    const presetBtns = Array.from(root.querySelectorAll("[data-svd-preset]"));
+    const playBtn = root.querySelector("[data-svd-play]");
+    const stepBtns = Array.from(root.querySelectorAll("[data-svd-step]"));
+    const caption = root.querySelector(".pca-check");
+    const readout = root.querySelector(".widget-readout");
+    const resetBtn = root.querySelector(".btn-reset");
+    const uid = "svd" + (++svdUid);
+    // Presets: the worked example, a pure rotation by 36.87° (a 3-4-5 triangle), a diagonal
+    // stretch, and a rank-1 matrix whose second row is twice its first.
+    const PRE = { ex: [3, 0, 4, 5], rot: [0.8, -0.6, 0.6, 0.8], diag: [3, 0, 0, 1.5], rank1: [2, 1, 4, 2] };
+    // t runs 0 → 3: 0 = unit circle, 1 = after Vᵀ, 2 = after Σ, 3 = after U (= A applied).
+    const S = { a: PRE.ex.slice(), t: 0, playing: false };
+    const C = { x: 170, y: 164, R: 100 };
+    let raf = 0, hold = 0;
+
+    // Image of the input point x after the first t stages, each stage eased on its own.
+    function mapAt(x, t, d) {
+      const f1 = svdEase(svdClamp01(t)), f2 = svdEase(svdClamp01(t - 1)), f3 = svdEase(svdClamp01(t - 2));
+      let p = svdRot(x, -d.thV * f1);
+      p = [p[0] * (1 + (d.s1 - 1) * f2), p[1] * (1 + (d.s2 - 1) * f2)];
+      if (d.flip) p = [p[0], p[1] * (1 - 2 * f3)];
+      return svdRot(p, d.thU * f3);
+    }
+    const stageOf = t => (t <= 1e-6 ? 0 : Math.min(3, Math.ceil(t - 1e-6)));
+    const fmtA = v => w3Num(v, Number.isInteger(v) ? 0 : (Number.isInteger(v * 10) ? 1 : 2));
+
+    function renderPlane(d) {
+      plane.textContent = "";
+      svdMarkers(plane, uid);
+      const t = S.t, st = stageOf(t);
+      const f2 = svdEase(svdClamp01(t - 1));
+      const zoom = Math.max(1, 1 + (d.s1 - 1) * f2, Math.abs(1 + (d.s2 - 1) * f2));
+      const k = C.R / zoom;                       // pixels per unit: the view zooms out as Σ stretches
+      const toS = p => [C.x + p[0] * k, C.y - p[1] * k];
+      const TITLES = ["Start: the unit circle", ["① ", ["V", "it"], ["⊤", "sup"], " rotates the inputs"], "② Σ stretches each axis", ["③ ", ["U", "it"], " rotates into place"]];
+      w3Text(plane, 8, 18, TITLES[st], { class: "pca-title" });
+      w3El("line", { x1: 8, x2: 332, y1: C.y, y2: C.y, class: "pca-grid" }, plane);
+      w3El("line", { x1: C.x, x2: C.x, y1: 30, y2: 292, class: "pca-grid" }, plane);
+      w3El("circle", { cx: C.x, cy: C.y, r: k, style: "fill: none; stroke: #8a94a6; stroke-dasharray: 3 3" }, plane);
+      const ring = [];
+      for (let i = 0; i <= 120; i++) {
+        const a = i * 3 * SVD_RAD;
+        ring.push(toS(mapAt([Math.cos(a), Math.sin(a)], t, d)).map(v => v.toFixed(1)).join(","));
+      }
+      w3El("polygon", { points: ring.join(" "), style: "fill: rgba(0, 90, 181, .07); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round" }, plane);
+      if (t >= 3 - 1e-6) {
+        const direct = [];
+        for (let i = 0; i <= 120; i++) {
+          const a = i * 3 * SVD_RAD, c = Math.cos(a), s = Math.sin(a);
+          direct.push(toS([S.a[0] * c + S.a[1] * s, S.a[2] * c + S.a[3] * s]).map(v => v.toFixed(1)).join(","));
+        }
+        w3El("polygon", { points: direct.join(" "), style: "fill: none; stroke: var(--noise); stroke-width: 1.4; stroke-dasharray: 5 4" }, plane);
+      }
+      // 24 dots fixed to the circle make the rotations visible
+      for (let i = 0; i < 24; i++) {
+        const a = i * 15 * SVD_RAD, q = toS(mapAt([Math.cos(a), Math.sin(a)], t, d));
+        w3El("circle", { cx: q[0], cy: q[1], r: 2.2, style: "fill: #8a94a6" }, plane);
+      }
+      const LABELS = [
+        k2 => [["v", "b"], [k2, "sub"]],
+        k2 => [["e", "b"], [k2, "sub"]],
+        k2 => [["σ", "it"], [k2, "sub"], ["e", "b"], [k2, "sub"]],
+        k2 => [["A", "it"], ["v", "b"], [k2, "sub"], " = ", ["σ", "it"], [k2, "sub"], ["u", "b"], [k2, "sub"]]
+      ];
+      [[d.v1, "b", "pca-pc1", "1"], [d.v2, "o", "pca-pc2", "2"]].forEach(([v, mid, cls, kk]) => {
+        const e = mapAt(v, t, d), len = Math.hypot(e[0], e[1]) * k;
+        const end = toS(e);
+        // A collapsed vector (σ = 0) keeps its label on the side it would point to if unstretched.
+        const dir = len > 4 ? [e[0] / Math.hypot(e[0], e[1]), e[1] / Math.hypot(e[0], e[1])] : mapAt(v, t, Object.assign({}, d, { s1: 1, s2: 1 }));
+        if (len > 4) w3El("line", { x1: C.x, y1: C.y, x2: end[0], y2: end[1], class: cls, style: "opacity: 1; stroke-width: 2.6", "marker-end": "url(#" + uid + "-" + mid + ")" }, plane);
+        else w3El("circle", { cx: C.x, cy: C.y, r: 4, class: kk === "1" ? "pca-max" : "pca-min" }, plane);
+        const lx = end[0] + dir[0] * 14, ly = end[1] - dir[1] * 14 + 4;
+        const anchor = dir[0] > 0.35 ? "start" : dir[0] < -0.35 ? "end" : "middle";
+        const parts = LABELS[st](kk);
+        if (len <= 4) parts.push(" = 0");
+        w3Text(plane, lx, ly, parts, { class: cls + "-lab", "text-anchor": anchor });
+      });
+      w3El("line", { x1: 14, x2: 14 + k, y1: 286, y2: 286, style: "stroke: var(--ink); stroke-width: 1.4" }, plane);
+      [14, 14 + k].forEach(x => w3El("line", { x1: x, x2: x, y1: 281, y2: 291, style: "stroke: var(--ink); stroke-width: 1.4" }, plane));
+      w3Text(plane, 20 + k, 290, "1 unit", {});
+      if (t >= 3 - 1e-6) w3Text(plane, 332, 290, "red dashes: A in one step", { "text-anchor": "end", style: "fill: var(--noise)" });
+    }
+
+    function renderFactors(d) {
+      facs.textContent = "";
+      const st = stageOf(S.t);
+      w3Text(facs, 8, 18, [["A", "it"], " = ", ["U", "it"], "Σ", ["V", "it"], ["⊤", "sup"], ", applied right to left"], { class: "pca-title" });
+      const blue = (i, j) => SVD_COL[j], rowCol = i => SVD_COL[i];
+      const ROWS = [
+        { l1: [["A", "it"], ": the whole map"], l2: ["|det ", ["A", "it"], "| = ", ["σ", "it"], ["1", "sub"], ["σ", "it"], ["2", "sub"]], l3: "= " + w3Num(Math.abs(d.det), 4),
+          M: [[fmtA(S.a[0]), fmtA(S.a[1])], [fmtA(S.a[2]), fmtA(S.a[3])]], col: () => "var(--ink)" },
+        { l1: ["① ", ["V", "it"], ["⊤", "sup"], ": rotate"], l2: "by " + w3Num(-d.thV, 2) + "°", l3: "",
+          M: [[w3Num(d.v1[0], 4), w3Num(d.v1[1], 4)], [w3Num(d.v2[0], 4), w3Num(d.v2[1], 4)]], col: i => rowCol(i) },
+        { l1: "② Σ: stretch", l2: [["σ", "it"], ["1", "sub"], " = " + w3Num(d.s1, 4)], l3: [["σ", "it"], ["2", "sub"], " = " + w3Num(d.s2, 4)],
+          M: [[w3Num(d.s1, 4), "0"], ["0", w3Num(d.s2, 4)]], col: (i, j) => (i === j ? SVD_COL[i] : "#8a94a6") },
+        { l1: ["③ ", ["U", "it"], d.flip ? ": flip, rotate" : ": rotate"], l2: "by " + w3Num(d.thU, 2) + "°", l3: "",
+          M: [[w3Num(d.u1[0], 4), w3Num(d.u2[0], 4)], [w3Num(d.u1[1], 4), w3Num(d.u2[1], 4)]], col: blue }
+      ];
+      ROWS.forEach((row, i) => {
+        const y0 = 30 + i * 66;
+        if (i === st) w3El("rect", { x: 3, y: y0, width: 334, height: 62, rx: 6, style: "fill: var(--train-bg); stroke: var(--train-bd)" }, facs);
+        w3Text(facs, 12, y0 + 20, row.l1, { style: "fill: var(--ink); font-weight: 700" });
+        w3Text(facs, 12, y0 + 38, row.l2, {});
+        if (row.l3) w3Text(facs, 12, y0 + 55, row.l3, {});
+        svdMatrix(facs, 186, y0 + 8, row.M, { cw: 70, colour: row.col });
+      });
+    }
+
+    function renderText(d) {
+      const st = stageOf(S.t);
+      const n4 = v => "<code>" + svdPair(v, 4) + "</code>";
+      const CAP = [
+        "Start: every input of length 1 lies on the unit circle. The two input directions are " + svdMv("v", 1) + " = " + n4(d.v1) + " and " + svdMv("v", 2) + " = " + n4(d.v2) + ". Press <i>Next</i> to apply " + svdMT("V") + ".",
+        "① " + svdMT("V") + " rotates the plane by <code>" + w3Num(-d.thV, 2) + "°</code>: " + svdMv("v", 1) + " lands on " + svdMv("e", 1) + " = <code>(1, 0)</code> and " + svdMv("v", 2) + " on " + svdMv("e", 2) + " = <code>(0, 1)</code>. A rotated circle is the same circle; follow the grey dots.",
+        "② Σ stretches the horizontal axis by " + svdMs(1) + " = <code>" + w3Num(d.s1, 4) + "</code> and the vertical axis by " + svdMs(2) + " = <code>" + w3Num(d.s2, 4) + "</code>. The circle becomes an upright ellipse" + (d.s2 < 1e-9 ? " that is flat: a segment." : ".") + " The view zooms out to keep it in frame (see the 1-unit bar).",
+        "③ " + w3Math("<mi>U</mi>") + (d.flip ? " flips the vertical axis and rotates by <code>" : " rotates by <code>") + w3Num(d.thU, 2) + "°</code>: " + svdMv("e", 1) + " goes to " + svdMv("u", 1) + " = " + n4(d.u1) + " and " + svdMv("e", 2) + " to " + svdMv("u", 2) + " = " + n4(d.u2) + ". The result coincides with " + w3Math("<mi>A</mi>") + " applied in one step (red dashes)."
+      ];
+      caption.innerHTML = "<b>Stage " + st + " of 3.</b> " + CAP[st];
+      const [p, q, r] = d.ata;
+      const ataM = w3Math("<msup><mi>A</mi><mo>⊤</mo></msup><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>" + w3Num(p, 2) + "</mn></mtd><mtd><mn>" + w3Num(q, 2) + "</mn></mtd></mtr><mtr><mtd><mn>" + w3Num(q, 2) + "</mn></mtd><mtd><mn>" + w3Num(r, 2) + "</mn></mtd></mtr></mtable><mo>]</mo></mrow>");
+      let note = "";
+      if (d.s1 < 1e-9) note = " <b>Zero matrix:</b> every input goes to the origin; both singular values are 0.";
+      else if (d.s2 < 1e-9) note = " <b>Rank 1:</b> " + svdMs(2) + " = 0, so the ellipse collapses to a segment of half-length " + svdMs(1) + " along " + svdMv("u", 1) + ", and every input along " + svdMv("v", 2) + " is sent to 0.";
+      else if (d.tied) note = " <b>Equal singular values:</b> the circle stays a circle, so every direction is a singular direction; the widget picks " + svdMv("v", 1) + " = <code>(1, 0)</code>.";
+      if (d.flip) note += " <b>det A &lt; 0:</b> A mirrors the plane. Singular values are never negative, so the flip sits in " + w3Math("<mi>U</mi>") + ".";
+      readout.innerHTML = ataM + " has eigenvalues " + w3Math("<msub><mi>μ</mi><mn>1</mn></msub>") + " = <code>" + w3Num(d.mu1, 4) + "</code> and " + w3Math("<msub><mi>μ</mi><mn>2</mn></msub>") + " = <code>" + w3Num(d.mu2, 4) + "</code>, so " +
+        svdMs(1) + " = <code>" + w3Num(d.s1, 4) + "</code> and " + svdMs(2) + " = <code>" + w3Num(d.s2, 4) + "</code>. Check: " + w3Math("<mi>A</mi>") + svdMv("v", 1) + " = " + n4(d.av1) + " = " + svdMs(1) + svdMv("u", 1) + ", and " +
+        svdMs(1) + svdMs(2) + " = <code>" + w3Num(d.s1 * d.s2, 4) + "</code> = |det A|." + note;
+    }
+
+    function syncControls() {
+      sliders.forEach((s, i) => { s.value = String(S.a[i]); });
+      outs.forEach((o, i) => { o.textContent = fmtA(S.a[i]); });
+      presetBtns.forEach(b => {
+        const on = PRE[b.dataset.svdPreset].every((v, i) => v === S.a[i]);
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      playBtn.disabled = W3_REDUCED.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+      stepBtns.forEach(b => { b.disabled = Number(b.dataset.svdStep) > 0 ? S.t >= 3 - 1e-6 : S.t <= 1e-6; });
+    }
+    function render() {
+      const d = svd2x2(S.a[0], S.a[1], S.a[2], S.a[3]);
+      renderPlane(d); renderFactors(d); renderText(d); syncControls();
+    }
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      clearTimeout(hold);
+      raf = 0; hold = 0; S.playing = false;
+    }
+    // Move t to target over dur ms (instantly under reduced motion), then call done.
+    function tweenTo(target, dur, done) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (W3_REDUCED.matches || dur <= 0) { S.t = target; render(); if (done) done(); return; }
+      const t0 = performance.now(), from = S.t;
+      const tick = now => {
+        const u = Math.min(1, (now - t0) / dur);
+        S.t = from + (target - from) * u;
+        render();
+        if (u < 1) raf = requestAnimationFrame(tick);
+        else { raf = 0; if (done) done(); }
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function step(dir) {
+      stop();
+      const target = dir > 0 ? Math.min(3, Math.floor(S.t + 1e-6) + 1) : Math.max(0, Math.ceil(S.t - 1e-6) - 1);
+      tweenTo(target, 900 * Math.abs(target - S.t));
+    }
+    function play() {
+      if (W3_REDUCED.matches) return;
+      stop();
+      S.playing = true;
+      if (S.t >= 3 - 1e-6) S.t = 0;
+      const next = () => {
+        if (!S.playing) return;
+        const target = Math.min(3, Math.floor(S.t + 1e-6) + 1);
+        tweenTo(target, 1300 * (target - S.t), () => {
+          if (!S.playing) return;
+          if (S.t >= 3 - 1e-6) { S.playing = false; syncControls(); return; }
+          hold = setTimeout(next, 700);
+        });
+      };
+      render();
+      hold = setTimeout(next, 400);
+    }
+    function applyPreset(key, t) {
+      stop();
+      S.a = PRE[key].slice();
+      if (t !== undefined) S.t = t;
+      render();
+    }
+
+    sliders.forEach((s, i) => s.addEventListener("input", () => { stop(); S.a[i] = parseFloat(s.value); render(); }));
+    presetBtns.forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.svdPreset)));
+    stepBtns.forEach(b => b.addEventListener("click", () => step(Number(b.dataset.svdStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stop(); syncControls(); } else play(); });
+    svdKeys(root, step);
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stop(); syncControls(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => applyPreset("ex", 0));
+    root.svdState = S;
+    render();
+  }
+
+  /* =====================================================================
+     Concept Widget 7 (matrices-covariance-svd): the SVD of the four centred points by hand.
+     Each step moves the same four points: rotating them by Vᵀ's angle turns their coordinates
+     into the scores UΣ, dividing each axis by its σ gives the rows of U, and dropping the v2
+     coordinate projects them onto the v1 axis, with residuals whose squares sum to σ2².
+     ===================================================================== */
+  function initSvdHand(root) {
+    const plane = root.querySelector(".svd-plane");
+    const facs = root.querySelector(".svd-factors");
+    const playBtn = root.querySelector("[data-svd-play]");
+    const stepBtns = Array.from(root.querySelectorAll("[data-svd-step]"));
+    const caption = root.querySelector(".pca-check");
+    const resetBtn = root.querySelector(".btn-reset");
+    const uid = "svd" + (++svdUid);
+
+    // Everything below is computed from the data, so the drawing, matrices, and captions agree.
+    const X = [[-2, -1], [-1, -1], [1, 1], [2, 1]];
+    const G = [0, 0, 0];                                       // XcᵀXc as [g11, g12, g22]
+    X.forEach(([a, b]) => { G[0] += a * a; G[1] += a * b; G[2] += b * b; });
+    const eig = svdSymEig(G[0], G[1], G[2]);
+    const sig = [Math.sqrt(eig.mu1), Math.sqrt(eig.mu2)];
+    const v1 = [Math.cos(eig.th * SVD_RAD), Math.sin(eig.th * SVD_RAD)], v2 = [-v1[1], v1[0]];
+    const Z = X.map(x => [x[0] * v1[0] + x[1] * v1[1], x[0] * v2[0] + x[1] * v2[1]]);   // scores XcV = UΣ
+    const U = Z.map(z => [z[0] / sig[0], z[1] / sig[1]]);
+    const R1 = Z.map(z => [z[0] * v1[0], z[0] * v1[1]]);                                 // σ1 u1 v1ᵀ
+    const res2 = X.map((x, i) => (x[0] - R1[i][0]) ** 2 + (x[1] - R1[i][1]) ** 2);
+    const total = G[0] + G[2];
+    const n4 = v => w3Num(v, 4);
+
+    // Per step: rotation th (degrees) then axis scales sx, sy applied to the points, and the
+    // weight of each overlay (product rectangles, singular axes, projection onto v1).
+    const STEPS = [
+      { th: 0, sx: 1, sy: 1, rect: 0, axes: 0, proj: 0 },
+      { th: 0, sx: 1, sy: 1, rect: 1, axes: 0, proj: 0 },
+      { th: 0, sx: 1, sy: 1, rect: 0, axes: 1, proj: 0 },
+      { th: -eig.th, sx: 1, sy: 1, rect: 0, axes: 1, proj: 0 },
+      { th: -eig.th, sx: 1 / sig[0], sy: 1 / sig[1], rect: 0, axes: 1, proj: 0 },
+      { th: 0, sx: 1, sy: 1, rect: 0, axes: 1, proj: 0 },
+      { th: 0, sx: 1, sy: 1, rect: 0, axes: 1, proj: 1 }
+    ];
+    const LAST = STEPS.length - 1;
+    const S = { from: 0, to: 0, f: 1, playing: false };
+    const C = { x: 170, y: 160, k: 52 };
+    let raf = 0, hold = 0;
+
+    function blend() {
+      const a = STEPS[S.from], b = STEPS[S.to], e = svdEase(S.f), o = {};
+      Object.keys(a).forEach(key => { o[key] = a[key] + (b[key] - a[key]) * e; });
+      return o;
+    }
+    function renderPlane() {
+      plane.textContent = "";
+      svdMarkers(plane, uid);
+      const P = blend();
+      const tf = x => { const r = svdRot(x, P.th); return [r[0] * P.sx, r[1] * P.sy]; };
+      const toS = p => [C.x + p[0] * C.k, C.y - p[1] * C.k];
+      const TITLES = ["Four centred points", ["Products ", ["x", "it"], ["1", "sub"], " · ", ["x", "it"], ["2", "sub"], " as signed areas"], "The singular directions",
+        ["Rotated by ", ["V", "it"], ["⊤", "sup"], ": coordinates = scores"], ["Each axis ÷ its ", ["σ", "it"], ": rows of ", ["U", "it"]],
+        ["Back through Σ and ", ["V", "it"], ["⊤", "sup"], ": ", ["X", "it"], ["c", "sub"], " again"], ["Rank 1: keep only the ", ["v", "b"], ["1", "sub"], " part"]];
+      w3Text(plane, 8, 18, TITLES[S.to], { class: "pca-title" });
+      w3El("line", { x1: 8, x2: 332, y1: C.y, y2: C.y, class: "pca-grid" }, plane);
+      w3El("line", { x1: C.x, x2: C.x, y1: 34, y2: 292, class: "pca-grid" }, plane);
+      if (Math.abs(P.th) < 0.5) {
+        w3Text(plane, 330, C.y - 6, [["x", "it"], ["1", "sub"]], { "text-anchor": "end" });
+        w3Text(plane, C.x + 6, 46, [["x", "it"], ["2", "sub"]], {});
+      }
+      if (P.rect > 0.01) {
+        X.forEach(x => {
+          const a = toS([0, 0]), b = toS(x);
+          w3El("rect", { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]), height: Math.abs(b[1] - a[1]),
+            style: "fill: var(--train); fill-opacity: " + (0.12 * P.rect).toFixed(3) + "; stroke: var(--train); stroke-opacity: " + (0.6 * P.rect).toFixed(3) }, plane);
+          const c = toS([x[0] * 0.5, x[1] * 0.5]);
+          w3Text(plane, c[0], c[1] + 4, "+" + x[0] * x[1], { "text-anchor": "middle", style: "fill: var(--train); font-weight: 700; opacity: " + P.rect.toFixed(3) });
+        });
+      }
+      if (P.axes > 0.01) {
+        [[v1, "pca-pc1", "1", 128], [v2, "pca-pc2", "2", 108]].forEach(([v, cls, kk, half]) => {
+          const t = tf(v), n = Math.hypot(t[0], t[1]), dir = [t[0] / n, t[1] / n];
+          const a = [C.x - dir[0] * half, C.y + dir[1] * half], b = [C.x + dir[0] * half, C.y - dir[1] * half];
+          w3El("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls, style: "opacity: " + (0.8 * P.axes).toFixed(3) }, plane);
+          const anchor = dir[0] > 0.35 ? "start" : dir[0] < -0.35 ? "end" : "middle";
+          const ly = b[1] - dir[1] * 10 + (dir[1] > 0.35 ? -2 : dir[1] < -0.35 ? 12 : 4);
+          w3Text(plane, b[0] + dir[0] * 10, ly, ["±", ["v", "b"], [kk, "sub"]], { class: cls + "-lab", "text-anchor": anchor, style: "opacity: " + P.axes.toFixed(3) });
+        });
+        if (Math.abs(P.th) < 0.5 && S.to === 2) {
+          const r = 44, e = toS([0, 0]);
+          const end = [e[0] + r * Math.cos(eig.th * SVD_RAD), e[1] - r * Math.sin(eig.th * SVD_RAD)];
+          w3El("path", { d: "M" + (e[0] + r) + "," + e[1] + " A" + r + "," + r + " 0 0 0 " + end[0].toFixed(1) + "," + end[1].toFixed(1), style: "fill: none; stroke: var(--train); stroke-width: 1.4" }, plane);
+          w3Text(plane, e[0] + r + 6, e[1] - 6, w3Num(eig.th, 2) + "°", { style: "fill: var(--train); font-weight: 700" });
+        }
+      }
+      const pts = X.map(tf);
+      if (P.proj > 0.01) {
+        pts.forEach((p, i) => {
+          const foot = [p[0] + (R1[i][0] - p[0]) * P.proj, p[1] + (R1[i][1] - p[1]) * P.proj];
+          const a = toS(p), b = toS(foot);
+          w3El("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], style: "stroke: var(--noise); stroke-width: 2.4" }, plane);
+          w3El("circle", { cx: b[0], cy: b[1], r: 4.2, style: "fill: #fff; stroke: var(--train); stroke-width: 2" }, plane);
+        });
+      }
+      pts.forEach((p, i) => {
+        const s = toS(p), n = Math.hypot(p[0], p[1]) || 1;
+        w3El("circle", { cx: s[0], cy: s[1], r: 5, style: "fill: var(--ink); stroke: #fff; stroke-width: 1.5" }, plane);
+        // Labels sit away from the origin, or, once projected, away from the v1 axis.
+        const away = [p[0] - R1[i][0], p[1] - R1[i][1]], na = Math.hypot(away[0], away[1]) || 1;
+        const off = P.proj > 0.5 ? [away[0] / na, away[1] / na] : [p[0] / n, p[1] / n];
+        w3Text(plane, s[0] + off[0] * 15, s[1] - off[1] * 15 + 4, String(i + 1), { "text-anchor": "middle", style: "fill: var(--ink); font-weight: 700" });
+      });
+      w3El("line", { x1: 14, x2: 14 + C.k, y1: 286, y2: 286, style: "stroke: var(--ink); stroke-width: 1.4" }, plane);
+      [14, 14 + C.k].forEach(x => w3El("line", { x1: x, x2: x, y1: 281, y2: 291, style: "stroke: var(--ink); stroke-width: 1.4" }, plane));
+      w3Text(plane, 20 + C.k, 290, "1 unit", {});
+    }
+
+    function renderFactors() {
+      facs.textContent = "";
+      const k = S.to;
+      const colBy = (i, j) => SVD_COL[j];
+      const ink = () => "var(--ink)";
+      const line = (y, parts, style) => w3Text(facs, 12, y, parts, style ? { style } : {});
+      const sub = (b, s) => [[b, "it"], [s, "sub"]];
+      const XcT = [["X", "it"], ["c", "sub"], ["⊤", "sup"], ["X", "it"], ["c", "sub"]];
+      const ints = X.map(r => r.map(v => w3Num(v, 0)));
+      if (k === 0) {
+        w3Text(facs, 8, 18, ["The data ", ["X", "it"], ["c", "sub"], ": row ", ["i", "it"], " = point ", ["i", "it"]], { class: "pca-title" });
+        svdMatrix(facs, 40, 32, ints, { cw: 44, rh: 22, colour: ink });
+        X.forEach((_, i) => w3Text(facs, 26, 32 + 3 + 22 * (i + 0.5) + 4.5, String(i + 1), { "text-anchor": "middle", style: "fill: var(--ink); font-weight: 700" }));
+        line(150, ["Each column has mean 0:"]);
+        line(172, "(−2 − 1 + 1 + 2) / 4 = 0");
+        line(194, "(−1 − 1 + 1 + 1) / 4 = 0");
+        line(224, [["n", "it"], " = 4 points (rows), ", ["d", "it"], " = 2 features"]);
+      } else if (k === 1) {
+        w3Text(facs, 8, 18, ["Step 1: ", ...XcT], { class: "pca-title" });
+        svdMatrix(facs, 12, 32, [["10", "6"], ["6", "4"]], { cw: 44, rh: 22, hl: [[0, 1], [1, 0]], colour: ink });
+        line(112, "entry (1, 2) = column 1 · column 2");
+        line(134, "= (−2)(−1) + (−1)(−1) + (1)(1) + (2)(1)");
+        line(156, "= 2 + 1 + 1 + 2 = " + G[1], "fill: var(--ink); font-weight: 700");
+        line(184, "entry (1, 1) = 4 + 1 + 1 + 4 = " + G[0]);
+        line(206, "entry (2, 2) = 1 + 1 + 1 + 1 = " + G[2]);
+        line(234, "shaded: one rectangle per point,");
+        line(254, ["area ", ["x", "it"], ["1", "sub"], " × ", ["x", "it"], ["2", "sub"], " = its term in entry (1, 2)"]);
+      } else if (k === 2) {
+        w3Text(facs, 8, 18, "Steps 2 to 4: sizes and directions", { class: "pca-title" });
+        line(44, [["μ", "it"], ["2", "sup"], " − 14", ["μ", "it"], " + 4 = 0, so ", ["μ", "it"], " = 7 ± √45"]);
+        line(68, [...sub("μ", "1"), " = " + n4(eig.mu1) + ",  ", ...sub("σ", "1"), " = √", ...sub("μ", "1"), " = " + n4(sig[0])], "fill: var(--train); font-weight: 700");
+        line(90, [...sub("μ", "2"), " = " + n4(eig.mu2) + ",  ", ...sub("σ", "2"), " = √", ...sub("μ", "2"), " = " + n4(sig[1])], "fill: var(--val); font-weight: 700");
+        line(116, [["v", "b"], ["1", "sub"], ": slope " + n4(v1[1] / v1[0]) + ", angle " + w3Num(eig.th, 2) + "°"]);
+        w3Text(facs, 12, 166, [["V", "it"], " = "], { style: "fill: var(--ink); font-weight: 700" });
+        svdMatrix(facs, 40, 140, [[n4(v1[0]), n4(v2[0])], [n4(v1[1]), n4(v2[1])]], { cw: 70, rh: 22, colour: colBy });
+        line(216, ["columns: ", ["v", "b"], ["1", "sub"], " (blue), ", ["v", "b"], ["2", "sub"], " (orange)"]);
+        line(238, [["v", "b"], ["1", "sub"], " · ", ["v", "b"], ["2", "sub"], " = 0, each of length 1"]);
+      } else if (k === 3) {
+        w3Text(facs, 8, 18, ["Step 5a: scores ", ["X", "it"], ["c", "sub"], ["V", "it"], " = ", ["U", "it"], "Σ"], { class: "pca-title" });
+        svdMatrix(facs, 12, 30, Z.map(r => r.map(n4)), { cw: 70, rh: 22, hl: [[0, 0]], colour: colBy });
+        line(150, ["row 1: (−2, −1) · ", ["v", "b"], ["1", "sub"], " = " + n4(Z[0][0])]);
+        line(172, ["row 1: (−2, −1) · ", ["v", "b"], ["2", "sub"], " = " + n4(Z[0][1])]);
+        line(200, ["column 1 squared and summed = ", ["σ", "it"], ["1", "sub"], ["2", "sup"], " = " + n4(eig.mu1)]);
+        line(222, ["÷ (", ["n", "it"], " − 1) = " + n4(eig.mu1 / 3) + " = ", ["λ", "it"], ["1", "sub"], " (step 8)"]);
+      } else if (k === 4) {
+        w3Text(facs, 8, 18, ["Step 5b: column ", ["k", "it"], " ÷ ", ["σ", "it"], ["k", "subit"], " gives ", ["U", "it"]], { class: "pca-title" });
+        svdMatrix(facs, 12, 30, U.map(r => r.map(n4)), { cw: 70, rh: 22, colour: colBy });
+        line(150, ["column 1 ÷ " + n4(sig[0]) + ",  column 2 ÷ " + n4(sig[1])]);
+        line(176, ["each column has length 1:"]);
+        line(198, n4(U[3][0]) + "² + " + n4(U[2][0]) + "² + " + n4(U[2][0]) + "² + " + n4(U[3][0]) + "² = 1");
+        line(222, [["u", "b"], ["1", "sub"], " · ", ["u", "b"], ["2", "sub"], " = 0: the columns are perpendicular"]);
+      } else if (k === 5) {
+        w3Text(facs, 8, 18, ["Step 6: ", ["U", "it"], "Σ", ["V", "it"], ["⊤", "sup"], " = ", ["X", "it"], ["c", "sub"], " exactly"], { class: "pca-title" });
+        svdMatrix(facs, 12, 30, ints, { cw: 44, rh: 22, hl: [[0, 0]], colour: ink });
+        const t1 = sig[0] * U[0][0] * v1[0], t2 = sig[1] * U[0][1] * v2[0];
+        line(150, "entry (1, 1) =");
+        line(172, n4(sig[0]) + " × (" + n4(U[0][0]) + ") × " + n4(v1[0]), "fill: var(--train)");
+        line(194, "+ " + n4(sig[1]) + " × " + n4(U[0][1]) + " × (" + n4(v2[0]) + ")", "fill: var(--val)");
+        line(216, "= " + n4(t1) + " − " + n4(Math.abs(t2)) + " = " + n4(t1 + t2), "fill: var(--ink); font-weight: 700");
+      } else {
+        w3Text(facs, 8, 18, ["Step 7: rank 1 = ", ["σ", "it"], ["1", "sub"], ["u", "b"], ["1", "sub"], ["v", "b"], ["1", "sub"], ["⊤", "sup"]], { class: "pca-title" });
+        svdMatrix(facs, 12, 30, R1.map(r => r.map(n4)), { cw: 70, rh: 22, colour: () => "var(--train)" });
+        line(150, "squared red lengths:");
+        line(172, res2.map(n4).join(" + "), "fill: var(--noise)");
+        line(194, ["= " + n4(res2.reduce((a, b) => a + b, 0)) + " = ", ["σ", "it"], ["2", "sub"], ["2", "sup"], ", so the error is " + n4(sig[1])]);
+        line(222, ["kept: ", ["σ", "it"], ["1", "sub"], ["2", "sup"], " / (", ["σ", "it"], ["1", "sub"], ["2", "sup"], " + ", ["σ", "it"], ["2", "sub"], ["2", "sup"], ")"]);
+        line(244, "= " + n4(eig.mu1) + " / " + total + " = " + (100 * eig.mu1 / total).toFixed(2) + "%", "fill: var(--ink); font-weight: 700");
+      }
+    }
+
+    function renderText() {
+      const Xc = w3Math("<msub><mi>X</mi><mi>c</mi></msub>");
+      const CAP = [
+        "Row " + w3Math("<mi>i</mi>") + " of " + Xc + " is point " + w3Math("<mi>i</mi>") + ". Both columns have mean 0, so the four points are centred on the origin.",
+        "Entry (j, k) of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + " is the dot product of columns j and k. Each shaded rectangle has signed area " + w3Math("<msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub>") + " for one point; all four lie in the first or third quadrant, so all four areas are positive and the off-diagonal entry is <code>" + G[1] + "</code>.",
+        "The eigenvalues of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + " give " + svdMs(1) + " = <code>" + n4(sig[0]) + "</code> and " + svdMs(2) + " = <code>" + n4(sig[1]) + "</code>; its eigenvectors are the perpendicular axes " + svdMv("v", 1) + ", <code>" + w3Num(eig.th, 2) + "°</code> above the " + w3Math("<msub><mi>x</mi><mn>1</mn></msub>") + " axis, and " + svdMv("v", 2) + ".",
+        "Multiplying by " + w3Math("<mi>V</mi>") + " turns every point by <code>" + w3Num(-eig.th, 2) + "°</code>, so " + svdMv("v", 1) + " now lies along the horizontal axis. The new coordinates are the scores " + Xc + w3Math("<mi>V</mi><mo>=</mo><mi>U</mi><mi>Σ</mi>") + ": wide horizontally (" + w3Math("<msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu1) + "</code>), thin vertically (" + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>).",
+        "Dividing the horizontal coordinates by " + svdMs(1) + " and the vertical ones by " + svdMs(2) + " gives the rows of " + w3Math("<mi>U</mi>") + ". The horizontal spread shrinks and the vertical one grows until each column of " + w3Math("<mi>U</mi>") + " has length 1.",
+        "Running the steps backwards, multiplying by Σ and then by " + w3Math("<msup><mi>V</mi><mo>⊤</mo></msup>") + ", returns every point to where it started: " + w3Math("<mi>U</mi><mi>Σ</mi><msup><mi>V</mi><mo>⊤</mo></msup><mo>=</mo>") + Xc + " with nothing lost.",
+        "Keeping only " + w3Math("<msub><mi>σ</mi><mn>1</mn></msub><msub>" + svdBold("u") + "<mn>1</mn></msub><msubsup>" + svdBold("v") + "<mn>1</mn><mo>⊤</mo></msubsup>") + " moves each point to its nearest point on the " + svdMv("v", 1) + " axis (open circles). The red residuals are what is lost: their squared lengths add up to " + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>, and <code>" + (100 * eig.mu1 / total).toFixed(2) + "%</code> of the total squared size <code>" + total + "</code> is kept."
+      ];
+      const NAMES = ["The data", "Step 1", "Steps 2 to 4", "Step 5a", "Step 5b", "Step 6", "Step 7"];
+      caption.innerHTML = "<b>" + NAMES[S.to] + " (panel " + (S.to + 1) + " of " + STEPS.length + ").</b> " + CAP[S.to];
+    }
+
+    function syncControls() {
+      playBtn.disabled = W3_REDUCED.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+      stepBtns.forEach(b => { b.disabled = Number(b.dataset.svdStep) > 0 ? S.to >= LAST : S.to <= 0; });
+    }
+    function render() { renderPlane(); renderFactors(); renderText(); syncControls(); }
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      clearTimeout(hold);
+      raf = 0; hold = 0; S.playing = false;
+      if (S.f < 1) { S.from = S.to; S.f = 1; }
+    }
+    // Animate from the current panel to panel k (instantly under reduced motion).
+    function goTo(k, done) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      S.from = S.to;                               // stop() has already settled any half-done move
+      S.to = k;
+      if (W3_REDUCED.matches || S.from === S.to) { S.from = k; S.f = 1; render(); if (done) done(); return; }
+      S.f = 0;
+      const t0 = performance.now(), dur = 1100;
+      const tick = now => {
+        S.f = Math.min(1, (now - t0) / dur);
+        render();
+        if (S.f < 1) raf = requestAnimationFrame(tick);
+        else { raf = 0; S.from = S.to; if (done) done(); }
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    function step(dir) {
+      stop();
+      const k = Math.max(0, Math.min(LAST, S.to + dir));
+      if (k !== S.to) goTo(k);
+    }
+    function play() {
+      if (W3_REDUCED.matches) return;
+      stop();
+      S.playing = true;
+      if (S.to >= LAST) { S.from = 0; S.to = 0; S.f = 1; }
+      const next = () => {
+        if (!S.playing) return;
+        goTo(S.to + 1, () => {
+          if (!S.playing) return;
+          if (S.to >= LAST) { S.playing = false; syncControls(); return; }
+          hold = setTimeout(next, 1900);
+        });
+      };
+      render();
+      hold = setTimeout(next, 600);
+    }
+
+    stepBtns.forEach(b => b.addEventListener("click", () => step(Number(b.dataset.svdStep))));
+    playBtn.addEventListener("click", () => { if (S.playing) { stop(); render(); } else play(); });
+    svdKeys(root, step);
+    W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stop(); render(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); S.from = 0; S.to = 0; S.f = 1; render(); });
+    root.svdState = S;
+    render();
+  }
+
   // Concept Widget 5: Confusion Matrix -> Accuracy vs Macro-F1 Calculator
   function cmMetrics(mat) {
     const K = mat.length;
@@ -3972,6 +4530,7 @@
     wilsonInterval,
     dft1dMag,
     pca2dStats,
+    svd2x2,
     cmMetrics,
     paretoNonDominated,
     SPLIT_STRATA,
@@ -3999,6 +4558,8 @@
       if (kind === "wald-wilson")     initWaldWilson(el);
       if (kind === "dft-1d")          initDft1d(el);
       if (kind === "pca-2d")          initPca2d(el);
+      if (kind === "svd-2x2")         initSvd2x2(el);
+      if (kind === "svd-hand")        initSvdHand(el);
       if (kind === "cm-calc")         initCmCalc(el);
       if (kind === "hash-avalanche")  initHashAvalanche(el);
       if (kind === "pareto-scatter")  initParetoScatter(el);

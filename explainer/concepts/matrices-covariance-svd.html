@@ -55,7 +55,9 @@ components</strong> to explain
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
 of pixel variance. PCA is simply the eigen-decomposition of the pixel
 covariance matrix — or equivalently the Singular Value Decomposition
-(SVD) of the centred data matrix.</p>
+(SVD) of the centred data matrix. <a href="#svd-from-zero">Section 5</a>
+and <a href="#svd-by-hand">Section 6</a> build the SVD from zero, with
+every step worked by hand.</p>
 <h2 id="prerequisites">2. Prerequisites</h2>
 <p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms
 &amp; Cosine</a> · <a
@@ -81,7 +83,7 @@ tilts the point cloud diagonally. Finding the direction
 of maximum stretch turns a tilted ellipse into an upright one.</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 262" role="img" aria-label="The four centred points of Section 7 lie along a tilted line: covariance S has off-diagonal 2, so the cloud tilts 31.7 degrees along the axis ±v1. Rotating every point by V transpose puts the cloud on the eigenvector axes, where the covariance Λ is diagonal with variances 4.5694 and 0.0973.">
+<svg viewBox="0 0 600 262" role="img" aria-label="The four centred points of Section 6 lie along a tilted line: covariance S has off-diagonal 2, so the cloud tilts 31.7 degrees along the axis ±v1. Rotating every point by V transpose puts the cloud on the eigenvector axes, where the covariance Λ is diagonal with variances 4.5694 and 0.0973.">
 <defs><marker id="md1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#005ab5"/></marker><marker id="md1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a85400"/></marker><marker id="md1-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5263"/></marker></defs>
 <text x="150" y="20" font-size="12" fill="#1b202b" font-weight="700" text-anchor="middle">Pixel axes: correlated</text>
 <line x1="38" y1="128" x2="262" y2="128" stroke="#e6eaf0" stroke-width="1"/>
@@ -133,7 +135,8 @@ of maximum stretch turns a tilted ellipse into an upright one.</p>
 </svg>
 </div>
 <figcaption>
-The four centred points of Section 7:
+The four centred points worked by hand in <a href="#svd-by-hand">Section
+6</a>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>12</mn></msub><mo>=</mo><mn>2</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{12} = 2 &gt; 0</annotation></semantics></math>
 tilts the cloud
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>31.7</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">31.7^\circ</annotation></semantics></math>
@@ -160,10 +163,12 @@ and feature directions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>
 — avoiding the need to form a giant
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d \times d</annotation></semantics></math>
-matrix explicitly.</p>
+matrix explicitly. <a href="#svd-from-zero">Section 5</a> explains what
+the three pieces do, and <a href="#svd-by-hand">Section 6</a> computes
+every number in this figure by hand.</p>
 <figure>
 <div>
-<svg viewBox="0 0 600 236" role="img" aria-label="SVD of the four centred points of Section 7: X_c (4 by 2) equals U (4 by 2) times Sigma (diagonal 3.7025 and 0.5402) times V transpose (rows 0.8507, 0.5257 and −0.5257, 0.8507). Each eigenvalue is sigma squared over n − 1: 3.7025 squared over 3 is 4.5694 and 0.5402 squared over 3 is 0.0973.">
+<svg viewBox="0 0 600 236" role="img" aria-label="SVD of the four centred points of Section 6: X_c (4 by 2) equals U (4 by 2) times Sigma (diagonal 3.7025 and 0.5402) times V transpose (rows 0.8507, 0.5257 and −0.5257, 0.8507). Each eigenvalue is sigma squared over n − 1: 3.7025 squared over 3 is 4.5694 and 0.5402 squared over 3 is 0.0973.">
 <text x="59" y="59" font-size="11" fill="#1b202b" text-anchor="middle">−2</text>
 <text x="109" y="59" font-size="11" fill="#1b202b" text-anchor="middle">−1</text>
 <text x="59" y="81" font-size="11" fill="#1b202b" text-anchor="middle">−1</text>
@@ -232,7 +237,8 @@ matrix explicitly.</p>
 </svg>
 </div>
 <figcaption>
-SVD of the same four points. Each colour links a column of
+SVD of the same four points, computed step by step in <a
+href="#svd-by-hand">Section 6</a>. Each colour links a column of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>,
 a singular value in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>,
@@ -245,7 +251,604 @@ and dividing by
 gives the covariance eigenvalues.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+<h2 id="svd-from-zero">5. SVD from zero: rotate, stretch, rotate</h2>
+<p>This section and the next build the SVD from nothing but vectors, dot
+products, and matrix multiplication (see the <a
+href="vectors-dot-product-cosine.html">prerequisite page</a>). This
+section shows what the three factors mean on one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+matrix; <a href="#svd-by-hand">Section 6</a> then computes every number
+of the two figures above by hand.</p>
+<h3 id="what-problem-svd-solves">What problem SVD solves</h3>
+<p>A matrix is a machine that moves vectors: given a vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>,
+a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+returns the vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi></mrow><annotation encoding="application/x-tex">A\mathbf{x}</annotation></semantics></math>.
+Applied to every point of the plane at once,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+moves the whole plane. Its four entries rarely show what that movement
+looks like, because one matrix can tilt, shear, flip, and stretch at the
+same time.</p>
+<p>The <strong>singular value decomposition (SVD)</strong> says that
+every matrix, of any shape, does just three simple things in a row:</p>
+<ol type="1">
+<li>it <strong>rotates</strong> the input (sometimes with a mirror
+flip), so that two special perpendicular input directions line up with
+the coordinate axes;</li>
+<li>it <strong>stretches</strong> along those axes, each by its own
+amount, which is never negative;</li>
+<li>it <strong>rotates</strong> again (sometimes with a flip), carrying
+the stretched axes to their output directions.</li>
+</ol>
+<p>In words before symbols: the <strong>input directions</strong> are
+two perpendicular vectors of length 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>,
+stored as the columns of a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>.
+The <strong>stretch factors</strong> are two numbers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_1 \ge \sigma_2 \ge 0</annotation></semantics></math>
+(the Greek letter sigma), stored on the diagonal of a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>.
+The <strong>output directions</strong> are two perpendicular vectors of
+length 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_2</annotation></semantics></math>,
+where the stretched inputs land; they are the columns of a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>.
+In one line:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">A = U \Sigma V^\top.</annotation></semantics></math></div></p>
+<p>The words used from here on:</p>
+<ul>
+<li>A <strong>unit vector</strong> has length 1.</li>
+<li>An <strong>orthogonal matrix</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+has columns that are unit vectors and perpendicular to each other. In
+symbols,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mi>⊤</mi></msup><mi>Q</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">Q^\top Q = I</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>
+is the identity matrix (1 on the diagonal, 0 elsewhere). Multiplying by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+rotates or mirrors a vector without changing its length, and multiplying
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">Q^\top</annotation></semantics></math>
+undoes it.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+are orthogonal.</li>
+<li>A <strong>diagonal matrix</strong> has zeros everywhere off its main
+diagonal. Multiplying by it stretches each coordinate separately:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>σ</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{pmatrix}\sigma_1 &amp; 0 \\ 0 &amp; \sigma_2\end{pmatrix}\begin{pmatrix}x_1 \\ x_2\end{pmatrix} = \begin{pmatrix}\sigma_1 x_1 \\ \sigma_2 x_2\end{pmatrix}</annotation></semantics></math>.</li>
+<li>The numbers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math>
+are the <strong>singular values</strong>. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>
+are the <strong>right singular vectors</strong>, because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>
+sits on the right of the product, on the input side. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+are the <strong>left singular vectors</strong>, on the output side.</li>
+</ul>
+<p>Applied to a vector, the product is read from right to left:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi><mo>=</mo><mi>U</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="normal">Σ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>V</mi><mi>⊤</mi></msup><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">A\mathbf{x} = U\big(\Sigma\,(V^\top \mathbf{x})\big)</annotation></semantics></math>.
+First
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>
+turns the input, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+stretches it, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+turns it again.</p>
+<p>The whole idea fits in one equation per direction. Multiplying
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">A = U \Sigma V^\top</annotation></semantics></math>
+on the right by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+and using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>V</mi><mi>⊤</mi></msup><mi>V</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">V^\top V = I</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>V</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">AV = U\Sigma</annotation></semantics></math>.
+Column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+of both sides reads
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>k</mi></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo>:</mo></mrow><annotation encoding="application/x-tex">A\mathbf{v}_k = \sigma_k \mathbf{u}_k:</annotation></semantics></math></div>
+the unit input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>
+comes out pointing along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>,
+with length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math>.</p>
+<h3 id="how-to-find-the-three-factors-the-matrix-atop-a">How to find the
+three factors: the matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math></h3>
+<p>Stretching shows in lengths. The squared length of an output is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi><msup><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi mathvariant="bold-italic">𝒙</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\|A\mathbf{x}\|^2 = (A\mathbf{x})^\top (A\mathbf{x}) = \mathbf{x}^\top (A^\top A)\, \mathbf{x},</annotation></semantics></math></div>
+so the square, symmetric matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math>
+records how much
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+stretches every direction. Substituting the SVD shows what it holds:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>V</mi><mi mathvariant="normal">Σ</mi><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">because </mtext><mspace width="0.333em"></mspace></mrow><msup><mi mathvariant="normal">Σ</mi><mi>⊤</mi></msup><mo>=</mo><mi mathvariant="normal">Σ</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for a diagonal matrix</mtext></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mn>2</mn></msup><msup><mi>V</mi><mi>⊤</mi></msup><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">because </mtext><mspace width="0.333em"></mspace></mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mo>=</mo><mi>I</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A^\top A &amp;= (U \Sigma V^\top)^\top (U \Sigma V^\top) \\
+&amp;= V \Sigma U^\top U \Sigma V^\top \qquad \text{because } \Sigma^\top = \Sigma \text{ for a diagonal matrix} \\
+&amp;= V \Sigma^2 V^\top \qquad \text{because } U^\top U = I.
+\end{aligned}</annotation></semantics></math></div> Multiplying on the right
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mspace width="0.167em"></mspace><mi>V</mi><mo>=</mo><mi>V</mi><msup><mi mathvariant="normal">Σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">A^\top A\,V = V \Sigma^2</annotation></semantics></math>,
+and column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+reads
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">A^\top A\,\mathbf{v}_k = \sigma_k^2\,\mathbf{v}_k.</annotation></semantics></math></div></p>
+<p>This is an eigenvector equation. An <strong>eigenvector</strong> of a
+square matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is a non-zero vector that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+only rescales,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mi>μ</mi><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">M\mathbf{v} = \mu\mathbf{v}</annotation></semantics></math>;
+the scale factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+(the Greek letter mu) is its <strong>eigenvalue</strong>. So the right
+singular vectors are the eigenvectors of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math>,
+and the singular values are the square roots of its eigenvalues. That
+gives a five-step recipe:</p>
+<ol type="1">
+<li>Form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math>.</li>
+<li>Find its eigenvalues from the <strong>characteristic
+equation</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><mi>μ</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\det(A^\top A - \mu I) = 0</annotation></semantics></math>.
+The equation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><mi>μ</mi><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">(A^\top A - \mu I)\mathbf{v} = \mathbf{0}</annotation></semantics></math>
+has a non-zero solution only when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><mi>μ</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">A^\top A - \mu I</annotation></semantics></math>
+squashes some direction to zero, which happens exactly when its
+determinant is 0. For a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+matrix,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>p</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>q</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>r</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>s</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>p</mi><mi>s</mi><mo>−</mo><mi>q</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\det\begin{pmatrix}p &amp; q \\ r &amp; s\end{pmatrix} = ps - qr</annotation></semantics></math>.</li>
+<li>Take square roots, largest first:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>=</mo><msqrt><msub><mi>μ</mi><mi>k</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\sigma_k = \sqrt{\mu_k}</annotation></semantics></math>.</li>
+<li>For each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mu_k</annotation></semantics></math>,
+solve
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">(A^\top A - \mu_k I)\mathbf{v} = \mathbf{0}</annotation></semantics></math>
+and scale the solution to length 1: that is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>.</li>
+<li>Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo>=</mo><mi>A</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{u}_k = A\mathbf{v}_k / \sigma_k</annotation></semantics></math>
+for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_k &gt; 0</annotation></semantics></math>.</li>
+</ol>
+<h3 id="one-2-times-2-matrix-by-hand">One
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+matrix by hand</h3>
+<p>Take
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A = \begin{pmatrix}3 &amp; 0 \\ 4 &amp; 5\end{pmatrix}</annotation></semantics></math>
+and follow the recipe.</p>
+<ol type="1">
+<li>Form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi></mrow><annotation encoding="application/x-tex">A^\top A</annotation></semantics></math>.
+Each entry is the dot product of two columns of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>⋅</mo><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mo>⋅</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>⋅</mo><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>⋅</mo><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>⋅</mo><mn>0</mn><mo>+</mo><mn>5</mn><mo>⋅</mo><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>25</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">A^\top A = \begin{pmatrix}3 &amp; 4 \\ 0 &amp; 5\end{pmatrix}\begin{pmatrix}3 &amp; 0 \\ 4 &amp; 5\end{pmatrix} = \begin{pmatrix}3 \cdot 3 + 4 \cdot 4 &amp; 3 \cdot 0 + 4 \cdot 5 \\ 0 \cdot 3 + 5 \cdot 4 &amp; 0 \cdot 0 + 5 \cdot 5\end{pmatrix} = \begin{pmatrix}25 &amp; 20 \\ 20 &amp; 25\end{pmatrix}.</annotation></semantics></math></div></li>
+<li>Solve the characteristic equation:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn><mo>−</mo><mi>μ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>25</mn><mo>−</mo><mi>μ</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>25</mn><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><msup><mn>20</mn><mn>2</mn></msup><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⟹</mo><mn>25</mn><mo>−</mo><mi>μ</mi><mo>=</mo><mi>±</mi><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⟹</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mn>45</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\det\begin{pmatrix}25 - \mu &amp; 20 \\ 20 &amp; 25 - \mu\end{pmatrix} &amp;= (25 - \mu)^2 - 20^2 = 0 \\
+&amp;\implies 25 - \mu = \pm 20 \\
+&amp;\implies \mu_1 = 45, \qquad \mu_2 = 5.
+\end{aligned}</annotation></semantics></math></div></li>
+<li>Take square roots:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mn>45</mn></msqrt><mo>=</mo><mn>6.7082</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = \sqrt{45} = 6.7082</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>5</mn></msqrt><mo>=</mo><mn>2.2361</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = \sqrt{5} = 2.2361</annotation></semantics></math>.</li>
+<li>Find the right singular vectors. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">\mu_1 = 45</annotation></semantics></math>,
+write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v} = (a, b)</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn><mo>−</mo><mn>45</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>25</mn><mo>−</mo><mn>45</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>a</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>20</mn><mi>a</mi><mo>+</mo><mn>20</mn><mi>b</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn><mi>a</mi><mo>−</mo><mn>20</mn><mi>b</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn mathvariant="bold">𝟎</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⟹</mo><mi>a</mi><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⟹</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.7071</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\begin{pmatrix}25 - 45 &amp; 20 \\ 20 &amp; 25 - 45\end{pmatrix}\begin{pmatrix}a \\ b\end{pmatrix} &amp;= \begin{pmatrix}-20a + 20b \\ 20a - 20b\end{pmatrix} = \mathbf{0} \\
+&amp;\implies a = b \\
+&amp;\implies \mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1) = (0.7071,\ 0.7071).
+\end{aligned}</annotation></semantics></math></div> The second direction is
+perpendicular to the first:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.7071</mn><mo>,</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v}_2 = \tfrac{1}{\sqrt{2}}(-1, 1) = (-0.7071, 0.7071)</annotation></semantics></math>,
+which also solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>A</mi><mo>−</mo><mn>5</mn><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">(A^\top A - 5I)\mathbf{v} = \mathbf{0}</annotation></semantics></math>.</li>
+<li>Find the left singular vectors:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>A</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>⋅</mo><mn>0.7071</mn><mo>+</mo><mn>0</mn><mo>⋅</mo><mn>0.7071</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>4</mn><mo>⋅</mo><mn>0.7071</mn><mo>+</mo><mn>5</mn><mo>⋅</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2.1213</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>6.3640</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2.1213</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>6.3640</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>6.7082</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.3162</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.9487</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>A</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>0</mn><mo>⋅</mo><mn>0.7071</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>4</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>5</mn><mo>⋅</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2.1213</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2.1213</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2.2361</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.9487</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.3162</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+A\mathbf{v}_1 &amp;= (3 \cdot 0.7071 + 0 \cdot 0.7071,\ 4 \cdot 0.7071 + 5 \cdot 0.7071) = (2.1213,\ 6.3640) \\
+\mathbf{u}_1 &amp;= (2.1213,\ 6.3640) / 6.7082 = (0.3162,\ 0.9487) \\
+A\mathbf{v}_2 &amp;= (3 \cdot (-0.7071) + 0 \cdot 0.7071,\ 4 \cdot (-0.7071) + 5 \cdot 0.7071) = (-2.1213,\ 0.7071) \\
+\mathbf{u}_2 &amp;= (-2.1213,\ 0.7071) / 2.2361 = (-0.9487,\ 0.3162).
+\end{aligned}</annotation></semantics></math></div></li>
+</ol>
+<p>Put together, with what each factor does:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mi>A</mi></munder><mo>=</mo><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.3162</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.9487</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0.9487</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.3162</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mrow><mi>U</mi><mrow><mtext mathvariant="normal">: rotate by </mtext><mspace width="0.333em"></mspace></mrow><msup><mn>71.57</mn><mo>∘</mo></msup></mrow></munder><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>6.7082</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2.2361</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mrow><mi mathvariant="normal">Σ</mi><mtext mathvariant="normal">: stretch</mtext></mrow></munder><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.7071</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.7071</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mrow><msup><mi>V</mi><mi>⊤</mi></msup><mrow><mtext mathvariant="normal">: rotate by </mtext><mspace width="0.333em"></mspace></mrow><mo>−</mo><msup><mn>45</mn><mo>∘</mo></msup></mrow></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">\underbrace{\begin{pmatrix}3 &amp; 0 \\ 4 &amp; 5\end{pmatrix}}_{A} = \underbrace{\begin{pmatrix}0.3162 &amp; -0.9487 \\ 0.9487 &amp; 0.3162\end{pmatrix}}_{U\text{: rotate by } 71.57^\circ} \underbrace{\begin{pmatrix}6.7082 &amp; 0 \\ 0 &amp; 2.2361\end{pmatrix}}_{\Sigma\text{: stretch}} \underbrace{\begin{pmatrix}0.7071 &amp; 0.7071 \\ -0.7071 &amp; 0.7071\end{pmatrix}}_{V^\top\text{: rotate by } -45^\circ}.</annotation></semantics></math></div>
+To check one entry, multiply out row 2 and column 1. Each singular value
+contributes one term:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math>
+times the second entry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+times the first entry of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>21</mn></msub><mo>=</mo><mn>6.7082</mn><mo>⋅</mo><mn>0.9487</mn><mo>⋅</mo><mn>0.7071</mn><mo>+</mo><mn>2.2361</mn><mo>⋅</mo><mn>0.3162</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.5000</mn><mo>−</mo><mn>0.5000</mn><mo>=</mo><mn>4</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">a_{21} = 6.7082 \cdot 0.9487 \cdot 0.7071 + 2.2361 \cdot 0.3162 \cdot (-0.7071) = 4.5000 - 0.5000 = 4.</annotation></semantics></math></div></p>
+<p>The picture: the unit circle (every input of length 1) becomes an
+ellipse. Its long semi-axis has length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>6.7082</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 6.7082</annotation></semantics></math>
+and points along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>71.57</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">71.57^\circ</annotation></semantics></math>
+above the horizontal; its short semi-axis has length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>2.2361</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 2.2361</annotation></semantics></math>
+along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_2</annotation></semantics></math>.
+Rotations keep areas, so only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+changes area, by the factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>45</mn></msqrt><mo>⋅</mo><msqrt><mn>5</mn></msqrt><mo>=</mo><msqrt><mn>225</mn></msqrt><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">\sigma_1 \sigma_2 = \sqrt{45} \cdot \sqrt{5} = \sqrt{225} = 15</annotation></semantics></math>.
+That is the size of the determinant,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>A</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mo>=</mo><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mn>3</mn><mo>⋅</mo><mn>5</mn><mo>−</mo><mn>0</mn><mo>⋅</mo><mn>4</mn><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">|\det A| = |3 \cdot 5 - 0 \cdot 4| = 15</annotation></semantics></math>.</p>
+<p><strong>Signs are a convention.</strong> The vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-\mathbf{v}_k</annotation></semantics></math>
+spans the same axis as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>,
+and flipping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+with it leaves the product unchanged, because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>=</mo><msub><mi>σ</mi><mi>k</mi></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\sigma_k (-\mathbf{u}_k)(-\mathbf{v}_k)^\top = \sigma_k \mathbf{u}_k \mathbf{v}_k^\top</annotation></semantics></math>.
+This page picks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+with a non-negative first entry and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+turned by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">+90^\circ</annotation></semantics></math>,
+so that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>
+is a pure rotation and any mirror flip sits in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>.
+NumPy chooses differently for this matrix: <code>np.linalg.svd(A)</code>
+returns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">-\mathbf{v}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">-\mathbf{u}_1</annotation></semantics></math>,
+the same factorisation with one pair flipped.</p>
+<div>
+<section class="widget-card" data-widget="svd-2x2">
+  <div class="widget-head">
+    <h3>Rotate, stretch, rotate: the SVD of a 2 × 2 matrix</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math>?</p>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="svd-a11"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>11</mn></msub><annotation encoding="application/x-tex">a_{11}</annotation></semantics></math>:</span> <span data-svd-out="0">3</span></label>
+      <input id="svd-a11" type="range" min="-6" max="6" step="0.1" value="3" data-svd-a="0">
+    </div>
+    <div class="control-group">
+      <label for="svd-a12"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>12</mn></msub><annotation encoding="application/x-tex">a_{12}</annotation></semantics></math>:</span> <span data-svd-out="1">0</span></label>
+      <input id="svd-a12" type="range" min="-6" max="6" step="0.1" value="0" data-svd-a="1">
+    </div>
+    <div class="control-group">
+      <label for="svd-a21"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>21</mn></msub><annotation encoding="application/x-tex">a_{21}</annotation></semantics></math>:</span> <span data-svd-out="2">4</span></label>
+      <input id="svd-a21" type="range" min="-6" max="6" step="0.1" value="4" data-svd-a="2">
+    </div>
+    <div class="control-group">
+      <label for="svd-a22"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>22</mn></msub><annotation encoding="application/x-tex">a_{22}</annotation></semantics></math>:</span> <span data-svd-out="3">5</span></label>
+      <input id="svd-a22" type="range" min="-6" max="6" step="0.1" value="5" data-svd-a="3">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-svd-preset="ex">Example (3, 0; 4, 5)</button>
+    <button type="button" class="btn" data-svd-preset="rot">Pure rotation (36.87°)</button>
+    <button type="button" class="btn" data-svd-preset="diag">Diagonal stretch</button>
+    <button type="button" class="btn" data-svd-preset="rank1">Rank 1 (2, 1; 4, 2)</button>
+  </div>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Step through the three factors">
+    <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-svd-step="1">Next ▶</button>
+  </div>
+  <p class="pca-check" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math> matrix maps the unit circle to an ellipse, or to a segment if it is flat. The ellipse's semi-axes are the singular values; the inputs that land on them are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>, and the directions they land in are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_2</annotation></semantics></math>. A rotation keeps the circle (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = \sigma_2 = 1</annotation></semantics></math>), and a rank-1 matrix flattens it (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0</annotation></semantics></math>).</p>
+</section>
+</div>
+<h2 id="svd-by-hand">6. SVD by hand on the four points</h2>
+<p>Now the data of Sections 3 and 4: four centred points with two
+features each, stacked as the rows of
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>=</mo><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> rows</mtext></mrow><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi><mo>=</mo><mn>2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> columns</mtext></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">X_c = \begin{pmatrix}-2 &amp; -1 \\ -1 &amp; -1 \\ 1 &amp; 1 \\ 2 &amp; 1\end{pmatrix} \qquad (n = 4 \text{ rows},\ d = 2 \text{ columns}).</annotation></semantics></math></div>
+Centred means every column has mean 0:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>4</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(-2 - 1 + 1 + 2)/4 = 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>4</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(-1 - 1 + 1 + 1)/4 = 0</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>
+is not square, but the recipe of Section 5 works unchanged and gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">X_c = U \Sigma V^\top</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>)
+holds two perpendicular directions in the feature plane,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>)
+holds the two singular values, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4 \times 2</annotation></semantics></math>)
+has one row per point: the point’s coordinates along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>,
+each divided by its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math>.</p>
+<p>Two conventions hold throughout. Every number is computed at full
+precision and then rounded to 4 decimals, so redoing a step from the
+rounded numbers can change the last digit by 1. Signs follow Section 5:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+has a positive first entry and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+turned by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">+90^\circ</annotation></semantics></math>.
+NumPy happens to return the same signs for this
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>
+(see the code in Section 10), but another library or version may flip a
+pair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{u}_k, \mathbf{v}_k)</annotation></semantics></math>
+together.</p>
+<ol type="1">
+<li><strong>Form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">X_c^\top X_c</annotation></semantics></math>.</strong>
+Entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(j, k)</annotation></semantics></math>
+is the dot product of column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+and column
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo stretchy="false" form="prefix">(</mo><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><msub><mo stretchy="false" form="postfix">)</mo><mn>11</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>10</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo stretchy="false" form="prefix">(</mo><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><msub><mo stretchy="false" form="postfix">)</mo><mn>12</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>6</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo stretchy="false" form="prefix">(</mo><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><msub><mo stretchy="false" form="postfix">)</mo><mn>22</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>4</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+(X_c^\top X_c)_{11} &amp;= (-2)^2 + (-1)^2 + 1^2 + 2^2 = 4 + 1 + 1 + 4 = 10 \\
+(X_c^\top X_c)_{12} &amp;= (-2)(-1) + (-1)(-1) + (1)(1) + (2)(1) = 2 + 1 + 1 + 2 = 6 \\
+(X_c^\top X_c)_{22} &amp;= (-1)^2 + (-1)^2 + 1^2 + 1^2 = 1 + 1 + 1 + 1 = 4
+\end{aligned}</annotation></semantics></math></div> so
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X_c^\top X_c = \begin{pmatrix}10 &amp; 6 \\ 6 &amp; 4\end{pmatrix}.</annotation></semantics></math></div></li>
+<li><strong>Solve the characteristic equation.</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>10</mn><mo>−</mo><mi>μ</mi></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn><mo>−</mo><mi>μ</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>6</mn><mo>⋅</mo><mn>6</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mi>μ</mi><mn>2</mn></msup><mo>−</mo><mn>14</mn><mi>μ</mi><mo>+</mo><mn>40</mn><mo>−</mo><mn>36</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mi>μ</mi><mn>2</mn></msup><mo>−</mo><mn>14</mn><mi>μ</mi><mo>+</mo><mn>4</mn><mo>=</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\det\begin{pmatrix}10 - \mu &amp; 6 \\ 6 &amp; 4 - \mu\end{pmatrix} &amp;= (10 - \mu)(4 - \mu) - 6 \cdot 6 \\
+&amp;= \mu^2 - 14\mu + 40 - 36 \\
+&amp;= \mu^2 - 14\mu + 4 = 0.
+\end{aligned}</annotation></semantics></math></div> The quadratic formula
+gives
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mrow><mn>14</mn><mo>±</mo><msqrt><mrow><msup><mn>14</mn><mn>2</mn></msup><mo>−</mo><mn>4</mn><mo>⋅</mo><mn>4</mn></mrow></msqrt></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mn>14</mn><mo>±</mo><msqrt><mn>180</mn></msqrt></mrow><mn>2</mn></mfrac><mo>=</mo><mn>7</mn><mo>±</mo><msqrt><mn>45</mn></msqrt><mo>,</mo></mrow><annotation encoding="application/x-tex">\mu = \frac{14 \pm \sqrt{14^2 - 4 \cdot 4}}{2} = \frac{14 \pm \sqrt{180}}{2} = 7 \pm \sqrt{45},</annotation></semantics></math></div>
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mn>7</mn><mo>+</mo><mn>6.7082</mn><mo>=</mo><mn>13.7082</mn></mrow><annotation encoding="application/x-tex">\mu_1 = 7 + 6.7082 = 13.7082</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>7</mn><mo>−</mo><mn>6.7082</mn><mo>=</mo><mn>0.2918</mn></mrow><annotation encoding="application/x-tex">\mu_2 = 7 - 6.7082 = 0.2918</annotation></semantics></math>.
+Two checks:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>14</mn><mo>=</mo><mn>10</mn><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu_1 + \mu_2 = 14 = 10 + 4</annotation></semantics></math>,
+the sum of the diagonal (the <strong>trace</strong>), and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>4</mn><mo>=</mo><mn>40</mn><mo>−</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">\mu_1 \mu_2 = 4 = 40 - 36</annotation></semantics></math>,
+the determinant.</li>
+<li><strong>Take square roots.</strong>
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mn>13.7082</mn></msqrt><mo>=</mo><mn>3.7025</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>0.2918</mn></msqrt><mo>=</mo><mn>0.5402</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sigma_1 = \sqrt{13.7082} = 3.7025, \qquad \sigma_2 = \sqrt{0.2918} = 0.5402.</annotation></semantics></math></div>
+Their squares add up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>14</mn><annotation encoding="application/x-tex">14</annotation></semantics></math>,
+which is also the sum of the squares of all eight entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">4 + 1 + 1 + 1 + 1 + 1 + 4 + 1 = 14</annotation></semantics></math>.
+Call this the <strong>total squared size</strong> of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>.</li>
+<li><strong>Find the right singular vectors.</strong> For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math>,
+write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v} = (a, b)</annotation></semantics></math>;
+the first row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><mo>−</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mn mathvariant="bold">𝟎</mn></mrow><annotation encoding="application/x-tex">(X_c^\top X_c - \mu_1 I)\mathbf{v} = \mathbf{0}</annotation></semantics></math>
+reads
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mn>13.7082</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>a</mi><mo>+</mo><mn>6</mn><mspace width="0.167em"></mspace><mi>b</mi><mo>=</mo><mn>0</mn><mo>⟹</mo><mi>b</mi><mo>=</mo><mfrac><mn>3.7082</mn><mn>6</mn></mfrac><mspace width="0.167em"></mspace><mi>a</mi><mo>=</mo><mn>0.6180</mn><mspace width="0.167em"></mspace><mi>a</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">(10 - 13.7082)\,a + 6\,b = 0 \implies b = \frac{3.7082}{6}\,a = 0.6180\,a.</annotation></semantics></math></div>
+The slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6180</mn><annotation encoding="application/x-tex">0.6180</annotation></semantics></math>
+is exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msqrt><mn>5</mn></msqrt><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(\sqrt{5} - 1)/2</annotation></semantics></math>:
+the direction rises at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arctan</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>0.6180</mn><mo>=</mo><msup><mn>31.72</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\arctan 0.6180 = 31.72^\circ</annotation></semantics></math>
+above the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>
+axis. Taking
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a = 1</annotation></semantics></math>
+and dividing by the length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mn>0.6180</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mn>1.3820</mn></msqrt><mo>=</mo><mn>1.1756</mn></mrow><annotation encoding="application/x-tex">\sqrt{1 + 0.6180^2} = \sqrt{1.3820} = 1.1756</annotation></semantics></math>
+gives
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.6180</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>1.1756</mn></mfrac><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.5257</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.8507</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 = \frac{(1,\ 0.6180)}{1.1756} = (0.8507,\ 0.5257), \qquad \mathbf{v}_2 = (-0.5257,\ 0.8507).</annotation></semantics></math></div>
+Checks:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+has unit length,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.8507</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.5257</mn><mn>2</mn></msup><mo>=</mo><mn>0.7236</mn><mo>+</mo><mn>0.2764</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0.8507^2 + 0.5257^2 = 0.7236 + 0.2764 = 1</annotation></semantics></math>,
+and the two are perpendicular,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 \cdot \mathbf{v}_2 = (0.8507)(-0.5257) + (0.5257)(0.8507) = 0</annotation></semantics></math>.
+The same first row with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mu_2</annotation></semantics></math>
+gives the slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>−</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>6</mn><mo>=</mo><mi>−</mi><mn>1.6180</mn></mrow><annotation encoding="application/x-tex">(\mu_2 - 10)/6 = -1.6180</annotation></semantics></math>,
+which is indeed the slope of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8507</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>1.6180</mn></mrow><annotation encoding="application/x-tex">0.8507 / (-0.5257) = -1.6180</annotation></semantics></math>.</li>
+<li><strong>Find the left singular vectors</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><mi>/</mi><msub><mi>σ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{u}_k = X_c \mathbf{v}_k / \sigma_k</annotation></semantics></math>.
+Entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">X_c \mathbf{v}_k</annotation></semantics></math>
+is the dot product of point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>…</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2.2270</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>1.3764</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1.3764</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>2.2270</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mi>/</mi><mn>3.7025</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.6015</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.3717</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.3717</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.6015</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>…</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.2008</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.3249</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.3249</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.2008</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mi>/</mi><mn>0.5402</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.3717</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.6015</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.6015</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>0.3717</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+X_c \mathbf{v}_1 &amp;= \big((-2)(0.8507) + (-1)(0.5257),\ \dots\big) = (-2.2270,\ -1.3764,\ 1.3764,\ 2.2270) \\
+\mathbf{u}_1 &amp;= X_c \mathbf{v}_1 / 3.7025 = (-0.6015,\ -0.3717,\ 0.3717,\ 0.6015) \\
+X_c \mathbf{v}_2 &amp;= \big((-2)(-0.5257) + (-1)(0.8507),\ \dots\big) = (0.2008,\ -0.3249,\ 0.3249,\ -0.2008) \\
+\mathbf{u}_2 &amp;= X_c \mathbf{v}_2 / 0.5402 = (0.3717,\ -0.6015,\ 0.6015,\ -0.3717).
+\end{aligned}</annotation></semantics></math></div> Check that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mi>⊤</mi></msup><mi>U</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">U^\top U = I</annotation></semantics></math>:
+each column has length 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.6015</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.3717</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.3717</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0.6015</mn><mn>2</mn></msup><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>0.3618</mn><mo>+</mo><mn>0.1382</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0.6015^2 + 0.3717^2 + 0.3717^2 + 0.6015^2 = 2\,(0.3618 + 0.1382) = 1</annotation></semantics></math>,
+and the columns are perpendicular,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>0.2236</mn><mo>+</mo><mn>0.2236</mn><mo>+</mo><mn>0.2236</mn><mo>−</mo><mn>0.2236</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{u}_1 \cdot \mathbf{u}_2 = -0.2236 + 0.2236 + 0.2236 - 0.2236 = 0</annotation></semantics></math>.</li>
+<li><strong>Reassemble.</strong> Multiplying out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">U \Sigma V^\top</annotation></semantics></math>
+gives one term per singular value,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><msub><mi>σ</mi><mn>1</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn><mi>⊤</mi></msubsup><mo>+</mo><msub><mi>σ</mi><mn>2</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">X_c = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^\top + \sigma_2 \mathbf{u}_2 \mathbf{v}_2^\top</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒖</mi><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{u}\mathbf{v}^\top</annotation></semantics></math>
+(an <strong>outer product</strong>) is the matrix whose entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">u_i v_j</annotation></semantics></math>.
+Entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1, 1)</annotation></semantics></math>
+uses the first entry of each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+and each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>11</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>3.7025</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.6015</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mn>0.8507</mn><mo>+</mo><mn>0.5402</mn><mo>⋅</mo><mn>0.3717</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><mn>1.8944</mn><mo>−</mo><mn>0.1056</mn><mo>=</mo><mi>−</mi><mn>2.0000</mn><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+x_{11} &amp;= 3.7025 \cdot (-0.6015) \cdot 0.8507 + 0.5402 \cdot 0.3717 \cdot (-0.5257) \\
+&amp;= -1.8944 - 0.1056 = -2.0000,
+\end{aligned}</annotation></semantics></math></div> the original entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>.
+The other seven entries come back the same way: nothing is lost.</li>
+<li><strong>Keep only the first term: the rank-1 approximation.</strong>
+A matrix has <strong>rank</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+when its rows span
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+independent directions, and the rank equals the number of non-zero
+singular values. Keeping only the first term gives a rank-1 matrix,
+whose four rows all lie on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+axis:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn><mi>⊤</mi></msubsup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.8944</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.1708</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.1708</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.7236</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.1708</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.7236</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.8944</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1.1708</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\sigma_1 \mathbf{u}_1 \mathbf{v}_1^\top = \begin{pmatrix}-1.8944 &amp; -1.1708 \\ -1.1708 &amp; -0.7236 \\ 1.1708 &amp; 0.7236 \\ 1.8944 &amp; 1.1708\end{pmatrix}.</annotation></semantics></math></div>
+Row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+is the score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mi>c</mi></msub><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><msub><mo stretchy="false" form="postfix">)</mo><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(X_c \mathbf{v}_1)_i</annotation></semantics></math>
+times
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>:
+for point 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2.2270</mn><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>0.8507</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.5257</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1.8944</mn><mo>,</mo><mspace width="0.222em"></mspace><mo>−</mo><mn>1.1708</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-2.2270 \cdot (0.8507,\ 0.5257) = (-1.8944,\ -1.1708)</annotation></semantics></math>,
+the foot of the perpendicular from the point to the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+axis. What is left over is exactly the second term,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\sigma_2 \mathbf{u}_2 \mathbf{v}_2^\top</annotation></semantics></math>.
+The size of that error is measured by the <strong>Frobenius
+norm</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi>M</mi><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi>F</mi></msub><mo>=</mo><msqrt><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msubsup><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\|M\|_F = \sqrt{\textstyle\sum_{i,j} m_{ij}^2}</annotation></semantics></math>,
+the square root of the sum of the squared entries:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable displaystyle="true"><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><msub><mi>X</mi><mi>c</mi></msub><mo>−</mo><msub><mi>σ</mi><mn>1</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn><mi>⊤</mi></msubsup><msubsup><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi>F</mi><mn>2</mn></msubsup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0.0403</mn><mo>+</mo><mn>0.1056</mn><mo>+</mo><mn>0.1056</mn><mo>+</mo><mn>0.0403</mn><mo>=</mo><mn>0.2918</mn><mo>=</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><msub><mi>X</mi><mi>c</mi></msub><mo>−</mo><msub><mi>σ</mi><mn>1</mn></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn><mi>⊤</mi></msubsup><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi>F</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0.5402</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\|X_c - \sigma_1 \mathbf{u}_1 \mathbf{v}_1^\top\|_F^2 &amp;= 0.0403 + 0.1056 + 0.1056 + 0.0403 = 0.2918 = \sigma_2^2 \\
+\|X_c - \sigma_1 \mathbf{u}_1 \mathbf{v}_1^\top\|_F &amp;= \sigma_2 = 0.5402.
+\end{aligned}</annotation></semantics></math></div> Each of the four terms is
+the squared distance from one point to the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+axis. The approximation keeps
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mrow><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mfrac><mo>=</mo><mfrac><mn>13.7082</mn><mn>14</mn></mfrac><mo>=</mo><mn>97.92</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\frac{\sigma_1^2}{\sigma_1^2 + \sigma_2^2} = \frac{13.7082}{14} = 97.92\%</annotation></semantics></math></div>
+of the total squared size. No other rank-1 matrix has a smaller
+Frobenius error (the <strong>Eckart–Young theorem</strong>); in general,
+the first
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+terms are the best approximation of rank
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li><strong>Link to covariance and PCA.</strong> The sample covariance
+matrix of Section 7 is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S = X_c^\top X_c / (n - 1)</annotation></semantics></math>,
+so it has the same eigenvectors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>
+and the eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\lambda_k = \sigma_k^2 / (n - 1)</annotation></semantics></math>
+(Section 8 derives this):
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>13.7082</mn><mn>3</mn></mfrac><mo>=</mo><mn>4.5694</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>0.2918</mn><mn>3</mn></mfrac><mo>=</mo><mn>0.0973</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\lambda_1 = \frac{13.7082}{3} = 4.5694, \qquad \lambda_2 = \frac{0.2918}{3} = 0.0973,</annotation></semantics></math></div>
+the numbers of Section 9. The PCA scores, the coordinates of each point
+along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>,
+are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mi>V</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">X_c V = U \Sigma</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mi>V</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2.2270</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.2008</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1.3764</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.3249</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1.3764</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0.3249</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2.2270</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0.2008</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">X_c V = U \Sigma = \begin{pmatrix}-2.2270 &amp; 0.2008 \\ -1.3764 &amp; -0.3249 \\ 1.3764 &amp; 0.3249 \\ 2.2270 &amp; -0.2008\end{pmatrix}.</annotation></semantics></math></div></li>
+</ol>
+<p>The widget below replays these steps on the four points, one panel
+per step, with the matrices of each step beside the drawing.</p>
+<div>
+<section class="widget-card" data-widget="svd-hand">
+  <div class="widget-head">
+    <h3>The four points through every step of the SVD</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>3.7025</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 3.7025</annotation></semantics></math> and the vertical ones by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0.5402</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0.5402</annotation></semantics></math>. Will the cloud then look wide, tall, or about equally spread?</p>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The four centred points in the feature plane, moved step by step: rotated onto the singular axes (scores), divided by the singular values (rows of U), returned to the original positions, and projected onto the v1 axis with red residuals. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrices and the arithmetic of the current step, with the entry being computed highlighted."></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Step through the hand computation">
+    <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-svd-step="1">Next ▶</button>
+  </div>
+  <p class="pca-check" aria-live="polite"></p>
+  <p class="takeaway"><b>Takeaway:</b> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> supplies the axes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">U\Sigma</annotation></semantics></math> the coordinates of each point along them, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> alone how much of the data lies along each axis. Dropping the smallest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math> projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_k^2</annotation></semantics></math>.</p>
+</section>
+</div>
+<h3 id="from-four-points-to-30000-spectra">From four points to 30,000
+spectra</h3>
+<p>In <a href="../step-1.html">Step 1</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>30,000</mn></mrow><annotation encoding="application/x-tex">n = 30{,}000</annotation></semantics></math>
+rows (images) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">d = 1{,}024</annotation></semantics></math>
+columns (spectrum pixels), and the same factorisation applies. Conjugate
+symmetry and the constant centre pixel leave at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>
+non-zero singular values (<a href="#exercises">Exercise 2</a>). The PCA
+finding that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>377</mn><annotation encoding="application/x-tex">377</annotation></semantics></math>
+components explain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">95\%</annotation></semantics></math>
+of the variance is step 7 at full scale:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>377</mn><annotation encoding="application/x-tex">377</annotation></semantics></math>
+is the smallest
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>j</mi><mo>≤</mo><mi>k</mi></mrow></msub><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup><mo>≥</mo><mn>0.95</mn><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>σ</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum_{j \le k} \sigma_j^2 \ge 0.95 \sum_j \sigma_j^2</annotation></semantics></math>,
+whereas the four points needed only one component for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97.92</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">97.92\%</annotation></semantics></math>.</p>
+<p>Computing the SVD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>
+directly is also more accurate than forming
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">X_c^\top X_c</annotation></semantics></math>
+first, because forming it squares every singular value. In double
+precision (about 16 significant digits), a singular value below about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><mspace width="0.167em"></mspace><msub><mi>σ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">10^{-8}\,\sigma_1</annotation></semantics></math>
+has a square below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup><mspace width="0.167em"></mspace><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">10^{-16}\,\sigma_1^2</annotation></semantics></math>
+and is lost in rounding, while an SVD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>
+still resolves it.</p>
+<h2 id="formal-definition">7. Formal definition</h2>
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">X_c \in \mathbb{R}^{n \times d}</annotation></semantics></math>
 be a column-centred data matrix (every column has mean
@@ -293,9 +896,11 @@ where
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>σ</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Sigma = \operatorname{diag}(\sigma_1, \dots, \sigma_r)</annotation></semantics></math>
 has singular values
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><mi>…</mi><mo>≥</mo><msub><mi>σ</mi><mi>r</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_1 \ge \dots \ge \sigma_r \ge 0</annotation></semantics></math>.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><mi>…</mi><mo>≥</mo><msub><mi>σ</mi><mi>r</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_1 \ge \dots \ge \sigma_r \ge 0</annotation></semantics></math>.
+<a href="#svd-from-zero">Section 5</a> builds this factorisation from
+zero.</li>
 </ul>
-<h2 id="derivation-linking-svd-to-covariance-eigen-decomposition">6.
+<h2 id="derivation-linking-svd-to-covariance-eigen-decomposition">8.
 Derivation: linking SVD to covariance eigen-decomposition</h2>
 <ol type="1">
 <li>Substitute
@@ -334,7 +939,7 @@ Setting
 direction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{v}_k</annotation></semantics></math>.</p>
 </details>
-<h2 id="worked-example-by-hand-illustrative-2-times-2-covariance">7.
+<h2 id="worked-example-by-hand-illustrative-2-times-2-covariance">9.
 Worked example by hand (illustrative
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
 covariance)</h2>
@@ -358,20 +963,35 @@ gives
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mn>7</mn><mo>±</mo><msqrt><mn>45</mn></msqrt></mrow><mn>3</mn></mfrac><mo>⟹</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>≈</mo><mn>4.5694</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>λ</mi><mn>2</mn></msub><mo>≈</mo><mn>0.0973</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda_{1,2} = \frac{7 \pm \sqrt{45}}{3} \implies \lambda_1 \approx 4.5694, \quad \lambda_2 \approx 0.0973.</annotation></semantics></math></div></li>
 <li>Share of variance along PC1:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.5694</mn><mi>/</mi><mn>4.6667</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗𝟕.𝟗𝟐</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">\lambda_1 / (\lambda_1 + \lambda_2) = 4.5694 / 4.6667 = \mathbf{97.92\%}</annotation></semantics></math>.</li>
+<li>The SVD side gives the same numbers: with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>3.7025</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 3.7025</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0.5402</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0.5402</annotation></semantics></math>
+from <a href="#svd-by-hand">Section 6</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">\sigma_k^2 / 3</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.5694</mn><annotation encoding="application/x-tex">4.5694</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0973</mn><annotation encoding="application/x-tex">0.0973</annotation></semantics></math>.</li>
 </ol>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+<h2 id="runnable-python-code">10. Runnable Python code</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Xc <span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">2</span>, <span class="dv">1</span>]], dtype<span class="op">=</span><span class="bu">float</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> (Xc.T <span class="op">@</span> Xc) <span class="op">/</span> (<span class="bu">len</span>(Xc) <span class="op">-</span> <span class="dv">1</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>eigvals <span class="op">=</span> np.linalg.eigvalsh(S)[::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>_, sing, _ <span class="op">=</span> np.linalg.svd(Xc, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>U, sing, Vt <span class="op">=</span> np.linalg.svd(Xc, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>svd_eigs <span class="op">=</span> (sing <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> (<span class="bu">len</span>(Xc) <span class="op">-</span> <span class="dv">1</span>)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;eig:&quot;</span>, np.<span class="bu">round</span>(eigvals, <span class="dv">4</span>), <span class="st">&quot;from SVD:&quot;</span>, np.<span class="bu">round</span>(svd_eigs, <span class="dv">4</span>),</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;PC1=</span><span class="sc">{</span>eigvals[<span class="dv">0</span>]<span class="op">/</span>eigvals<span class="sc">.</span><span class="bu">sum</span>()<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%&quot;</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># eig: [4.5694 0.0973] from SVD: [4.5694 0.0973] PC1=97.92%</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;sigma:&quot;</span>, np.<span class="bu">round</span>(sing, <span class="dv">4</span>), <span class="st">&quot;V^T rows:&quot;</span>, np.<span class="bu">round</span>(Vt, <span class="dv">4</span>).tolist())</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>rank1 <span class="op">=</span> sing[<span class="dv">0</span>] <span class="op">*</span> np.outer(U[:, <span class="dv">0</span>], Vt[<span class="dv">0</span>])          <span class="co"># best rank-1 approximation</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;rank-1 error:&quot;</span>, <span class="bu">round</span>(<span class="bu">float</span>(np.linalg.norm(Xc <span class="op">-</span> rank1)), <span class="dv">4</span>))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># eig: [4.5694 0.0973] from SVD: [4.5694 0.0973] PC1=97.92%</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># sigma: [3.7025 0.5402] V^T rows: [[0.8507, 0.5257], [-0.5257, 0.8507]]</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># rank-1 error: 0.5402</span></span></code></pre></div>
+<h2 id="common-misconceptions">11. Common misconceptions</h2>
 <ul>
 <li><strong>“SVD only works on square matrices.”</strong> No —
 eigen-decomposition requires a square matrix
@@ -388,8 +1008,72 @@ then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>λ</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(-\mathbf{v}) = \lambda(-\mathbf{v})</annotation></semantics></math>
 too — flipping an eigenvector’s sign points along the exact same line
 with the same variance.</li>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+holds the eigenvalues of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>.”</strong>
+A
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4 \times 2</annotation></semantics></math>
+matrix has no eigenvalues:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mi mathvariant="bold-italic">𝒗</mi><mo>=</mo><mi>μ</mi><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">X_c \mathbf{v} = \mu \mathbf{v}</annotation></semantics></math>
+cannot even be written, since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">X_c \mathbf{v}</annotation></semantics></math>
+has 4 entries and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒗</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math>
+has 2.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>
+holds singular values, the square roots of the eigenvalues of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>c</mi><mi>⊤</mi></msubsup><msub><mi>X</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">X_c^\top X_c</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msqrt><mn>13.7082</mn></msqrt><mo>=</mo><mn>3.7025</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = \sqrt{13.7082} = 3.7025</annotation></semantics></math>.
+The covariance eigenvalues are different again,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma_k^2 / (n - 1)</annotation></semantics></math>.</li>
+<li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+are the same matrix.”</strong> They describe different spaces: for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>c</mi></msub><annotation encoding="application/x-tex">X_c</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4 \times 2</annotation></semantics></math>
+(one row per point) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+(one row per feature). Even for the square matrix of Section 5,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+rotates by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>71.57</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">71.57^\circ</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>45</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">45^\circ</annotation></semantics></math>.
+They coincide only for symmetric matrices without negative eigenvalues,
+such as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+itself.</li>
+<li><strong>“A singular value can be negative.”</strong> Never:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo>=</mo><msqrt><msub><mi>μ</mi><mi>k</mi></msub></msqrt><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_k = \sqrt{\mu_k} \ge 0</annotation></semantics></math>
+is a length. A mirror flip goes into a sign in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+(<a href="#exercises">Exercise 3</a>).</li>
+<li><strong>“Flipping the sign of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+alone is harmless, as for an eigenvector.”</strong> Singular vectors
+flip in pairs:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mo>=</mo><msub><mi>σ</mi><mi>k</mi></msub><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mi>k</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\sigma_k (-\mathbf{u}_k)(-\mathbf{v}_k)^\top = \sigma_k \mathbf{u}_k \mathbf{v}_k^\top</annotation></semantics></math>,
+but flipping only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbf{u}_k</annotation></semantics></math>
+negates that term and breaks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">X_c = U \Sigma V^\top</annotation></semantics></math>.
+Two libraries that disagree on the sign of a pair still agree on the
+product; NumPy flips
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math>
+of the Section 5 matrix.</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+<h2 id="exercises">12. Exercises</h2>
 <details>
 <summary>Exercise 1: Why does
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><msub><mi>λ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{tr}(S) = \sum_{k=1}^d \lambda_k</annotation></semantics></math>
@@ -430,7 +1114,66 @@ varying columns and
 (which also respects
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">rank</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{rank}(S) \le \min(n - 1, d)</annotation></semantics></math>).</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+<details>
+<summary>Exercise 3: Find the SVD of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B = \begin{pmatrix}2 &amp; 0 \\ 0 &amp; -1\end{pmatrix}</annotation></semantics></math>
+by hand. Where does the minus sign go?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mi>⊤</mi></msup><mi>B</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B^\top B = \begin{pmatrix}4 &amp; 0 \\ 0 &amp; 1\end{pmatrix}</annotation></semantics></math>
+is already diagonal, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu_1 = 4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mu_2 = 1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 1</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 = (1, 0)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v}_2 = (0, 1)</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">V = I</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><mo>=</mo><mi>B</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mi>/</mi><mn>2</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}_1 = B\mathbf{v}_1 / 2 = (1, 0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><mo>=</mo><mi>B</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mi>/</mi><mn>1</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}_2 = B\mathbf{v}_2 / 1 = (0, -1)</annotation></semantics></math>:
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mi>U</mi></munder><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mi mathvariant="normal">Σ</mi></munder><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><msup><mi>V</mi><mi>⊤</mi></msup></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">B = \underbrace{\begin{pmatrix}1 &amp; 0 \\ 0 &amp; -1\end{pmatrix}}_{U} \underbrace{\begin{pmatrix}2 &amp; 0 \\ 0 &amp; 1\end{pmatrix}}_{\Sigma} \underbrace{\begin{pmatrix}1 &amp; 0 \\ 0 &amp; 1\end{pmatrix}}_{V^\top}.</annotation></semantics></math></div>
+The minus sign is a mirror flip, and it goes into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>:
+the singular values are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
+never
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>.</p>
+</details>
+<details>
+<summary>Exercise 4: The matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C = \begin{pmatrix}1 &amp; 1 \\ 1 &amp; 1\end{pmatrix}</annotation></semantics></math>
+has two equal rows. Find its singular values, and say what it does to
+the unit circle.</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>C</mi><mi>⊤</mi></msup><mi>C</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C^\top C = \begin{pmatrix}2 &amp; 2 \\ 2 &amp; 2\end{pmatrix}</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mn>4</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(2 - \mu)^2 - 4 = 0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\mu = 4</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.7071</mn><mo>,</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 = (0.7071, 0.7071)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><mo>=</mo><mi>C</mi><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mi>/</mi><mn>2</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1.4142</mn><mo>,</mo><mn>1.4142</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.7071</mn><mo>,</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{u}_1 = C\mathbf{v}_1 / 2 = (1.4142, 1.4142) / 2 = (0.7071, 0.7071)</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><msubsup><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">C = 2\,\mathbf{u}_1 \mathbf{v}_1^\top</annotation></semantics></math>
+exactly. One non-zero singular value means rank 1: the unit circle
+collapses onto a segment of half-length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math>,
+and every input along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.7071</mn><mo>,</mo><mn>0.7071</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{v}_2 = (-0.7071, 0.7071)</annotation></semantics></math>
+is sent to zero. Counting non-zero singular values is how Exercise 2
+bounds the rank at 513.</p>
+</details>
+<h2 id="sources">13. Sources</h2>
 <p>Standard linear algebra derived above; applied to image compression
 and variance structure in <a href="../step-1.html">Step 1</a> and <a
 href="pca.html">PCA</a>.</p>

@@ -23,9 +23,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SPLIT_JSON = ROOT / "artifacts" / "split.json"
 
 
+PASSED = 0
+
+
 def check(name: str, cond: bool, detail: str) -> None:
+    global PASSED
     if not cond:
         raise AssertionError(f"FAIL [{name}]: {detail}")
+    PASSED += 1
     print(f"PASS [{name}]: {detail}")
 
 
@@ -235,7 +240,107 @@ def main() -> None:
     front = [i for i, c in enumerate(costs) if not np.any(np.all(costs <= c, axis=1) & np.any(costs < c, axis=1))]
     check("Pareto front dominance", front == [0, 1, 2, 3, 4], f"non-dominated indices={front}")
 
-    print("\nALL 13 CONCEPT NUMERIC CHECKS PASSED.")
+    # 12. SVD from zero (matrices-covariance-svd, Sections 5 and 6, Exercises 3 and 4).
+    # Sign convention of the page: v1 has a non-negative first entry, v2 is v1 turned by +90°.
+    def svd_page_convention(m: np.ndarray):
+        u, s, vt = np.linalg.svd(m, full_matrices=False)
+        v = vt.T.copy()
+        if v[0, 0] < 0:
+            v[:, 0] = -v[:, 0]
+        v[:, 1] = [-v[1, 0], v[0, 0]]
+        u = np.column_stack([m @ v[:, k] / s[k] for k in range(2)])
+        return u, s, v
+
+    f4 = lambda x: f"{x:.4f}"  # noqa: E731
+    A = np.array([[3.0, 0.0], [4.0, 5.0]])
+    uA, sA, vA = svd_page_convention(A)
+    mA = np.linalg.eigvalsh(A.T @ A)[::-1]
+    _, _, vt_np = np.linalg.svd(A)
+    check(
+        "SVD 2x2 example A = [[3, 0], [4, 5]]",
+        np.array_equal(A.T @ A, [[25, 20], [20, 25]])
+        and np.allclose(mA, [45, 5])
+        and [f4(x) for x in sA] == ["6.7082", "2.2361"]
+        and [f4(x) for x in vA[:, 0]] == ["0.7071", "0.7071"]
+        and [f4(x) for x in vA[:, 1]] == ["-0.7071", "0.7071"]
+        and [f4(x) for x in A @ vA[:, 0]] == ["2.1213", "6.3640"]
+        and [f4(x) for x in A @ vA[:, 1]] == ["-2.1213", "0.7071"]
+        and [f4(x) for x in uA[:, 0]] == ["0.3162", "0.9487"]
+        and [f4(x) for x in uA[:, 1]] == ["-0.9487", "0.3162"]
+        and np.allclose(uA @ np.diag(sA) @ vA.T, A, atol=1e-12)
+        and f"{np.degrees(np.arctan2(uA[1, 0], uA[0, 0])):.2f}" == "71.57"
+        and f4(sA[0] * uA[1, 0] * vA[0, 0]) == "4.5000"
+        and f4(sA[1] * uA[1, 1] * vA[0, 1]) == "-0.5000"
+        and math.isclose(sA[0] * sA[1], abs(np.linalg.det(A)), rel_tol=1e-12)
+        and math.isclose(abs(np.linalg.det(A)), 15.0, rel_tol=1e-12)
+        and np.allclose(vt_np[0], -vA[:, 0]),
+        f"sigma={[f4(x) for x in sA]}, u1={[f4(x) for x in uA[:, 0]]}, NumPy v1 = -page v1",
+    )
+
+    Xc4 = np.array([[-2, -1], [-1, -1], [1, 1], [2, 1]], dtype=float)
+    G = Xc4.T @ Xc4
+    mu = np.array([7 + math.sqrt(45), 7 - math.sqrt(45)])
+    uX, sX, vX = svd_page_convention(Xc4)
+    _, _, vt_np4 = np.linalg.svd(Xc4, full_matrices=False)
+    slope = vX[1, 0] / vX[0, 0]
+    scores = Xc4 @ vX
+    rank1 = sX[0] * np.outer(uX[:, 0], vX[:, 0])
+    res2 = np.sum((Xc4 - rank1) ** 2, axis=1)
+    check(
+        "SVD by hand on the four points",
+        np.array_equal(G, [[10, 6], [6, 4]])
+        and np.allclose(np.linalg.eigvalsh(G)[::-1], mu)
+        and [f4(x) for x in mu] == ["13.7082", "0.2918"]
+        and [f4(x) for x in sX] == ["3.7025", "0.5402"]
+        and f4(math.sqrt(45)) == "6.7082"
+        and f4(slope) == "0.6180" and math.isclose(slope, (math.sqrt(5) - 1) / 2, rel_tol=1e-12)
+        and f"{np.degrees(np.arctan(slope)):.2f}" == "31.72"
+        and f4(1 + slope**2) == "1.3820" and f4(math.sqrt(1 + slope**2)) == "1.1756"
+        and [f4(x) for x in vX[:, 0]] == ["0.8507", "0.5257"]
+        and [f4(x) for x in vX[:, 1]] == ["-0.5257", "0.8507"]
+        and [f4(x**2) for x in vX[:, 0]] == ["0.7236", "0.2764"]
+        and f4((mu[1] - 10) / 6) == "-1.6180" and f4(vX[1, 1] / vX[0, 1]) == "-1.6180"
+        and [f4(x) for x in scores[:, 0]] == ["-2.2270", "-1.3764", "1.3764", "2.2270"]
+        and [f4(x) for x in scores[:, 1]] == ["0.2008", "-0.3249", "0.3249", "-0.2008"]
+        and [f4(x) for x in uX[:, 0]] == ["-0.6015", "-0.3717", "0.3717", "0.6015"]
+        and [f4(x) for x in uX[:, 1]] == ["0.3717", "-0.6015", "0.6015", "-0.3717"]
+        and np.allclose(uX.T @ uX, np.eye(2), atol=1e-12)
+        and [f4(uX[0, 0] ** 2), f4(uX[1, 0] ** 2), f4(uX[0, 0] * uX[0, 1])] == ["0.3618", "0.1382", "-0.2236"]
+        and f4(sX[0] * uX[0, 0] * vX[0, 0]) == "-1.8944"
+        and f4(sX[1] * uX[0, 1] * vX[0, 1]) == "-0.1056"
+        and np.allclose(uX @ np.diag(sX) @ vX.T, Xc4, atol=1e-12)
+        and [f4(x) for x in rank1.ravel()] == ["-1.8944", "-1.1708", "-1.1708", "-0.7236", "1.1708", "0.7236", "1.8944", "1.1708"]
+        and [f4(x) for x in res2] == ["0.0403", "0.1056", "0.1056", "0.0403"]
+        and f4(res2.sum()) == "0.2918" and math.isclose(res2.sum(), sX[1] ** 2, rel_tol=1e-12)
+        and math.isclose(np.linalg.norm(Xc4 - rank1), sX[1], rel_tol=1e-12)
+        and np.sum(Xc4**2) == 14 and math.isclose(np.sum(sX**2), 14, rel_tol=1e-12)
+        and f"{sX[0] ** 2 / 14 * 100:.2f}%" == "97.92%"
+        and [f4(x**2 / 3) for x in sX] == ["4.5694", "0.0973"]
+        and np.allclose(scores, uX * sX, atol=1e-12)
+        and np.allclose(vt_np4, vX.T, atol=1e-12)
+        and f4(mu[0] - 10) == "3.7082" and math.isclose(mu[0] * mu[1], 4, rel_tol=1e-12)
+        and f"{np.ptp(scores[:, 0]):.2f}" == "4.45" and f"{np.ptp(scores[:, 1]):.2f}" == "0.65",
+        f"sigma={[f4(x) for x in sX]}, v1={[f4(x) for x in vX[:, 0]]}, rank-1 error={f4(np.linalg.norm(Xc4 - rank1))}",
+    )
+
+    # Widget presets (pure rotation, diagonal stretch, rank 1) and Exercises 3 and 4
+    sv = lambda m: np.linalg.svd(np.array(m, dtype=float), compute_uv=False)  # noqa: E731
+    uB, sB, vB = svd_page_convention(np.array([[2.0, 0.0], [0.0, -1.0]]))
+    uC, sC, vC = np.linalg.svd(np.ones((2, 2)))
+    check(
+        "SVD presets and Exercises 3-4",
+        np.allclose(sv([[0.8, -0.6], [0.6, 0.8]]), [1, 1])
+        and f"{np.degrees(np.arctan2(0.6, 0.8)):.2f}" == "36.87"
+        and np.allclose(sv([[3, 0], [0, 1.5]]), [3, 1.5])
+        and np.allclose(sv([[2, 1], [4, 2]]), [5, 0], atol=1e-12)
+        and np.allclose(sB, [2, 1]) and np.allclose(vB, np.eye(2)) and np.allclose(uB, [[1, 0], [0, -1]])
+        and np.allclose(sC, [2, 0], atol=1e-12)
+        and [f4(abs(x)) for x in uC[:, 0]] == ["0.7071", "0.7071"]
+        and f4(math.sqrt(2)) == "1.4142",
+        f"rotation sigma=1,1; rank-1 preset sigma={sv([[2, 1], [4, 2]]).round(4).tolist()}; B sigma={sB.tolist()}; C sigma={sC.round(4).tolist()}",
+    )
+
+    print(f"\nALL {PASSED} CONCEPT NUMERIC CHECKS PASSED.")
 
 
 if __name__ == "__main__":
