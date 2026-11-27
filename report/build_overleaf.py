@@ -292,6 +292,34 @@ def apply_hide_tags(notebook: nbformat.NotebookNode) -> None:
     notebook.cells = kept
 
 
+def report_printed_code_lines(notebook: nbformat.NotebookNode) -> None:
+    """Print the count of visible (printed) code lines grouped by top-level section."""
+    sec_num = 0
+    sec_title = "Preamble"
+    counts: list[tuple[str, int]] = []
+    current_lines = 0
+    for cell in notebook.cells:
+        if cell.cell_type == "markdown":
+            for line in cell.source.splitlines():
+                if line.startswith("# "):
+                    if current_lines:
+                        counts.append((f"Sec {sec_num} ({sec_title})", current_lines))
+                        current_lines = 0
+                    sec_num += 1
+                    sec_title = line[2:].strip()
+                    break
+        elif cell.cell_type == "code":
+            tags = set(cell.metadata.get("tags", []))
+            if HIDE_CODE_TAG in tags or HIDE_CELL_TAG in tags:
+                continue
+            current_lines += len(cell.source.splitlines())
+    if current_lines:
+        counts.append((f"Sec {sec_num} ({sec_title})", current_lines))
+    total = sum(n for _, n in counts)
+    parts = ", ".join(f"{lbl}: {n}" for lbl, n in counts)
+    print(f"printed code lines by section: {parts} (total: {total})")
+
+
 def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     """Return the notebook's LaTeX preamble, body, and output figures."""
     # nbconvert runs `pandoc` from PATH; pypandoc-binary ships it inside .venv.
@@ -308,6 +336,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
     check_repolinks_and_paths(notebook)
     check_table_captions(notebook)
     check_pins_and_report_unpinned(notebook)
+    report_printed_code_lines(notebook)
     # stderr holds library logs (e.g. TensorFlow start-up), not results.
     for cell in notebook.cells:
         if cell.cell_type == "code":
