@@ -61,6 +61,17 @@ worker uses the skill's craft inside the existing pages and site style: it
 keeps the site's structure, page templates, prose, theme, and navigation, and
 never adds standalone pages or the skill's own page shell.
 
+Free exploration in the model steps (the student, 28/11): every step that builds
+or tunes the model (steps 4 and 5, and any later tuning) gives Neon a
+free-exploration part in its brief. Neon researches on its own and tries
+whatever looks promising within the step's theme, beyond the planned runs. Each
+idea is logged like any run: a one-line hypothesis, its source (a citation if
+it comes from outside the book), seed 0 first, the common protocol, and paired
+against its base. It must not change an approved rule, use the test split,
+install packages, or take more GPU time than the brief allows. Results go into
+the step notebook. A result that would change a decision goes to omp and the
+student as a proposal.
+
 Neon raises open decisions with omp or the student instead of deciding them.
 While one agent works on a brief, the other does not edit the files it names.
 Orca mail: `orca orchestration send --to orca_session_id:<chat id> --type
