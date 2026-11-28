@@ -307,8 +307,8 @@ All accuracies are on the 4,502 validation images; "pp" is percentage points.
   (five screens). The large jump comes from local 2-D structure: streak orientation and
   texture are local patterns that convolution shares across positions.
 - *Within step 3.* It is the baseline the rest of the project must beat: rung 5, 82.2%
-  (83.2% with the step 4 stopping rule, insight 2), 94,697 parameters, 0.025–0.028 ms per
-  image on CPU and 0.008–0.009 on GPU for a whole-split `predict_fn`.
+  (83.2% with the step 4 stopping rule, insight 2), 94,697 parameters, a median of 0.0275 ms per
+  image on CPU and 0.0086 on GPU over its 20 runs for a whole-split `predict_fn`.
 - *For the whole project.* It justifies a convolutional model (the spec asks for a deep
   learning classifier, the baseline did not have to be one) with evidence rather than
   convention, and sets the efficiency reference for steps 4 and 5.
@@ -365,7 +365,8 @@ All accuracies are on the 4,502 validation images; "pp" is percentage points.
 
 - *Finding.* The central 16 × 16 crop ties rung 5 over five seeds (82.82 ± 0.63%, +0.19 ±
   0.82 pp paired) with 4.0× fewer FLOPs and about 3× faster CPU inference (0.0090 against
-  0.025–0.028 ms per image); the 20 × 20 crop (patience 30, seed 0) reaches 83.85%, within
+  a median of 0.0275 ms per image, and faster than every one of the 20 rung 5 runs); the
+  20 × 20 crop (patience 30, seed 0) reaches 83.85%, within
   0.1 pp of rung 5, at 0.0113 ms per image; `valid` padding halves FLOPs at −0.20 pp (seed 0,
   p = 0.61); the half-plane input (patience 30) is 0.60 pp behind at half the FLOPs. Removing
   normalisation costs 4.95 pp (p ≈ 10⁻²⁸); per-pixel normalisation ties.
@@ -382,7 +383,17 @@ All accuracies are on the 4,502 validation images; "pp" is percentage points.
   within 0.6–11% (the profiler also counts biases, normalisation, and softmax). A compiled
   batched `predict_fn` is 2.5× faster on GPU than `model.predict` with identical outputs. A
   `.keras` file without optimiser state is 2.84× smaller. CPU timings taken while another
-  workload ran were up to 5× slow, so all timings come from one idle-machine execution.
+  workload ran were up to 5× slow, so all timings come from one idle-machine execution. Even
+  then timing is noisy: the 20 rung 5 runs time one architecture, yet their CPU time ranges
+  from 0.0232 to 0.0334 ms per image (median 0.0275, a 1.4-fold range; GPU 0.0078 to 0.0093),
+  so a smaller CPU gap between two models is not a real difference (rung 4 and rung 5 do not
+  differ). The code printed in the report, run as printed, reproduces three logged runs
+  exactly (omp's check, 28/11: rung 5 seeds 1 and 8, rung 4 seed 4; 4,502 of 4,502 predictions
+  and the full validation-accuracy history).
+- *Caveat on the single-seed screens.* Seed-0 results at patience 10 share the limitation of
+  insight 2: a low score can be a slow learner stopped early or at the 100-epoch cap (the
+  two-block convnet reached its best epoch at epoch 100). Only the four screens re-run at
+  patience 30 are free of it.
 - *For the whole project.* Every later number uses this harness; the timing rule (idle
   machine) and the inference-only `.keras` file carry into Cell 2 and step 6.
 
