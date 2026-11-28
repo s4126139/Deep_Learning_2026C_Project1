@@ -10,8 +10,8 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 - **Current step:** 3 — Beat a baseline, report phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 build reviewed and accepted 28/11). Step 4 plan research runs in parallel.
 - **Next:**
-  - Step 3 report phase: the student approved the ranking (28/11); Neon writes the baseline part of "Experiments and Results" and the protocol and harness in "Training Methodology" in full, adds the cited sources to `references.bib`, and turns `explainer/step-3.html` into the step's chapter (brief sent 28/11); omp reviews until it passes.
-  - In parallel, step 4 plan phase: Neon researches independently (brief sent 28/11); omp's research notes are written (`/tmp/step4-research-omp.md`: depth × width grid, deep double descent under label noise, a BatchNorm and residual probe); omp compares, proposes the plan, and discusses it with the student item by item. No step 4 build before approval.
+  - Step 3 report phase: the student approved the ranking (28/11); Neon writes the baseline part of "Experiments and Results" and the protocol and harness in "Training Methodology" in full, adds the cited sources to `references.bib`, and turns `explainer/step-3.html` into the step's chapter (brief sent 28/11); omp reviews until it passes; then the student reviews step 3.
+  - Step 4 plan: research done on both sides and sources agreed (step 4 section). The student paused the plan discussion (28/11) until they have reviewed step 3; omp's proposal is kept in the step 4 section, unapproved. One answer was already given: carry two models into step 5. No step 4 build before approval.
   - Done 28/11: step 3 fix round (`991c5bd`) reviewed and accepted; calibration decided (Decisions, 28/11).
   - Done 27/11: Overleaf mirror of the report sources and the PDF of record (Neon).
   - Report sections 1–3 are accepted for now (the student, 27/11); they stay open to revision, and the whole report is trimmed only at step 7.
@@ -174,6 +174,18 @@ Not in step 3: cleaning arms B–F (run at the start of step 5 on the model from
 - [ ] Update explainer page
 
 **Done when:** we know how much capacity the model needs.
+
+- **Agreed sources (omp and Neon, 28/11):** Chollet & Watson §5.3, §6.6, ch. 9 (scale up until validation degrades; residual connections, batch normalisation, depthwise separable convolutions, mini-Xception); He et al. 2016a (degradation of deep plain stacks; CIFAR 32 × 32 design) and 2016b (pre-activation blocks); Ioffe & Szegedy 2015, Santurkar et al. 2018, Bjorck et al. 2018 (batch normalisation as an optimisation aid); Zagoruyko & Komodakis 2016 (width before depth on 32 × 32; speed measured on GPU only); Tan & Le 2019 (balanced depth and width scaling); Chollet 2017 (Xception); Nakkiran et al. 2020 (double descent under label noise; often absent with optimal early stopping, but not always, their Fig. 19); Zhang et al. 2017, Arpit et al. 2017, Liu et al. 2020, Li et al. 2020 (memorisation of noisy labels and early stopping); Bouthillier et al. 2021, Dodge et al. 2019, Picard 2021 (seeds and full reporting); Ma et al. 2018, Dehghani et al. 2022, Canziani et al. 2016 (hyperbolic accuracy–time relation), Reddi et al. 2020 (parameters, FLOPs, and latency diverge; timing standards); Choi et al. 2019 (learning rate couples to the model). Step 5 sources for schedules: Loshchilov & Hutter 2017, Gotmare et al. 2019, the Keras schedule documentation, Godbole et al. 2023 (secondary). Notes: `/tmp/step4-research-omp.md`, `/tmp/step4-research-neon.md` (not committed).
+- **Proposal (omp, 28/11), not approved; discussion paused until the student has reviewed step 3.** Protocol: patience 30, at most 200 epochs, Adam 1e-3, no regularisation, arm A. Estimate about 55 runs, 2 GPU hours, one idle-machine execution of `notebooks/04_capacity.ipynb`.
+  1. Anchor: rung 5 under the new protocol, seeds 0–4; every other run is compared paired with it.
+  2. Overfitting diagnostics: per epoch, training accuracy on the clean band (at or below `transition_low`) and above τ (1,050 images with random labels); "overfits" means validation loss passes its minimum and rises while training accuracy keeps rising; training accuracy above τ leaving 11% means memorisation of the random labels.
+  3. Plain CoordConv grid: 3 or 4 stages × base width 16, 32, 64 × 1 or 2 convolutions per stage (12 configurations, 24,313 to 4,690,569 parameters), seed 0.
+  4. Batch normalisation and residual connections: a 2 × 2 (plain, +BN, +residual, both) on the 3-stage, width-32, 2-convolution model (288,457 parameters); then two families, a small CIFAR-style ResNet and a mini-Xception, 3–4 sizes each.
+  5. The largest model of each family trained the full 200 epochs without early stopping (3 runs).
+  6. Learning rate: only if large models fail to beat small ones or oscillate, 1–2 runs with Adam 3e-4 or `ReduceLROnPlateau`; schedules otherwise in step 5.
+  7. Confirmation: the top 3 at seeds 0–4, paired with the anchor; the chosen model at 10 seeds to re-measure the seed SD and the 0.5 pp tie band.
+  8. Figures: accuracy against parameters and against CPU time, FLOPs against CPU time, learning curves of a small, a medium, and a large model.
+  9. Into step 5: two models, the most accurate and the most compact within X = 0.5 pp (the student's answer, 28/11; recorded as decided with the rest of the plan).
 
 ### Step 5 — Regularise, tune and shrink (30/11–3/12) · book 6.7, plus methods from outside the book
 
