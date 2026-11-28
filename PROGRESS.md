@@ -10,7 +10,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 - **Current step:** 3 — Beat a baseline, report phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 build reviewed and accepted 28/11). Step 4 plan research runs in parallel.
 - **Next:**
-  - Step 3 report phase: Neon drafted Sections 5 and 6 (baseline part) in `report/report.ipynb`, updated Sections 1.2 and 3.3 with the calibrated 0.51 pp patience-30 SD, added the 11 cited step 3 sources to `references.bib` (36 total), and turned `explainer/step-3.html` into the complete step 3 chapter (status kept `in progress`); awaiting omp's review before student review.
+  - Step 3 report phase: the student approved the ranking (28/11). Neon drafted Sections 5 and 6.1, the references, and `explainer/step-3.html` (`abd99b0`). omp's round 1 review was returned 28/11 (see the Log); Neon fixes, omp re-checks until it passes, and then the student reviews step 3.
   - Step 4 plan: research done on both sides and sources agreed (step 4 section). The student paused the plan discussion (28/11) until they have reviewed step 3; omp's proposal is kept in the step 4 section, unapproved. One answer was already given: carry two models into step 5. No step 4 build before approval.
   - Done 28/11: step 3 fix round (`991c5bd`) reviewed and accepted; calibration decided (Decisions, 28/11).
   - Done 27/11: Overleaf mirror of the report sources and the PDF of record (Neon).
@@ -513,3 +513,19 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
 - **Step 3 report phase draft & explainer update (Neon, 28/11):**
   - **Report (`report/report.ipynb`, `report/overleaf/references.bib`):** Updated Sections 1.2 and 3.3 with the calibrated patience-30 single-run SD (0.51 pp), confirmed 0.5 pp tie band, and $X = 0.5$ pp tolerance. Drafted Section 5 (Training Methodology: shared protocol + printed 36-line `train_baseline_model`, measurement harness, six pre-training sanity checks table, early-stopping diagnosis table + 2-panel seed-variance figure, patience 30 / 200-epoch and tie-band decisions) and Section 6.1 (Baseline Ladder and Exploratory Screens: untrained references, printed 37-line `AddCoords2D` + `build_baseline_convnet`, CPU rebuild asserting exact trainable params and TF-profiler FLOPs on rungs 2–5, ladder table + 2-panel figure, per-band label-noise table + figure, position-awareness and step 5 efficiency candidates table, all 7 "tried in the notebook" items, and step 4 handover). Reads `artifacts/experiments.csv` and all 83 `artifacts/runs/*.npz` prediction vectors without retraining; all 269 `pin(...)` assertions pass. Added 11 agreed primary sources to `references.bib` (36 total). Local build of record (`report/build/COSC3007_Project1_Report.pdf`) compiles with 0 errors, 0 missing characters, and 0 overfull boxes (25 pages total; 23 numbered content pages).
   - **Explainer (`explainer/step-3.html`, `explainer/references.html`, `explainer/src/concepts/adam-optimisers.md`, `explainer/src/concepts/conv-pooling-coordconv.md`):** Rewrote `step-3.html` from the planned preview into the complete step 3 chapter with the 5 committed `step3_*.png` figures, ladder/band/screen summaries, worked example, Why Not cards, common mistakes, Batch 2 lab links, and 3-question interactive quiz (status chip kept `in progress` pending omp review). Added all 11 new sources to `references.html` (36/36 exact parity with `references.bib`), cited Kingma & Ba (2015) on the Adam page and Liu et al. (2018) / Koutini et al. (2021) / Islam et al. (2020) / Kayhan & van Gemert (2020) on the convolution page, and rebuilt the 33 concept pages. Verified: `check_concepts.py` 41/41 pass, 0 broken links/refs, Chromium `svg_text_audit.js` + image/quiz checks pass with 0 issues at 1280 and 390 px. Ready for omp review.
+- **omp's review of the step 3 report draft (`abd99b0`), round 1:**
+  - Reproduced: the report re-executes with identical text outputs; the build passes; tectonic gives 0 errors, 0 missing characters, 0 overfull boxes; 25 pages. The bib entries were checked against the primary pages, and the highlights coverage is complete.
+  - omp fixed the build (`a0171cc`): the unpinned-number scan stopped at "# Model Architecture" and now covers every section.
+  - Returned to Neon (msg_ecd1c2a4c17b):
+    - harness and sanity-check numbers with no evidence in the PDF: recompute them on CPU, or read and pin them from the saved outputs of `03_baseline.ipynb`;
+    - the contaminated-timing example: no artefact holds it, and 0.0809 / 0.0312 is 2.6, not 5;
+    - the rung 1 overclaim (the model is linear in the five statistics);
+    - the determinism non sequitur;
+    - Spearman n and p (patience 30: p = 0.15);
+    - "confirm X" → "agree with";
+    - Figs. 6–8 drawn at 9–11 inches, so their labels print at about 4.5 pt;
+    - abbreviated table headers;
+    - intervals in code font;
+    - "what step 4 inherits" must not presume the unapproved plan;
+    - the printed training function folded to about 20 lines;
+    - explainer quiz Q2 claims all ten seeds converged (6 of 10 hit the cap).
