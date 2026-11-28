@@ -281,6 +281,144 @@ audit (rest of 5), then the comparison protocol (3), which uses everything befor
   exactly (the three digests), which is what the reduced notebook will run.
 - **Per-band counts** of validation and test (totals only, never per class).
 
-## Steps 3 to 7
+## Step 3: Beat a baseline (Sections 5 and 6)
+
+Written 28/11 from `notebooks/03_baseline.ipynb` (83 runs, one fresh execution on an idle
+machine, reproduced exactly by omp). Ranking proposed by omp; awaiting the student's approval.
+All accuracies are on the 4,502 validation images; "pp" is percentage points.
+
+### Ranked insights
+
+**1. Each added inductive bias earns its place, and convolution earns by far the most (Lead).**
+
+- *Finding.* A ladder of trained baselines, one hypothesis per rung, under one protocol:
+  logistic regression on the five global statistics of Table 7 reaches 26.14% (54
+  parameters); a linear softmax on the 1,024 pixels 66.47 ± 0.54% (five seeds); one hidden
+  dense layer 69.28 ± 0.79% (132,361 parameters); the book's small convnet with global
+  average pooling 81.65 ± 1.11% (93,833 parameters); the same convnet with frequency
+  coordinates (CoordConv) 82.21 ± 1.42% over ten seeds (94,697 parameters). Untrained
+  references: majority class 11.64%, pixel nearest neighbour (validation against training)
+  64.93%. Every rung beats the one below by the approved protocol; the convnet adds +12.37 ±
+  0.78 pp over the dense network with 29% fewer parameters.
+- *Interpretation.* The five statistics alone are far below the pixels, so no global
+  brightness shortcut exists (a step 1 caveat closed with a trained model). A linear model
+  already matches template matching (pixel nearest neighbour), so fixed frequency positions
+  carry most of the linear signal; widening or deepening the dense network stays at 68–70%
+  (five screens). The large jump comes from local 2-D structure: streak orientation and
+  texture are local patterns that convolution shares across positions.
+- *Within step 3.* It is the baseline the rest of the project must beat: rung 5, 82.2%
+  (83.2% with the step 4 stopping rule, insight 2), 94,697 parameters, 0.025–0.028 ms per
+  image on CPU and 0.008–0.009 on GPU for a whole-split `predict_fn`.
+- *For the whole project.* It justifies a convolutional model (the spec asks for a deep
+  learning classifier, the baseline did not have to be one) with evidence rather than
+  convention, and sets the efficiency reference for steps 4 and 5.
+
+**2. Early-stopping patience, not training randomness, drove the seed spread (Lead).**
+
+- *Finding.* With patience 10, rung 5's ten seeds spread from 79.70% to 83.85% (SD 1.42 pp).
+  The three lowest seeds were the three that stopped earliest (best epochs 19, 23, 28) while
+  training accuracy was still 80–83%: they stopped on a plateau, still underfitting. With
+  patience 30 the same ten seeds reach 83.17% (SD 0.51 pp, 95% interval 0.35–0.94; range
+  82.32–83.94%), +0.96 ± 0.41 pp on average; the worst seeds gain 2.8 and 3.8 pp, three seeds
+  are unchanged. Four seed-0 screens that had stopped early also recover 3–5 pp at patience
+  30 and land within 0.6 pp of rung 5. Six of the ten patience-30 runs still hit the
+  100-epoch cap with best epochs 73–94.
+- *Interpretation.* A constant-learning-rate convnet without normalisation layers climbs
+  through plateaus; a short patience turns that into a lottery. The single-run SD measured
+  under patience 30 (0.51 pp) is the project's own training noise: two SDs (1.0 pp) is the
+  threshold for one pair of runs (rule 1) and 2 × 0.51/√5 = 0.46 pp the tie band for
+  five-seed means (rule 3), which confirms the provisional 0.5 pp.
+- *Within step 3.* It changed what the step's own comparisons mean: differences measured at
+  patience 10 between models that stop at different times mix architecture with stopping
+  luck (the five-seed "wins" of the 4-block and crop screens rest mostly on rung 5's seed 1).
+- *For the whole project.* Step 4 on uses patience 30 and up to 200 epochs; the tie band and
+  X = 0.5 pp now rest on a measured SD (to be re-measured on the step 4 model).
+
+**3. A trained model confirms that the labels above τ carry no signal (Lead).**
+
+- *Finding.* On the 238 validation images above τ, every rung scores at chance (five-seed
+  means 10.25–11.93%; seed-0 exact binomial tests against 1/9 give p = 0.47–1.00), while
+  accuracy on the images at or below `transition_low` rises from 26.14% (rung 1) to 90.92%
+  (rung 5); the transition zone sits between (about 51% for the convnets). Under patience 30
+  the rung 5 mean above τ is 12.3%. A model trained on permuted labels scores 11.64%.
+- *Interpretation.* The step 1 conclusion (open-set images with random labels) now holds for
+  models that learn: better models gain on clean images and nothing above τ. Caveat: a
+  larger model might still find weak signal; step 4 rechecks it.
+- *For the whole project.* The expected ceiling of about 91% stands; validation accuracy is
+  bounded by the clean share, so progress is read on the clean band as well as overall.
+
+**4. Telling the convnet where it is in the spectrum helps by about 1 pp, by either route (Supporting).**
+
+- *Finding.* Over five paired seeds: CoordConv coordinates (u, v, and the radius r) on the
+  global-average-pooling convnet +0.98 ± 0.41 pp; a Flatten head (position-specific weights)
+  instead of global average pooling +1.14 ± 0.39 pp; both together add nothing further (+0.31
+  ± 0.62 pp against CoordConv alone). With patience 30 the (u, v)-only variant reaches 83.36%
+  at seed 0, within 0.6 pp of (u, v, r).
+- *Interpretation.* In a Fourier spectrum position is frequency; global average pooling
+  throws absolute position away (only padding leaks some back, Islam et al. 2020), and
+  either route gives it back. This is the project's evidence that the domain matters for
+  architecture.
+- *For the whole project.* Keep one position route in steps 4 and 5; choose by cost (CoordConv
+  adds 864 parameters; Flatten adds about 17,000).
+
+**5. Cheaper inputs that cost little accuracy: candidates for step 5 (Supporting).**
+
+- *Finding.* The central 16 × 16 crop ties rung 5 over five seeds (82.82 ± 0.63%, +0.19 ±
+  0.82 pp paired) with 4.0× fewer FLOPs and about 3× faster CPU inference (0.0090 against
+  0.025–0.028 ms per image); the 20 × 20 crop (patience 30, seed 0) reaches 83.85%, within
+  0.1 pp of rung 5, at 0.0113 ms per image; `valid` padding halves FLOPs at −0.20 pp (seed 0,
+  p = 0.61); the half-plane input (patience 30) is 0.60 pp behind at half the FLOPs. Removing
+  normalisation costs 4.95 pp (p ≈ 10⁻²⁸); per-pixel normalisation ties.
+- *Interpretation.* Step 1 predicted this: the central 16 × 16 holds 67% of the between-class
+  variance. Most single-seed screens are within noise, so these are candidates, not results.
+- *For the whole project.* Step 5's shrinking starts from these, re-tested on the final model
+  with five seeds.
+
+**6. The measurement harness is exact and reproducible (Supporting).**
+
+- *Finding.* With deterministic operations, re-running the whole notebook reproduces every
+  run exactly (omp's fresh re-execution: 65 of 65 identical prediction vectors); the
+  overhead is 1.03× on an idle machine. FLOPs from the graph profiler agree with hand counts
+  within 0.6–11% (the profiler also counts biases, normalisation, and softmax). A compiled
+  batched `predict_fn` is 2.5× faster on GPU than `model.predict` with identical outputs. A
+  `.keras` file without optimiser state is 2.84× smaller. CPU timings taken while another
+  workload ran were up to 5× slow, so all timings come from one idle-machine execution.
+- *For the whole project.* Every later number uses this harness; the timing rule (idle
+  machine) and the inference-only `.keras` file carry into Cell 2 and step 6.
+
+**7. Sanity checks passed before any number was trusted (Brief).**
+
+- Initial loss equals ln 9 = 2.1972 with a zeroed output layer; 32 clean images are
+  overfitted to 100%; all-zero inputs and permuted labels give the majority rate (11.64%);
+  `Normalization` statistics equal the training set's; saved and reloaded models predict
+  identically.
+
+### Order in the report
+
+- **Section 5 (Training Methodology):** the common protocol and the measurement harness (6),
+  the sanity checks (7), then the stopping rule and the measured seed noise (2), which set the
+  protocol for later steps.
+- **Section 6 (Experiments and Results), baseline part:** the references and the ladder (1);
+  the per-band check (3); position (4); the candidates for step 5 (5); then what step 4
+  inherits.
+
+### Tried in the notebook, mentioned briefly (step 3)
+
+- **Dense widths and depths** (32, 64, 256 units; two and three hidden layers): 68.3–69.7% at
+  seed 0; two layers +1.64 pp over rung 3 (p = 0.006) but still below 70%.
+- **Convnet width and depth** (seed 0): half width 78.41% (24,313 parameters); two blocks
+  76.79%; double width 78.70% at patience 10 and 83.78% at patience 30 (373,705 parameters, no
+  gain); four blocks 83.53 ± 0.42% over five seeds (391,017 parameters; +0.89 ± 0.52 pp,
+  driven by rung 5's early-stopped seed 1).
+- **Input transforms:** √x 82.43%, log(1 + x) 82.67%, log(1 + 10x) 80.08% at seed 0, all below
+  rung 5's seed 0 (−1.2 to −3.8 pp).
+- **Optimiser, batch size, stopping monitor** (seed 0, paired with rung 5 seed 0): RMSprop
+  −0.31 pp, batch 64 −0.49, batch 256 −1.18, stopping on validation loss −0.07: no gain.
+- **Coordinate subsets:** r only 79.65% at seed 0 (patience 10).
+- **Determinism off** (one run): 1.03× faster per epoch, different predictions.
+- **The first screen comparison** against the ten-seed mean (unpaired) was replaced by paired
+  comparisons; it had credited every seed-0 screen with rung 5's lucky seed 0.
+
+## Steps 4 to 7
 
 Added when each step's report phase starts.
