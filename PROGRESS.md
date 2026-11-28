@@ -10,8 +10,8 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 - **Current step:** 3 — Beat a baseline, report phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 build reviewed and accepted 28/11). Step 4 plan research runs in parallel.
 - **Next:**
-  - Step 3 report phase: omp writes and ranks the step 3 insights in `report/highlights.md`; the student approves the ranking; Neon then writes the baseline part of "Experiments and Results" (and the protocol in "Training Methodology") in full, and updates `explainer/step-3.html`; omp reviews until it passes.
-  - In parallel, step 4 plan phase: Neon researches independently (brief sent 28/11); omp compares, proposes the plan, and discusses it with the student item by item. No step 4 build before approval.
+  - Step 3 report phase: the student approved the ranking (28/11); Neon writes the baseline part of "Experiments and Results" and the protocol and harness in "Training Methodology" in full, adds the cited sources to `references.bib`, and turns `explainer/step-3.html` into the step's chapter (brief sent 28/11); omp reviews until it passes.
+  - In parallel, step 4 plan phase: Neon researches independently (brief sent 28/11); omp's research notes are written (`/tmp/step4-research-omp.md`: depth × width grid, deep double descent under label noise, a BatchNorm and residual probe); omp compares, proposes the plan, and discusses it with the student item by item. No step 4 build before approval.
   - Done 28/11: step 3 fix round (`991c5bd`) reviewed and accepted; calibration decided (Decisions, 28/11).
   - Done 27/11: Overleaf mirror of the report sources and the PDF of record (Neon).
   - Report sections 1–3 are accepted for now (the student, 27/11); they stay open to revision, and the whole report is trimmed only at step 7.
