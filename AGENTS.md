@@ -253,6 +253,11 @@ Create a folder when its first file is written; no placeholder files.
     headers, and captions follow the same rule. Fit the page budget by cutting low-rank
     content and moving implementation detail into code comments, never by compressing
     sentences into notes.
+  - Conciseness (the student, 28/11, after the lecturer asked for quality and conciseness
+    over length): each point is made once. Tables carry the numbers and the text interprets
+    them; a number already in a table is not repeated in the text unless the argument needs
+    it; a section does not restate an earlier one. Sentences stay full and terms are still
+    defined at first use: concise means fewer points said once, not compressed sentences.
   - No em dashes (the build stops on one). No marks, points, or rubric levels in the
     text: state the goals (accuracy, efficiency, reliability) in the report's own words.
   - Text and table cells are justified (set in the preamble).
@@ -270,13 +275,18 @@ Create a folder when its first file is written; no placeholder files.
   - Code is readable wherever it lives (the grader may open the notebooks): one short
     comment per logical block (what it computes and why), one assignment per line,
     descriptive names, shared helpers instead of repeats.
-  - Page budget (30 A4 pages in total) is enforced at step 7, not before (the student's
-    rule, 27/11): until then every section is written in full, with every insight's
-    complete analysis, and no section is shortened to fit a page count. At step 7 the
-    report is trimmed by rank (`report/highlights.md`: Brief items first, then Supporting
-    detail), never by compressing sentences; trimmed material stays in the step notebooks
-    and is linked. Planning figure for the final report: cover and contents 2, references
-    at most 2, the rest shared by sections 1–9.
+  - Page budget (30 A4 pages in total, everything included; the student, 28/11, replacing
+    the 27/11 "trim at step 7" rule). Every section is written to its budget from the
+    start: cover and contents 2; 1 Objective and Approach 1.5; 2 Dataset Inspection 3.5;
+    3 Validation and Preprocessing 2.5; 4 Model Architecture 2.5; 5 Training Methodology
+    2.5; 6 Experiments and Results 7 (baseline 2.5, step 4 1.5, step 5 3); 7 Evaluation and
+    Error Analysis 2.5; 8 Reflection and Reproducibility 1.5; 9 Sources and Acknowledgements
+    0.5; references 2; slack 2 (space left by floats). The budget may be re-balanced after
+    step 5 within the slack. Content is fitted by rank (`report/highlights.md`): Lead
+    insights in full, Supporting shortened, Brief items one line with a link; never by
+    compressing sentences. Trimmed material stays in the step notebooks and is linked.
+    Sections written before 28/11 (2, 3, 5, 6.1) are cut to budget in the step 4 report
+    phase.
 - The report PDF is compiled locally with tectonic (XeLaTeX engine) from the
   bundle; Overleaf only mirrors the sources and the PDF. Edit the sources in
   this repository, never in Overleaf: re-uploading overwrites Overleaf edits.
