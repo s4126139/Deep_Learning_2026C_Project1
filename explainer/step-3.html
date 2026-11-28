@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 3 · Beat a Baseline (Planned) — COSC3007 Project 1</title>
+<title>Step 3 · Beat a Baseline — COSC3007 Project 1</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -29,194 +29,244 @@
 </nav>
 
 <main id="main">
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
-      <span>Step 3 of 7 · Planned 28 November 2026 · Book §6.5.3</span>
+      <span>Step 3 of 7 · 28 November 2026 · Book §6.5.3</span>
       <span class="chip doing">in progress</span>
     </div>
-    <h1>Beat a Baseline (Planned Preview)</h1>
-    <p class="hero-question">Does our end-to-end training and logging pipeline work, and what scores do the first baseline models—from the simplest trained model upwards—set for later architectures to beat?</p>
+    <h1>Beat a Baseline</h1>
+    <p class="hero-question">Does every added model bias earn its place from the simplest classifier upwards, what actually drives seed spread, and do trained models confirm the above-<code>τ</code> noise ceiling?</p>
     <div class="tldr">
-      <p class="tldr-title">In 30 seconds (all items planned — no results yet)</p>
+      <p class="tldr-title">In 30 seconds</p>
       <ul>
-        <li><b>Baseline ladder (student decision, 27 Nov):</b> train <b>the first baseline models, from the simplest trained model upwards</b> (the exact ladder is agreed in Step 3's plan phase—not fixed in advance as a CNN), to establish what later architectures must beat.</li>
-        <li><b>Reference floors &amp; shortcut check:</b> majority class (<code>11.64%</code>), random guessing (<code>11.11%</code>), plus testing whether Step 1's simple global statistics predict the class jointly on <span class="tag tag-train">Train</span> and <span class="tag tag-val">Val</span>.</li>
-        <li>Build the automated <code>log_run()</code> measurement harness recording all three tiers into <code>artifacts/experiments.csv</code>.</li>
+        <li><b>Five-rung baseline ladder (83 fresh idle-machine runs):</b> climbs from <b>26.14%</b> (5 global statistics, 54 params) → <b>66.47%</b> (linear pixels) → <b>69.28%</b> (Dense 128) → <b>81.65%</b> (Book Listing 8.7 Conv + GAP, 93,833 params — <b>+12.37 pp</b> with <b>29% fewer parameters</b>) → <b>82.63%</b> 5-seed / <b>83.17%</b> at patience 30 (CoordConv <code>(u, v, r)</code>, 94,697 params).</li>
+        <li><b>Early-stopping diagnosis:</b> patience 10 gave a wide <b>1.42 pp</b> ten-seed SD because slow seeds stopped on plateaus while underfitting. Raising patience to <b>30</b> lifted the ten-seed mean to <b>83.17%</b> and cut single-run SD nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>), confirming our <b>0.5 pp</b> tie band and <b>X = 0.5 pp</b> Pareto tolerance (Step 4 onward uses patience 30, max 200 epochs).</li>
+        <li><b>Noise &amp; domain checks:</b> accuracy on the 238 validation images above <code>τ</code> stays pinned at random chance (<b>10.25%–11.93%</b>) while clean accuracy climbs to <b>90.92%</b>. Giving the convnet position adds <b>~1 pp</b> via either CoordConv (+864 params) or Flatten (+17,280 params), and central crops (16×16 / 20×20) cut CPU latency <b>2.4–3×</b> as Step 5 candidates.</li>
       </ul>
     </div>
   </section>
 
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/conv-pooling-coordconv.html">
-      <b>Convolutional neural network</b>
-      <span>Sliding filters and pooling layers that learn spatial textures with far fewer weights than dense nets.</span>
+      <b>GAP vs Flatten &amp; CoordConv</b>
+      <span>Appending fixed Fourier coordinates <code>(u, v, r)</code> restores frequency position for only 864 weights.</span>
+    </a>
+    <a class="term-chip" href="concepts/early-stopping.html">
+      <b>Early-stopping patience</b>
+      <span>Stopping too soon (patience 10) cuts off flat plateaus; patience 30 reveals true seed variance.</span>
+    </a>
+    <a class="term-chip" href="concepts/adam-optimisers.html">
+      <b>Adam &amp; optimiser state</b>
+      <span>Default <code>Adam(1e-3)</code> stores two extra tensors per weight — stripping it shrinks <code>.keras</code> by 2.84×.</span>
     </a>
     <a class="term-chip" href="concepts/normalisation-layers.html">
-      <b>Normalisation layer</b>
-      <span><code>Normalization(axis=None)</code> adapted on train only and stored inside the saved <code>.keras</code> model.</span>
+      <b>In-model normalisation</b>
+      <span>Train-adapted <code>Normalization(axis=None)</code> inside the model; removing it costs 4.95 pp.</span>
     </a>
     <a class="term-chip" href="concepts/params-flops-latency.html">
       <b>Dual inference timing</b>
-      <span>Whole-split <code>predict_fn</code> ms/img (CPU &amp; GPU, primary) plus batch-1 p50/p90 latency over ≥ 1,000 calls.</span>
+      <span>Compiled whole-split <code>predict_fn</code> (CPU &amp; GPU, idle machine) plus batch-1 p50/p90 latency.</span>
     </a>
     <a class="term-chip" href="concepts/seed-variance.html">
-      <b>Deterministic seed</b>
-      <span><code>keras.utils.set_random_seed(seed)</code> + deterministic ops recorded on every log row.</span>
+      <b>Measured seed SD</b>
+      <span>Ten-seed single-run SD (0.51 pp at patience 30) with exact chi-square 95% confidence interval.</span>
     </a>
   </div>
 
-  <h2 class="section-head">What Is Planned</h2>
+  <!-- 3. IDEA CARDS -->
+  <h2 class="section-head">Key Results &amp; Evidence</h2>
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 360 270" role="img" aria-label="Planned Step 3 ladder on a 0 to 100 percent validation accuracy scale. Measured now from the class counts: the reference floors, random guessing 11.11% and always predicting the majority class g 11.64%. Step 1 analysis: about 91% is the ceiling if 10% of labels are noise. Planned and not yet measured: the shortcut check, a logistic regression on simple per-image statistics, and the first baseline models, from the simplest trained model upwards, with the exact ladder decided in Step 3's plan phase.">
-        <defs><marker id="s3a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
-        <line x1="46" y1="22" x2="46" y2="232" stroke="#8a94a6"/>
-        <line x1="42" y1="232.0" x2="46" y2="232.0" stroke="#8a94a6"/>
-        <text x="39" y="236.0" font-size="11.7" fill="#4a5263" text-anchor="end">0%</text>
-        <line x1="42" y1="179.5" x2="46" y2="179.5" stroke="#8a94a6"/>
-        <text x="39" y="183.5" font-size="11.7" fill="#4a5263" text-anchor="end">25%</text>
-        <line x1="42" y1="127.0" x2="46" y2="127.0" stroke="#8a94a6"/>
-        <text x="39" y="131.0" font-size="11.7" fill="#4a5263" text-anchor="end">50%</text>
-        <line x1="42" y1="74.5" x2="46" y2="74.5" stroke="#8a94a6"/>
-        <text x="39" y="78.5" font-size="11.7" fill="#4a5263" text-anchor="end">75%</text>
-        <line x1="42" y1="22.0" x2="46" y2="22.0" stroke="#8a94a6"/>
-        <text x="39" y="26.0" font-size="11.7" fill="#4a5263" text-anchor="end">100%</text>
-        <text x="8" y="252" font-size="11.7" fill="#4a5263">val accuracy</text>
-        <rect x="50" y="40.6" width="22" height="167.0" fill="#f8fafc" stroke="#8a94a6" stroke-dasharray="3,3"/>
-        <text x="61" y="129.1" font-size="15" font-weight="700" fill="#4a5263" text-anchor="middle">?</text>
-        <line x1="46" y1="207.6" x2="80" y2="207.6" stroke="#4a5568" stroke-width="2"/>
-        <line x1="46" y1="40.7" x2="352" y2="40.7" stroke="#c8102e" stroke-width="1.3" stroke-dasharray="5,3"/>
-        <text x="352" y="35.7" font-size="11.7" fill="#c8102e" text-anchor="end">≈91% ceiling if 10% of labels are noise (Step 1)</text>
-        <rect x="96" y="46" width="256" height="56" rx="7" fill="#eef5fc" stroke="#005ab5" stroke-width="1.5" stroke-dasharray="5,3"/>
-        <text x="106" y="64" font-size="12" font-weight="700" fill="#005ab5">First baseline models (planned)</text>
-        <text x="106" y="80" font-size="11.7" fill="#4a5263">from the simplest trained model upwards</text>
-        <text x="106" y="94" font-size="11.7" fill="#4a5263">(exact ladder decided in Step 3 plan)</text>
-        <rect x="96" y="118" width="256" height="56" rx="7" fill="#fff6eb" stroke="#a85400" stroke-width="1.5" stroke-dasharray="5,3"/>
-        <text x="106" y="136" font-size="12" font-weight="700" fill="#a85400">Shortcut check (planned)</text>
-        <text x="106" y="152" font-size="11.7" fill="#4a5263">logistic regression on brightness,</text>
-        <text x="106" y="166" font-size="11.7" fill="#4a5263">contrast, centre vs border statistics</text>
-        <rect x="96" y="190" width="256" height="48" rx="7" fill="#f0f2f5" stroke="#4a5568" stroke-width="1.5"/>
-        <text x="106" y="208" font-size="12" font-weight="700" fill="#4a5568">Reference floors (exact now)</text>
-        <text x="106" y="224" font-size="11.7" fill="#4a5263">random 11.11% · majority (g) 11.64%</text>
-        <line x1="80" y1="207.6" x2="96" y2="214" stroke="#4a5568" stroke-width="1.2"/>
-        <line x1="224.0" y1="190" x2="224.0" y2="178" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3a)"/>
-        <line x1="224.0" y1="118" x2="224.0" y2="106" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3a)"/>
-        <text x="96" y="256" font-size="11.7" fill="#4a5263">dashed: planned, not yet measured</text>
-      </svg>
+      <figure>
+        <img src="../artifacts/figures/step3_ladder.png" alt="Five-rung baseline ladder showing validation accuracy rising from 26.1 percent on 5-stat logistic regression to 82.6 percent on CoordConv, alongside accuracy versus CPU inference time with bubble sizes for trainable parameters">
+        <figcaption>Five-rung baseline ladder (5-seed means ± SD at patience 10) and idle-machine CPU whole-split latency (<code>predict_fn</code>, ms/image).</figcaption>
+      </figure>
     </div>
     <div class="idea-body">
-      <h3>1. Baseline ladder from simplest trained model upwards</h3>
-      <p>Per the student's 27 Nov decision, the baseline's model type follows the logic of the analysis rather than being fixed as a CNN ahead of time: Step 3 tests whether simple global statistics predict the class jointly (shortcut check) and trains <b>the first baseline models, from the simplest trained model upwards</b>, with embedded <code>Normalization(axis=None)</code> where appropriate, to establish what later architectures must beat.</p>
-      <div class="open-note"><b>Open proposals (decided in Step 3's plan phase):</b> the exact baseline ladder, <code>sparse_categorical_crossentropy</code> loss (switching to <code>CategoricalCrossentropy</code> with one-hot labels if Step 5 tries <a class="term" href="concepts/label-smoothing.html" data-term="concept-label-smoothing">label smoothing</a>), and calibrating the Pareto tolerance margin <i>X</i> and tie band once Step 3 measures this project's seed spread.</div>
+      <h3>1. Each inductive bias earns its place — convolution earns by far the most</h3>
+      <p>Starting from the simplest trained model upwards (<a href="references.html#ref-goodfellow2016">Goodfellow et al., 2016</a>, ch. 11) against two untrained references on the 4,502 <span class="tag tag-val">Val</span> images (majority class <code>g</code>: <b>11.64%</b>; split-matched pixel 1-NN: <b>64.93%</b>), every rung beats the one below it under the exact same protocol:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Rung</th><th class="num">Val acc</th><th class="num">Paired gain</th><th class="num">Params</th><th class="num">CPU ms/img</th></tr>
+          <tr><td>R1 · 5 global stats (LogReg)</td><td class="num">26.14%</td><td class="num">—</td><td class="num">54</td><td class="num">0.0008</td></tr>
+          <tr><td>R2 · Linear softmax (pixels)</td><td class="num">66.47% ± 0.54</td><td class="num">+39.72 pp (s0)</td><td class="num">9,225</td><td class="num">0.0021</td></tr>
+          <tr><td>R3 · Dense 128 ReLU</td><td class="num">69.28% ± 0.79</td><td class="num">+2.81 ± 0.23</td><td class="num">132,361</td><td class="num">0.0055</td></tr>
+          <tr><td>R4 · Conv 32-64-128 + GAP</td><td class="num">81.65% ± 1.11</td><td class="num"><b>+12.37 ± 0.78</b></td><td class="num">93,833</td><td class="num">0.0312</td></tr>
+          <tr class="hl-row"><td>R5 · Conv + Coord(u,v,r) + GAP</td><td class="num">82.63% ± 1.46 (5s)<br><b>83.17% ± 0.51</b> (10s p30)</td><td class="num">+0.98 ± 0.41<br>+0.96 vs p10</td><td class="num">94,697</td><td class="num">0.0246–0.0276</td></tr>
+        </table>
+      </div>
+      <p><b>Why this matters:</b> Rung 1 closes Step 1's brightness-shortcut caveat (26.14% ≪ 64.93% 1-NN). Dense networks stall at 68.3%–69.7% across five width/depth screens, whereas the Book Listing 8.7 convnet (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>) jumps <b>+12.37 pp</b> with <b>29% fewer parameters</b> because local 2-D streak orientation and texture repeat across the spectrum. Rung 5 sets the efficiency anchor for Steps 4 and 5 (GPU: <code>0.0084–0.0087 ms/img</code>).</p>
     </div>
   </article>
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 360 304" role="img" aria-label="Planned harness: every training run calls log_run, which appends one row to artifacts/experiments.csv. The row's fields, grouped by tier and still empty: Tier 1, val accuracy, trainable parameters, predict_fn time per image on CPU and GPU, batch-1 latency p50 and p90; Tier 2, FLOPs per image, total parameters, .keras size, training time, epochs; Tier 3, seed and train-validation gap; also logged, time, step, notebook, config, val loss, hardware and notes.">
-        <defs><marker id="s3b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
-        <rect x="8" y="8" width="96" height="34" rx="6" fill="#f8fafc" stroke="#4a5568" stroke-width="1.3"/>
-        <text x="56" y="30" font-size="11.5" font-weight="700" fill="#1b202b" text-anchor="middle">training run</text>
-        <line x1="104" y1="25" x2="126" y2="25" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3b)"/>
-        <rect x="130" y="8" width="84" height="34" rx="6" fill="#eef5fc" stroke="#005ab5" stroke-width="1.4"/>
-        <text x="172" y="30" font-size="11.5" font-weight="700" fill="#005ab5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">log_run()</text>
-        <line x1="214" y1="25" x2="236" y2="25" stroke="#4a5263" stroke-width="1.5" marker-end="url(#s3b)"/>
-        <text x="242" y="22" font-size="11.2" fill="#4a5263">+1 row in</text>
-        <text x="242" y="36" font-size="11.2" font-weight="700" fill="#1b202b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">experiments.csv</text>
-        <rect x="74.0" y="58" width="56.7" height="20" rx="4" fill="#fff" stroke="#005ab5" stroke-width="1.1"/>
-        <text x="102.3" y="72" font-size="11.2" fill="#1b202b" text-anchor="middle">val acc</text>
-        <rect x="135.7" y="58" width="111.6" height="20" rx="4" fill="#fff" stroke="#005ab5" stroke-width="1.1"/>
-        <text x="191.5" y="72" font-size="11.2" fill="#1b202b" text-anchor="middle">trainable params</text>
-        <rect x="74.0" y="84" width="142.1" height="20" rx="4" fill="#fff" stroke="#005ab5" stroke-width="1.1"/>
-        <text x="145.1" y="98" font-size="11.2" fill="#1b202b" text-anchor="middle">predict_fn ms/img CPU</text>
-        <rect x="221.1" y="84" width="44.5" height="20" rx="4" fill="#fff" stroke="#005ab5" stroke-width="1.1"/>
-        <text x="243.3" y="98" font-size="11.2" fill="#1b202b" text-anchor="middle">… GPU</text>
-        <rect x="74.0" y="110" width="111.6" height="20" rx="4" fill="#fff" stroke="#005ab5" stroke-width="1.1"/>
-        <text x="129.8" y="124" font-size="11.2" fill="#1b202b" text-anchor="middle">batch-1 p50, p90</text>
-        <path d="M66,58 L60,58 L60,130 L66,130" fill="none" stroke="#005ab5" stroke-width="1.4"/>
-        <text x="8" y="93.0" font-size="11.5" font-weight="700" fill="#005ab5">Tier 1</text>
-        <text x="8" y="107.0" font-size="11.2" fill="#4a5263">ranked</text>
-        <rect x="74.0" y="142" width="68.9" height="20" rx="4" fill="#fff" stroke="#a85400" stroke-width="1.1"/>
-        <text x="108.5" y="156" font-size="11.2" fill="#1b202b" text-anchor="middle">FLOPs/img</text>
-        <rect x="147.9" y="142" width="87.2" height="20" rx="4" fill="#fff" stroke="#a85400" stroke-width="1.1"/>
-        <text x="191.5" y="156" font-size="11.2" fill="#1b202b" text-anchor="middle">total params</text>
-        <rect x="240.1" y="142" width="81.1" height="20" rx="4" fill="#fff" stroke="#a85400" stroke-width="1.1"/>
-        <text x="280.6" y="156" font-size="11.2" fill="#1b202b" text-anchor="middle">.keras size</text>
-        <rect x="74.0" y="168" width="75.0" height="20" rx="4" fill="#fff" stroke="#a85400" stroke-width="1.1"/>
-        <text x="111.5" y="182" font-size="11.2" fill="#1b202b" text-anchor="middle">train time</text>
-        <rect x="154.0" y="168" width="50.6" height="20" rx="4" fill="#fff" stroke="#a85400" stroke-width="1.1"/>
-        <text x="179.3" y="182" font-size="11.2" fill="#1b202b" text-anchor="middle">epochs</text>
-        <path d="M66,142 L60,142 L60,188 L66,188" fill="none" stroke="#a85400" stroke-width="1.4"/>
-        <text x="8" y="164.0" font-size="11.5" font-weight="700" fill="#a85400">Tier 2</text>
-        <text x="8" y="178.0" font-size="11.2" fill="#4a5263">cost</text>
-        <rect x="74.0" y="200" width="38.4" height="20" rx="4" fill="#fff" stroke="#1e6b43" stroke-width="1.1"/>
-        <text x="93.2" y="214" font-size="11.2" fill="#1b202b" text-anchor="middle">seed</text>
-        <rect x="117.4" y="200" width="93.3" height="20" rx="4" fill="#fff" stroke="#1e6b43" stroke-width="1.1"/>
-        <text x="164.1" y="214" font-size="11.2" fill="#1b202b" text-anchor="middle">train–val gap</text>
-        <path d="M66,200 L60,200 L60,220 L66,220" fill="none" stroke="#1e6b43" stroke-width="1.4"/>
-        <text x="8" y="209.0" font-size="11.5" font-weight="700" fill="#1e6b43">Tier 3</text>
-        <text x="8" y="223.0" font-size="11.2" fill="#4a5263">reliability</text>
-        <rect x="74.0" y="232" width="38.4" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="93.2" y="246" font-size="11.2" fill="#1b202b" text-anchor="middle">time</text>
-        <rect x="117.4" y="232" width="38.4" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="136.6" y="246" font-size="11.2" fill="#1b202b" text-anchor="middle">step</text>
-        <rect x="160.8" y="232" width="62.8" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="192.2" y="246" font-size="11.2" fill="#1b202b" text-anchor="middle">notebook</text>
-        <rect x="228.6" y="232" width="50.6" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="253.9" y="246" font-size="11.2" fill="#1b202b" text-anchor="middle">config</text>
-        <rect x="284.2" y="232" width="62.8" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="315.6" y="246" font-size="11.2" fill="#1b202b" text-anchor="middle">val loss</text>
-        <rect x="74.0" y="258" width="62.8" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="105.4" y="272" font-size="11.2" fill="#1b202b" text-anchor="middle">hardware</text>
-        <rect x="141.8" y="258" width="44.5" height="20" rx="4" fill="#fff" stroke="#4a5568" stroke-width="1.1"/>
-        <text x="164.1" y="272" font-size="11.2" fill="#1b202b" text-anchor="middle">notes</text>
-        <path d="M66,232 L60,232 L60,278 L66,278" fill="none" stroke="#4a5568" stroke-width="1.4"/>
-        <text x="8" y="254.0" font-size="11.5" font-weight="700" fill="#4a5568">also</text>
-        <text x="8" y="268.0" font-size="11.2" fill="#4a5263">logged</text>
-        <text x="8" y="296" font-size="11.2" fill="#4a5263">every field empty until Step 3 runs</text>
-      </svg>
+      <figure>
+        <img src="../artifacts/figures/step3_seed_variance.png" alt="Ten-seed spread on Rung 5 comparing patience 10 (mean 82.21 percent, SD 1.42 pp) against patience 30 (mean 83.17 percent, SD 0.51 pp), and best epoch versus validation accuracy showing seeds 8, 1, and 6 stopping early on plateaus">
+        <figcaption>Ten fixed seeds (0–9) on Rung 5: raising patience from 10 to 30 eliminates premature plateau stops (seeds 8, 1, 6) and cuts single-run SD from <code>1.42 pp</code> to <code>0.51 pp</code>.</figcaption>
+      </figure>
     </div>
     <div class="idea-body">
-      <h3>2. Automated measurement harness</h3>
-      <p>Hand-copying scores across dozens of runs invites errors. Step 3 builds <code>log_run()</code> inside <code>notebooks/project1_utils.py</code> so every run automatically records all Tier 1–3 numbers in the exact same way—including a sanity check that validation accuracy above <code>τ</code> stays near <code>11.1%</code>.</p>
+      <h3>2. Patience 10 — not training randomness — drove the seed spread</h3>
+      <p>Across ten seeds under patience 10, Rung 5 spread from <b>79.70%</b> to <b>83.85%</b> (mean <b>82.21%</b>, single-run SD <b>1.42 pp</b>, 95% chi-square CI <code>[0.98, 2.60]</code>). Inspecting stopping epochs exposed the cause: the three lowest seeds were the three earliest stops (seed 8 at epoch 19, seed 1 at epoch 23, seed 6 at epoch 28) while training accuracy was still only 80.4%–82.7% (Spearman <code>ρ = 0.88</code>).</p>
+      <p>Re-running the exact same ten seeds at <b>patience 30</b> (max 100 epochs, all else unchanged) proved the diagnosis: <b>7 of 10 seeds improved</b> (3 unchanged), seeds 1 and 8 jumped <b>+2.80</b> and <b>+3.78 pp</b>, the mean climbed <b>+0.96 ± 0.41 pp</b> to <b>83.17%</b>, and single-run SD dropped nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>). Four early-stopped seed-0 screens also gained <b>+3.20 to +5.09 pp</b> at patience 30.</p>
+      <p><b>Decisions enacted (28 Nov):</b> Because 6 of 10 patience-30 runs still reached epoch 100 (best epochs 73–94), Steps 4 onward use <b>patience 30 and max 200 epochs</b>. The measured <b>0.51 pp</b> SD confirms both our <b>0.5 pp tie band</b> (<code>2 × 0.51 / √5 = 0.46 pp</code>) and Pareto tolerance <b>X = 0.5 pp</b> (re-checked on Step 4's model).</p>
     </div>
   </article>
 
-  <h2 class="section-head">Why Not the Alternatives? (Planned Rationale)</h2>
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step3_per_band.png" alt="Grouped bar chart of validation accuracy across clean, transition, and above-tau line_ratio bands for Rungs 1 to 5, showing clean accuracy climbing to 90.9 percent while above-tau stays at 11.1 percent chance">
+        <figcaption>Per-band validation accuracy across Rungs 1–5 (5-seed means): clean images climb from 26.1% to 90.9%, while the 238 images above <code>τ</code> stay pinned at <code>11.11%</code> random chance.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>3. Trained models confirm labels above <code>τ</code> carry no signal</h3>
+      <p>On the 238 <span class="tag tag-val">Val</span> images above <code>τ = 2.7595</code>, every single rung scores at random chance — five-seed means <b>10.25% to 11.93%</b> (seed-0 exact binomial <code>p = 0.47–1.00</code> against <code>1/9 = 11.11%</code>; <b>12.31%</b> under patience 30) — while clean-band accuracy (<code>n = 3,799</code>) climbs from <b>26.14%</b> to <b>90.92%</b> and the transition zone (<code>n = 465</code>) reaches <b>51.7%</b>.</p>
+      <p>For comparison, Rung 5 trained on permuted labels (<a href="references.html#ref-zhang2017">Zhang et al., 2017</a>) scores <b>11.64%</b> overall. This confirms Step 1's ~91% expected ceiling with trained models, subject to one caveat: Step 4 will re-check the above-<code>τ</code> band as model capacity grows.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step3_screens.png" alt="Two-panel horizontal bar chart of Step 3 exploratory screens paired against each screen's own base architecture (left: all 26 seed-0 screens with McNemar p-values; right: five-seed paired follow-ups and four patience-30 re-runs)">
+        <figcaption>Paired screen comparisons: every seed-0 screen compared against seed 0 of its own base (left), plus five-seed paired follow-ups and patience-30 re-runs (right).</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>4. Position helps ~1 pp by either route, and cheaper inputs preview Step 5</h3>
+      <p><b>Position awareness:</b> In a centred Fourier spectrum, position encodes spatial frequency; global average pooling throws it away apart from border padding leakage (<a href="references.html#ref-islam2020">Islam et al., 2020</a>; <a href="references.html#ref-kayhan2020">Kayhan &amp; van Gemert, 2020</a>). Over five paired seeds, restoring position adds ~1 pp by either route: <b>CoordConv <code>(u, v, r)</code></b> (<a href="references.html#ref-liu2018">Liu et al., 2018</a>; <a href="references.html#ref-koutini2021">Koutini et al., 2021</a>) gains <b>+0.98 ± 0.41 pp</b> over Rung 4 for <b>864</b> extra weights, and a <b>Flatten head</b> gains <b>+1.14 ± 0.39 pp</b> for <b>17,280</b> extra weights. Combining both adds nothing further (+0.31 ± 0.62 pp over Rung 5; +0.16 ± 0.17 pp over Flatten), so we keep CoordConv on cost.</p>
+      <p><b>Step 5 shrinking candidates:</b> Central <b>16×16 cropping</b> averages <b>82.82% ± 0.63</b> over five seeds (+0.19 ± 0.82 pp paired vs Rung 5, though −0.63 pp on the four converged seeds once Rung 5's bad seed 1 is excluded) while cutting FLOPs <b>4.0×</b> and CPU latency to <b>0.0090 ms/img</b> (~3× faster). At patience 30 (seed 0), the softer <b>20×20 crop</b> hits <b>83.85%</b> (−0.09 pp vs Rung 5 p30, <code>p = 0.86</code>, CPU <code>0.0113 ms/img</code>), and the <b>17×32 half-plane</b> hits <b>83.34%</b> (−0.60 pp, <code>p = 0.14</code>, CPU <code>0.0136 ms/img</code>). <code>valid</code> padding halves FLOPs at −0.20 pp (<code>p = 0.61</code>). Removing normalisation loses <b>−4.95 pp</b> (<code>p = 2.5×10⁻²⁸</code>); per-pixel normalisation ties (−0.44 pp, <code>p = 0.24</code>).</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step3_learning_curves.png" alt="Seed-0 training and validation accuracy and loss curves across Rungs 2, 3, 4, and 5">
+        <figcaption>Seed-0 learning curves (solid = validation, dashed = training): Rung 3 overfits rapidly while Rungs 4 and 5 climb steadily across 60–95 epochs.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>5. Exact harness, six sanity checks, and what Step 4 inherits</h3>
+      <p>All six pre-training sanity checks passed with hard assertions before trusting any score (train-only normalisation match, exact <code>ln 9 = 2.1972</code> initial loss with zeroed head, 100% overfit on 32 clean images, 11.64% on all-zero inputs and permuted labels, and <code>0.00</code> max diff on <code>safe_mode=True</code> <code>.keras</code> reload for both Rungs 4 and 5).</p>
+      <p><b>Harness takeaways:</b> Deterministic ops reproduced <b>4,502/4,502</b> predictions identically (and 65/65 runs in an independent re-run) at only <b>1.03×</b> per-epoch GPU cost; compiled batched <code>predict_fn</code> runs <b>2.49× faster on GPU</b> than <code>model.predict</code>; saving an uncompiled clone strips Keras 3.15 Adam state and shrinks <code>.keras</code> files <b>2.84×</b> (401.9 vs 1,143.3 KB); and all timings require an <b>idle machine</b> (background CPU load slowed timings up to 5×).</p>
+      <details>
+        <summary>Also tried in the Step 3 notebook (all logged in <code>artifacts/experiments.csv</code>)</summary>
+        <ul>
+          <li><b>Dense sweeps (s0 vs R3):</b> widths 32/64/256 and 2–3 layers all stayed at 68.33%–69.66% (<code>dense_d2</code> +1.64 pp, <code>p = 0.0056</code>, still &lt;70%).</li>
+          <li><b>Conv width/depth:</b> half-width 78.41% (24,313 params), 2 blocks 76.79% (20,265 params), double-width recovered from 78.70% (p10) to 83.78% (p30, 373,705 params, no gain), 4 blocks 83.53% ± 0.42 over 5 seeds (+0.89 ± 0.52 pp vs R5, driven largely by R5's early-stopped seed 1).</li>
+          <li><b>Input transforms &amp; tweaks (s0 vs R5):</b> <code>sqrt(x)</code> 82.43%, <code>log(1+x)</code> 82.67%, <code>log(1+10x)</code> 80.08% (−1.18 to −3.78 pp); RMSprop −0.31 pp, batch 64 −0.49 pp (<a href="references.html#ref-masters2018">Masters &amp; Luschi, 2018</a>), batch 256 −1.18 pp (<a href="references.html#ref-rolnick2017">Rolnick et al., 2017</a>), <code>val_loss</code> early stopping −0.07 pp; radius-only <code>(r)</code> 79.65%.</li>
+        </ul>
+      </details>
+    </div>
+  </article>
+
+  <!-- 4. INTERACTIVE LAB LINKS (BATCH 2 CONCEPTS) -->
+  <h2 class="section-head">Try It: Related Interactive Labs</h2>
+  <div class="terms-grid">
+    <a class="term-chip" href="concepts/conv-pooling-coordconv.html">
+      <b>Lab · Convolution, GAP &amp; CoordConv</b>
+      <span>Slide a 3×3 filter over a toy spectrum and watch GAP lose shift position while <code>(u, v, r)</code> keeps it.</span>
+    </a>
+    <a class="term-chip" href="concepts/early-stopping.html">
+      <b>Lab · Early-Stopping Patience Simulator</b>
+      <span>Sweep patience from 0 to 25 and see how short patience traps training on a plateau.</span>
+    </a>
+    <a class="term-chip" href="concepts/adam-optimisers.html">
+      <b>Lab · Optimiser Race (SGD vs RMSprop vs Adam)</b>
+      <span>Compare step scaling when gradients vary by 100× across layers.</span>
+    </a>
+    <a class="term-chip" href="concepts/normalisation-layers.html">
+      <b>Lab · Global vs Per-Pixel Normalisation</b>
+      <span>Inspect how standardising spectral intensities changes outer-frequency contrast.</span>
+    </a>
+  </div>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head">Why Not the Alternatives?</h2>
   <div class="compare-grid">
     <article class="compare-card">
-      <h3>What counts as "the baseline"</h3>
-      <div class="compare-chosen"><b>Planned:</b> First baseline models, from the simplest trained model upwards (exact ladder agreed in Step 3's plan), plus a joint global-statistics shortcut check.</div>
-      <div class="compare-rejected"><b>Rejected:</b> Committing to a CNN baseline before Step 3 decides, or treating majority guessing alone as the baseline.</div>
-      <p class="compare-why">The spec asks only for "a baseline"; climbing from the simplest trained model upwards lets the data justify every jump in model complexity while verifying simple pixel statistics cannot solve the task.</p>
+      <h3>Comparing seed-0 screens</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Pair every seed-0 screen against seed 0 of its own base architecture with exact McNemar's test.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Comparing seed-0 screens against Rung 5's ten-seed mean (82.21%).</div>
+      <p class="compare-why">Rung 5's seed 0 (83.85%) was the luckiest of its ten seeds, and every seed-0 screen inherits seed 0's batch order and shared initial weights — comparing unpaired inflated every screen by ~1.6 pp.</p>
     </article>
     <article class="compare-card">
-      <h3>Logging runs</h3>
-      <div class="compare-chosen"><b>Planned:</b> Automatic <code>log_run()</code> appending CSV rows with warm-up timing.</div>
-      <div class="compare-rejected"><b>Rejected:</b> Copying numbers manually from notebook stdout.</div>
-      <p class="compare-why">Guarantees verifiable parameter counts, hardware notes, and consistent timing across every future ablation.</p>
+      <h3>Position cue for Steps 4–5</h3>
+      <div class="compare-chosen"><b>Chosen:</b> CoordConv <code>(u, v, r)</code> + GAP (+0.98 ± 0.41 pp over Rung 4 for <b>864</b> extra parameters).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Flatten head (+17,280 parameters) or combining both (+0.16 pp tie).</div>
+      <p class="compare-why">Both routes recover roughly 1 pp and do not stack; CoordConv delivers the domain cue at 20× lower parameter cost.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Saving <code>.keras</code> files for Cell 2</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Save an uncompiled clone (401.9 KB on Rung 4), reloaded in <code>safe_mode=True</code>.</div>
+      <div class="compare-rejected"><b>Rejected:</b> Calling <code>model.save()</code> directly on a compiled Adam model (1,143.3 KB).</div>
+      <p class="compare-why">Keras 3.15 embeds Adam's first- and second-moment tensors when saving compiled models, nearly tripling file size with zero effect on inference.</p>
     </article>
   </div>
 
+  <!-- 6. COMMON MISTAKES -->
   <section class="mistakes-box">
-    <h3>Mistakes to Guard Against in Step 3</h3>
+    <h3>Common Mistakes Caught &amp; Avoided in Step 3</h3>
     <ul>
-      <li><b>Skipping warm-up before timing inference:</b> First TensorFlow calls include graph tracing, which wildly inflates latency.</li>
-      <li><b>Evaluating on <span class="tag tag-test">🔒 Test</span> during baseline building:</b> Test stays locked until Step 6.</li>
+      <li><b>Reading a patience-10 seed SD (1.42 pp) as true training randomness:</b> Checking best epochs revealed premature plateau stops; patience 30 cut SD to <code>0.51 pp</code>.</li>
+      <li><b>Benchmarking CPU latency during background workloads:</b> Concurrent jobs inflated CPU timings up to 5×; every committed timing now comes from one fresh idle-machine execution.</li>
+      <li><b>Comparing a single-seed screen to a multi-seed mean:</b> Always compare paired on the same seed (exact McNemar) or across shared seeds (paired differences).</li>
     </ul>
   </section>
 
-  <h2 class="section-head">Preview Check</h2>
+  <!-- 7. WORKED EXAMPLE & QUIZ -->
+  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
   <div class="worked-example">
     <h3>Worked Example</h3>
-    <p><b>Question:</b> If Step 5 wants to test <code>label_smoothing = 0.1</code> in Keras 3.15.1, why can't we keep <code>sparse_categorical_crossentropy</code>?</p>
-    <p><b>Reasoning:</b> In Keras 3.15.1 (verified in source), only <code>CategoricalCrossentropy</code> (which expects one-hot vectors) exposes the <code>label_smoothing</code> argument—so we use integer labels for simplicity at baseline and switch to one-hot only when testing label smoothing.</p>
+    <p><b>Question:</b> Under patience 30, ten seeds of Rung 5 have single-run SD <code>s = 0.513 pp</code> (95% chi-square CI <code>[0.353, 0.936]</code>). Why does this confirm both Rule 1's <code>1.0 pp</code> single-run gate and Rule 3's <code>0.5 pp</code> five-seed tie band?</p>
+    <p><b>Reasoning:</b> Two single-run SDs equal <code>2 × 0.513 = 1.03 pp ≈ 1.0 pp</code>, matching Rule 1's single-run threshold. For the mean of five independent seeds, the standard error shrinks by <code>√5</code> to <code>0.513 / √5 = 0.229 pp</code>, so two standard errors equal <code>0.459 pp ≈ 0.5 pp</code> — confirming both Rule 3's tie band and our Pareto tolerance <code>X = 0.5 pp</code>.</p>
   </div>
 
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Rung 4 (93,833 params) jumped +12.37 pp over Rung 3 Dense-128 (132,361 params) while using 29% fewer weights, proving that local 2-D spectral motifs matter far more than unconstrained pixel-wise dense layers.">
+      <p class="quiz-q">1. Which single rung transition produced the largest accuracy jump in Step 3, and how did its parameter count change?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Rung 2 → Rung 3 (adding Dense 128), which added +12.4 pp with more parameters.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Rung 3 → Rung 4 (Dense 128 to Book Listing 8.7 Conv + GAP), gaining +12.37 pp while cutting trainable parameters by 29%.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Rung 4 → Rung 5 (adding CoordConv), which doubled the parameter count.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="At patience 10, seeds 8, 1, and 6 stopped at epochs 19, 23, and 28 while training accuracy was only 80–83% (still underfitting on plateaus). Raising patience to 30 let them finish climbing, lifting the mean +0.96 pp and cutting SD from 1.42 to 0.51 pp.">
+      <p class="quiz-q">2. Why did raising early-stopping patience from 10 to 30 cut Rung 5's ten-seed SD nearly threefold (from 1.42 pp to 0.51 pp)?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">Because patience 10 stopped slow seeds prematurely on flat plateaus while still underfitting; patience 30 let all ten seeds converge cleanly.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because patience 30 disabled random weight initialisation across seeds.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because patience 30 removed the noisy images above τ from validation.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Both CoordConv (+0.98 ± 0.41 pp, +864 params) and Flatten (+1.14 ± 0.39 pp, +17,280 params) recover absolute frequency position over plain GAP, and combining them adds only +0.16 to +0.31 pp (within noise).">
+      <p class="quiz-q">3. What happened when we combined CoordConv <code>(u, v, r)</code> with a <code>Flatten</code> head?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">The two +1 pp gains stacked to +2.1 pp over plain GAP.</button>
+        <button type="button" class="quiz-opt" data-correct="true">They did not add up (+0.16 pp over Flatten, +0.31 pp over CoordConv) — either route restores position, so CoordConv wins on parameter cost.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Accuracy collapsed to 11.64% chance.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
   <div class="repo-strip">
-    <b>Where Step 3 will live (planned):</b> <code>notebooks/03_baseline.ipynb</code> · <code>notebooks/project1_utils.py</code> (<code>log_run</code>) · <code>artifacts/experiments.csv</code> · <code>report/report.ipynb</code> (Baseline part of Experiments and Results).
+    <b>Where Step 3 lives in the repo:</b> <code>notebooks/03_baseline.ipynb</code> (83 fresh runs) · <code>notebooks/project1_utils.py</code> (<code>log_run</code>, FLOPs, timing) · <code>artifacts/experiments.csv</code> · <code>artifacts/runs/*.npz</code> · <code>artifacts/figures/step3_*.png</code> · <code>report/report.ipynb</code> (Sections 5 &amp; 6 baseline).
   </div>
 
   <nav class="pager" aria-label="Chapter pagination">

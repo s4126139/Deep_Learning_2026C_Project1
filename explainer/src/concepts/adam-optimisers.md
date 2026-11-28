@@ -9,7 +9,7 @@ prereqs: gradient-descent-backprop
 
 ## 1. Why it matters here
 
-The [Step 3](../step-3.html) protocol trains every rung with **Adam at learning rate $10^{-3}$** and Keras's default settings, and one exploratory screen compares it with RMSprop, the book's choice ([Chollet & Watson, 2025](../references.html#ref-chollet2025)). Adam is the untuned default because its step size hardly depends on how large the gradients are: a linear softmax on 1,024 pixels and a convnet produce gradients of very different sizes, yet both start with steps of about $10^{-3}$ per weight. Adam also stores two extra numbers per weight, which matters for the saved `.keras` file.
+The [Step 3](../step-3.html) protocol trains every rung with **Adam at learning rate $10^{-3}$** ([Kingma & Ba, 2015](../references.html#ref-kingma2015)) and Keras's default settings, and one exploratory screen compares it with RMSprop, the book's choice ([Chollet & Watson, 2025](../references.html#ref-chollet2025)). Adam is the untuned default because its step size hardly depends on how large the gradients are: a linear softmax on 1,024 pixels and a convnet produce gradients of very different sizes, yet both start with steps of about $10^{-3}$ per weight. Adam also stores two extra numbers per weight, which matters for the saved `.keras` file.
 
 ## 2. Prerequisites
 
@@ -247,4 +247,4 @@ Two per trainable parameter: $18{,}450$ values, $18{,}450 \times 4 = 73{,}800$ b
 
 ## 12. Sources
 
-[Chollet & Watson (2025)](../references.html#ref-chollet2025) (optimisers in Keras; RMSprop and Adam in the book's listings) · [LeCun et al. (2012)](../references.html#ref-lecun2012) (per-weight learning rates and conditioning) · Used in the Step 3 training protocol and the Adam-against-RMSprop screen ([Step 3](../step-3.html)).
+[Kingma & Ba (2015)](../references.html#ref-kingma2015) (Adam: two exponential moving averages with bias correction) · [Chollet & Watson (2025)](../references.html#ref-chollet2025) (optimisers in Keras; RMSprop and Adam in the book's listings) · [LeCun et al. (2012)](../references.html#ref-lecun2012) (per-weight learning rates and conditioning) · Used in the Step 3 training protocol and the Adam-against-RMSprop screen ([Step 3](../step-3.html)).

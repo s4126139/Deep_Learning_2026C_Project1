@@ -380,7 +380,7 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
   <section class="hero">
     <div class="hero-kicker"><span>Concepts Library · Batches 1–2 (Steps 0–5 · {len(CONCEPT_ORDER)} Maths-Complete Pages)</span></div>
     <h1>Concept Map &amp; Library</h1>
-    <p class="prose">Every concept behind Steps 0–5 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 25 report sources in <code>references.bib</code>.</p>
+    <p class="prose">Every concept behind Steps 0–5 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 36 report sources in <code>references.bib</code>.</p>
     <div class="glossary-search-bar">
       <label for="concept-search" class="skip-link">Filter concepts</label>
       <input id="concept-search" class="search-input" type="search" placeholder="Filter all {len(CONCEPT_ORDER)} concepts (e.g., Fourier, Wilson, softmax, Adam, CoordConv, augmentation)…" autocomplete="off">
@@ -414,7 +414,7 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
 
   <nav class="pager" aria-label="Page navigation">
     <a href="index.html">← Project Hub</a>
-    <a href="references.html">References (25 report sources) →</a>
+    <a href="references.html">References (36 report sources) →</a>
   </nav>
 </main>
 

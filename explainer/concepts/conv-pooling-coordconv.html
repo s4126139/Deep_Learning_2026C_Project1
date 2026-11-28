@@ -52,7 +52,10 @@ convnets: the book’s small convnet adapted to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>,
 which ends in <strong>global average pooling</strong> (GAP), and the
 same network with <strong>coordinate channels</strong> appended to the
-input (CoordConv). A Flatten head is screened against both (<a
+input (CoordConv, <a href="../references.html#ref-liu2018">Liu et al.,
+2018</a>; spectrogram analogue in <a
+href="../references.html#ref-koutini2021">Koutini et al., 2021</a>). A
+Flatten head is screened against both (<a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson,
 2025</a>). The reason for three heads is specific to this data: every
 image is a centred Fourier magnitude spectrum (<a
@@ -677,6 +680,13 @@ cycles per 32 pixels).</p>
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (convolution, max pooling, the small convnet of listings 8.1
 and 8.7 with global average pooling) · <a
+href="../references.html#ref-liu2018">Liu et al. (2018)</a> (CoordConv:
+appending coordinate channels to convolutional layers) · <a
+href="../references.html#ref-koutini2021">Koutini et al. (2021)</a>
+(frequency-aware CNNs on spectrograms) · <a
+href="../references.html#ref-islam2020">Islam et al. (2020)</a> and <a
+href="../references.html#ref-kayhan2020">Kayhan &amp; van Gemert
+(2020)</a> (padding boundary leakage of absolute position) · <a
 href="../references.html#ref-gonzalez2018">Gonzalez &amp; Woods
 (2018)</a> (the centred 2-D Fourier spectrum, where position is
 frequency) · <a href="../references.html#ref-canziani2016">Canziani et
