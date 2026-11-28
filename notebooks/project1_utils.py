@@ -417,6 +417,76 @@ def benchmark_gpu_inference(
     }
 
 
+def benchmark_gpu_interleaved(
+    models_spec: list[dict[str, str]],
+    x_val: np.ndarray,
+    batch_size: int = 256,
+    n_warmup: int = 5,
+    n_rounds: int = 21,
+    n_single_warmup: int = 100,
+    n_single: int = 1024,
+) -> dict[str, dict[str, Any]]:
+    """Time multiple `.keras` models back to back on GPU in alternating forward/reverse rounds."""
+    import keras
+    import tensorflow as tf
+
+    x32 = np.asarray(x_val, dtype=np.float32)
+    x1_tf = tf.constant(x32[:1])
+    loaded = []
+    for item in models_spec:
+        mdl = keras.models.load_model(item["model_path"], compile=False, safe_mode=True)
+        in_shape = tuple(mdl.input_shape[1:])
+        pred_fn = make_predict_fn(mdl, batch_size=batch_size, mode="compiled")
+
+        @tf.function(input_signature=[tf.TensorSpec((1, *in_shape), tf.float32)])
+        def _single(x1, _m=mdl):
+            return _m(x1, training=False)
+
+        for _ in range(n_warmup):
+            _ = pred_fn(x32)
+        for _ in range(n_single_warmup):
+            _ = _single(x1_tf).numpy()
+        loaded.append({"name": item["name"], "pred_fn": pred_fn, "single_fn": _single})
+
+    per_model: dict[str, dict[str, list[float]]] = {
+        m["name"]: {"whole_ms": [], "b1_p50_ms": [], "b1_p90_ms": []} for m in loaded
+    }
+    n_imgs = len(x32)
+    b1_buf = np.empty(n_single, dtype=np.float64)
+    for r in range(n_rounds):
+        order = loaded if (r % 2 == 0) else list(reversed(loaded))
+        for m in order:
+            t0 = time.perf_counter()
+            _ = m["pred_fn"](x32)
+            per_model[m["name"]]["whole_ms"].append((time.perf_counter() - t0) * 1000.0 / n_imgs)
+            sf = m["single_fn"]
+            for i in range(n_single):
+                t1 = time.perf_counter()
+                _ = sf(x1_tf).numpy()
+                b1_buf[i] = (time.perf_counter() - t1) * 1000.0
+            per_model[m["name"]]["b1_p50_ms"].append(float(np.percentile(b1_buf, 50)))
+            per_model[m["name"]]["b1_p90_ms"].append(float(np.percentile(b1_buf, 90)))
+
+    keras.backend.clear_session()
+    out: dict[str, dict[str, Any]] = {}
+    for name, vals in per_model.items():
+        w = np.asarray(vals["whole_ms"], dtype=np.float64)
+        p50 = np.asarray(vals["b1_p50_ms"], dtype=np.float64)
+        p90 = np.asarray(vals["b1_p90_ms"], dtype=np.float64)
+        out[name] = {
+            "gpu_whole_median_ms": float(np.median(w)),
+            "gpu_whole_iqr_ms": float(np.percentile(w, 75) - np.percentile(w, 25)),
+            "gpu_b1_p50_median_ms": float(np.median(p50)),
+            "gpu_b1_p50_iqr_ms": float(np.percentile(p50, 75) - np.percentile(p50, 25)),
+            "gpu_b1_p90_median_ms": float(np.median(p90)),
+            "gpu_b1_p90_iqr_ms": float(np.percentile(p90, 75) - np.percentile(p90, 25)),
+            "gpu_whole_rounds": [float(v) for v in w],
+            "gpu_b1_p50_rounds": [float(v) for v in p50],
+            "gpu_b1_p90_rounds": [float(v) for v in p90],
+        }
+    return out
+
+
 _CPU_WORKER_CODE = r'''
 import json, os, sys, time
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -446,6 +516,69 @@ for raw in sys.stdin:
     if x_path not in cache_x:
         cache_x[x_path] = np.load(x_path).astype(np.float32)
     x_val = cache_x[x_path]
+
+    if req.get("cmd") == "interleaved":
+        bs = int(req.get("batch_size", 256))
+        n_warmup = int(req.get("n_warmup", 3))
+        n_rounds = int(req.get("n_rounds", 21))
+        n_single_warmup = int(req.get("n_single_warmup", 50))
+        n_single = int(req.get("n_single", 1024))
+        x1_tf = tf.constant(x_val[:1])
+        loaded = []
+        for item in req["models"]:
+            mdl = keras.models.load_model(item["model_path"], compile=False, safe_mode=True)
+            in_shape = tuple(mdl.input_shape[1:])
+            @tf.function(input_signature=[tf.TensorSpec((None, *in_shape), tf.float32)])
+            def _fwd(b, _m=mdl):
+                return _m(b, training=False)
+            def _pred(x, _f=_fwd, _bs=bs):
+                outs = [_f(x[i : i + _bs]).numpy() for i in range(0, len(x), _bs)]
+                return np.concatenate(outs, axis=0)
+            @tf.function(input_signature=[tf.TensorSpec((1, *in_shape), tf.float32)])
+            def _single(x1, _m=mdl):
+                return _m(x1, training=False)
+            for _ in range(n_warmup):
+                _ = _pred(x_val)
+            for _ in range(n_single_warmup):
+                _ = _single(x1_tf).numpy()
+            loaded.append({"name": item["name"], "pred_fn": _pred, "single_fn": _single})
+
+        per_model = {m["name"]: {"whole_ms": [], "b1_p50_ms": [], "b1_p90_ms": []} for m in loaded}
+        b1_buf = np.empty(n_single, dtype=np.float64)
+        for r in range(n_rounds):
+            order = loaded if (r % 2 == 0) else list(reversed(loaded))
+            for m in order:
+                t0 = time.perf_counter()
+                _ = m["pred_fn"](x_val)
+                per_model[m["name"]]["whole_ms"].append((time.perf_counter() - t0) * 1000.0 / len(x_val))
+                sf = m["single_fn"]
+                for i in range(n_single):
+                    t1 = time.perf_counter()
+                    _ = sf(x1_tf).numpy()
+                    b1_buf[i] = (time.perf_counter() - t1) * 1000.0
+                per_model[m["name"]]["b1_p50_ms"].append(float(np.percentile(b1_buf, 50)))
+                per_model[m["name"]]["b1_p90_ms"].append(float(np.percentile(b1_buf, 90)))
+
+        keras.backend.clear_session()
+        resp = {}
+        for name, vals in per_model.items():
+            w = np.asarray(vals["whole_ms"], dtype=np.float64)
+            p50 = np.asarray(vals["b1_p50_ms"], dtype=np.float64)
+            p90 = np.asarray(vals["b1_p90_ms"], dtype=np.float64)
+            resp[name] = {
+                "cpu_whole_median_ms": float(np.median(w)),
+                "cpu_whole_iqr_ms": float(np.percentile(w, 75) - np.percentile(w, 25)),
+                "cpu_b1_p50_median_ms": float(np.median(p50)),
+                "cpu_b1_p50_iqr_ms": float(np.percentile(p50, 75) - np.percentile(p50, 25)),
+                "cpu_b1_p90_median_ms": float(np.median(p90)),
+                "cpu_b1_p90_iqr_ms": float(np.percentile(p90, 75) - np.percentile(p90, 25)),
+                "cpu_whole_rounds": [float(v) for v in w],
+                "cpu_b1_p50_rounds": [float(v) for v in p50],
+                "cpu_b1_p90_rounds": [float(v) for v in p90],
+            }
+        sys.stdout.write(json.dumps(resp) + "\n")
+        sys.stdout.flush()
+        continue
 
     model = keras.models.load_model(req["model_path"], compile=False, safe_mode=True)
     bs = int(req.get("batch_size", 256))
@@ -558,6 +691,39 @@ class CpuBenchmarkWorker:
         if not line:
             err = self._proc.stderr.read() if self._proc.stderr else ""
             raise RuntimeError(f"CPU benchmark worker exited unexpectedly:\n{err}")
+        return json.loads(line)
+
+    def benchmark_interleaved(
+        self,
+        models_spec: list[dict[str, str]],
+        x_key: str,
+        x_arr: np.ndarray,
+        batch_size: int = 256,
+        n_warmup: int = 3,
+        n_rounds: int = 21,
+        n_single_warmup: int = 50,
+        n_single: int = 1024,
+    ) -> dict[str, dict[str, Any]]:
+        """Run R alternating forward/reverse timing rounds across models inside one CPU process."""
+        x_path = self.register_array(x_key, x_arr)
+        req = {
+            "cmd": "interleaved",
+            "models": [{"name": m["name"], "model_path": str(m["model_path"])} for m in models_spec],
+            "x_path": x_path,
+            "batch_size": batch_size,
+            "n_warmup": n_warmup,
+            "n_rounds": n_rounds,
+            "n_single_warmup": n_single_warmup,
+            "n_single": n_single,
+            "custom_code": self._custom_code,
+        }
+        assert self._proc.stdin is not None and self._proc.stdout is not None
+        self._proc.stdin.write(json.dumps(req) + "\n")
+        self._proc.stdin.flush()
+        line = self._proc.stdout.readline()
+        if not line:
+            err = self._proc.stderr.read() if self._proc.stderr else ""
+            raise RuntimeError(f"CPU benchmark worker exited unexpectedly during interleaved run:\n{err}")
         return json.loads(line)
 
     def close(self) -> None:
@@ -728,12 +894,14 @@ def log_run(
 
     runs_dir.mkdir(parents=True, exist_ok=True)
     hist = history or {}
-    np.savez_compressed(
-        runs_dir / f"{run_id}.npz",
-        val_preds=vp_u8,
-        history_loss=np.asarray(hist.get("loss", []), dtype=np.float64),
-        history_accuracy=np.asarray(hist.get("accuracy", []), dtype=np.float64),
-        history_val_loss=np.asarray(hist.get("val_loss", []), dtype=np.float64),
-        history_val_accuracy=np.asarray(hist.get("val_accuracy", []), dtype=np.float64),
-    )
+    npz_payload: dict[str, Any] = {
+        "val_preds": vp_u8,
+        "history_loss": np.asarray(hist.get("loss", []), dtype=np.float64),
+        "history_accuracy": np.asarray(hist.get("accuracy", []), dtype=np.float64),
+        "history_val_loss": np.asarray(hist.get("val_loss", []), dtype=np.float64),
+        "history_val_accuracy": np.asarray(hist.get("val_accuracy", []), dtype=np.float64),
+    }
+    for k, v in hist.items():
+        npz_payload[f"history_{k}"] = np.asarray(v, dtype=np.float64)
+    np.savez_compressed(runs_dir / f"{run_id}.npz", **npz_payload)
     return row
