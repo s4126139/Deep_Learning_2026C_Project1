@@ -6,7 +6,7 @@ Outputs in report/build/ (git-ignored):
   report/report.ipynb exported to LaTeX (notebook-preamble.tex, notebook.tex,
   notebook_files/). Overleaf names an uploaded project after its zip file.
 - COSC3007_Project1_Report/: the same bundle unzipped.
-- unpinned_numbers.txt: numeric tokens in the Markdown of Sections 1-3 that
+- unpinned_numbers.txt: numeric tokens in the Markdown of every section that
   are neither pinned via pin(...) nor present in a visible output or table.
 
 The notebook is exported as saved: execute it first so its outputs are current.
@@ -185,7 +185,7 @@ def _normalize_tex_text(text: str) -> str:
 
 
 def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
-    """Stop on stale pin(...) calls; write report/build/unpinned_numbers.txt for Sections 1-3."""
+    """Stop on stale pin(...) calls; write report/build/unpinned_numbers.txt for every section."""
     all_prose_parts = []
     for cell in notebook.cells:
         tags = set(cell.metadata.get("tags", []))
@@ -225,7 +225,7 @@ def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
                     visible_chunks.append(str(data["text/plain"]))
     visible_norm = _normalize_tex_text("\n".join(visible_chunks))
 
-    # Scan Sections 1-3 Markdown (cells before "# Model Architecture") for numeric tokens.
+    # Scan the Markdown of every section for numeric tokens.
     skip_patterns = [
         re.compile(r"\\parencites?(?:\[[^\]]*\])*\{[^}]*\}"),
         re.compile(r"\\textcite(?:\[[^\]]*\])*\{[^}]*\}"),
@@ -240,8 +240,6 @@ def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
     for index, cell in enumerate(notebook.cells):
         if cell.cell_type != "markdown":
             continue
-        if cell.source.lstrip().startswith("# Model Architecture"):
-            break
         for line_no, raw_line in enumerate(cell.source.splitlines(), 1):
             if re.fullmatch(r"[\s|:-]*", raw_line):
                 continue
