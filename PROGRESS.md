@@ -10,7 +10,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 - **Current step:** 3 — Beat a baseline, report phase (step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 build reviewed and accepted 28/11). Step 4 plan research runs in parallel.
 - **Next:**
-  - Step 3 report phase: Sections 5 and 6.1, the references, and `explainer/step-3.html` passed omp's review (round 2, `8a500bf`; PDF of record 25 pages, 291 pins, 143 printed code lines). Next: Neon mirrors the sources and the PDF to Overleaf; then the student reviews step 3 (report pages 13–20 and the explainer chapter). The step 3 chip turns "done" after that.
+  - Step 3 report phase: Sections 5 and 6.1, the references, and `explainer/step-3.html` passed omp's review (round 2, `8a500bf`; PDF of record 25 pages, 291 pins, 143 printed code lines). Overleaf mirror updated by Neon (28/11, from `8a500bf`). Next: the student reviews step 3 (report pages 13–20 and the explainer chapter); the step 3 chip turns "done" after that.
   - Step 4 plan: research done on both sides and sources agreed (step 4 section). The student paused the plan discussion (28/11) until they have reviewed step 3; omp's proposal is kept in the step 4 section, unapproved. One answer was already given: carry two models into step 5. No step 4 build before approval.
   - Done 28/11: step 3 fix round (`991c5bd`) reviewed and accepted; calibration decided (Decisions, 28/11).
   - Done 27/11: Overleaf mirror of the report sources and the PDF of record (Neon).
