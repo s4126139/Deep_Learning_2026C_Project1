@@ -332,7 +332,10 @@ From `project1_instructions.md`:
 - Submit exactly: `<student_id>_project1_model.keras`,
   `<student_id>_project1_reduced_notebook.ipynb`, and
   `<student_id>_project1_report.pdf` (PDF of the full experimental notebook,
-  at most 30 A4 pages).
+  at most 30 A4 pages). The lecturer confirmed on Teams (28/11, answering
+  another student): "30 pages in total, please, including everything" (title
+  page, contents, appendix, references), and "focus on the quality and
+  conciseness of your report rather than its length".
 - Reduced notebook has exactly three code cells. Cell 1 loads
   `student_dataset.npz`, preprocesses, trains `model`, and defines
   `predict_fn`. Cell 2 loads the `.keras` file into `model` and defines the
