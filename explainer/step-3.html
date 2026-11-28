@@ -41,7 +41,7 @@
       <p class="tldr-title">In 30 seconds</p>
       <ul>
         <li><b>Five-rung baseline ladder (83 fresh idle-machine runs):</b> climbs from <b>26.14%</b> (5 global statistics, 54 params) → <b>66.47%</b> (linear pixels) → <b>69.28%</b> (Dense 128) → <b>81.65%</b> (Book Listing 8.7 Conv + GAP, 93,833 params — <b>+12.37 pp</b> with <b>29% fewer parameters</b>) → <b>82.63%</b> 5-seed / <b>83.17%</b> at patience 30 (CoordConv <code>(u, v, r)</code>, 94,697 params).</li>
-        <li><b>Early-stopping diagnosis:</b> patience 10 gave a wide <b>1.42 pp</b> ten-seed SD because slow seeds stopped on plateaus while underfitting. Raising patience to <b>30</b> lifted the ten-seed mean to <b>83.17%</b> and cut single-run SD nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>), confirming our <b>0.5 pp</b> tie band and <b>X = 0.5 pp</b> Pareto tolerance (Step 4 onward uses patience 30, max 200 epochs).</li>
+        <li><b>Early-stopping diagnosis:</b> patience 10 gave a wide <b>1.42 pp</b> ten-seed SD because slow seeds stopped on plateaus while underfitting. Raising patience to <b>30</b> lifted the ten-seed mean to <b>83.17%</b> and cut single-run SD nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>), agreeing with our <b>0.5 pp</b> tie band and chosen <b>X = 0.5 pp</b> Pareto tolerance (Step 4 onward uses patience 30, max 200 epochs).</li>
         <li><b>Noise &amp; domain checks:</b> accuracy on the 238 validation images above <code>τ</code> stays pinned at random chance (<b>10.25%–11.93%</b>) while clean accuracy climbs to <b>90.92%</b>. Giving the convnet position adds <b>~1 pp</b> via either CoordConv (+864 params) or Flatten (+17,280 params), and central crops (16×16 / 20×20) cut CPU latency <b>2.4–3×</b> as Step 5 candidates.</li>
       </ul>
     </div>
@@ -99,7 +99,7 @@
           <tr class="hl-row"><td>R5 · Conv + Coord(u,v,r) + GAP</td><td class="num">82.63% ± 1.46 (5s)<br><b>83.17% ± 0.51</b> (10s p30)</td><td class="num">+0.98 ± 0.41<br>+0.96 vs p10</td><td class="num">94,697</td><td class="num">0.0246–0.0276</td></tr>
         </table>
       </div>
-      <p><b>Why this matters:</b> Rung 1 closes Step 1's brightness-shortcut caveat (26.14% ≪ 64.93% 1-NN). Dense networks stall at 68.3%–69.7% across five width/depth screens, whereas the Book Listing 8.7 convnet (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>) jumps <b>+12.37 pp</b> with <b>29% fewer parameters</b> because local 2-D streak orientation and texture repeat across the spectrum. Rung 5 sets the efficiency anchor for Steps 4 and 5 (GPU: <code>0.0084–0.0087 ms/img</code>).</p>
+      <p><b>Why this matters:</b> Rung 1 closes Step 1's linear brightness-shortcut caveat (a linear classifier on the five statistics reaches only 26.14% ≪ 64.93% 1-NN). Dense networks stall at 68.3%–69.7% across five width/depth screens, whereas the Book Listing 8.7 convnet (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>) jumps <b>+12.37 pp</b> with <b>29% fewer parameters</b> because local 2-D streak orientation and texture repeat across the spectrum. Rung 5 sets the efficiency anchor for Steps 4 and 5 (GPU: <code>0.0084–0.0087 ms/img</code>).</p>
     </div>
   </article>
 
@@ -114,7 +114,7 @@
       <h3>2. Patience 10 — not training randomness — drove the seed spread</h3>
       <p>Across ten seeds under patience 10, Rung 5 spread from <b>79.70%</b> to <b>83.85%</b> (mean <b>82.21%</b>, single-run SD <b>1.42 pp</b>, 95% chi-square CI <code>[0.98, 2.60]</code>). Inspecting stopping epochs exposed the cause: the three lowest seeds were the three earliest stops (seed 8 at epoch 19, seed 1 at epoch 23, seed 6 at epoch 28) while training accuracy was still only 80.4%–82.7% (Spearman <code>ρ = 0.88</code>).</p>
       <p>Re-running the exact same ten seeds at <b>patience 30</b> (max 100 epochs, all else unchanged) proved the diagnosis: <b>7 of 10 seeds improved</b> (3 unchanged), seeds 1 and 8 jumped <b>+2.80</b> and <b>+3.78 pp</b>, the mean climbed <b>+0.96 ± 0.41 pp</b> to <b>83.17%</b>, and single-run SD dropped nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>). Four early-stopped seed-0 screens also gained <b>+3.20 to +5.09 pp</b> at patience 30.</p>
-      <p><b>Decisions enacted (28 Nov):</b> Because 6 of 10 patience-30 runs still reached epoch 100 (best epochs 73–94), Steps 4 onward use <b>patience 30 and max 200 epochs</b>. The measured <b>0.51 pp</b> SD confirms both our <b>0.5 pp tie band</b> (<code>2 × 0.51 / √5 = 0.46 pp</code>) and Pareto tolerance <b>X = 0.5 pp</b> (re-checked on Step 4's model).</p>
+      <p><b>Decisions enacted (28 Nov):</b> Because 6 of 10 patience-30 runs still reached epoch 100 (best epochs 73–94), Steps 4 onward use <b>patience 30 and max 200 epochs</b>. The measured <b>0.51 pp</b> SD agrees with both our <b>0.5 pp tie band</b> (<code>2 × 0.51 / √5 = 0.46 pp</code>) and chosen Pareto tolerance <b>X = 0.5 pp</b> (re-checked on Step 4's model).</p>
     </div>
   </article>
 
@@ -156,7 +156,7 @@
     <div class="idea-body">
       <h3>5. Exact harness, six sanity checks, and what Step 4 inherits</h3>
       <p>All six pre-training sanity checks passed with hard assertions before trusting any score (train-only normalisation match, exact <code>ln 9 = 2.1972</code> initial loss with zeroed head, 100% overfit on 32 clean images, 11.64% on all-zero inputs and permuted labels, and <code>0.00</code> max diff on <code>safe_mode=True</code> <code>.keras</code> reload for both Rungs 4 and 5).</p>
-      <p><b>Harness takeaways:</b> Deterministic ops reproduced <b>4,502/4,502</b> predictions identically (and 65/65 runs in an independent re-run) at only <b>1.03×</b> per-epoch GPU cost; compiled batched <code>predict_fn</code> runs <b>2.49× faster on GPU</b> than <code>model.predict</code>; saving an uncompiled clone strips Keras 3.15 Adam state and shrinks <code>.keras</code> files <b>2.84×</b> (401.9 vs 1,143.3 KB); and all timings require an <b>idle machine</b> (background CPU load slowed timings up to 5×).</p>
+      <p><b>Harness takeaways:</b> Deterministic ops reproduced <b>4,502/4,502</b> predictions identically (and 65/65 runs in an independent re-run) at only <b>1.03×</b> per-epoch GPU cost; compiled batched <code>predict_fn</code> runs <b>2.49× faster on GPU</b> than <code>model.predict</code>; saving an uncompiled clone strips Keras 3.15 Adam state and shrinks <code>.keras</code> files <b>2.84×</b> (401.9 vs 1,143.3 KB); and all timings require an <b>idle machine</b> (in an earlier, discarded execution, background CPU load slowed timings up to 5×).</p>
       <details>
         <summary>Also tried in the Step 3 notebook (all logged in <code>artifacts/experiments.csv</code>)</summary>
         <ul>
@@ -217,7 +217,7 @@
     <h3>Common Mistakes Caught &amp; Avoided in Step 3</h3>
     <ul>
       <li><b>Reading a patience-10 seed SD (1.42 pp) as true training randomness:</b> Checking best epochs revealed premature plateau stops; patience 30 cut SD to <code>0.51 pp</code>.</li>
-      <li><b>Benchmarking CPU latency during background workloads:</b> Concurrent jobs inflated CPU timings up to 5×; every committed timing now comes from one fresh idle-machine execution.</li>
+      <li><b>Benchmarking CPU latency during background workloads:</b> In an earlier, discarded execution, concurrent jobs inflated CPU timings up to 5×; every committed timing now comes from one fresh idle-machine execution.</li>
       <li><b>Comparing a single-seed screen to a multi-seed mean:</b> Always compare paired on the same seed (exact McNemar) or across shared seeds (paired differences).</li>
     </ul>
   </section>
@@ -226,8 +226,8 @@
   <h2 class="section-head">Worked Example &amp; Quick Check</h2>
   <div class="worked-example">
     <h3>Worked Example</h3>
-    <p><b>Question:</b> Under patience 30, ten seeds of Rung 5 have single-run SD <code>s = 0.513 pp</code> (95% chi-square CI <code>[0.353, 0.936]</code>). Why does this confirm both Rule 1's <code>1.0 pp</code> single-run gate and Rule 3's <code>0.5 pp</code> five-seed tie band?</p>
-    <p><b>Reasoning:</b> Two single-run SDs equal <code>2 × 0.513 = 1.03 pp ≈ 1.0 pp</code>, matching Rule 1's single-run threshold. For the mean of five independent seeds, the standard error shrinks by <code>√5</code> to <code>0.513 / √5 = 0.229 pp</code>, so two standard errors equal <code>0.459 pp ≈ 0.5 pp</code> — confirming both Rule 3's tie band and our Pareto tolerance <code>X = 0.5 pp</code>.</p>
+    <p><b>Question:</b> Under patience 30, ten seeds of Rung 5 have single-run SD <code>s = 0.513 pp</code> (95% chi-square CI <code>[0.353, 0.936]</code>). Why does this agree with both Rule 1's <code>1.0 pp</code> single-run gate and Rule 3's <code>0.5 pp</code> five-seed tie band?</p>
+    <p><b>Reasoning:</b> Two single-run SDs equal <code>2 × 0.513 = 1.03 pp ≈ 1.0 pp</code>, matching Rule 1's single-run threshold. For the mean of five independent seeds, the standard error shrinks by <code>√5</code> to <code>0.513 / √5 = 0.229 pp</code>, so two standard errors equal <code>0.459 pp ≈ 0.5 pp</code> — agreeing with both Rule 3's tie band and our chosen Pareto tolerance <code>X = 0.5 pp</code>.</p>
   </div>
 
   <div class="quiz-group">
@@ -241,10 +241,10 @@
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>
 
-    <div class="quiz-item" data-explain="At patience 10, seeds 8, 1, and 6 stopped at epochs 19, 23, and 28 while training accuracy was only 80–83% (still underfitting on plateaus). Raising patience to 30 let them finish climbing, lifting the mean +0.96 pp and cutting SD from 1.42 to 0.51 pp.">
+    <div class="quiz-item" data-explain="At patience 10, seeds 8, 1, and 6 stopped at epochs 19, 23, and 28 while training accuracy was only 80–83% (still underfitting on plateaus). Raising patience to 30 gave slow seeds time to climb off their plateaus (though 6 of 10 still hit the 100-epoch cap), lifting the mean +0.96 pp and cutting SD from 1.42 to 0.51 pp.">
       <p class="quiz-q">2. Why did raising early-stopping patience from 10 to 30 cut Rung 5's ten-seed SD nearly threefold (from 1.42 pp to 0.51 pp)?</p>
       <div class="quiz-options">
-        <button type="button" class="quiz-opt" data-correct="true">Because patience 10 stopped slow seeds prematurely on flat plateaus while still underfitting; patience 30 let all ten seeds converge cleanly.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because patience 10 stopped slow seeds prematurely on flat plateaus while still underfitting; patience 30 gave slow seeds time to climb off their plateaus.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because patience 30 disabled random weight initialisation across seeds.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because patience 30 removed the noisy images above τ from validation.</button>
       </div>
