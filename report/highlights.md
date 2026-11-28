@@ -284,7 +284,7 @@ audit (rest of 5), then the comparison protocol (3), which uses everything befor
 ## Step 3: Beat a baseline (Sections 5 and 6)
 
 Written 28/11 from `notebooks/03_baseline.ipynb` (83 runs, one fresh execution on an idle
-machine, reproduced exactly by omp). Ranking proposed by omp; awaiting the student's approval.
+machine, reproduced exactly by omp). Ranking approved by the student on 28/11.
 All accuracies are on the 4,502 validation images; "pp" is percentage points.
 
 ### Ranked insights
