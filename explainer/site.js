@@ -4216,6 +4216,10 @@
         "<div style='margin-top:6px'><span class='tag tag-noise'>Bits flipped: " + c.k + " / 256 (" + (c.k / 256 * 100).toFixed(1) + "%)</span> " +
         "that is " + ((c.k - 128) / 8 >= 0 ? "+" : "−") + Math.abs((c.k - 128) / 8).toFixed(2) + " SD from the expected 128. " +
         "Sort keys (first 8 bytes): <code>" + keyA + "</code> vs <code>" + keyB + "</code>, " + order + ".</div>";
+      const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+      setNotice(root, S.a === S.b
+        ? "The two inputs are identical, so <b>" + c.k + " of 256</b> bits differ."
+        : "Changing <code>" + esc(S.a) + "</code> to <code>" + esc(S.b) + "</code> flips <b>" + c.k + " of 256</b> bits (" + (c.k / 256 * 100).toFixed(1) + "%); the expected count for unrelated outputs is 128.");
     }
 
     function renderAll() {

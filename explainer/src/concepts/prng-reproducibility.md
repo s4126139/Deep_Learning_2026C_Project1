@@ -116,6 +116,8 @@ Notice how completely predictable the sequence is once $s_0 = 3$ is known — ye
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> the toy linear congruential generator from the worked example, producing the same four states every time from seed 3.</p>
+
 ```python
 import numpy as np
 

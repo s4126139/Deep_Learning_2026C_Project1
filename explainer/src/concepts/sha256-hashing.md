@@ -110,16 +110,33 @@ Sorted ascending, `"3007:1"` comes first, then `"3007:29999"`, then `"3007:0"` �
     <h3>Interactive 256-Bit Hash Avalanche Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Change just one character in Input B (e.g., <code>3007:1</code> → <code>3007:2</code>). Roughly how many of the 256 bits flip red? Then press <i>Play</i> to compare 200 neighbouring split indices: where do their flip counts pile up?</p>
+  <p class="w-what">The 256 output bits of SHA-256 for two inputs, red where they differ, and how many bits flip across 200 neighbouring split indices.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Edit Input B by one character, for example <code>3007:1</code> to <code>3007:2</code>.</li>
+      <li>Count the red squares in the grid: about half the bits change.</li>
+      <li>Open <i>More controls</i> for presets, or play through 200 neighbouring indices.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <label for="av-a"><b>Input A:</b> <input id="av-a" class="av-input" type="text" value="3007:0" data-av="a" spellcheck="false"></label>
     <label for="av-b"><b>Input B:</b> <input id="av-b" class="av-input" type="text" value="3007:1" data-av="b" spellcheck="false"></label>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-av-preset="3007:0|3007:1">Split indices 0 vs 1</button>
     <button type="button" class="btn" data-av-preset="3007:1|3007:2">1 vs 2</button>
     <button type="button" class="btn" data-av-preset="3007:0|3007:0">Identical inputs</button>
   </div>
+  <div class="widget-controls" role="group" aria-label="Sweep neighbouring split indices">
+    <button type="button" class="btn" data-av-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-av-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-av-step="1">Next ▶</button>
+  </div>
+  <p class="av-step" aria-live="polite"></p>
+  </details>
   <div class="av-plot" tabindex="0" aria-label="Bit grid and flip distribution. Use the left and right arrow keys to step through neighbouring split-index pairs.">
     <svg class="av-svg" role="img" aria-label="Left: 16 by 16 grid of the 256 SHA-256 output bits, red where Input A and Input B differ, with B's digest in hex beside each row and the first 8 bytes marked as the sort key. Right: the exact Binomial(256, 0.5) distribution of flipped bits with a histogram of the swept pairs and a line at the current pair."></svg>
   </div>
@@ -130,17 +147,18 @@ Sorted ascending, `"3007:1"` comes first, then `"3007:29999"`, then `"3007:0"` �
     <span><i class="av-sw av-sw-bar"></i>swept pairs</span>
     <span><i class="av-sw av-sw-curve"></i>Binomial(256, 0.5)</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Sweep neighbouring split indices">
-    <button type="button" class="btn" data-av-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-av-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-av-step="1">Next ▶</button>
-  </div>
-  <p class="av-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Change just one character in Input B (e.g., <code>3007:1</code> → <code>3007:2</code>). Roughly how many of the 256 bits flip red? Then press <i>Play</i> to compare 200 neighbouring split indices: where do their flip counts pile up?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Even a 1-bit input change scrambles roughly 128 of the 256 output bits (50%). Across 200 neighbouring indices the flip counts pile up around 128 with a spread of about 8 bits, as Binomial(256, 0.5) predicts, giving a clean deterministic shuffle and tamper-proof integrity check.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the SHA-256 sort key, the first 8 bytes read as one integer, for split indices 0, 1 and 29,999.</p>
 
 ```python
 import hashlib

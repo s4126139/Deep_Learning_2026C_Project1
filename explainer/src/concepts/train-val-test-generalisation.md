@@ -125,6 +125,8 @@ Our $N = 30{,}000$ spectra are partitioned via per-stratum integer counts $n_{\t
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> picking the best of 20 equally good models on validation overstates their true accuracy.</p>
+
 ```python
 import numpy as np
 

@@ -114,13 +114,30 @@ For class `g` (`3,492` images = `3,087` `flag0` + `405` `flag1` in `artifacts/sp
     <h3>Interactive Split Simulator (Real Project Counts)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>+100 draws</i>. Does the random-split SD stay near our derived $0.41\text{ pp}$? Then switch to <i>9 class strata</i> and to <i>18 class × flag strata</i>: which one pins the flagged count at exactly $450$ ($9.996\%$)?</p>
+  <p class="w-what">Each bar counts how many flagged (noisy) images landed in one simulated 4,502-image hold-out drawn from the real 30,000 images, under three ways of splitting.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a splitting method.</li>
+      <li>Watch how wide the histogram is: a wide spread means the flagged share changes from one split to the next.</li>
+      <li>Open <i>More controls</i> to add draws one at a time or a hundred at once.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Splitting method">
     <span class="s2-row-label">Method:</span>
     <button type="button" class="btn" data-ss-mode="random">Simple random</button>
     <button type="button" class="btn" data-ss-mode="class">9 class strata</button>
     <button type="button" class="btn" data-ss-mode="flag">18 class × flag strata (ours)</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Draws">
+      <button type="button" class="btn" data-ss-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-ss-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-ss-step="1">Next ▶</button>
+      <button type="button" class="btn" data-ss-step="100">+100 draws</button>
+    </div>
+  </details>
   <div class="s2-plot" tabindex="0" aria-label="Histogram of flagged images per simulated hold-out. Left and right arrow keys remove or add one draw.">
     <svg class="ss-svg" role="img" aria-label="Histogram of the number of flagged images in each simulated 4,502-image hold-out, with the exact distribution and its one-SD band"></svg>
   </div>
@@ -130,17 +147,18 @@ For class `g` (`3,492` images = `3,087` `flag0` + `405` `flag1` in `artifacts/sp
     <span><i class="ss-sw ss-sw-sd"></i>±1 SD</span>
     <span><i class="ss-sw ss-sw-last"></i>newest draw</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Draws">
-    <button type="button" class="btn" data-ss-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-ss-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-ss-step="1">Next ▶</button>
-    <button type="button" class="btn" data-ss-step="100">+100 draws</button>
-  </div>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Press <i>+100 draws</i>. Does the random-split SD stay near our derived $0.41\text{ pp}$? Then switch to <i>9 class strata</i> and to <i>18 class × flag strata</i>: which one pins the flagged count at exactly $450$ ($9.996\%$)?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Stratified sampling eliminates composition luck completely without touching a single pixel value or label inside training. The flag has to be one of the strata: stratifying on class alone leaves the same $0.41\text{ pp}$ drift, because the flagged images are spread across all nine classes.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the spread of the flagged share in an unstratified 4,502-image split, against the fixed share a stratified split gives.</p>
 
 ```python
 import numpy as np

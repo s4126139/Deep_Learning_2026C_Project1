@@ -127,6 +127,8 @@ From `notebooks/02_split.ipynb` and `report/report.ipynb` Section 3.2:
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> standardisation statistics fitted on the training rows only and then applied unchanged to the validation rows.</p>
+
 ```python
 import numpy as np
 
