@@ -212,6 +212,39 @@ Plan approved by the student on 29/11 after omp and Neon researched independentl
 8. [ ] Inventory table, figures (`artifacts/figures/step5_*.png`), update this file, commit, push; omp reviews and reproduces.
 9. [ ] **Report phase:** Section 6.3 (step 5, 3 pages), Section 5 updates (regularisation, schedule), to budget.
 
+**Accuracy push (the student, 29/11: "push the score and every measure as high as possible"; the student finds the current accuracy low against the class).** Evidence from omp's error analysis of the step 4 runs (no training):
+- The main model's errors are 5.9 pp on the clean band (93.0% correct), 5.0 pp in the transition zone (51.8%), and 4.6 pp above τ (irreducible).
+- A majority vote of its five seeds scores 86.25% (+1.8 pp over one model; clean band 94.6%), and 97.2% of clean images are right in at least one seed, so most clean-band errors are variance that one model can recover without more parameters.
+- A vote of 20 runs of four architectures reaches only 86.63%, so about 86–87% is the realistic single-model target on this data.
+- Clean-band errors concentrate on `f` against `k` (61 images, 1.35 pp; recall 88% and 91%, other classes 94–98%). Their streak angles are nearly equal (139.0° and 139.6°, step 1), so they differ by texture: logistic regression separates them 66% on radial profiles, 68% on angular profiles, and 78% on raw pixels.
+
+Added items:
+
+10. [ ] **Ensemble-teacher distillation (5E, first priority):**
+    - Teachers:
+      - the averaged probabilities of the ten step 4 seeds of the main model;
+      - the out-of-fold probabilities from 5A's five folds (honest soft labels that down-weight random labels);
+      - the five `pbn_xcep_l` seeds.
+    - Students: the main and the compact model.
+    - Born-again generations while a generation still gains (Furlanello et al. 2018).
+    - This is a training-only change, so the cost-free rule applies.
+11. [ ] **Weight averaging (5B):** an exponential moving average of the weights, and SWA over the last epochs (Izmailov et al. 2018). Both are variance reduction at no inference cost.
+12. [ ] **Noise-robust losses (5C):** generalised cross-entropy (Zhang & Sabuncu 2018), symmetric cross-entropy (Wang et al. 2019), and bootstrapping (Reed et al. 2015).
+13. [ ] **Per-class recall for every run, and an `f`/`k` theme for free exploration**, raised to 180 GPU minutes: texture capacity without losing resolution (for example dilated convolutions, fewer early poolings, second-order pooling), and fine-tuning several runs from one checkpoint and averaging their weights (model soups; Wortsman et al. 2022).
+14. [ ] **Step 6 decision prepared:** train the final model on train + validation with the epoch count fixed from validation, which adds 4,502 images at no inference cost.
+15. [ ] **Longer training (the student, 29/11):**
+    - Patience 60 with at most 400 epochs, on the main model, under constant learning rate and under the best 5B schedule.
+    - SGD with momentum and cosine decay against Adam, because SGD often generalises better on convnets (Wilson et al. 2017).
+    - Step 4's evidence predicts no gain at a constant rate: the 200-epoch runs stayed within 0.7 pp of their best while validation loss rose 2–3 times. A schedule or averaging may change that, so it is tested, not assumed.
+16. [ ] **Small-model ensembles packaged as one model:** two or three compact models averaged inside one `.keras` file, judged by the X rule against the main model at equal parameter and time cost. A five-seed vote of the main model gained 1.8 pp, so an ensemble can be on the Pareto front.
+17. [ ] **Lever ledger and ceiling (the student, 29/11: "think of every way to gain more; if it cannot go higher, there must be a reason"):**
+    - Every lever tried gets one row: what it targets (variance, memorisation, the `f`/`k` texture, optimisation), the result with its paired interval, and the reason from evidence when it does not help (for example the memorisation curve, per-band accuracy, or per-class recall).
+    - The step ends with the ceiling argument:
+      - above τ is irreducible (4.6 pp of error);
+      - the transition band is partly random;
+      - the best ensemble of many runs bounds what a single model can recover;
+      - where the tuned model stands against these bounds.
+
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
 ### Step 6 — Final evaluation (3–5/12) · end of book 6.7
@@ -303,6 +336,7 @@ Plan approved by the student on 29/11 after omp and Neon researched independentl
 | 29/11 | After omp's review of step 4:<br>1. BatchNorm: re-run six BN models (2 × 2 BN corners, ResNet-20 w16 and w40, mini-Xception m and l) with PreciseBN validation; top ones get five seeds; old BN runs kept as the record of the artefact.<br>2. Compact slot: confirm `grid_s3_w16_c1`, `grid_s4_w16_c1`, and `explore_res_s3_w16` at five seeds, time them interleaved, and pick slot 2 by the rule in item 17.<br>3. Tie band split: changes that add no parameters or inference time (regularisation, augmentation, schedules, optimiser settings) are a tie under 0.25 pp; changes that make the model larger or slower are judged by X = 0.5 pp; the cleaning-arm gate stays (> 2 SE and ≥ 0.5 pp) | 1. omp's probe: on `2x2_bn`, validation accuracy with Keras's moving statistics was 12–76% over the first 12 epochs, but 81–84% with statistics re-estimated at the current weights; BN momentum 0.9 did not fix it; with PreciseBN the model reached 84.10% at epoch 15 (logged run: 83.45% at epoch 83). The step 4 BN comparison was therefore not fair. Six runs cover the matched 2 × 2 and both ends of each family.<br>2. Item 9's rule gave both slots to `grid_s3_w32_c2` because no small model ever got five seeds; parameters and inference time are ranked, so step 5 needs a real compact candidate.<br>3. Ten-seed SD on `grid_s3_w32_c2` 0.261 pp (95% CI 0.180–0.477), so 2s/√5 = 0.23 pp: a 0.5 pp band would discard real cost-free gains, while trades against size or speed keep the student's X. |
 | 29/11 | Models into step 5: main `grid_s3_w32_c2` (288,457 parameters, 84.48 ± 0.11% over five seeds); compact `explore_res_s3_w16` (75,545, 83.47 ± 0.21%). `pbn_xcep_l` (2,147,385, 84.78 ± 0.23%) is kept as the accuracy ceiling and a possible distillation teacher, not tuned | The student's choice, following the selection rule of report Section 1.2: a larger or slower model must win by at least X = 0.5 pp, and `pbn_xcep_l` wins by +0.30 ± 0.09 pp at 7.4 times the parameters and 10.9 times the CPU time. Step 5 runs many configurations at five seeds each, which is feasible on a model that trains in about 1.5 minutes, not about an hour. The compact slot follows item 17's rule. |
 | 29/11 | Step 5 plan approved (step 5 section, items 1–9): stages 5A cleaning on both models, 5B optimiser and schedule, 5C regularisation and spectrum-safe augmentation, 5D pretrained MobileNetV3Small, 5E shrinking and distillation, 5F free exploration (≤ 120 GPU minutes), 5G final confirmation. CPU stays the primary timing figure, GPU reported beside it | The student's choices after omp and Neon's independent research agreed. Cleaning on both models costs about 30 minutes more, and memorisation differs with capacity (step 4). The grader's hardware is unknown (24/11 email unanswered), so CPU, the slower case, ranks speed. |
+| 29/11 | Accuracy push added to step 5 (items 10–17): ensemble-teacher distillation with born-again generations; weight averaging (EMA, SWA); noise-robust losses; per-class recall and an `f`/`k` exploration theme (180 GPU minutes); longer training (patience 60, 400 epochs, SGD with cosine); small-model ensembles packaged as one model, judged by X; a lever ledger with a reason for every lever that does not help, and a ceiling argument; training the final model on train + validation prepared for step 6 | The student: "think of every way to gain more, for example more epochs; if it cannot go higher, there must be a reason"; the student finds the current accuracy low against the class. omp's error analysis of the step 4 runs: a five-seed vote of the main model scores 86.25% (+1.8 pp) and 97.2% of clean-band images are right in at least one seed, so variance reduction is the largest lever at no inference cost; `f` against `k` is 1.35 pp of error; a 20-run vote of four architectures reaches 86.63%, so the realistic single-model target is about 86–87%. |
 
 ## Environment
 
