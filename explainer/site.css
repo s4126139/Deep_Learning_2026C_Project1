@@ -1567,7 +1567,7 @@ math[display="block"] {
 .w3-svg .dft-end { stroke: #fff; stroke-width: 1.5; }
 .w3-svg .dft-end-b { fill: none; stroke-width: 2; }
 .w3-svg .dft-endlab { font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-.dft-klab { font-size: .88rem; font-weight: 600; }
+.dft-klab, .ctl-lab { font-size: .88rem; font-weight: 600; }
 .dft-check, .pca-check { font-size: .9rem; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
 
 /* PCA projection explorer (concepts/pca.html): candidate line w and the spread curve wᵀSw */

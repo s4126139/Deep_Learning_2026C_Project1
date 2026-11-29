@@ -142,14 +142,23 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
     <h3>Augmentation Safety Dial</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">The nine class median streak angles on a half-circle, before and after an image transformation.</p>
+  <p class="w-what">Each tick is the typical (median) streak angle of one of the nine classes: blue outside before, red inside after an image transformation. It answers whether a transformation keeps every class at its own angle, which augmentation needs.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a transformation.</li>
-      <li>Watch where each class median lands: on its own angle, on an empty angle, or on another class's.</li>
-      <li>Open <i>More controls</i> to set the small-turn angle, pick a preset, or animate step by step.</li>
+      <li>Press a transformation button, for example <b>90° turn</b>: the red ticks inside move to the angles the classes have after it. The widget opens on <b>Left–right flip</b>.</li>
+      <li>Watch where each red tick lands: on its own blue tick, in the shaded sector the real data barely uses, or on another class's angle.</li>
+      <li>Open <i>More controls</i> to set the small-turn angle (moving that slider switches to Small turn) or <b>Play</b> the transformation step by step.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (4)</summary>
+      <dl>
+        <dt>Streak, streak angle θ</dt><dd>A streak is a bright straight line through the centre of the spectrum; its angle runs from 0° to 180°, and the nine classes differ by it.</dd>
+        <dt>Class median</dt><dd>The middle angle of all images of one class, measured in Step 1; the letters a to k are the classes.</dd>
+        <dt>180° about (16, 16)</dt><dd>A half-turn about the centre pixel (16, 16) of the 32 × 32 spectrum, where the zero frequency sits.</dd>
+        <dt>δ</dt><dd>The small-turn angle in degrees.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Transformation">
     <button type="button" class="btn" data-nn-set="tf:none">None</button>
@@ -163,15 +172,9 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
     <summary>More controls</summary>
   <div class="widget-controls">
     <div class="control-group">
-      <label for="au-d"><span>Small turn δ (degrees):</span> <span data-nn-out="delta"></span></label>
+      <label for="au-d"><span>Small turn angle δ (degrees):</span> <span data-nn-out="delta"></span></label>
       <input id="au-d" type="range" min="-15" max="15" step="1" value="5" data-nn="delta">
     </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="flip">Flip (unsafe)</button>
-    <button type="button" class="btn" data-nn-preset="turn90">90° turn (unsafe)</button>
-    <button type="button" class="btn" data-nn-preset="noop">180° (no-op)</button>
-    <button type="button" class="btn" data-nn-preset="small">±5° candidate</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Animate the transformation">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -183,12 +186,14 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
   <div class="nn-plot" tabindex="0" aria-label="Half-circle of streak angles with the nine class medians before and after the transformation. Use the left and right arrow keys to step the animation.">
     <svg class="nn-svg" role="img" aria-label="Class median streak angles on a half-circle from 0 to 180 degrees, original and transformed"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw line" style="--c:#005ab5"></i>blue ticks outside: class medians measured in Step 1</span><span><i class="sw line" style="--c:#c8102e"></i>red ticks inside: after the transformation</span><span><i class="sw band" style="--c:#e7b778"></i>shaded sector: 15°–75°, angles the real data barely uses</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> Pick <i>180° about (16, 16)</i>: which class medians move? Then try <i>left–right flip</i> and <i>90° turn</i> and press <i>Play</i> to watch the medians travel. How far can the small-rotation slider go before a class median passes its neighbour's?</p>
   <p class="takeaway"><b>Takeaway:</b> A transformation is safe only if it keeps every class where that class lives. On these spectra the 180° turn about $(16, 16)$ is already in the data, flips and 90° turns move the classes into empty or foreign angles, and only turns of a few degrees stay inside each class's spread.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> augmentation trains the network on randomly transformed copies of each image, which only works if every transformation keeps the label; Step 5 compares small turns against no augmentation on the same seeds.</p>
   </details>
 </section>
 

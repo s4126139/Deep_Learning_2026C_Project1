@@ -4954,6 +4954,7 @@
       base: { act: "relu", units: 4, h: 128 }, basePreset: "zig",
       presets: { lin: { act: "linear" }, hinge: { units: 1 }, zig: {}, six: { units: 6 } },
       fmt: {},
+      frameShow: S => ({ units: S.frame + 1 }),
       frames: S => S.units,
       render(S, svg) {
         const n = S.frame === null ? S.units : S.frame + 1;
@@ -4972,7 +4973,7 @@
         nnEl("line", { x1: L, x2: R, y1: B, y2: B, class: "nn-axis" }, svg);
         nnEl("line", { x1: L, x2: L, y1: T, y2: B, class: "nn-axis" }, svg);
         nnEl("text", { x: R, y: B + 34, "text-anchor": "end" }, svg, "input x");
-        nnEl("text", { x: L, y: B + 34 }, svg, "thick: network output · dashed: one unit each");
+        nnEl("text", { x: L, y: B + 34 }, svg, "vertical axis: network output");
         parts.forEach((p, k) => nnEl("polyline", { points: nnPts(xs, p, X, Y), fill: "none", stroke: used[k].v > 0 ? "#e69f00" : "#6f9fd8",
           "stroke-width": S.frame !== null && k === n - 1 ? 2.6 : 1.4, "stroke-dasharray": "5,3" }, svg));
         nnEl("polyline", { points: nnPts(xs, sum, X, Y), fill: "none", stroke: "#005ab5", "stroke-width": 3.2 }, svg);
@@ -4982,13 +4983,14 @@
         const hidden = 1024 * S.h + S.h, outL = 9 * S.h + 9, total = hidden + outL;
         const shape = S.act === "relu"
           ? "<b>" + n + " ReLU unit" + (n > 1 ? "s" : "") + ":</b> " + n + " bend" + (n > 1 ? "s" : "") + " at x = " + kinks.map(k => nnNum(k, 1)).join(", ") + ", so " + (n + 1) + " straight pieces."
-          : "<b>No activation:</b> the " + n + " unit" + (n > 1 ? "s add" : " gives") + " up to one straight line, y = " + nnNum(slope, 2) + "·x " + (icpt < 0 ? "− " : "+ ") + Math.abs(icpt).toFixed(2) + ". Zero bends, whatever the number of units.";
+          : "<b>No activation:</b> " + (n > 1 ? "the " + n + " units add up to" : "the 1 unit gives") + " one straight line, y = " + nnNum(slope, 2) + "·x " + (icpt < 0 ? "− " : "+ ") + Math.abs(icpt).toFixed(2) + ". Zero bends, whatever the number of units.";
         const u = used[n - 1];
         return {
-          readout: shape + "<br><b>Width " + S.h + " on 1,024 inputs:</b> (1,024 × " + S.h + " + " + S.h + ") + (9 × " + S.h + " + 9) = <code>" + nnInt(total) +
-            "</code> trainable parameters, " + (total / 20996).toFixed(2) + " per training image." + (S.act === "relu" ? "" : " Without an activation they compute a map that 9,225 parameters express exactly."),
+          notice: shape + (S.act === "relu" ? " Each ReLU unit adds one bend." : ""),
+          readout: "<b>A hidden layer of " + S.h + " unit" + (S.h > 1 ? "s" : "") + " on the 1,024 pixels of a spectrum, then the 9-class output:</b> (1,024 × " + S.h + " + " + S.h + ") + (9 × " + S.h + " + 9) = <code>" + nnInt(total) +
+            "</code> trainable parameters, " + (total / 20996).toFixed(2) + " for each of the 20,996 training images." + (S.act === "relu" ? "" : " Without an activation they compute only what a network with no hidden layer and 9,225 parameters (1,024 × 9 + 9) can compute."),
           step: S.frame === null ? "Press <i>Play</i> or <i>Next</i> to add the units one at a time."
-            : "<b>Unit " + n + " of " + S.units + ":</b> " + nnNum(u.v, 1) + " × " + (S.act === "relu" ? "ReLU" : "identity") + "(" + nnNum(u.w, 0) + "·x " + (u.b < 0 ? "− " : "+ ") + Math.abs(u.b).toFixed(1) + ")" +
+            : "<b>Unit " + n + " of " + S.units + ":</b> " + nnNum(u.v, 1) + " × " + (S.act === "relu" ? "ReLU" : "") + "(" + nnNum(u.w, 0) + "·x " + (u.b < 0 ? "− " : "+ ") + Math.abs(u.b).toFixed(1) + ")" +
               (S.act === "relu" ? ", switching at x = " + nnNum(-u.b / u.w, 1) + "; the output slope changes there by " + nnNum(u.v * u.w, 1) + "." : ": still a straight line, so the sum stays straight.")
         };
       }
@@ -5002,9 +5004,11 @@
     nnShell(root, {
       W: 600, H: 280, stepMs: 450,
       base: { t: 0, boost: 0, m: 0, T: 1, s: 0 }, basePreset: "init",
-      presets: { init: {}, right: { m: 6 }, wrong: { boost: 1, m: 6 }, shift: { m: 6, s: 40 }, hot: { m: 6, T: 4 } },
+      presets: { init: {}, right: { m: 6 }, wrong: { boost: 1, m: 6 }, hot: { m: 6, T: 4 } },
       fmt: { t: v => NN_CLASSES[v], boost: v => NN_CLASSES[v], m: v => nnNum(v, 1), T: v => v.toFixed(2), s: v => (v > 0 ? "+" : "") + nnNum(v, 0) },
       frames: () => 25,
+      frameShow: S => ({ m: S.frame * 0.5 }),
+      restFrame: S => Math.max(0, Math.min(24, Math.round(S.m / 0.5))),
       render(S, svg) {
         const m = S.frame === null ? S.m : S.frame * 0.5;
         const z = NN_CLASSES.map((_, k) => (k === S.boost ? m : 0) + S.s);
@@ -5027,7 +5031,6 @@
           nnEl("text", { x: x + 10.5, y: PB + 30, "text-anchor": "middle" }, svg, nnNum(z[k], Math.abs(z[k]) >= 10 ? 0 : 1));
         });
         nnEl("text", { x: L1 - 6, y: PB + 30, "text-anchor": "end" }, svg, "z");
-        nnEl("text", { x: L1, y: PB + 50 }, svg, "blue: true class · orange: raised wrong class");
         const G0 = -2, G1 = 12, Ymax = 14;
         const Xg = g => L2 + (g - G0) / (G1 - G0) * (R2 - L2), Yl = v => PB - Math.min(v, Ymax) / Ymax * (PB - PT);
         nnAxisY(svg, L2, R2, [0, 4, 8, 12], Yl, t => String(t));
@@ -5041,15 +5044,23 @@
         const g = nnClip(svg, "nnsm" + (++nnUid), L2, PT - 2, R2 - L2, PB - PT + 4);
         nnEl("polyline", { points: nnPts(gs, gs.map(lossAt), Xg, Yl), fill: "none", stroke: S.boost === S.t ? "#005ab5" : "#c8102e", "stroke-width": 2.4 }, g);
         nnEl("circle", { cx: Xg(m), cy: Yl(lossAt(m)), r: 5.5, fill: "#1b202b", stroke: "#fff", "stroke-width": 1.5 }, svg);
-        const notes = [];
-        if (S.s !== 0) notes.push("Every logit was shifted by " + (S.s > 0 ? "+" : "") + S.s + ". Softmax first subtracts the largest logit (z − max z), so the probabilities are exactly those of shift 0.");
-        if (S.T !== 1) notes.push("Temperature " + S.T.toFixed(2) + " divides the logits, so a gap of " + nnNum(m, 1) + " acts like " + nnNum(m / S.T, 2) + ".");
-        if (S.boost !== S.t && m > 0) notes.push("The raised logit belongs to a wrong class: the loss grows by about one unit per unit of gap, with no ceiling.");
+        // Probabilities below 0.0001 get enough decimals to stay true as printed
+        const fp = v => (v >= 1e-4 ? v.toFixed(4) : v.toFixed(Math.min(20, Math.ceil(-Math.log10(v)) + 2)));
+        const T0 = NN_CLASSES[S.t], B0 = NN_CLASSES[S.boost], pt = fp(p[S.t]), L4 = loss.toFixed(4);
+        let notice;
+        if (m === 0) notice = "All nine logits are equal, so every class gets probability 1/9 = " + pt + " and the loss is −ln " + pt + " = " + L4 + ", which is ln 9: the loss an untrained nine-class model should show.";
+        else if (S.boost === S.t && m > 0) notice = "The true class " + T0 + " has a logit " + nnNum(m, 1) + " above the others, so it gets probability " + pt + " and the loss is small: −ln " + pt + " = " + L4 + " (untrained: 2.1972).";
+        else if (m > 0) notice = "The wrong class " + B0 + " has a logit " + nnNum(m, 1) + " above the others, so the true class " + T0 + " gets only " + pt + " and the loss is −ln " + pt + " = " + L4 + ", far above the untrained 2.1972: a confident mistake is expensive.";
+        else if (S.boost === S.t) notice = "The true class " + T0 + " has a logit " + nnNum(-m, 1) + " below the others, so it gets " + pt + ", less than 1/9, and the loss " + L4 + " is above the untrained 2.1972.";
+        else notice = "The wrong class " + B0 + " has a logit " + nnNum(-m, 1) + " below the others, so the true class " + T0 + " gets " + pt + ", a little more than 1/9, and the loss is " + L4 + ".";
+        if (S.s !== 0) notice += " Every logit is shifted by " + (S.s > 0 ? "+" : "") + nnNum(S.s, 0) + ": softmax first subtracts the largest logit, so the probabilities are exactly those of shift 0.";
+        if (S.T !== 1) notice += m === 0 ? " Temperature " + S.T.toFixed(2) + " changes nothing while all logits are equal." : " Temperature " + S.T.toFixed(2) + " divides the logits, so the gap of " + nnNum(m, 1) + " acts like " + nnNum(m / S.T, 2) + ".";
         return {
-          readout: "<b>p(true = " + NN_CLASSES[S.t] + ")</b> = " + p[S.t].toFixed(4) + ", <b>loss</b> = −ln " + p[S.t].toFixed(4) + " = <code>" + loss.toFixed(4) +
-            "</code> (an untrained model gives ln 9 = 2.1972). Gradient on the true logit: p − 1 = " + nnNum(p[S.t] - 1, 4) + "." + (notes.length ? "<br>" + notes.join(" ") : ""),
+          notice,
+          readout: "Training signal on the true class's logit (p − 1; negative means training raises that logit): " + nnNum(p[S.t] - 1, 4) + "." +
+            (S.boost !== S.t && m > 0 ? " The raised logit belongs to a wrong class: the loss grows by about one unit per unit of gap, with no ceiling." : ""),
           step: S.frame === null ? "Press <i>Play</i> to grow the raised logit from 0 to 12."
-            : "<b>Gap " + nnNum(m, 1) + ":</b> p(true) = " + p[S.t].toFixed(4) + ", loss " + loss.toFixed(3) + "."
+            : "<b>Gap " + nnNum(m, 1) + ":</b> p(true) = " + pt + ", loss " + loss.toFixed(3) + "."
         };
       }
     });
@@ -5093,7 +5104,7 @@
     nnShell(root, {
       W: 600, H: 290, stepMs: 160,
       base: { B: 200, lr: 0.5 }, basePreset: "full",
-      presets: { full: {}, mini: { B: 8 }, sgd: { B: 1 }, big: { lr: 1.0 } },
+      presets: { full: {}, big: { lr: 1.0 } },
       fmt: { lr: v => v.toFixed(2) },
       frames: () => STEPS + 1,
       render(S, svg) {
@@ -5127,14 +5138,21 @@
         nnEl("polyline", { points: shown.map((q, i) => QX(i).toFixed(1) + "," + QY(loss(q[0], q[1])).toFixed(1)).join(" "), fill: "none", stroke: S.B === 200 ? "#005ab5" : "#a85400", "stroke-width": 2 }, svg);
         const perEpoch = Math.ceil(N / S.B), lastB = N - (perEpoch - 1) * S.B, Lc = loss(cur[0], cur[1]);
         const diverge = S.lr > 2 / lam[0];
+        const fmtL = v => (!isFinite(v) ? "∞" : v >= 1000 ? nnInt(Math.round(v)) : v.toPrecision(3));
+        const after = "after " + t + " step" + (t === 1 ? "" : "s");
+        let notice;
+        if (t === 0) notice = "Start: before the first step the loss is " + fmtL(Lc) + "; the lowest any line can reach on these points is " + Lstar.toFixed(4) + ".";
+        else if (diverge) notice = "Learning rate α = " + S.lr.toFixed(2) + " is above the limit " + (2 / lam[0]).toFixed(3) + " for this problem: every step overshoots further, so the path leaves the picture and the loss runs off the top of its chart. " + after.charAt(0).toUpperCase() + after.slice(1) + " the loss is " + fmtL(Lc) + " instead of near the lowest possible " + Lstar.toFixed(4) + ".";
+        else if (S.B === 200) notice = "Full batch (all 200 points in every step): every step uses the exact gradient, so the path heads to the minimum without noise. One step is one epoch; " + after + " the loss is " + fmtL(Lc) + ", against the lowest possible " + Lstar.toFixed(4) + ".";
+        else notice = "Batch " + S.B + " (" + S.B + " of the 200 points in each step): every step uses a different random batch, so the path wobbles instead of running straight. " + perEpoch + " steps make one epoch" + (lastB !== S.B ? " (the last batch of an epoch has only the " + lastB + " points left over)" : "") + "; " + after + " (" + (t / perEpoch).toFixed(2) + " epochs) the loss is " + fmtL(Lc) + ", against the lowest possible " + Lstar.toFixed(4) + ".";
         return {
-          readout: "<b>Batch " + S.B + ":</b> " + perEpoch + " step" + (perEpoch > 1 ? "s" : "") + " per epoch on the 200 toy points" + (lastB !== S.B ? " (last batch " + lastB + ")" : "") +
-            ". After " + t + " steps (" + (t / perEpoch).toFixed(2) + " epochs): loss <code>" + (isFinite(Lc) ? Lc.toPrecision(3) : "∞") + "</code>, minimum " + Lstar.toFixed(4) + ".<br>" +
-            "<b>Step-size limit:</b> the bowl's steepest curvature is " + lam[0].toFixed(3) + ", so α must stay below 2 / " + lam[0].toFixed(3) + " = " + (2 / lam[0]).toFixed(3) +
-            (diverge ? "; α = " + S.lr.toFixed(2) + " overshoots further at every step." : "; α = " + S.lr.toFixed(2) + " is inside it.") +
-            "<br><b>Project 1:</b> ⌈20,996 / 128⌉ = 165 steps per epoch at the Step 3 batch size" + (S.B < 200 ? "; ⌈20,996 / " + S.B + "⌉ = " + nnInt(Math.ceil(20996 / S.B)) + " at batch " + S.B + "." : "."),
+          notice,
+          readout: "<b>Learning-rate limit:</b> the loss surface is a bowl whose steepest side has curvature " + lam[0].toFixed(3) + ", so the learning rate α must stay below 2 / " + lam[0].toFixed(3) + " = " + (2 / lam[0]).toFixed(3) +
+            (diverge ? "; α = " + S.lr.toFixed(2) + " overshoots further at every step." : "; α = " + S.lr.toFixed(2) + " is below it.") +
+            "<br><b>Project 1:</b> 20,996 training images / batch size 128, rounded up = 165 steps per epoch" + (S.B < 200 ? "; at batch " + S.B + " it would be " + nnInt(Math.ceil(20996 / S.B)) + "." : "."),
           step: S.frame === null ? "Press <i>Play</i> to take the 60 steps one at a time."
-            : "<b>Step " + t + "</b> (epoch " + (Math.floor(Math.max(0, t - 1) / perEpoch) + 1) + "): w = " + nnNum(cur[0], 3) + ", b = " + nnNum(cur[1], 3) + "."
+            : t === 0 ? "<b>Start</b> (before the first step): w = " + nnNum(cur[0], 3) + ", b = " + nnNum(cur[1], 3) + "."
+            : "<b>Step " + t + "</b> (epoch " + (Math.floor((t - 1) / perEpoch) + 1) + "): w = " + nnNum(cur[0], 3) + ", b = " + nnNum(cur[1], 3) + "."
         };
       }
     });
@@ -5178,7 +5196,7 @@
     nnShell(root, {
       W: 600, H: 276, stepMs: 140,
       base: { scale: 1, k: 1, bias: "on" }, basePreset: "base",
-      presets: { base: {}, tiny: { scale: 0.01 }, steep: { scale: 10 }, nobias: { bias: "off" } },
+      presets: { base: {} },
       fmt: { k: v => "× " + v.toFixed(2) },
       frames: () => STEPS + 1,
       render(S, svg) {
@@ -5203,17 +5221,27 @@
         [-1, 0, 1].forEach(y => nnEl("text", { x: L - 6, y: Y(y) + 4, "text-anchor": "end" }, svg, nnNum(y, 0)));
         nnEl("text", { x: R, y: B + 32, "text-anchor": "end" }, svg, "x (the shallow direction); y is 25 times steeper");
         nnEl("text", { x: L, y: 15, class: "nn-ink nn-b" }, svg, "loss " + (S.scale === 1 ? "" : S.scale + " × ") + "½(x² + 25y²), step " + t + " of " + STEPS);
-        const rows = res.out.map((P, i) => {
-          const q = P[t], v = S.scale * f(q);
-          return "<span style='color:" + COLS[i] + "'><b>" + NAMES[i] + "</b></span> " + (isFinite(v) && v < 1e9 ? v.toPrecision(3) : "diverged");
-        });
+        const lossOf = i => S.scale * f(res.out[i][t]);
+        const gone = i => !(isFinite(lossOf(i)) && lossOf(i) < 1e9);
+        // Small losses are written out in full (0.000000279), not in scientific notation
+        const fmtLoss = v => (v >= 1e-4 ? v.toPrecision(3) : v.toFixed(Math.min(20, Math.ceil(-Math.log10(v)) + 2)));
+        const rows = res.out.map((P, i) => "<span style='color:" + COLS[i] + "'><b>" + NAMES[i] + "</b></span> " + (gone(i) ? "diverged" : fmtLoss(lossOf(i))));
         const a = res.adam[Math.max(1, t)];
+        let notice;
+        if (t === 0) notice = "Step 0: all four optimisers start at (−4.5, 1.0); the minimum is the green ring at (0, 0).";
+        else if (S.scale === 1) notice = "Reference run (gradients × 1). Loss after " + t + " step" + (t === 1 ? "" : "s") + ": " + rows.join(" · ") + ". Now press Gradients × 10 or × 0.01 to see which paths change.";
+        else {
+          const big = S.scale > 1, f0 = big ? S.scale : 1 / S.scale;
+          const sgdFate = gone(0) || gone(1) ? " and diverge (the steps grow until the path leaves the valley)" : big ? "" : " and stall on the way";
+          notice = "Gradients × " + S.scale + ": SGD and Momentum take steps " + f0 + " times " + (big ? "larger" : "smaller") + sgdFate + ". RMSprop and Adam divide the factor out and follow the same paths as at × 1; their loss values are " + f0 + " times " + (big ? "larger" : "smaller") + " only because the loss itself is multiplied by " + S.scale + ". Loss after " + t + " step" + (t === 1 ? "" : "s") + ": " + rows.join(" · ") + ".";
+        }
+        if (S.bias === "off" && t > 0) notice += " Adam's start-up (bias) correction is off: its first step is about 3.2 times larger (0.1 ÷ √0.001), so its path swings wider at the start.";
         return {
-          readout: "<b>Loss after " + t + " steps:</b> " + rows.join(" · ") + "<br><b>Adam, x-coordinate, step " + Math.max(1, t) + ":</b> gradient " + sig(a.g) +
+          notice,
+          readout: "<b>Adam, x-coordinate, step " + Math.max(1, t) + ":</b> gradient " + sig(a.g) +
             ", " + (S.bias === "on" ? "corrected m " + sig(a.mh) + ", corrected v " + sig(a.vh) : "uncorrected m " + sig(a.mh) + ", uncorrected v " + sig(a.vh)) +
-            ", step " + sig(a.step) + " (α = " + (LR[3] * S.k).toFixed(3) + ")." +
-            (S.scale !== 1 ? "<br>Gradients × " + S.scale + ": SGD and momentum take " + S.scale + " times the steps; RMSprop and Adam divide the factor out and repeat the path of scale 1." : ""),
-          step: S.frame === null ? "Press <i>Play</i> to run the four optimisers side by side for 60 steps." : "<b>Step " + t + ".</b> Every optimiser starts at (−4.5, 1.0); the minimum is the green ring at (0, 0)."
+            " (m = running mean of the gradient, v = running mean of the squared gradient), step " + sig(a.step) + " (α = " + (LR[3] * S.k).toFixed(3) + ").",
+          step: S.frame === null ? "Press <i>Play</i> to run the four optimisers side by side for 60 steps." : "<b>Step " + t + " of 60.</b> Every optimiser starts at (−4.5, 1.0); the minimum is the green ring at (0, 0)."
         };
       }
     });
@@ -5260,9 +5288,14 @@
     nnShell(root, {
       W: 600, H: 300, stepMs: 260,
       base: { ang: 45, ker: "d", pad: "valid", shift: 0 }, basePreset: "match",
-      presets: { match: {}, mismatch: { ker: "h" }, shifted: { shift: 2 }, same: { pad: "same" } },
+      presets: { match: {}, mismatch: { ker: "h" } },
       fmt: { shift: v => (v > 0 ? "+" : "") + nnNum(v, 0) },
       frames: S => (S.pad === "same" ? 64 : 36),
+      // At rest the window sits on the strongest response; Prev and Next step from there
+      restFrame: S => {
+        const out = relu(conv(image(S.ang, S.shift), KER[S.ker], S.pad)), flat = out.flat();
+        return flat.indexOf(Math.max(...flat));
+      },
       render(S, svg) {
         const img = image(S.ang, S.shift), ker = KER[S.ker], raw = conv(img, ker, S.pad), out = relu(raw), n = out.length;
         const out0 = relu(conv(image(S.ang, 0), ker, S.pad));
@@ -5297,13 +5330,32 @@
           const x = i >= 0 && i < 8 && j >= 0 && j < 8 ? img[i][j] : 0;
           if (x > 0) terms.push((ker[a][b] > 0 ? "" : "−0.5×") + x.toFixed(2));
         }
+        // Why GAP moves under a shift: the streak's total brightness inside the 8 × 8 frame changes
+        // (part of it leaves the frame, or more of it fits), or it moves next to the edge, where
+        // fewer 3 × 3 windows overlap it. GAP itself has no notion of position.
+        const MATCH = { 0: "h", 45: "d", 90: "v", 135: "a" }, matched = MATCH[S.ang] === S.ker;
+        const mass = M => M.flat().reduce((s, v) => s + v, 0);
+        const m1 = mass(img), m0 = mass(image(S.ang, 0));
+        const Gm = gap(relu(conv(image(S.ang, 0), KER[MATCH[S.ang]], S.pad)));
+        const pct = G0 > 0 ? (100 * (G - G0) / G0 >= 0 ? "+" : "") + (100 * (G - G0) / G0).toFixed(1).replace("-", "−") + "%" : "both zero";
+        const kind = matched ? "The streak runs the same way as the kernel, so the filter responds along it (green cells)"
+          : "The streak does not run the way the kernel does, so the filter responds less (" + G0.toFixed(3) + " against " + Gm.toFixed(3) + " with the matching kernel)";
+        const padTxt = S.pad === "same" ? " With padding same, a border of zeros keeps the map 8 × 8, and the zero border also lowers the mean." : "";
+        let notice;
+        if (S.shift === 0) notice = kind + ". GAP, the mean of all " + (n * n) + " outputs, is " + G.toFixed(3) + "." + padTxt;
+        else {
+          const sh = "Pattern shifted " + (S.shift > 0 ? "+" : "−") + Math.abs(S.shift) + " pixel" + (Math.abs(S.shift) > 1 ? "s" : "") + ". ";
+          const flatTxt = " The " + (n * n) + " separate values that Flatten keeps changed by " + flatDiff.toFixed(2) + " in total (L2 distance), because the response moved to other cells.";
+          if (G0 === 0 || Math.abs(G - G0) <= 0.005 * G0) notice = sh + "GAP is unchanged (" + G.toFixed(3) + ", " + pct + "): the filter's total response is the same, only in other cells, and GAP ignores where it is." + flatTxt;
+          else if (Math.abs(m1 - m0) > 0.01 * m0) notice = sh + "GAP is " + G.toFixed(3) + " (" + G0.toFixed(3) + " unshifted, " + pct + ") because " + (m1 < m0 ? "part of the streak left the 8 × 8 frame" : "more of the streak now fits inside the 8 × 8 frame") + " (total brightness " + m1.toFixed(2) + " against " + m0.toFixed(2) + "), not because GAP tracks position." + flatTxt;
+          else notice = sh + "GAP is " + G.toFixed(3) + " (" + G0.toFixed(3) + " unshifted, " + pct + ") because the streak's bright centre now lies next to the frame's edge, where fewer 3 × 3 windows overlap it, not because GAP tracks position." + flatTxt;
+        }
         return {
-          readout: "<b>Output</b> " + n + " × " + n + " (" + (S.pad === "same" ? "zero border keeps 8 × 8" : "valid: 8 − 3 + 1 = 6") + "). <b>GAP</b> = mean of the " + (n * n) + " ReLU outputs = <code>" + G.toFixed(3) +
-            "</code>; with the pattern centred it is " + G0.toFixed(3) + " (" + (G0 > 0 ? (100 * (G - G0) / G0 >= 0 ? "+" : "") + (100 * (G - G0) / G0).toFixed(1) + "%" : "both zero") + "). <b>Flatten</b> keeps all " + (n * n) +
-            " values; they moved by " + flatDiff.toFixed(2) + " (L2 distance) from the centred pattern.<br><b>Strongest response</b> at input ("+ bi + ", " + bj + "): CoordConv channels u = " + nnNum(bu, 2) + ", v = " + nnNum(bv, 2) + ", r = " + Math.hypot(bu, bv).toFixed(2) +
-            ". GAP forgets this location; Flatten and coordinate channels keep it, and on a centred spectrum it is the frequency.",
-          step: "<b>Window centred at (" + ci + ", " + cj + ")</b>, u = " + nnNum(u, 2) + ", v = " + nnNum(vv, 2) + ": " + (terms.length ? terms.join(" + ").replace(/\+ −/g, "− ") : "all zeros") + " = " + nnNum(raw[cur[0]][cur[1]], 2) +
-            " → ReLU " + out[cur[0]][cur[1]].toFixed(2) + "." + (S.frame === null ? " Press <i>Play</i> to slide the window." : "")
+          notice,
+          readout: "<b>Output</b> " + n + " × " + n + " (" + (S.pad === "same" ? "zero border keeps 8 × 8" : "valid: 8 − 3 + 1 = 6") + "). <b>Strongest response</b> at input row " + bi + ", column " + bj + ": coordinate channels u = " + nnNum(bu, 2) + ", v = " + nnNum(bv, 2) + ", r = " + Math.hypot(bu, bv).toFixed(2) +
+            " (u and v: how far right and how far down the pixel is from the centre (4, 4), as a fraction of 4 pixels; r: its distance from the centre). GAP forgets this location; Flatten and coordinate channels keep it, and on a centred spectrum it is the frequency.",
+          step: "<b>Window centred at row " + ci + ", column " + cj + "</b>, u = " + nnNum(u, 2) + ", v = " + nnNum(vv, 2) + ": each kernel number × the pixel under it, added up: " + (terms.length ? terms.join(" + ").replace(/\+ −/g, "− ") : "all zeros") + " = " + nnNum(raw[cur[0]][cur[1]], 2) +
+            "; ReLU keeps " + out[cur[0]][cur[1]].toFixed(2) + " (it turns a negative sum into 0)." + (S.frame === null ? " The window starts on the strongest response; press <i>Play</i> or <i>Next</i> to slide it." : "")
         };
       }
     });
@@ -5315,7 +5367,7 @@
     const stats = vals => { const m = vals.reduce((s, v) => s + v, 0) / vals.length; return { m, v: vals.reduce((s, x) => s + (x - m) * (x - m), 0) / vals.length }; };
     const pooled = stats(IMGS.flat());
     const perPix = [0, 1, 2, 3, 4, 5].map(j => stats(IMGS.map(r => r[j])));
-    const MODES = { raw: "Raw", pooled: "Normalization(axis=None)", pixel: "Per-pixel", bntrain: "BatchNorm, training", bninfer: "BatchNorm, inference" };
+    const MODES = { raw: "Raw", pooled: "Pooled (Normalization(axis=None))", pixel: "Per-pixel", bntrain: "BatchNorm, training", bninfer: "BatchNorm, inference" };
     function transform(S) {
       const x = IMGS[S.img];
       if (S.mode === "pooled") return { y: x.map(v => (v - pooled.m) / Math.max(Math.sqrt(pooled.v), 1e-7)), note: "one mean " + pooled.m.toFixed(3) + " and SD " + Math.sqrt(pooled.v).toFixed(3) + " from all 24 training values" };
@@ -5331,18 +5383,21 @@
     nnShell(root, {
       W: 600, H: 262, stepMs: 120,
       base: { mode: "pooled", img: 0, mate: 1 }, basePreset: "pooled",
-      presets: { pooled: {}, pixel: { mode: "pixel" }, bn: { mode: "bntrain" } },
-      fmt: { mate: v => "image " + (v + 1) },
+      presets: { pooled: {} },
+      fmt: { mate: (v, S) => (v === S.img ? "none (image " + (v + 1) + " alone)" : "image " + (v + 1)) },
       onSlide: { mate: { mode: "bntrain" } },
       frames: () => 11,
       render(S, svg) {
+        // The coloured bars morph from the raw values (frame 0) to the normalised ones (frame 10)
         const x = IMGS[S.img], tr = transform(S), t = S.frame === null ? 1 : S.frame / 10;
-        const y = tr.y.map(v => v * t);
+        const y = tr.y.map((v, j) => x[j] + (v - x[j]) * t);
         const lo = Math.min(-1.5, ...tr.y, 0), hi = Math.max(1.5, ...tr.y, 1);
         const Y = v => B - (v - lo) / (hi - lo) * (B - T);
         nnAxisY(svg, L, R, nnTicks(lo, hi, 5), Y, v => nnNum(v, Number.isInteger(v) ? 0 : 1));
         nnEl("line", { x1: L, x2: R, y1: Y(0), y2: Y(0), class: "nn-axis" }, svg);
-        nnEl("text", { x: L, y: 18, class: "nn-ink nn-b" }, svg, "image " + (S.img + 1) + ": grey = raw, blue = " + MODES[S.mode]);
+        const colName = S.mode === "pixel" ? "orange" : "blue";
+        nnEl("text", { x: L, y: 18, class: "nn-ink nn-b" }, svg, "image " + (S.img + 1) + ": grey = raw, " + colName + " = " + MODES[S.mode]);
+        nnEl("text", { x: R, y: 36, "text-anchor": "end" }, svg, "vertical axis: pixel value");
         x.forEach((v, j) => {
           const cx = L + 30 + j * 88;
           nnEl("rect", { x: cx, y: Math.min(Y(v), Y(0)), width: 26, height: Math.abs(Y(v) - Y(0)), fill: "#b8c1ce" }, svg);
@@ -5358,11 +5413,20 @@
           const alt = stats(x.concat(IMGS[other])), v0 = (x[0] - alt.m) / Math.sqrt(alt.v + 1e-3);
           extra = "<br>With image " + (other + 1) + " as batch-mate instead, the centre pixel of the same image would become " + nnNum(v0, 2) + " instead of " + nnNum(tr.y[0], 2) + ": in training mode an output depends on its batch.";
         }
+        const shapeKept = Math.abs(rr(x) - rr(tr.y)) < 1e-9;
+        const sd = v => Math.sqrt(v);
+        let notice;
+        if (S.mode === "raw") notice = "Raw: the pixel values before any normalisation, between 0 and 1. Every other mode is compared with these grey bars.";
+        else if (S.mode === "pooled") notice = "Pooled (Normalization(axis=None)): every pixel has the same mean " + pooled.m.toFixed(3) + " subtracted and is divided by the same SD " + sd(pooled.v).toFixed(3) + " (from all 24 values, 4 images × 6 pixels), so the bars keep their falling centre-to-edge shape.";
+        else if (S.mode === "pixel") notice = "Per-pixel: each pixel is shifted and scaled by its own mean and SD over the 4 images (the edge's SD is only " + sd(perPix[5].v).toFixed(4) + "), so the faint edge is stretched to the same scale as the bright centre. The shape is not kept: " + (keepsOrder ? "the ratios between the bars change." : "the order of neighbouring pixels changes.");
+        else if (S.mode === "bntrain") notice = "BatchNorm, training mode: the mean and SD come from the batch (" + tr.note + "). This image keeps its shape, one shift and one scale" + (extra ? ", but its values depend on the batch: " + extra.replace(/^<br>With/, "with").replace(/: in training mode an output depends on its batch\.$/, ".") : ".");
+        else notice = "BatchNorm, inference mode: statistics stored during training are used (here taken equal to the training mean and variance), so the bars no longer depend on the batch-mate and keep their shape.";
         return {
-          readout: "<b>" + MODES[S.mode] + ":</b> " + tr.note + ".<br>Ratio of differences (p1 − p2)/(p2 − p3): raw " + rr(x).toFixed(3) + ", normalised " + rr(tr.y).toFixed(3) +
-            (Math.abs(rr(x) - rr(tr.y)) < 1e-9 ? " (kept exactly: one shift, one scale)" : " (changed)") + "; order of neighbouring pixels " + (keepsOrder ? "kept" : "<b>changed</b>") +
-            "; centre minus edge " + (x[0] - x[5]).toFixed(2) + " raw, " + nnNum(tr.y[0] - tr.y[5], 2) + " normalised." + extra,
-          step: S.frame === null ? "Press <i>Play</i> to morph the blue bars from 0 to their normalised values." : "Morph " + Math.round(t * 100) + "%."
+          notice,
+          readout: S.mode === "raw" ? "Raw mode: nothing is normalised, so the coloured bars equal the grey ones."
+            : "<b>Shape check</b>, (centre − pixel 2) ÷ (pixel 2 − pixel 3): " + nnNum(rr(x), 3) + " before, " + nnNum(rr(tr.y), 3) + " after, so the shape is " + (shapeKept ? "kept exactly (every pixel got the same shift and the same scale)" : "<b>changed</b>") +
+              ". Order of neighbouring pixels: " + (keepsOrder ? "kept" : "<b>changed</b>") + ". Centre minus edge: " + (x[0] - x[5]).toFixed(2) + " before, " + nnNum(tr.y[0] - tr.y[5], 2) + " after.",
+          step: S.frame === null ? "Press <i>Play</i> to morph the coloured bars from the raw values to the normalised ones." : "Morph " + Math.round(t * 100) + "% of the way from the raw values to the normalised ones."
         };
       }
     });
@@ -5403,15 +5467,19 @@
       presets: { under: { d: 1 }, good: {}, over: { d: 11 }, noisy: { d: 8, noise: 1 } },
       fmt: { d: v => String(v) },
       frames: () => 12,
+      frameShow: S => ({ d: S.frame }),
+      restFrame: S => S.d,
       render(S, svg) {
         const d = S.frame === null ? S.d : S.frame, D = DATA[S.noise], F = fits[S.noise], fit = F[d];
+        const bestD = F.reduce((b, q, k) => (q.va < F[b].va ? k : b), 0);
         const g = nnClip(svg, "nncp" + (++nnUid), PL, PT, PR - PL, PB - PT);
         nnEl("line", { x1: PL, x2: PR, y1: PY(0), y2: PY(0), class: "nn-grid" }, g);
         const xs = Array.from({ length: 161 }, (_, i) => -1 + i / 80);
-        nnEl("polyline", { points: nnPts(xs, xs.map(x => Math.max(-3, Math.min(3, fit.fx(x)))), PX, PY), fill: "none", stroke: d <= 2 ? "#4a5568" : fit.va > 2 * Math.min(...F.map(q => q.va)) ? "#c8102e" : "#1e6b43", "stroke-width": 2.4 }, g);
+        nnEl("polyline", { points: nnPts(xs, xs.map(x => Math.max(-3, Math.min(3, fit.fx(x)))), PX, PY), fill: "none", stroke: d < bestD ? "#4a5568" : d > bestD ? "#c8102e" : "#1e6b43", "stroke-width": 2.4 }, g);
         D.xv.forEach((x, i) => nnEl("circle", { cx: PX(x), cy: PY(D.yv[i]), r: 2.6, fill: "#fff", stroke: "#a85400", "stroke-width": 1.3 }, g));
         D.xt.forEach((x, i) => nnEl("circle", { cx: PX(x), cy: PY(D.yt[i]), r: 3.6, fill: "#005ab5" }, g));
         nnEl("rect", { x: PL, y: PT, width: PR - PL, height: PB - PT, fill: "none", class: "nn-axis" }, svg);
+        nnEl("text", { x: PR, y: PB + 16, "text-anchor": "end" }, svg, "input x; vertical: target y");
         nnEl("text", { x: PL, y: 20, class: "nn-ink nn-b" }, svg, "degree " + d + " fit (blue: train, orange: val)");
         nnEl("text", { x: QL, y: 20, class: "nn-ink nn-b" }, svg, "error against degree (log)");
         nnAxisY(svg, QL, QR, [1e-3, 1e-2, 1e-1, 1, 10], QY, v => String(v));
@@ -5426,11 +5494,17 @@
         nnEl("circle", { cx: QX(d), cy: QY(fit.tr), r: 4.5, fill: "#005ab5", stroke: "#fff", "stroke-width": 1.3 }, svg);
         nnEl("circle", { cx: QX(d), cy: QY(fit.va), r: 4.5, fill: "#a85400", stroke: "#fff", "stroke-width": 1.3 }, svg);
         nnEl("text", { x: QL, y: PB + 48 }, svg, "blue: train   orange: validation");
-        const bestD = F.reduce((b, q, k) => (q.va < F[b].va ? k : b), 0);
-        const regime = d < bestD - 1 ? "underfitting: both errors are high" : d > bestD + 3 || fit.va > 3 * F[bestD].va ? "overfitting: training error keeps falling while validation error rises" : "near the best capacity";
+        const coef = (d + 1) + " coefficient" + (d === 0 ? "" : "s");
+        const errs = "training error " + fit.tr.toFixed(4) + ", validation error " + fit.va.toFixed(4);
+        const notice = d < bestD
+          ? "<b>Degree " + d + ": underfitting.</b> With " + coef + " the curve is too stiff: " + errs + ", both higher than at the best degree " + bestD + " (validation error " + F[bestD].va.toFixed(3) + ")."
+          : d > bestD
+            ? "<b>Degree " + d + ": overfitting.</b> With " + coef + " for 12 training points the curve " + (d === 11 ? "hits every training point" : "bends towards the training points") + ": " + errs + ". Training error is lower than at the best degree " + bestD + ", but validation error is higher (best " + F[bestD].va.toFixed(3) + ")."
+            : "<b>Degree " + d + ": the best capacity for these data.</b> " + errs.charAt(0).toUpperCase() + errs.slice(1) + "; no other degree has a lower validation error.";
+        const bestOf = k => fits[k].reduce((b, q, j) => (q.va < fits[k][b].va ? j : b), 0);
         return {
-          readout: "<b>Degree " + d + "</b> (" + (d + 1) + " coefficients, 12 training points): training error <code>" + fit.tr.toFixed(4) + "</code>, validation error <code>" + fit.va.toFixed(4) +
-            "</code>, " + regime + ". Best validation degree for these data: <b>" + bestD + "</b> (error " + F[bestD].va.toFixed(3) + ")" + (S.noise ? ", with 1 of 12 training and 4 of 40 validation targets replaced by random values." : "."),
+          notice: notice + (S.noise ? " Here 1 of 12 training and 4 of 40 validation targets were replaced by random values." : ""),
+          readout: "Errors are mean squared distances between the curve and the points (lower is better). Best validation degree: clean labels <b>" + bestOf(0) + "</b> (error " + fits[0][bestOf(0)].va.toFixed(3) + "); 10% noisy labels <b>" + bestOf(1) + "</b> (error " + fits[1][bestOf(1)].va.toFixed(3) + ").",
           step: S.frame === null ? "Press <i>Play</i> to sweep the degree from 0 to 11." : "<b>Degree " + d + ":</b> train " + fit.tr.toFixed(4) + ", validation " + fit.va.toFixed(4) + "."
         };
       }
@@ -5446,7 +5520,7 @@
     nnShell(root, {
       W: 600, H: 290, stepMs: 120,
       base: { mon: "acc", pat: 10, restore: 1 }, basePreset: "proj",
-      presets: { proj: {}, loss: { mon: "loss" }, impatient: { pat: 0 }, norestore: { restore: 0 } },
+      presets: { proj: {}, impatient: { pat: 0 }, norestore: { restore: 0 } },
       fmt: { pat: v => String(v) },
       frames: S => nnEarlyStopRun(S.mon === "acc" ? VA : VL, S.mon === "acc" ? "max" : "min", S.pat).stop,
       render(S, svg) {
@@ -5476,13 +5550,23 @@
         nnEl("text", { x: L, y: 20, class: "nn-ink nn-b" }, svg, "accuracy: train (blue), validation (orange)");
         nnEl("text", { x: L, y: LT - 8, class: "nn-ink nn-b" }, svg, "validation loss");
         const kept = S.restore ? run.best : run.stop, acc = v => (100 * v).toFixed(1) + "%";
-        const maxAcc = Math.max(...VA);
+        const maxAcc = Math.max(...VA), maxEp = VA.indexOf(maxAcc) + 1;
+        const watch = S.mon === "acc" ? "Watching validation accuracy (higher is better)" : "Watching validation loss (lower is better)";
+        const bestTxt = S.mon === "acc" ? "accuracy is best at epoch " + run.best : "the loss is lowest at epoch " + run.best;
+        const stopTxt = run.stop >= E ? "the rule never runs out of patience, so training runs all " + E + " epochs"
+          : S.pat === 0 ? "with no patience, training stops at the first epoch that does not improve, epoch " + run.stop
+          : "the rule waits " + S.pat + " more epoch" + (S.pat === 1 ? "" : "s") + " without improvement and stops after epoch " + run.stop;
+        const keptTxt = S.restore
+          ? "The kept model is the epoch-" + kept + " one (best weights restored): validation accuracy " + acc(VA[kept - 1])
+          : "Restoring is off, so the kept model is the last one run, epoch " + kept + ": validation accuracy " + acc(VA[kept - 1]) + ", not the " + acc(VA[run.best - 1]) + " of epoch " + run.best;
+        const vsMax = VA[kept - 1] < maxAcc ? ", below the " + acc(maxAcc) + " these curves reach at epoch " + maxEp + "." : ", the best these curves reach.";
         return {
-          readout: "<b>Monitor " + (S.mon === "acc" ? "val_accuracy (mode max)" : "val_loss (mode min)") + ", patience " + S.pat + ":</b> best epoch <b>" + run.best + "</b>, stops after epoch <b>" + run.stop +
-            "</b> (" + run.stop + " × 165 = " + nnInt(run.stop * 165) + " steps at batch 128, " + nnInt((run.stop - run.best) * 165) + " after the best).<br>Kept weights: epoch " + kept + (S.restore ? " (restored)" : " (last epoch run)") +
-            ", validation accuracy <code>" + acc(VA[kept - 1]) + "</code>; the best these curves ever reach is " + acc(maxAcc) + " at epoch " + (VA.indexOf(maxAcc) + 1) + ".",
-          step: S.frame === null ? "Press <i>Play</i> to run the epochs; the shaded band is the patience window since the last improvement."
-            : "<b>Epoch " + ep + ":</b> val_accuracy " + acc(VA[ep - 1]) + ", val_loss " + VL[ep - 1].toFixed(3) + "; best so far epoch " + bestNow + ", wait = " + wait + " of " + S.pat + (ep === run.stop && run.stop < E ? ": <b>stop</b>." : ".")
+          notice: S.frame !== null && ep < run.stop
+            ? "Epoch " + ep + " of the run: the best so far is epoch " + bestNow + ", and " + wait + " of the " + S.pat + " patience epochs are used up. Keep stepping to see where the rule stops."
+            : watch + ", patience " + S.pat + ": " + bestTxt + "; " + stopTxt + ". " + keptTxt + vsMax,
+          readout: "<b>Training cost:</b> " + run.stop + " epochs × 165 steps (Project 1's steps per epoch at batch size 128) = " + nnInt(run.stop * 165) + " steps, " + nnInt((run.stop - run.best) * 165) + " of them after the best epoch.",
+          step: S.frame === null ? "Press <i>Play</i> to run the epochs one at a time."
+            : "<b>Epoch " + ep + ":</b> validation accuracy " + acc(VA[ep - 1]) + ", validation loss " + VL[ep - 1].toFixed(3) + "; best so far epoch " + bestNow + ", " + wait + " of the " + S.pat + " patience epochs used" + (ep === run.stop && run.stop < E ? ": <b>stop</b>." : ".")
         };
       }
     });
@@ -5492,12 +5576,11 @@
   function initNnAugSafe(root) {
     const MED = CLASS_MEDIANS.map(c => ({ cls: c.cls, th: c.median }));
     const VERDICT = {
-      none: ["Reference", "the Step 1 class medians."],
-      r180: ["No-op; skip", "conjugate symmetry makes the 180° turn about (16, 16) the identity on every spectrum (r = 1.0000)."],
-      lr: ["Unsafe", "θ → 180° − θ sends b, g and the five diagonal medians (115°–151°) to 29°–65°, inside the sparse 15°–75° sector."],
-      ud: ["Unsafe", "for axial angles an up–down flip is also θ → 180° − θ: the same damage as the left–right flip."],
-      r90: ["Unsafe", "θ → θ + 90° turns e, c (about 100°) to about 10°, where a and d already have 23%–26% of their images."],
-      small: ["Test carefully (±5°)", "within-class spread is tens of degrees (IQRs 24°–42°), so a few degrees stay inside each class; Keras pivots at (15.5, 15.5), not (16, 16)."]
+      none: ["No transformation", "the red ticks sit on the blue ones. These are the class medians measured in Step 1, all between 99.9° and 150.7°; none lies in the 15°–75° sector."],
+      r180: ["Changes nothing, so skip it", "every spectrum is already identical to its own half-turn about the centre pixel (16, 16) (conjugate symmetry; correlation r = 1.0000), so no class median moves."],
+      lr: ["Unsafe", "a left–right flip turns every streak angle θ into 180° − θ. The medians of b, g, h, f, k, a and d (115°–151°) land at 29°–65°, inside the 15°–75° sector that the real data barely uses."],
+      ud: ["Unsafe", "a streak has no direction (θ and θ + 180° are the same streak), so an up–down flip also turns θ into 180° − θ and does the same damage as the left–right flip."],
+      r90: ["Unsafe", "a 90° turn adds 90° to every streak angle. Classes e and c (about 100°) land at about 10°, an angle where 23%–26% of the real a and d images already are."]
     };
     function target(th, S) {
       if (S.tf === "lr" || S.tf === "ud") return 180 - th;
@@ -5524,7 +5607,7 @@
     nnShell(root, {
       W: 600, H: 262, stepMs: 90,
       base: { tf: "lr", delta: 5 }, basePreset: "flip",
-      presets: { flip: {}, turn90: { tf: "r90" }, noop: { tf: "r180" }, small: { tf: "small", delta: 5 } },
+      presets: { flip: {} },
       fmt: { delta: v => (v > 0 ? "+" : "") + nnNum(v, 0) + "°" },
       onSlide: { delta: { tf: "small" } },
       frames: () => 21,
@@ -5539,7 +5622,7 @@
         nnEl("text", { x: CX - RAD - 14, y: CY + 4, "text-anchor": "end" }, svg, "180°");
         nnEl("text", { x: CX, y: CY - RAD - 50, "text-anchor": "middle" }, svg, "90°");
         const pm = P(45, 92);
-        nnEl("text", { x: pm[0], y: pm[1] + 30, "text-anchor": "middle", class: "nn-val" }, svg, "sparse 15°–75°");
+        nnEl("text", { x: pm[0], y: pm[1] + 30, "text-anchor": "middle", class: "nn-val" }, svg, "15°–75°: barely used");
         MED.forEach(m => { const a = P(m.th, RAD + 2), b = P(m.th, RAD + 16); nnEl("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#005ab5", "stroke-width": 2.2 }, svg); });
         groups(MED).forEach(g => label(svg, g, RAD + 22, "nn-b nn-train"));
         moved.forEach(m => { const a = P(m.th, RAD - 2), b = P(m.th, RAD - 16); nnEl("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#c8102e", "stroke-width": 2.6 }, svg); });
@@ -5549,10 +5632,15 @@
         const fin = MED.map(m => ({ cls: m.cls, th: mod(target(m.th, S)) }));
         const nearest = fin.map(m => { let best = null; MED.forEach(o => { const dd = Math.min(Math.abs(m.th - o.th), 180 - Math.abs(m.th - o.th)); if (!best || dd < best.d) best = { o: o.cls, d: dd }; }); return { cls: m.cls, th: m.th, o: best.o, d: best.d }; });
         const foreign = nearest.filter(n => n.o !== n.cls);
-        const v = VERDICT[S.tf];
+        const dTxt = (S.delta > 0 ? "+" : S.delta < 0 ? "−" : "") + Math.abs(S.delta) + "°";
+        const v = S.tf === "small"
+          ? (S.delta === 0 ? ["No change", "a turn of 0° leaves every median where it is."]
+            : ["Test carefully", "a turn of " + dTxt + " moves every median by " + dTxt + ". Each class is spread over tens of degrees (the middle half of each class spans 24°–42°), so a turn of a few degrees keeps an image inside its own class's spread; whether it helps can only be measured. Keras turns about (15.5, 15.5), not the spectrum centre (16, 16)."])
+          : VERDICT[S.tf];
         return {
-          readout: "<b>" + v[0] + ":</b> " + v[1] + "<br>After the transformation: " + fin.map(m => m.cls + " " + m.th.toFixed(1) + "°").join(", ") + "." +
-            (S.tf === "none" || S.tf === "r180" ? "" : "<br>Nearest original median: " + (foreign.length ? foreign.map(n => n.cls + " → " + n.o + " (" + n.d.toFixed(1) + "° away)").join(", ") : "every class stays nearest to its own median") + "."),
+          notice: "<b>" + v[0] + ":</b> " + v[1],
+          readout: (S.tf === "none" ? "Class medians: " : "After the transformation: ") + fin.map(m => m.cls + " " + m.th.toFixed(1) + "°").join(", ") + "." +
+            (S.tf === "none" || S.tf === "r180" ? "" : "<br>Classes now nearer to another class's original median than to their own: " + (foreign.length ? foreign.map(n => n.cls + " → " + n.o + " (" + n.d.toFixed(1) + "° away)").join(", ") : "none; every class stays nearest to its own median") + "."),
           step: S.frame === null ? "Press <i>Play</i> to animate the transformation." : "Transformation " + Math.round(t * 100) + "% applied."
         };
       }
@@ -5569,6 +5657,8 @@
       presets: { hard: { eps: 0 }, armd: {}, heavy: { eps: 0.3 }, over: { gap: 10 } },
       fmt: { eps: v => v.toFixed(2), gap: v => v.toFixed(1) },
       frames: () => 25,
+      frameShow: S => ({ gap: S.frame * 0.5 }),
+      restFrame: S => Math.max(0, Math.min(24, Math.round(S.gap / 0.5))),
       render(S, svg) {
         const gapNow = S.frame === null ? S.gap : S.frame * 0.5;
         const sm = nnSmoothing(S.eps, K);
@@ -5602,11 +5692,20 @@
         nnEl("circle", { cx: X(gapNow), cy: Y(lossS(gapNow)), r: 5, fill: "#005ab5", stroke: "#fff", "stroke-width": 1.5 }, svg);
         nnEl("circle", { cx: X(gapNow), cy: Y(lossH(gapNow)), r: 4.5, fill: "#4a5568", stroke: "#fff", "stroke-width": 1.5 }, svg);
         nnEl("text", { x: L2 + 6, y: PB + 50 }, svg, "grey: hard target · blue: smoothed");
+        const e2 = S.eps.toFixed(2), d1 = gapNow.toFixed(1), Ls = lossS(gapNow), Lh = lossH(gapNow);
+        let notice;
+        if (!isFinite(sm.gap)) notice = "ε = 0 (hard target): 1 on the label, 0 on every other class. At gap Δ = " + d1 + " the network gives the label " + pt.toFixed(4) + " and the loss is " + Lh.toFixed(4) + ". There is no best gap: the loss keeps falling towards 0 as Δ grows, so training keeps asking for more confidence.";
+        else if (gapNow === 0) notice = "With ε = " + e2 + " the target is " + sm.qt.toFixed(4) + " on the label. At gap Δ = 0 all nine classes get " + pt.toFixed(4) + ", so both losses are ln 9 = " + LN9.toFixed(4) + " and training pushes the gap up.";
+        else {
+          const side = Ls - sm.floor < 5e-5 ? "about what the target asks for: the smoothed loss " + Ls.toFixed(4) + " is at its lowest value (best Δ = " + sm.gap.toFixed(2) + ")."
+            : pt > sm.qt ? "more than the target asks for: the smoothed loss is " + Ls.toFixed(4) + ", above its lowest value " + sm.floor.toFixed(4) + " (at Δ = " + sm.gap.toFixed(2) + "), so training pushes the gap back down."
+            : "less than the target asks for: the smoothed loss is " + Ls.toFixed(4) + ", above its lowest value " + sm.floor.toFixed(4) + " (at Δ = " + sm.gap.toFixed(2) + "), so training pushes the gap up.";
+          notice = "With ε = " + e2 + " the target is " + sm.qt.toFixed(4) + " on the label and " + sm.qo.toFixed(4) + " on each other class. At gap Δ = " + d1 + " the network gives the label " + pt.toFixed(4) + ", " + side + " The hard-target loss is " + Lh.toFixed(4) + " and would keep rewarding a larger gap.";
+        }
         return {
-          readout: "<b>ε = " + S.eps.toFixed(2) + ":</b> target " + sm.qt.toFixed(4) + " on the label, " + sm.qo.toFixed(4) + " on each other class. " +
-            (isFinite(sm.gap) ? "Best logit gap ln(1 + 9(1 − ε)/ε) = <code>" + sm.gap.toFixed(4) + "</code>, loss floor H(q) = <code>" + sm.floor.toFixed(4) + "</code>." : "Hard target: no finite best gap; the loss only approaches 0.") +
-            "<br><b>At Δ = " + gapNow.toFixed(1) + ":</b> p(label) = " + pt.toFixed(4) + ", smoothed loss " + lossS(gapNow).toFixed(4) + ", hard loss " + lossH(gapNow).toFixed(4) +
-            ", gradient on the labelled logit p − q = " + nnNum(pt - sm.qt, 4) + (pt - sm.qt > 0 ? " (pushes the gap back down)." : " (pushes the gap up).") + (gapNow === 0 ? " All logits equal: both losses are ln 9 = " + LN9.toFixed(4) + "." : ""),
+          notice,
+          readout: (isFinite(sm.gap) ? "Best logit gap " + sm.gap.toFixed(4) + " (= ln(1 + 9(1 − ε)/ε)); lowest possible smoothed loss " + sm.floor.toFixed(4) + " (H(q), the entropy of the smoothed target). " : "") +
+            "Training signal on the labelled class's logit (prediction minus target, p − q) = " + nnNum(pt - sm.qt, 4) + (pt - sm.qt > 0 ? ": it pushes the gap back down." : ": it pushes the gap up."),
           step: S.frame === null ? "Press <i>Play</i> to grow Δ from 0 to 12." : "<b>Δ = " + gapNow.toFixed(1) + "</b>"
         };
       }

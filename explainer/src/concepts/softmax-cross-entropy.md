@@ -135,21 +135,31 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
     <h3>Softmax &amp; Cross-Entropy Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Nine logits turned into probabilities by softmax, and the cross-entropy loss for the true class.</p>
+  <p class="w-what">The network gives each of the nine classes a raw score (a logit, row z). Left: softmax turns the nine scores into probabilities that add up to 1. Right: the cross-entropy loss, −ln of the probability given to the true class. It answers how the scores set the probabilities and the loss.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a preset, such as <i>Untrained</i> or <i>Confident and wrong</i>.</li>
-      <li>Read the true class's probability and the loss under the chart.</li>
-      <li>Open <i>More controls</i> to choose the classes, set the logit gap, temperature or shift, or grow the logit step by step.</li>
+      <li>Press <b>Untrained (all logits 0)</b>, then <b>Confident and wrong</b>: the bars and the black dot on the loss curve move.</li>
+      <li>The blue bar is the probability of the true class; the black dot on the right is the loss. Both numbers are repeated in "What to notice".</li>
+      <li>Press <b>Shift every logit by +40</b> to add 40 to every logit and change nothing else; open <i>More controls</i> to choose the classes, set the logit gap or temperature, or <b>Play</b> the gap from 0 to 12.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>True class</dt><dd>The correct label of the example image (a to k are the nine classes).</dd>
+        <dt>Raised class, logit gap</dt><dd>The one class whose logit is set above (or below) the other eight, and by how much.</dd>
+        <dt>ln</dt><dd>The natural logarithm; −ln p is 0 when p = 1 and grows without limit as p falls towards 0.</dd>
+        <dt>Temperature</dt><dd>A number every logit is divided by before softmax; above 1 it flattens the probabilities.</dd>
+        <dt>Shift</dt><dd>The same number added to all nine logits.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-nn-preset="init">Untrained (all logits 0)</button>
     <button type="button" class="btn" data-nn-preset="right">Confident and right</button>
     <button type="button" class="btn" data-nn-preset="wrong">Confident and wrong</button>
-    <button type="button" class="btn" data-nn-preset="shift">Shift every logit by +40</button>
-    <button type="button" class="btn" data-nn-preset="hot">Temperature 4</button>
+    <button type="button" class="btn" data-nn-set="s:40">Shift every logit by +40</button>
+    <button type="button" class="btn" data-nn-preset="hot">Confident and right, temperature 4</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
@@ -161,13 +171,13 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
       </select>
     </div>
     <div class="control-group">
-      <label for="sm-b"><span>Raised logit:</span> <span data-nn-out="boost"></span></label>
+      <label for="sm-b"><span>Raised class:</span> <span data-nn-out="boost"></span></label>
       <select id="sm-b" data-nn="boost">
         <option value="0">a</option><option value="1">b</option><option value="2">c</option><option value="3">d</option><option value="4">e</option><option value="5">f</option><option value="6">g</option><option value="7">h</option><option value="8">k</option>
       </select>
     </div>
     <div class="control-group">
-      <label for="sm-m"><span>Its logit gap over the others:</span> <span data-nn-out="m"></span></label>
+      <label for="sm-m"><span>Logit gap of the raised class:</span> <span data-nn-out="m"></span></label>
       <input id="sm-m" type="range" min="-2" max="12" step="0.1" value="0" data-nn="m">
     </div>
     <div class="control-group">
@@ -189,12 +199,14 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
   <div class="nn-plot" tabindex="0" aria-label="Probabilities of the nine classes and the loss curve. Use the left and right arrow keys to step the logit gap.">
     <svg class="nn-svg" role="img" aria-label="Bar chart of softmax probabilities for classes a to k, and the cross-entropy loss as the raised logit grows"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw" style="--c:#005ab5"></i>blue bar: the true class</span><span><i class="sw" style="--c:#e69f00"></i>orange bar: a raised wrong class</span><span><i class="sw" style="--c:#b8c1ce"></i>grey bars: the other classes</span><span><i class="sw dash" style="--c:#a85400"></i>dashed: ln 9, the loss of an untrained model</span><span><i class="sw line" style="--c:#005ab5"></i>blue curve: loss when the true class is raised</span><span><i class="sw line" style="--c:#c8102e"></i>red curve: loss when a wrong class is raised</span><span><i class="sw dot" style="--c:#1b202b"></i>black dot: the current gap</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> Start from <i>Untrained (all logits 0)</i>. What loss do you expect? Then pick <i>Confident and wrong</i> and press <i>Play</i>: does the loss level off as the wrong logit grows, or keep climbing? Finally try <i>Shift every logit by +40</i>.</p>
   <p class="takeaway"><b>Takeaway:</b> Equal logits give $p = 1/9$ and loss $\ln 9 = 2.197$ for any label. Adding the same number to every logit changes nothing. Raising the true logit drives the loss towards $0$; raising a wrong one makes the loss grow by about one unit per unit of logit gap, with no ceiling.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> every Project 1 network ends in a 9-unit softmax, and the first Step 3 sanity check is that the loss before training is close to ln 9 ≈ 2.1972; a different value points to a bug in the labels, the output layer, or the loss.</p>
   </details>
 </section>
 

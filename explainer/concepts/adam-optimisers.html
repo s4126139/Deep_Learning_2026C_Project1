@@ -376,14 +376,24 @@ so how the final file is saved matters.</li>
     <h3>Optimiser Race on a Narrow Valley</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Four optimisers (SGD, momentum, RMSprop and Adam) racing down the same narrow valley from the same starting point.</p>
+  <p class="w-what">Four optimisers, rules that turn a gradient into a step downhill (SGD, Momentum, RMSprop and Adam), start at the same point of the same loss surface, a narrow valley, and take 60 steps. It answers which rules are thrown off when every gradient is multiplied by a constant, and which are not.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a gradient scale.</li>
-      <li>See which paths change and which stay exactly the same.</li>
-      <li>Open <i>More controls</i> to switch Adam's bias correction, change the other settings, pick a preset, or step the race.</li>
+      <li>Press <b>Gradients × 10</b> (every gradient, and the loss, becomes 10 times larger): the grey SGD and orange Momentum paths change.</li>
+      <li>Compare with <b>Gradients × 1</b>: the green RMSprop and blue Adam paths stay exactly the same.</li>
+      <li>Open <i>More controls</i> to replay the race step by step (<b>Play</b>), change all four learning rates, or switch off Adam's start-up (bias) correction.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>Loss, grey ellipses</dt><dd>The loss is the height of the surface; each grey ellipse joins points of equal loss, and the minimum is the green ring at (0, 0).</dd>
+        <dt>Gradient</dt><dd>The direction uphill and how steep it is; each rule steps against it.</dd>
+        <dt>SGD, Momentum</dt><dd>Step size proportional to the gradient (Momentum also keeps 0.9 of its previous step).</dd>
+        <dt>RMSprop, Adam</dt><dd>Step divided by the typical recent size of the gradient (its running root mean square).</dd>
+        <dt>Learning rate (α)</dt><dd>The step size of each update.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Gradient scale">
     <button type="button" class="btn" data-nn-set="scale:0.01">Gradients × 0.01</button>
@@ -393,20 +403,14 @@ so how the final file is saved matters.</li>
   <details class="w-more">
     <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Adam bias correction">
-    <button type="button" class="btn" data-nn-set="bias:on">Adam bias correction on</button>
-    <button type="button" class="btn" data-nn-set="bias:off">off</button>
+    <button type="button" class="btn" data-nn-set="bias:on">Adam start-up (bias) correction: on</button>
+    <button type="button" class="btn" data-nn-set="bias:off">Adam start-up (bias) correction: off</button>
   </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="op-k"><span>Learning-rate multiplier (all four):</span> <span data-nn-out="k"></span></label>
       <input id="op-k" type="range" min="0.25" max="2" step="0.05" value="1" data-nn="k">
     </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="base">Default</button>
-    <button type="button" class="btn" data-nn-preset="tiny">Gradients × 0.01</button>
-    <button type="button" class="btn" data-nn-preset="steep">Gradients × 10</button>
-    <button type="button" class="btn" data-nn-preset="nobias">Adam without bias correction</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Optimisation steps">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -418,13 +422,14 @@ so how the final file is saved matters.</li>
   <div class="nn-plot" tabindex="0" aria-label="Paths of four optimisers on the contours of the loss. Use the left and right arrow keys to step.">
     <svg class="nn-svg" role="img" aria-label="Contours of the loss one half of x squared plus 25 y squared, with the paths of SGD, momentum, RMSprop and Adam"></svg>
   </div>
-  <div class="nn-legend"><span><i style="border-color:#4a5568"></i>SGD (α 0.07)</span><span><i style="border-color:#a85400"></i>Momentum 0.9 (α 0.02)</span><span><i style="border-color:#1e6b43"></i>RMSprop (α 0.15)</span><span><i style="border-color:#005ab5"></i>Adam (α 0.3)</span></div>
+  <div class="nn-legend"><span><i style="border-color:#4a5568"></i>SGD (learning rate α = 0.07)</span><span><i style="border-color:#a85400"></i>Momentum 0.9 (α = 0.02)</span><span><i style="border-color:#1e6b43"></i>RMSprop (α = 0.15)</span><span><i style="border-color:#005ab5"></i>Adam (α = 0.3)</span><span>dots: where each optimiser is now; black dot: the start</span></div>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> on the default, then choose <i>Gradients × 0.01</i> and <i>Gradients × 10</i>. Which optimisers change behaviour, and which trace exactly the same path? Finally switch Adam's bias correction off and watch its first steps.</p>
+  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> on the default, then choose <i>Gradients × 0.01</i> and <i>Gradients × 10</i>. Which optimisers change behaviour, and which trace exactly the same path? Finally switch Adam's start-up (bias) correction off and watch its first steps.</p>
   <p class="takeaway"><b>Takeaway:</b> SGD and momentum step in gradient units, so rescaling the loss stalls or explodes them. RMSprop and Adam divide by the running root mean square of the gradient, so their paths do not change at all. That is why Adam at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math> is a safe untuned default; it is not a guarantee of the fastest descent.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> the Step 3 protocol trains every rung with Adam at learning rate 10⁻³ without tuning (this toy valley uses α = 0.3). That is safe because a linear softmax on 1,024 pixels and a convnet produce gradients of very different sizes, and Adam's step size hardly depends on them.</p>
   </details>
 </section>
 </div>

@@ -142,14 +142,22 @@ So a large train–validation accuracy gap is expected in Project 1 even for a m
     <h3>Capacity Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Polynomials of growing degree fitted to 12 training points, with their training and validation errors.</p>
+  <p class="w-what">Left: a curve (a polynomial) fitted to 12 training points; a higher degree lets the curve bend more. Right: its error on the training points and on 40 held-out validation points, for every degree. It answers how much capacity, or flexibility, is best.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Drag the polynomial degree.</li>
+      <li>Drag <b>Polynomial degree (capacity)</b>: the fitted curve on the left bends more, and the dashed marker on the right moves along the two error curves.</li>
       <li>Watch the training error keep falling while the validation error falls and then rises.</li>
-      <li>Open <i>More controls</i> to add noisy labels, pick a preset, or sweep the degree.</li>
+      <li>Open <i>More controls</i> to switch on <b>10% noisy labels</b> (some targets replaced by random values), pick a preset, or <b>Play</b> the degree from 0 to 11.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (3)</summary>
+      <dl>
+        <dt>Degree, coefficients</dt><dd>Degree 1 is a straight line; each extra degree adds one adjustable number (coefficient) and one possible bend.</dd>
+        <dt>Validation points</dt><dd>40 points the curve was not fitted to, used to judge it.</dd>
+        <dt>Error (log)</dt><dd>Mean squared distance between the curve and the points (lower is better), on a log scale: each gridline is 10 times the one below.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -179,12 +187,14 @@ So a large train–validation accuracy gap is expected in Project 1 even for a m
   <div class="nn-plot" tabindex="0" aria-label="Fit to the training points and error curves against degree. Use the left and right arrow keys to change the degree.">
     <svg class="nn-svg" role="img" aria-label="Left: training and validation points with the fitted polynomial. Right: training and validation error against degree."></svg>
   </div>
+  <p class="w-legend"><span><i class="sw dot" style="--c:#005ab5"></i>blue: training points and training error</span><span><i class="sw ring" style="--c:#a85400"></i>orange: validation points and validation error</span><span><i class="sw line" style="--c:#4a5568"></i>grey curve: below the best degree</span><span><i class="sw line" style="--c:#1e6b43"></i>green curve: the best degree</span><span><i class="sw line" style="--c:#c8102e"></i>red curve: above the best degree</span><span><i class="sw dash" style="--c:#1b202b"></i>dashed: the current degree</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> to raise the degree from 0 to 11. At which degree is the validation error lowest? Switch on <i>10% noisy labels</i> and play again: does the best degree move, and does the lowest validation error stay the same?</p>
-  <p class="takeaway"><b>Takeaway:</b> Training error always falls with capacity, so it cannot choose the capacity; the validation curve can. Random labels raise the floor that no capacity can beat, and every degree past the best one costs more than on clean data.</p>
+  <p class="takeaway"><b>Takeaway:</b> Training error always falls with capacity, so it cannot choose the capacity; the validation curve can. Random labels raise the floor that no capacity can beat (the lowest validation error any degree reaches), and every degree past the best one costs more than on clean data.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> Project 1 follows the same workflow, beating a baseline in Step 3 and scaling up until the model overfits in Step 4, and reads these same two signals at every step; about 10% of its images carry labels close to random, like the noisy-label setting here.</p>
   </details>
 </section>
 

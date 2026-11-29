@@ -121,14 +121,24 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
     <h3>Label-Smoothing Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Hard and smoothed targets for nine classes, the predicted probabilities, and the loss as the logit gap of the labelled class grows.</p>
+  <p class="w-what">Left: the target the network is trained towards (light bars) and what it predicts (dark bars) for an image labelled g. Right: the loss as the network becomes more confident in that label. It answers what label smoothing changes.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Drag the smoothing $\varepsilon$ and the logit gap $\Delta$.</li>
-      <li>Watch where the smoothed loss stops falling while the hard-target loss keeps going down.</li>
-      <li>Open <i>More controls</i> for presets, or grow $\Delta$ step by step.</li>
+      <li>Drag <b>Logit gap Δ of the labelled class</b> to the right: the two dots move along the loss curves. The grey loss (hard target) keeps falling; the blue loss (smoothed) turns back up after "best $\Delta$".</li>
+      <li>Drag <b>Smoothing ε</b> ($\varepsilon$): the light target bars change and the lowest point of the blue curve moves.</li>
+      <li>Open <i>More controls</i> for presets, or <b>Play</b> to grow $\Delta$ from 0 to 12.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>Logit</dt><dd>A class's raw score before softmax.</dd>
+        <dt>Logit gap Δ</dt><dd>How far the labelled class's score is above the other eight; a larger gap means a more confident prediction.</dd>
+        <dt>Hard target</dt><dd>1 on the labelled class, 0 on the others.</dd>
+        <dt>Smoothing ε</dt><dd>The share of the target spread evenly over all nine classes (0 = hard target).</dd>
+        <dt>Loss, best Δ</dt><dd>The cross-entropy loss, the penalty −ln of the probability given to each class weighted by the target; "best Δ" marks the lowest point of the smoothed loss.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -144,7 +154,7 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
     <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-nn-preset="hard">ε = 0 (hard target)</button>
-    <button type="button" class="btn" data-nn-preset="armd">ε = 0.1 (arm D)</button>
+    <button type="button" class="btn" data-nn-preset="armd">ε = 0.1 (Project 1's setting, arm D of Step 5)</button>
     <button type="button" class="btn" data-nn-preset="heavy">ε = 0.3</button>
     <button type="button" class="btn" data-nn-preset="over">Overconfident (Δ = 10)</button>
   </div>
@@ -158,12 +168,14 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
   <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
     <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw" style="--c:#9bc0e6"></i>light bars: the target</span><span><i class="sw" style="--c:#005ab5"></i>dark bars: the prediction (blue for the label g)</span><span><i class="sw line" style="--c:#4a5568"></i>grey curve: loss with the hard target</span><span><i class="sw line" style="--c:#005ab5"></i>blue curve: loss with the smoothed target</span><span><i class="sw dot" style="--c:#005ab5"></i>dots: the current gap Δ</span><span><i class="sw dash" style="--c:#005ab5"></i>dotted line: best Δ</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> With $\varepsilon = 0.1$, press <i>Play</i> to grow the logit gap $\Delta$ from 0 to 12. Where does the smoothed loss stop falling? Move $\varepsilon$ to $0$: what happens to that minimum? Then try $\varepsilon = 0.3$.</p>
-  <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to $1 - \varepsilon + \varepsilon/K$, so the loss has a finite best logit gap, $\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)$, and a floor equal to the target's entropy. Larger $\varepsilon$ means a smaller best gap and a higher floor.</p>
+  <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to $1 - \varepsilon + \varepsilon/K$ (K = 9 classes), so the loss has a finite best logit gap, $\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)$, and a floor equal to the target's entropy. Larger $\varepsilon$ means a smaller best gap and a higher floor.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> about 10% of the project's images carry labels close to random. A hard target asks the network to become arbitrarily confident in each of those labels; the smoothed target of arm D (ε = 0.1) asks for at most 91.1%.</p>
   </details>
 </section>
 

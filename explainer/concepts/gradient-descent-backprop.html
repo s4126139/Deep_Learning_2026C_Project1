@@ -406,14 +406,25 @@ times larger; it is 1 step in 165, so it barely moves the weights.</li>
     <h3>Mini-Batch Descent Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Gradient descent on a toy straight-line fit: the path of the slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> and intercept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> over the loss contours, for different batch sizes.</p>
+  <p class="w-what">A toy problem: fit a straight line (slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>, intercept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>) to 200 points. Left: how gradient descent moves <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, step by step, towards the best values (green dot). Right: the loss after each step. It answers how the batch size changes the path.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a batch size.</li>
-      <li>Watch how straight or how noisy the path to the minimum is.</li>
-      <li>Open <i>More controls</i> to change the learning rate, pick a preset, or take the steps one at a time.</li>
+      <li>Press a batch-size button, for example <b>B = 1</b>, then <b>Full batch (200)</b>: the path on the left and the loss curve on the right are redrawn.</li>
+      <li>Compare how straight or how noisy the path to the green dot is.</li>
+      <li>Open <i>More controls</i> to change the learning rate, try <b>Step too large (α = 1.0)</b>, or <b>Play</b> the 60 steps one at a time.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>Loss</dt><dd>How badly the line fits the points (lower is better); the grey rings join w and b values with equal loss, like height lines on a map.</dd>
+        <dt>Gradient descent</dt><dd>Repeat small steps of w and b in the direction that lowers the loss.</dd>
+        <dt>B (batch size)</dt><dd>How many of the 200 points are used for one step.</dd>
+        <dt>Step, epoch</dt><dd>A step is one weight update from one batch; an epoch is one pass over all 200 points.</dd>
+        <dt>Learning rate (α)</dt><dd>The step size of each update.</dd>
+        <dt>(log)</dt><dd>Log scale: equal distances on the loss axis mean equal ratios.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Batch size">
     <button type="button" class="btn" data-nn-set="B:200">Full batch (200)</button>
@@ -430,9 +441,6 @@ times larger; it is 1 step in 165, so it barely moves the weights.</li>
     </div>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="full">Full batch</button>
-    <button type="button" class="btn" data-nn-preset="mini">Mini-batch 8</button>
-    <button type="button" class="btn" data-nn-preset="sgd">SGD (B = 1)</button>
     <button type="button" class="btn" data-nn-preset="big">Step too large (α = 1.0)</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Descent steps">
@@ -445,12 +453,14 @@ times larger; it is 1 step in 165, so it barely moves the weights.</li>
   <div class="nn-plot" tabindex="0" aria-label="Loss contours over slope w and intercept b with the descent path. Use the left and right arrow keys to step.">
     <svg class="nn-svg" role="img" aria-label="Descent path over the loss contours and the loss after each step"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw line" style="--c:#005ab5"></i>blue path: full batch</span><span><i class="sw line" style="--c:#a85400"></i>orange path: a smaller batch</span><span><i class="sw dot" style="--c:#1b202b"></i>black dot: the current w and b</span><span><i class="sw dot" style="--c:#1e6b43"></i>green dot: the best w and b (the minimum)</span><span><i class="sw dash" style="--c:#1e6b43"></i>green dashed: the lowest possible loss</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
-  <p class="predict-prompt"><b>Predict:</b> Switch from <i>Full batch</i> to <i>SGD (B = 1)</i> and press <i>Play</i>. Will the path still reach the minimum, and how many steps does one epoch take now? Then try <i>Step too large</i>.</p>
-  <p class="takeaway"><b>Takeaway:</b> Smaller batches take more, cheaper, noisier steps per epoch: the path still heads downhill on average but never settles exactly. The learning rate is bounded by the steepest direction of the bowl; past <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">2/\lambda_{\max}</annotation></semantics></math> every step overshoots further.</p>
+  <p class="predict-prompt"><b>Predict:</b> Switch from <i>Full batch (200)</i> to <i>B = 1</i> and press <i>Play</i>. Will the path still reach the minimum, and how many steps does one epoch take now? Then try <i>Step too large</i>.</p>
+  <p class="takeaway"><b>Takeaway:</b> Smaller batches take more, cheaper, noisier steps per epoch: the path still heads downhill on average but never settles exactly. The learning rate is bounded by the steepest direction of the bowl; past <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">2/\lambda_{\max}</annotation></semantics></math> (2 divided by that steepest curvature) every step overshoots further.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> every Step 3 run trains with mini-batches of 128, so one epoch on the 20,996 training images is 165 steps, each on a different random batch, which is why the training loss wobbles from batch to batch.</p>
   </details>
 </section>
 </div>

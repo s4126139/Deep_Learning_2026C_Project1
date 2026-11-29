@@ -375,18 +375,27 @@ values per channel.</li>
     <h3>Normalisation Mode Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Six pixels from the centre to the edge of four example spectra, before and after each kind of normalisation.</p>
+  <p class="w-what">Six pixel values, from the bright centre to the faint edge of one example spectrum (four to choose from). Grey bars are the raw values, coloured bars the values after the chosen normalisation: subtract a mean and divide by a standard deviation (SD, the spread), so values sit near 0. It answers which kind of normalisation keeps the spectrum's shape.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a normalisation mode.</li>
-      <li>Compare the normalised bars with the raw ones: does the falling centre-to-edge shape survive?</li>
-      <li>Open <i>More controls</i> to choose the image and the BatchNorm batch-mate, pick a preset, or morph step by step.</li>
+      <li>Press a mode button, for example <b>Per-pixel</b>: the coloured bars show the same six pixels after that normalisation.</li>
+      <li>Compare the coloured bars with the grey ones: does the falling centre-to-edge shape survive?</li>
+      <li>Open <i>More controls</i> to choose the image or the batch-mate (moving that slider switches to BatchNorm, training), or <b>Play</b> the morph from raw to normalised.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (4)</summary>
+      <dl>
+        <dt>Pooled</dt><dd>One mean and one SD for all pixels together; the Keras layer Normalization(axis=None) that Project 1 uses.</dd>
+        <dt>Per-pixel</dt><dd>Each pixel position gets its own mean and SD over the 4 images.</dd>
+        <dt>BatchNorm, training and inference</dt><dd>BatchNorm is a layer that rescales its inputs with their mean and variance: while training it uses the statistics of the current batch, when predicting (inference) stored statistics.</dd>
+        <dt>Batch-mate</dt><dd>The other image in the same batch of two.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Normalisation mode">
     <button type="button" class="btn" data-nn-set="mode:raw">Raw</button>
-    <button type="button" class="btn" data-nn-set="mode:pooled">Normalization(axis=None)</button>
+    <button type="button" class="btn" data-nn-set="mode:pooled">Pooled (Normalization(axis=None))</button>
     <button type="button" class="btn" data-nn-set="mode:pixel">Per-pixel</button>
     <button type="button" class="btn" data-nn-set="mode:bntrain">BatchNorm, training</button>
     <button type="button" class="btn" data-nn-set="mode:bninfer">BatchNorm, inference</button>
@@ -405,11 +414,6 @@ values per channel.</li>
       <input id="nm-mate" type="range" min="0" max="3" step="1" value="1" data-nn="mate">
     </div>
   </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="pooled">Pooled (Project 1 rule)</button>
-    <button type="button" class="btn" data-nn-preset="pixel">Per-pixel (Step 5 ablation)</button>
-    <button type="button" class="btn" data-nn-preset="bn">BatchNorm, training</button>
-  </div>
   <div class="widget-controls" role="group" aria-label="Morph from raw to normalised">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
@@ -426,6 +430,7 @@ values per channel.</li>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> Six pixels run from the centre of a spectrum to its edge (four example training images). Which mode keeps the falling profile of image 1, and which makes the faint edge look as important as the bright centre? Then compare <i>BatchNorm, training</i> with two different batch-mates.</p>
   <p class="takeaway"><b>Takeaway:</b> Pooled normalisation is one shift and one scale, so the spectrum keeps its shape and every ratio of differences. Per-pixel normalisation rescales each frequency separately and erases the centre-to-edge contrast. BatchNorm in training mode makes an image's output depend on its batch-mates; inference mode removes that dependence.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> from Step 3 on, every model starts with a Normalization(axis=None) layer adapted on the training split only; one pooled mean and variance keeps the relative strength of the spatial frequencies in each spectrum intact, while per-pixel and no normalisation are Step 5 ablations.</p>
   </details>
 </section>
 </div>

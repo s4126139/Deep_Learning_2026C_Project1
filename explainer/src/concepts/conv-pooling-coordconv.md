@@ -212,17 +212,28 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
     <h3>Convolution &amp; Pooling Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">An 8 × 8 toy spectrum with a streak, a 3 × 3 filter sliding over it, the output map, and what global average pooling keeps of it.</p>
+  <p class="w-what">A small 8 × 8 stand-in for one of the project's spectra, with one bright streak (a bright straight line through the centre). A 3 × 3 filter (also called a kernel) slides over it and writes one number per position into the output map: large where the patch under it looks like the filter. Global average pooling (GAP) then replaces the whole map by its mean: it keeps how strongly the filter fired, not where.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a streak angle.</li>
-      <li>See where the output map lights up: where the input looks like the filter.</li>
-      <li>Open <i>More controls</i> to change the kernel, the padding or the other settings, pick a preset, or slide the filter one window at a time.</li>
+      <li>Press a streak angle, for example <b>0°</b>, then <b>45°</b>: the streak on the left turns and the output map on the right changes.</li>
+      <li>Look at the output map: green cells appear where the streak runs the same way as the kernel (45° at the start).</li>
+      <li>Open <i>More controls</i> to shift the pattern sideways, slide the filter one window at a time (<b>Play</b>), or change the kernel and the padding.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>ReLU</dt><dd>Keeps positive values and sets negative ones to 0.</dd>
+        <dt>GAP, Flatten</dt><dd>GAP (global average pooling) is the mean of each feature map; Flatten keeps every value with its position.</dd>
+        <dt>Valid, same padding</dt><dd>Valid: the filter stays inside the picture, so the map shrinks to 6 × 6. Same: a border of zeros is added, so the map stays 8 × 8.</dd>
+        <dt>L2 distance</dt><dd>One number for how much all the output values changed together.</dd>
+        <dt>u, v, r (coordinate channels)</dt><dd>How far right and how far down a pixel is from the centre, and its distance from it; CoordConv feeds these to the network as extra input channels.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Streak angle">
-    <button type="button" class="btn" data-nn-set="ang:0">Streak 0°</button>
+    <span class="ctl-lab">Streak angle:</span>
+    <button type="button" class="btn" data-nn-set="ang:0">0°</button>
     <button type="button" class="btn" data-nn-set="ang:45">45°</button>
     <button type="button" class="btn" data-nn-set="ang:90">90°</button>
     <button type="button" class="btn" data-nn-set="ang:135">135°</button>
@@ -230,14 +241,16 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
   <details class="w-more">
     <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Kernel">
-    <button type="button" class="btn" data-nn-set="ker:h">Kernel: horizontal</button>
+    <span class="ctl-lab">Kernel:</span>
+    <button type="button" class="btn" data-nn-set="ker:h">horizontal</button>
     <button type="button" class="btn" data-nn-set="ker:d">diagonal 45°</button>
     <button type="button" class="btn" data-nn-set="ker:v">vertical</button>
     <button type="button" class="btn" data-nn-set="ker:a">diagonal 135°</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Padding">
-    <button type="button" class="btn" data-nn-set="pad:valid">padding="valid"</button>
-    <button type="button" class="btn" data-nn-set="pad:same">padding="same"</button>
+    <span class="ctl-lab">Padding:</span>
+    <button type="button" class="btn" data-nn-set="pad:valid">Valid, map 6 × 6 (padding="valid")</button>
+    <button type="button" class="btn" data-nn-set="pad:same">Same, map 8 × 8 (padding="same")</button>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -246,10 +259,8 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
     </div>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="match">Matched filter</button>
-    <button type="button" class="btn" data-nn-preset="mismatch">Wrong orientation</button>
-    <button type="button" class="btn" data-nn-preset="shifted">Shifted by 2</button>
-    <button type="button" class="btn" data-nn-preset="same">Same padding</button>
+    <button type="button" class="btn" data-nn-preset="match">Matched filter (streak and kernel at the same angle)</button>
+    <button type="button" class="btn" data-nn-preset="mismatch">Wrong orientation (streak and kernel at different angles)</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Slide the filter">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -261,12 +272,14 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
   <div class="nn-plot" tabindex="0" aria-label="Input grid, kernel, and output map. Use the left and right arrow keys to move the filter window.">
     <svg class="nn-svg" role="img" aria-label="An 8 by 8 toy spectrum, a 3 by 3 kernel, and the ReLU output map with the current window highlighted"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw" style="--c:#3a3f4b"></i>darker grey: a brighter pixel</span><span><i class="sw box" style="--c:#a85400"></i>orange frame: the window under the filter</span><span><i class="sw box" style="--c:#e69f00"></i>small orange square: the centre of the spectrum</span><span><i class="sw" style="--c:#1e6b43"></i>green: the filter responded (darker is stronger)</span><span>kernel cells: 1 or −.5 (−0.5)</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
   <p class="predict-prompt"><b>Predict:</b> The toy spectrum has its centre at $(4, 4)$ and a streak through it. Press <i>Play</i> to slide the filter. Then use <i>Shift the pattern</i>: will the GAP value change much? Will the location of the strongest response, and its coordinates $(u, v, r)$, change?</p>
-  <p class="takeaway"><b>Takeaway:</b> A filter responds where the input looks like it, wherever that is. GAP keeps how strongly each filter fired but forgets where, so shifting the pattern barely changes it. Flatten and coordinate channels keep the location, which on a centred spectrum is the frequency.</p>
+  <p class="takeaway"><b>Takeaway:</b> A filter responds where the input looks like it, wherever that is. GAP keeps how strongly each filter fired but forgets where, so shifting the pattern leaves it unchanged as long as the same amount of streak stays inside the frame, away from its edge. Flatten and coordinate channels keep the location, which on a centred spectrum is the frequency.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> every project image is a centred Fourier magnitude spectrum, where a pixel's position is a frequency. Rungs 4 and 5 of the Step 3 ladder are convnets that end in GAP, one with coordinate channels added (CoordConv), and a Flatten head is screened against both, because GAP alone forgets that position.</p>
   </details>
 </section>
 

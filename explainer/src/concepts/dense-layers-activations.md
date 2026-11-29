@@ -163,14 +163,23 @@ The `Normalization(axis=None)` layer in front adds three non-trainable values (i
     <h3>ReLU Kink Builder</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">A tiny network on one input $x$: each hidden unit is a straight line passed through an activation, and the units add up to the output curve.</p>
+  <p class="w-what">A tiny network with one input $x$. Each dashed line is one hidden unit: a straight line, bent or not by an activation function. The thick line is their sum, the network's output. It answers what an activation adds.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Switch between <b>No activation</b> and <b>ReLU</b>.</li>
-      <li>Count the bends in the thick output curve.</li>
-      <li>Open <i>More controls</i> to change the number of units and the layer width, pick a preset, or add the units one at a time.</li>
+      <li>Press <b>No activation (linear)</b>, then <b>ReLU</b>: the thick output line changes from one straight line to a line with bends.</li>
+      <li>Count the bends (red dots) in the thick line: one for each ReLU unit.</li>
+      <li>Open <i>More controls</i> to change the number of units, pick a preset, or <b>Play</b> to add the units one at a time.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (4)</summary>
+      <dl>
+        <dt>Hidden unit</dt><dd>One small calculator between input and output: it multiplies x by a weight and adds a bias, which gives a straight line.</dd>
+        <dt>Activation</dt><dd>A function applied to each unit's straight line before the units are added.</dd>
+        <dt>ReLU</dt><dd>Keeps positive values and sets negative ones to 0, so each unit's line bends once.</dd>
+        <dt>Trainable parameters</dt><dd>The weights and biases a network learns.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Activation between the layers">
     <button type="button" class="btn" data-nn-set="act:linear">No activation (linear)</button>
@@ -183,13 +192,9 @@ The `Normalization(axis=None)` layer in front adds three non-trainable values (i
       <label for="nr-units"><span>Hidden units in the sum:</span> <span data-nn-out="units"></span></label>
       <input id="nr-units" type="range" min="1" max="6" step="1" value="4" data-nn="units">
     </div>
-    <div class="control-group">
-      <label for="nr-h"><span>Hidden width on 1,024 inputs:</span> <span data-nn-out="h"></span></label>
-      <input id="nr-h" type="range" min="1" max="512" step="1" value="128" data-nn="h">
-    </div>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="lin">Linear stack (4 units)</button>
+    <button type="button" class="btn" data-nn-preset="lin">No activation (4 units)</button>
     <button type="button" class="btn" data-nn-preset="hinge">1 ReLU unit</button>
     <button type="button" class="btn" data-nn-preset="zig">4 ReLU units</button>
     <button type="button" class="btn" data-nn-preset="six">6 ReLU units</button>
@@ -204,12 +209,20 @@ The `Normalization(axis=None)` layer in front adds three non-trainable values (i
   <div class="nn-plot" tabindex="0" aria-label="Output of the network over inputs x from −3 to 3. Use the left and right arrow keys to add or remove units.">
     <svg class="nn-svg" role="img" aria-label="Each hidden unit's contribution as a thin line and their sum as a thick line"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw line" style="--c:#005ab5"></i>thick blue: the network's output (the sum)</span><span><i class="sw dash" style="--c:#e69f00"></i>orange dashed: a unit that is added</span><span><i class="sw dash" style="--c:#6f9fd8"></i>light blue dashed: a unit that is subtracted</span><span><i class="sw dot" style="--c:#c8102e"></i>red dot: a bend</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="nr-h"><span>Width of a hidden layer on a real 32 × 32 spectrum (1,024 pixels; a separate count, the picture does not change):</span> <span data-nn-out="h"></span></label>
+      <input id="nr-h" type="range" min="1" max="512" step="1" value="128" data-nn="h">
+    </div>
+  </div>
   <div class="widget-readout"></div>
-  <p class="predict-prompt"><b>Predict:</b> Choose <i>Linear stack</i>: four hidden units feed one output. How many bends will the output curve have? Then switch to ReLU and press <i>Play</i> to add the units one at a time.</p>
+  <p class="predict-prompt"><b>Predict:</b> Choose <i>No activation (4 units)</i>: four hidden units feed one output. How many bends will the output curve have? Then switch to ReLU and press <i>Play</i> to add the units one at a time.</p>
   <p class="takeaway"><b>Takeaway:</b> Without an activation, any number of units adds up to one straight line, so extra width and depth buy nothing. Each ReLU unit switches on at its own point and adds one bend, which is where a hidden layer's extra parameters become extra expressive power.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> the Step 3 baseline ladder climbs from a linear softmax on the 1,024 pixels (9,225 parameters) to a one-hidden-layer dense network; a hidden layer of width 128 costs 132,361 parameters, and only its activation lets it compute more than the linear model.</p>
   </details>
 </section>
 

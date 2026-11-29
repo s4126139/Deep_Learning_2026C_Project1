@@ -152,24 +152,32 @@ Choosing the epoch with the best validation accuracy is itself a selection on th
     <h3>Early-Stopping Simulator</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">The example training and validation curves of Section 4 with an early-stopping rule: which epoch is best and when training stops.</p>
+  <p class="w-what">Example training and validation curves (made up, not Project 1 results) with an early-stopping rule applied. It answers which epoch gives the best model, after which epoch training stops, and which model is kept.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick what to monitor: validation accuracy or validation loss.</li>
-      <li>Read the best epoch and the stopping epoch in the chart.</li>
-      <li>Open <i>More controls</i> to switch weight restoring, change the patience, pick a preset, or step through the epochs.</li>
+      <li>Press <b>Watch validation loss</b>, then <b>Watch validation accuracy</b>: the green and red lines move.</li>
+      <li>The green dashed line is the best epoch, the red line is where training stops, and the shaded band between them is the patience.</li>
+      <li>Open <i>More controls</i> to switch restoring the best weights, change the patience, pick a preset, or <b>Play</b> the epochs one at a time.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (3)</summary>
+      <dl>
+        <dt>Epoch</dt><dd>One pass over the training images.</dd>
+        <dt>Early stopping, patience</dt><dd>Training stops when the validation score has not improved for that many epochs (the patience), and the best weights are kept.</dd>
+        <dt>Restore best weights</dt><dd>On: the model from the best epoch is kept. Off: the model from the last epoch run is kept.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Monitored metric">
-    <button type="button" class="btn" data-nn-set="mon:acc">monitor="val_accuracy"</button>
-    <button type="button" class="btn" data-nn-set="mon:loss">monitor="val_loss"</button>
+    <button type="button" class="btn" data-nn-set="mon:acc">Watch validation accuracy (monitor="val_accuracy")</button>
+    <button type="button" class="btn" data-nn-set="mon:loss">Watch validation loss (monitor="val_loss")</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="restore_best_weights">
-    <button type="button" class="btn" data-nn-set="restore:1">restore_best_weights=True</button>
-    <button type="button" class="btn" data-nn-set="restore:0">False</button>
+    <button type="button" class="btn" data-nn-set="restore:1">Restore best weights: on (restore_best_weights=True)</button>
+    <button type="button" class="btn" data-nn-set="restore:0">Restore best weights: off (False)</button>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -178,10 +186,9 @@ Choosing the epoch with the best validation accuracy is itself a selection on th
     </div>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="proj">Project 1 rule</button>
-    <button type="button" class="btn" data-nn-preset="loss">Monitor the loss</button>
-    <button type="button" class="btn" data-nn-preset="impatient">Patience 0</button>
-    <button type="button" class="btn" data-nn-preset="norestore">No restore</button>
+    <button type="button" class="btn" data-nn-preset="proj">Project 1 rule (watch accuracy, patience 10, restore on)</button>
+    <button type="button" class="btn" data-nn-preset="impatient">Patience 0 (watch accuracy, restore on)</button>
+    <button type="button" class="btn" data-nn-preset="norestore">No restore (watch accuracy, patience 10)</button>
   </div>
   <div class="widget-controls" role="group" aria-label="Epochs">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -193,12 +200,14 @@ Choosing the epoch with the best validation accuracy is itself a selection on th
   <div class="nn-plot" tabindex="0" aria-label="Accuracy and loss curves with the best and stopping epochs. Use the left and right arrow keys to step through epochs.">
     <svg class="nn-svg" role="img" aria-label="Training and validation accuracy, validation loss, the patience window, and the best and stopping epochs"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw line" style="--c:#005ab5"></i>blue: training accuracy</span><span><i class="sw line" style="--c:#a85400"></i>orange: validation accuracy (top) and validation loss (dashed, bottom)</span><span><i class="sw dash" style="--c:#1e6b43"></i>green dashed line and dot: the best epoch</span><span><i class="sw line" style="--c:#c8102e"></i>red line: training stops</span><span><i class="sw band" style="--c:#e7b778"></i>shaded band: the patience window</span><span><i class="sw line" style="--c:#e7b778"></i>faded curves: epochs that are never run</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
   <div class="widget-readout"></div>
-  <p class="predict-prompt"><b>Predict:</b> With the curves of Section 4, press <i>Play</i> for <code>val_accuracy</code> with patience 10. Then switch the monitor to <code>val_loss</code>: at which epoch does training stop, and how much validation accuracy do the restored weights lose? Try patience 0 and 20 as well.</p>
-  <p class="takeaway"><b>Takeaway:</b> The run stops $p$ epochs after the last strict improvement of the monitored value, and restoring returns the weights of that best epoch. When noisy labels make validation loss rise early, monitoring the loss stops too soon; monitoring the selection metric, accuracy, keeps the better model.</p>
+  <p class="predict-prompt"><b>Predict:</b> With these example curves, press <i>Play</i> for <code>val_accuracy</code> with patience 10. Then switch the monitor to <code>val_loss</code>: at which epoch does training stop, and how much validation accuracy do the restored weights lose? Try patience 0 and 20 as well.</p>
+  <p class="takeaway"><b>Takeaway:</b> The run stops $p$ epochs (the patience) after the last strict improvement of the monitored value (a tie does not count), and restoring returns the weights of that best epoch. When noisy labels make validation loss rise early, monitoring the loss stops too soon; monitoring the selection metric, accuracy, keeps the better model.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> every Step 3 run uses EarlyStopping(monitor="val_accuracy", mode="max", patience=10, restore_best_weights=True) with at most 100 epochs, so this rule decides how long each model trains and which weights are kept.</p>
   </details>
 </section>
 
