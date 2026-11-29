@@ -160,6 +160,8 @@ If a model scores $90\%$ on clean images ($A_{\text{clean}} = 0.90$), total vali
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> the highest accuracy a perfect model could reach when about one image in ten carries a random label, for uniform and real class shares.</p>
+
 ```python
 import numpy as np
 

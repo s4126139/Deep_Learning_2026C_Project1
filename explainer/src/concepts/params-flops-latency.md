@@ -471,6 +471,8 @@ Consider an illustrative 2-layer `Conv2D` block (`padding="same"`, stride 1):
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> exact parameter and FLOP counts for the two convolution layers of the hand-worked toy network.</p>
+
 ```python
 def conv2d_cost(h_out, w_out, c_in, c_out, kh=3, kw=3):
     params = (kh * kw * c_in + 1) * c_out

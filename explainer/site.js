@@ -3958,6 +3958,8 @@
         "<span class='tag tag-val'>Macro-F1: " + pct(res.macroF1, 2) + "</span> " +
         "(gap = <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>, <code>N = " + res.total + "</code>)</div>" +
         "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Support</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>" + F1 + "</th></tr>" + rows + "</table></div>";
+      setNotice(root, "Accuracy <b>" + pct(res.accuracy, 2) + "</b> and macro-F1 <b>" + pct(res.macroF1, 2) + "</b> differ by <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>. Class " + n + "'s column is " +
+        pct(wAcc, 1) + " wide for accuracy and " + pct(1 / K, 1) + " for macro-F1.");
     }
 
     function syncControls() {
@@ -4493,6 +4495,9 @@
             (twins.length ? " (" + twins.join(", ") + " is identical: equal on every axis, so neither dominates the other)" : "") + "."
           : "<span class='tag tag-test'>Dominated</span> No worse on every axis and strictly better on at least one: " + why.join("; ") + ".") +
         (ties.length ? "<br><b>0.5 pp tie rule:</b> " + ties.join(", ") + (ties.length > 1 ? " are within 0.5 pp and smaller, so the project rule prefers them." : " is within 0.5 pp and smaller, so the project rule prefers it.") : "");
+      setNotice(root, "<b>" + sel.name + "</b> (" + sel.params + "k, " + accTxt(sel.acc) + ") " +
+        (sel.onFront ? "is <b>on the Pareto front</b>: no other model is at least as good on both axes and better on one."
+          : "is <b>dominated</b> by " + M.filter(o => sel.dominatedBy.includes(o.name)).map(o => o.name).join(", ") + "."));
     }
 
     function renderCheck(M) {

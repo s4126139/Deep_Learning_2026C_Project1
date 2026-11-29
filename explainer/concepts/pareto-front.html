@@ -307,12 +307,39 @@ tie, so choosing between those two depends on our margin
     <h3>Interactive Pareto Front Explorer (Illustrative Models)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click <code>Bloated-B (160k, 89.3%)</code>. Which models sit inside or on the edge of its shaded better region? Then click <i>Edge: equal accuracy</i>, which lifts Bloated-B to 90.2%, level with Mid-85k: is it still dominated? Press <i>Play</i> to scan the models from smallest to largest.</p>
+  <p class="w-what">Eight illustrative models by size and validation accuracy. The front joins the models that no other model beats on both axes; the shaded region shows what would beat the selected model.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Click a model in the plot to select it.</li>
+      <li>Look at its shaded better region: any model inside it, or on its edge, dominates the selected one.</li>
+      <li>Open <i>More controls</i> to move the selected model or scan the models from smallest to largest.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-pf-preset="base">Baseline (8 models)</button>
     <button type="button" class="btn" data-pf-preset="edge">Edge: equal accuracy</button>
     <button type="button" class="btn" data-pf-preset="copy">Edge: identical copy</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Move the selected model">
+      <div class="control-group">
+        <label for="pf-params"><span>Parameters of <b data-pf-out="sel">Bloated-A</b>:</span> <span data-pf-out="params">95k</span></label>
+        <input id="pf-params" type="range" min="5" max="240" step="1" value="95" data-pf="params">
+      </div>
+      <div class="control-group">
+        <label for="pf-acc"><span>Validation accuracy:</span> <span data-pf-out="acc">88.0%</span></label>
+        <input id="pf-acc" type="range" min="830" max="920" step="1" value="880" data-pf="acc">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Scan from the smallest model">
+      <button type="button" class="btn" data-pf-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-pf-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-pf-step="1">Next ▶</button>
+    </div>
+    <p class="pf-check" aria-live="polite"></p>
+  </details>
   <div class="pf-plot" tabindex="0" aria-label="Pareto scatter. Click a model to select it; with the plot focused, the arrow keys move the selected model (left and right change parameters, Shift for 10k steps; up and down change accuracy by 0.1 pp).">
     <svg class="pareto-svg" role="img" aria-label="Illustrative models by trainable parameters and validation accuracy, with the dashed front staircase, the selected model's better region, and its 0.5 pp tie band"></svg>
   </div>
@@ -324,28 +351,22 @@ tie, so choosing between those two depends on our margin
     <span><i class="pf-sw pf-sw-region"></i>better region (edges included)</span>
     <span><i class="pf-sw pf-sw-tie"></i>±0.5 pp tie band</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Move the selected model">
-    <div class="control-group">
-      <label for="pf-params"><span>Parameters of <b data-pf-out="sel">Bloated-A</b>:</span> <span data-pf-out="params">95k</span></label>
-      <input id="pf-params" type="range" min="5" max="240" step="1" value="95" data-pf="params">
-    </div>
-    <div class="control-group">
-      <label for="pf-acc"><span>Validation accuracy:</span> <span data-pf-out="acc">88.0%</span></label>
-      <input id="pf-acc" type="range" min="830" max="920" step="1" value="880" data-pf="acc">
-    </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Scan from the smallest model">
-    <button type="button" class="btn" data-pf-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-pf-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-pf-step="1">Next ▶</button>
-  </div>
-  <p class="pf-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Click <code>Bloated-B (160k, 89.3%)</code>. Which models sit inside or on the edge of its shaded better region? Then click <i>Edge: equal accuracy</i>, which lifts Bloated-B to 90.2%, level with Mid-85k: is it still dominated? Press <i>Play</i> to scan the models from smallest to largest.</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Never pick a dominated model — and among non-dominated Pareto models, check whether tiny accuracy gains (&lt; 0.5 pp) are worth doubling parameters or latency.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> finding the non-dominated models
+among the eight illustrative ones by checking every pair on error and
+size.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

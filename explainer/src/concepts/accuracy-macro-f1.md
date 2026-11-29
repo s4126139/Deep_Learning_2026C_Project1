@@ -150,12 +150,29 @@ $$C = \begin{pmatrix} 88 & 7 & 5 \\ 6 & 86 & 8 \\ 5 & 6 & 89 \end{pmatrix}.$$
     <h3>Interactive Confusion Matrix Calculator</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click <i>Imbalanced collapse</i>: class c shrinks to 20 images and every one is missed. Which strip loses more area: accuracy, where c's column is only 20/220 wide, or macro-F1, where every class column is 1/3 wide? Then press <i>Play</i> to add the classes to both sums one column at a time.</p>
+  <p class="w-what">A 3-class confusion matrix you can edit, and two strips that turn it into scores: accuracy weights each class by its size, macro-F1 gives every class the same weight.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a preset, or type new counts into the matrix.</li>
+      <li>Compare the two strips: how much area each loses when a class does badly.</li>
+      <li>Open <i>More controls</i> to add the classes to both sums one column at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-cm-preset="88,7,5,6,86,8,5,6,89">Balanced realistic</button>
     <button type="button" class="btn" data-cm-preset="95,5,0,5,95,0,10,10,0">Imbalanced collapse</button>
     <button type="button" class="btn" data-cm-preset="90,0,10,0,90,10,0,0,100">Noise dumped on c</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Add classes to the sums">
+      <button type="button" class="btn" data-cm-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-cm-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-cm-step="1">Next ▶</button>
+    </div>
+    <p class="cm-check" aria-live="polite"></p>
+  </details>
   <div class="cm-layout">
     <div class="table-wrap">
       <table class="cm-table">
@@ -170,17 +187,18 @@ $$C = \begin{pmatrix} 88 & 7 & 5 \\ 6 & 86 & 8 \\ 5 & 6 & 89 \end{pmatrix}.$$
       <svg class="cm-svg" role="img" aria-label="Accuracy strip with class columns as wide as their share of images and filled to their recall, above a macro-F1 strip with equal-width class columns filled to their F1"></svg>
     </div>
   </div>
-  <div class="widget-controls" role="group" aria-label="Add classes to the sums">
-    <button type="button" class="btn" data-cm-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-cm-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-cm-step="1">Next ▶</button>
-  </div>
-  <p class="cm-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Click <i>Imbalanced collapse</i>: class c shrinks to 20 images and every one is missed. Which strip loses more area: accuracy, where c's column is only 20/220 wide, or macro-F1, where every class column is 1/3 wide? Then press <i>Play</i> to add the classes to both sums one column at a time.</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Accuracy is $\sum_c (\text{row}_c / N)\,\operatorname{Rec}_c$, so a rare class gets a thin column and its failure barely dents the score; macro-F1 gives every class the same $1/K$ column. When classes are balanced (like our 1.14 ratio), the widths match and accuracy and macro-F1 move together; macro-F1 and the confusion matrix still stay essential diagnostics to catch any neglected class.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> accuracy and macro-F1 from scikit-learn for the balanced example matrix, confirming the hand calculation.</p>
 
 ```python
 import numpy as np
