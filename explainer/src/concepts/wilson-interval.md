@@ -165,25 +165,38 @@ Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$,
     <h3>Interactive Wald vs Wilson Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">A count of $k$ successes in $n$ trials and the two 95% intervals built from it. The Wilson bounds are the candidate true rates $p$ where the error V meets the arch; Wald uses a flat band instead.</p>
+  <p class="w-what">You counted $k$ successes in $n$ trials. Two formulas, Wilson and Wald, each turn that count into a 95% range for the true rate (the two bars under the plot), answering which true rates fit the count. The plot shows how: the black V is the distance between a candidate true rate $p$ and your observed rate; $p$ is inside the Wilson range where the V is below the blue curve (the "arch"), and inside the Wald range where the V is below the flat dashed line.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a preset count, such as the project's Bin 19.</li>
-      <li>Compare the Wilson interval with the Wald interval under the plot, especially for the small and boundary presets.</li>
-      <li>Open <i>More controls</i> to set $k$ and $n$ yourself, or sweep a candidate true rate $p$ across the plot.</li>
+      <li>Press <b>Small sample (1 / 20)</b>: the plot is redrawn and the Wald bar runs past 0%, into impossible rates.</li>
+      <li>Compare the blue Wilson bar with the orange Wald bar under the plot, then press <b>Boundary (0 / 25)</b> and <b>Project Bin 19 (127 / 1,050)</b>.</li>
+      <li>Open <i>More controls</i> for more presets, to set $k$ and $n$ yourself ($k$ cannot exceed $n$), or to sweep a candidate true rate $p$ across the plot.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>95% range (interval, CI)</dt><dd>A range built so that it contains the true value in about 95 of 100 repeats. The Wilson interval stays reliable for small counts and for rates near 0 or 1; Wald is the simple textbook formula.</dd>
+        <dt>p̂ (p-hat)</dt><dd>Your observed rate, k / n.</dd>
+        <dt>z</dt><dd>How many standard errors wide the interval is; 1.96 gives 95%.</dd>
+        <dt>pp</dt><dd>Percentage points, the difference between two percentages (85% to 86% is +1 pp).</dd>
+        <dt>Bin 19, 18, 17</dt><dd>Presets from the project: groups of about 1,050 training images, sorted by streak score; a success is an image whose most similar training image has the same label.</dd>
+        <dt>Chance (11.12%)</dt><dd>How often two images picked at random share a label: the rate expected if labels were random.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-ww-preset="127,1050">Project Bin 19 (127 / 1,050)</button>
-    <button type="button" class="btn" data-ww-preset="199,1050">Bin 18 (199 / 1,050)</button>
-    <button type="button" class="btn" data-ww-preset="667,1050">Bin 17 (667 / 1,050)</button>
     <button type="button" class="btn" data-ww-preset="1,20">Small sample (1 / 20)</button>
     <button type="button" class="btn" data-ww-preset="0,25">Boundary (0 / 25)</button>
-    <button type="button" class="btn" data-ww-preset="25,25">All hits (25 / 25)</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="More presets">
+      <button type="button" class="btn" data-ww-preset="199,1050">Bin 18 (199 / 1,050)</button>
+      <button type="button" class="btn" data-ww-preset="667,1050">Bin 17 (667 / 1,050)</button>
+      <button type="button" class="btn" data-ww-preset="25,25">All hits (25 / 25)</button>
+    </div>
     <div class="widget-controls">
       <div class="control-group">
         <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
@@ -209,19 +222,21 @@ Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$,
     <svg class="ww-svg" role="img" aria-label="Error V, Wilson arch and flat Wald band over candidate true rates p, with the resulting Wilson and Wald 95 percent intervals"></svg>
   </div>
   <div class="ww-legend">
-    <span><i class="ww-sw ww-sw-err"></i>error $|\hat{p} - p|$</span>
-    <span><i class="ww-sw ww-sw-wi"></i>Wilson arch $z\sqrt{p(1-p)/n}$</span>
-    <span><i class="ww-sw ww-sw-wa"></i>Wald band $z\sqrt{\hat{p}(1-\hat{p})/n}$</span>
-    <span><i class="ww-sw ww-sw-ch"></i>chance <span data-ww-out="chance"></span> (Step 2)</span>
-    <span><i class="ww-sw ww-sw-imp"></i>impossible ($p < 0$ or $p > 1$)</span>
+    <span><i class="ww-sw ww-sw-err"></i>black V: distance from your rate, $|\hat{p} - p|$</span>
+    <span><i class="ww-sw ww-sw-wi"></i>blue curve: Wilson limit, $z\sqrt{p(1-p)/n}$</span>
+    <span><i class="ww-sw ww-sw-wa"></i>dashed: Wald limit, $z\sqrt{\hat{p}(1-\hat{p})/n}$</span>
+    <span><i class="ww-sw ww-sw-ch"></i>chance <span data-ww-out="chance"></span></span>
+    <span><i class="ww-sw ww-sw-imp"></i>impossible rates ($p < 0$ or $p > 1$)</span>
+    <span>grey line: the candidate <i>p</i>; its green part is the room left under the blue curve</span>
   </div>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
     <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval? Then press <i>Play</i> to sweep a candidate true rate $p$ across the plot and watch where the error V leaves the arch.</p>
     <div class="widget-readout"></div>
-  <p class="ww-note">All 20 training bins with their Wilson intervals, the chance line, and the clean anchor are in the <a href="../step-2.html">Step 2</a> threshold explorer.</p>
+  <p class="ww-note">To see this range for all 20 groups of training images, with the chance line and the clean level, open the threshold explorer on the <a href="../step-2.html">Step 2</a> page.</p>
   <p class="takeaway"><b>Takeaway:</b> The Wilson bounds are the two values of $p$ where the error V meets the arch $z\sqrt{p(1-p)/n}$. The arch falls to zero at $0\%$ and $100\%$, so the bounds never leave $[0\%, 100\%]$. Wald uses a flat band fixed at $\hat{p}$: at large $n$ and moderate $p$ the two agree closely, but near $0\%$ or $100\%$ Wald spills into impossible rates or collapses to zero width.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> the project uses the Wilson range whenever it compares a nearest-neighbour match rate with the 11.12% chance level; for Bin 19 the range contains chance, so those images' labels cannot be told apart from random.</p>
   </details>
 </section>
 

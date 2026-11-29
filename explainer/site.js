@@ -2405,13 +2405,15 @@
         ", its 95% CI [" + pct(st.lastLo) + ", " + pct(st.lastHi) + "] " +
         (st.lastIn ? "<b class='ss-in'>contains " + MI("p") + "</b>" : "<b class='ss-out'>misses " + MI("p") + "</b>") + ".";
       readout.innerHTML =
-        "<b>" + MI("n") + " = " + fmt(S.n) + ", " + MI("p") + " = " + S.p + "%:</b> SE = √(" + MI("p") + "(1 − " + MI("p") + ")/" + MI("n") + ") = <b>" + pp(st.se) + "</b>" +
-        (st.shown > 1 ? "; SD of the " + st.shown + " simulated accuracies = <b>" + pp(st.sd) + "</b>" : "") +
-        "; 95% half-width 1.96 SE = <b>±" + pp(Z95 * st.se) + "</b>.<br>" +
+        "<b>" + MI("n") + " = " + fmt(S.n) + ", " + MI("p") + " = " + S.p + "%.</b> Formula: SE = √(" + MI("p") + "(1 − " + MI("p") + ")/" + MI("n") + ") = <b>" + pp(st.se) + "</b>" +
+        (st.shown > 1 ? ". Simulation: the " + st.shown + " simulated accuracies have a spread (SD) of <b>" + pp(st.sd) + "</b>, close to the formula" : "") +
+        ". 95% margin = 1.96 × SE = <b>±" + pp(Z95 * st.se) + "</b>.<br>" +
         "<span class='tag tag-train'>Coverage</span> <b>" + st.cover + " of " + st.shown + "</b> splits (" + (st.cover / st.shown * 100).toFixed(1) +
-        "%) have a Wald 95% interval that contains " + MI("p") + ".";
-      setNotice(root, "With <b>" + MI("n") + " = " + fmt(S.n) + "</b> the 95% half-width is <b>±" + pp(Z95 * st.se) + "</b>; " +
-        st.cover + " of the " + st.shown + " splits shown have their own interval containing " + MI("p") + ".");
+        "%) have a 95% interval (the simple " + PHAT + " ± 1.96 SE interval, called Wald) that contains " + MI("p") + ".";
+      setNotice(root, S.playing
+        ? "Split <b>" + st.shown + "</b> of " + M + ": so far <b>" + st.cover + "</b> of the " + st.shown + " splits have a 95% interval that contains the true " + MI("p") + ", and " + (st.shown - st.cover) + " miss it."
+        : "With <b>" + MI("n") + " = " + fmt(S.n) + "</b> images, about 95 of 100 measured accuracies fall within <b>±" + pp(Z95 * st.se) + "</b> (the 95% margin) of the true " + S.p + "%, so a single split's score is only that precise. " +
+          st.cover + " of the " + st.shown + " splits have a 95% interval that contains the true " + MI("p") + "; over many repeats about 95% do.");
     }
 
     function renderAll() {
@@ -2678,10 +2680,10 @@
       const [c0, c1] = candRange();
       pSlider.value = String(Math.round((c - c0) / (c1 - c0) * 1000));
       checkOut.innerHTML =
-        MI("p") + " = " + pct(c) + ": error " + pp(err) + " vs " + MI("z") + "·SE(" + MI("p") + ") = " + pp(archC) + " → " +
-        (inWi ? "<b class='ww-in'>inside Wilson</b>" : "<b class='ww-out'>outside Wilson</b>") +
-        ". Wald compares the same error with " + MI("z") + "·SE(" + PHAT + ") = " + pp(I.waHalf) + " → " +
-        (inWa ? "<b class='ww-in'>inside Wald</b>." : "<b class='ww-out'>outside Wald</b>.");
+        "Candidate " + MI("p") + " = " + pct(c) + " is " + pp(err) + " from the observed rate. Wilson allows " + pp(archC) + " at this " + MI("p") + " (" + MI("z") + "·SE(" + MI("p") + ")), so it is " +
+        (inWi ? "<b class='ww-in'>inside the Wilson range</b>" : "<b class='ww-out'>outside the Wilson range</b>") +
+        ". Wald allows a fixed " + pp(I.waHalf) + " (" + MI("z") + "·SE(" + PHAT + ")), so it is " +
+        (inWa ? "<b class='ww-in'>inside the Wald range</b>." : "<b class='ww-out'>outside the Wald range</b>.");
     }
 
     function renderReadout() {
@@ -2694,8 +2696,24 @@
         "<span class='tag tag-train'>Wilson 95% CI</span> <code>[" + pct(I.lo) + ", " + pct(I.hi) + "]</code>, width " + pp(I.hi - I.lo) + ", " + has(I.lo, I.hi) + "<br>" +
         "<span class='tag tag-val'>Wald 95% CI</span> <code>[" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]</code>, width " + pp(I.wa.hi - I.wa.lo) + ", " + has(I.wa.lo, I.wa.hi) +
         (collapsed ? " <span class='tag tag-noise'>Collapses to zero width</span>" : spill ? " <span class='tag tag-noise'>Spills outside [0%, 100%]</span>" : "");
-      setNotice(root, "For <b>" + S.k.toLocaleString("en-US") + " / " + S.n.toLocaleString("en-US") + "</b> (" + pct(I.ph) + "), Wilson gives <b>[" + pct(I.lo) + ", " + pct(I.hi) + "]</b> and Wald [" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]" +
-        (collapsed ? ": the Wald interval collapses to zero width." : spill ? ": the Wald interval spills outside [0%, 100%]." : "."));
+      const both = (I.lo <= CHANCE && CHANCE <= I.hi) === (I.wa.lo <= CHANCE && CHANCE <= I.wa.hi);
+      const agree = Math.abs(I.lo - I.wa.lo) < 0.005 && Math.abs(I.hi - I.wa.hi) < 0.005;
+      const count = "For <b>" + S.k.toLocaleString("en-US") + " / " + S.n.toLocaleString("en-US") + "</b> (" + pct(I.ph) + "), Wilson gives <b>[" + pct(I.lo) + ", " + pct(I.hi) + "]</b> and Wald [" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]";
+      let msg;
+      if (S.candActive) {
+        const c = S.cand, err = Math.abs(I.ph - c), archC = Z95 * seAt(c, S.n);
+        msg = "Candidate true rate " + pct(c) + " is " + pp(err) + " from your rate " + pct(I.ph) + ": " +
+          (err <= archC ? "inside" : "outside") + " the Wilson range (it allows " + pp(archC) + " here) and " + (err <= I.waHalf ? "inside" : "outside") + " the Wald range (it allows a fixed " + pp(I.waHalf) + ").";
+      } else if (collapsed) {
+        msg = count + ": the Wald interval collapses to zero width, claiming a certainty one count cannot give, while Wilson still gives a range.";
+      } else if (spill) {
+        msg = count + ": the Wald interval spills outside [0%, 100%] into impossible rates, while Wilson stays inside.";
+      } else {
+        msg = count + (agree ? ": with this many trials the two formulas nearly agree" : ": Wilson's range sits closer to 50% than Wald's") +
+          (both ? ", and both " + (I.lo <= CHANCE && CHANCE <= I.hi ? "contain" : "exclude") + " chance (" + pct(CHANCE) + ")." : "; only " + (I.lo <= CHANCE && CHANCE <= I.hi ? "Wilson" : "Wald") + " contains chance (" + pct(CHANCE) + ").");
+      }
+      if (S.kLowered) msg = "k was lowered to " + S.k.toLocaleString("en-US") + ", because the successes cannot exceed the trials. " + msg;
+      setNotice(root, msg);
     }
 
     function syncControls() {
@@ -2732,7 +2750,9 @@
     function setNK(n, k, cand) {
       stopSweep();
       S.n = Math.min(N_MAX, Math.max(1, Math.round(n) || 1));
+      S.kLowered = Math.round(k) > S.n;
       S.k = Math.min(S.n, Math.max(0, Math.round(k) || 0));
+      S.candActive = false;
       S.sweepFrom = null;
       const [c0, c1] = candRange();
       if (cand !== undefined) S.cand = cand;
@@ -2742,13 +2762,13 @@
     function startSweep() {
       if (reduceMQ.matches) return;
       const [c0, c1] = candRange();
-      S.playing = true; S.sweepFrom = c0; S.cand = c0;
+      S.playing = true; S.sweepFrom = c0; S.cand = c0; S.candActive = true; S.kLowered = false;
       const t0 = performance.now(), dur = 4000;
       const step = t => {
         if (!S.playing) return;
         const u = Math.min(1, Math.max(0, (t - t0) / dur));
         S.cand = c0 + (c1 - c0) * u;
-        renderSvg(); renderText();
+        renderSvg(); renderText(); renderReadout();
         if (u < 1) raf = requestAnimationFrame(step);
         else { S.playing = false; raf = 0; syncControls(); }
       };
@@ -2756,7 +2776,7 @@
       syncControls();
     }
     function stepCand(dir) {
-      stopSweep();
+      stopSweep(); S.candActive = true; S.kLowered = false;
       const lm = landmarks();
       if (dir > 0) { const nx = lm.find(v => v > S.cand + 1e-12); if (nx !== undefined) S.cand = nx; }
       else { const pv = lm.slice().reverse().find(v => v < S.cand - 1e-12); if (pv !== undefined) S.cand = pv; }
@@ -2767,14 +2787,14 @@
       const [x0, x1] = domain(), [c0, c1] = candRange();
       const L = 44, R = r.width - 12;
       const v = x0 + (ev.clientX - r.left - L) / (R - L) * (x1 - x0);
-      S.cand = Math.min(c1, Math.max(c0, v));
+      S.cand = Math.min(c1, Math.max(c0, v)); S.candActive = true; S.kLowered = false;
       schedule();
     }
 
     nSlider.addEventListener("input", () => setNK(parseInt(nSlider.value, 10), S.k));
     kSlider.addEventListener("input", () => setNK(S.n, parseInt(kSlider.value, 10)));
     pSlider.addEventListener("input", () => {
-      stopSweep();
+      stopSweep(); S.candActive = true; S.kLowered = false;
       const [c0, c1] = candRange();
       S.cand = c0 + (c1 - c0) * parseInt(pSlider.value, 10) / 1000;
       schedule();
@@ -3510,10 +3530,14 @@
       const st = stageOf(S.t);
       const n4 = v => "<code>" + svdPair(v, 4) + "</code>";
       const CAP = [
-        "Start: every input of length 1 lies on the unit circle. The two input directions are " + svdMv("v", 1) + " = " + n4(d.v1) + " and " + svdMv("v", 2) + " = " + n4(d.v2) + ". Press <i>Next</i> to apply " + svdMT("V") + ".",
-        "① " + svdMT("V") + " rotates the plane by <code>" + w3Num(-d.thV, 2) + "°</code>: " + svdMv("v", 1) + " lands on " + svdMv("e", 1) + " = <code>(1, 0)</code> and " + svdMv("v", 2) + " on " + svdMv("e", 2) + " = <code>(0, 1)</code>. A rotated circle is the same circle; follow the grey dots.",
-        "② Σ stretches the horizontal axis by " + svdMs(1) + " = <code>" + w3Num(d.s1, 4) + "</code> and the vertical axis by " + svdMs(2) + " = <code>" + w3Num(d.s2, 4) + "</code>. The circle becomes an upright ellipse" + (d.s2 < 1e-9 ? " that is flat: a segment." : ".") + " The view zooms out to keep it in frame (see the 1-unit bar).",
-        "③ " + w3Math("<mi>U</mi>") + (d.flip ? " flips the vertical axis and rotates by <code>" : " rotates by <code>") + w3Num(d.thU, 2) + "°</code>: " + svdMv("e", 1) + " goes to " + svdMv("u", 1) + " = " + n4(d.u1) + " and " + svdMv("e", 2) + " to " + svdMv("u", 2) + " = " + n4(d.u2) + ". The result coincides with " + w3Math("<mi>A</mi>") + " applied in one step (red dashes)."
+        "Start: the unit circle is every input arrow of length 1. Two of them are marked: " + svdMv("v", 1) + " = " + n4(d.v1) + " (blue) and " + svdMv("v", 2) + " = " + n4(d.v2) + " (orange), the inputs that will end up on the long and the short axis of the ellipse. Press <i>Next ▶</i> to apply " + svdMT("V") + ".",
+        "① " + svdMT("V") + " rotates the plane by <code>" + w3Num(-d.thV, 2) + "°</code>: " + svdMv("v", 1) + " lands on " + svdMv("e", 1) + " = <code>(1, 0)</code> and " + svdMv("v", 2) + " on " + svdMv("e", 2) + " = <code>(0, 1)</code>, the horizontal and vertical unit arrows. A rotated circle is the same circle; follow the grey dots.",
+        Math.abs(d.s1 - d.s2) < 1e-9
+          ? (Math.abs(d.s1 - 1) < 1e-9
+            ? "② Σ stretches both axes by " + svdMs(1) + " = " + svdMs(2) + " = <code>" + w3Num(d.s1, 4) + "</code>, that is, not at all: the circle stays a circle."
+            : "② Σ stretches both axes by the same amount, " + svdMs(1) + " = " + svdMs(2) + " = <code>" + w3Num(d.s1, 4) + "</code>: the circle stays a circle and only changes size. The view zooms to keep it in frame (see the 1-unit bar).")
+          : "② Σ stretches the horizontal axis by " + svdMs(1) + " = <code>" + w3Num(d.s1, 4) + "</code> and the vertical axis by " + svdMs(2) + " = <code>" + w3Num(d.s2, 4) + "</code>. The circle becomes an upright ellipse" + (d.s2 < 1e-9 ? " that is flat: a segment." : " whose half-lengths are the singular values " + svdMs(1) + " and " + svdMs(2) + ".") + " The view zooms out to keep it in frame (see the 1-unit bar).",
+        "③ " + w3Math("<mi>U</mi>") + (d.flip ? " flips the vertical axis and rotates by <code>" : " rotates by <code>") + w3Num(d.thU, 2) + "°</code>: " + svdMv("e", 1) + " goes to " + svdMv("u", 1) + " = " + n4(d.u1) + " and " + svdMv("e", 2) + " to " + svdMv("u", 2) + " = " + n4(d.u2) + ", the directions of the ellipse's long and short axes. The result coincides with " + w3Math("<mi>A</mi>") + " applied in one step (red dashes)."
       ];
       caption.innerHTML = "<b>Stage " + st + " of 3.</b> " + CAP[st];
       setNotice(root, caption.innerHTML);   // the caption is the widget's "What to notice" line
@@ -3524,7 +3548,7 @@
       else if (d.s2 < 1e-9) note = " <b>Rank 1:</b> " + svdMs(2) + " = 0, so the ellipse collapses to a segment of half-length " + svdMs(1) + " along " + svdMv("u", 1) + ", and every input along " + svdMv("v", 2) + " is sent to 0.";
       else if (d.tied) note = " <b>Equal singular values:</b> the circle stays a circle, so every direction is a singular direction; the widget picks " + svdMv("v", 1) + " = <code>(1, 0)</code>.";
       if (d.flip) note += " <b>det A &lt; 0:</b> A mirrors the plane. Singular values are never negative, so the flip sits in " + w3Math("<mi>U</mi>") + ".";
-      readout.innerHTML = ataM + " has eigenvalues " + w3Math("<msub><mi>μ</mi><mn>1</mn></msub>") + " = <code>" + w3Num(d.mu1, 4) + "</code> and " + w3Math("<msub><mi>μ</mi><mn>2</mn></msub>") + " = <code>" + w3Num(d.mu2, 4) + "</code>, so " +
+      readout.innerHTML = "<b>Where the two stretches come from:</b> " + ataM + " has eigenvalues " + w3Math("<msub><mi>μ</mi><mn>1</mn></msub>") + " = <code>" + w3Num(d.mu1, 4) + "</code> and " + w3Math("<msub><mi>μ</mi><mn>2</mn></msub>") + " = <code>" + w3Num(d.mu2, 4) + "</code>, so " +
         svdMs(1) + " = <code>" + w3Num(d.s1, 4) + "</code> and " + svdMs(2) + " = <code>" + w3Num(d.s2, 4) + "</code>. Check: " + w3Math("<mi>A</mi>") + svdMv("v", 1) + " = " + n4(d.av1) + " = " + svdMs(1) + svdMv("u", 1) + ", and " +
         svdMs(1) + svdMs(2) + " = <code>" + w3Num(d.s1 * d.s2, 4) + "</code> = |det A|." + note;
     }
@@ -3663,7 +3687,7 @@
       const tf = x => { const r = svdRot(x, P.th); return [r[0] * P.sx, r[1] * P.sy]; };
       const toS = p => [C.x + p[0] * C.k, C.y - p[1] * C.k];
       const TITLES = ["Four centred points", ["Products ", ["x", "it"], ["1", "sub"], " · ", ["x", "it"], ["2", "sub"], " as signed areas"], "The singular directions",
-        ["Rotated by ", ["V", "it"], ["⊤", "sup"], ": coordinates = scores"], ["Each axis ÷ its ", ["σ", "it"], ": rows of ", ["U", "it"]],
+        ["Multiplied by ", ["V", "it"], ": coordinates = scores"], ["Each axis ÷ its ", ["σ", "it"], ": rows of ", ["U", "it"]],
         ["Back through Σ and ", ["V", "it"], ["⊤", "sup"], ": ", ["X", "it"], ["c", "sub"], " again"], ["Rank 1: keep only the ", ["v", "b"], ["1", "sub"], " part"]];
       w3Text(plane, 8, 18, TITLES[S.to], { class: "pca-title" });
       w3El("line", { x1: 8, x2: 332, y1: C.y, y2: C.y, class: "pca-grid" }, plane);
@@ -3762,7 +3786,7 @@
         line(150, ["row 1: (−2, −1) · ", ["v", "b"], ["1", "sub"], " = " + n4(Z[0][0])]);
         line(172, ["row 1: (−2, −1) · ", ["v", "b"], ["2", "sub"], " = " + n4(Z[0][1])]);
         line(200, ["column 1 squared and summed = ", ["σ", "it"], ["1", "sub"], ["2", "sup"], " = " + n4(eig.mu1)]);
-        line(222, ["÷ (", ["n", "it"], " − 1) = " + n4(eig.mu1 / 3) + " = ", ["λ", "it"], ["1", "sub"], " (step 8)"]);
+        line(222, ["÷ (", ["n", "it"], " − 1) = " + n4(eig.mu1 / 3) + " = ", ["λ", "it"], ["1", "sub"], ", the variance along ", ["v", "b"], ["1", "sub"]]);
       } else if (k === 4) {
         w3Text(facs, 8, 18, ["Step 5b: column ", ["k", "it"], " ÷ ", ["σ", "it"], ["k", "subit"], " gives ", ["U", "it"]], { class: "pca-title" });
         svdMatrix(facs, 12, 30, U.map(r => r.map(n4)), { cw: 70, rh: 22, colour: colBy });
@@ -3793,15 +3817,15 @@
       const Xc = w3Math("<msub><mi>X</mi><mi>c</mi></msub>");
       const CAP = [
         "Row " + w3Math("<mi>i</mi>") + " of " + Xc + " is point " + w3Math("<mi>i</mi>") + ". Both columns have mean 0, so the four points are centred on the origin.",
-        "Entry (j, k) of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + " is the dot product of columns j and k. Each shaded rectangle has signed area " + w3Math("<msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub>") + " for one point; all four lie in the first or third quadrant, so all four areas are positive and the off-diagonal entry is <code>" + G[1] + "</code>.",
-        "The eigenvalues of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + " give " + svdMs(1) + " = <code>" + n4(sig[0]) + "</code> and " + svdMs(2) + " = <code>" + n4(sig[1]) + "</code>; its eigenvectors are the perpendicular axes " + svdMv("v", 1) + ", <code>" + w3Num(eig.th, 2) + "°</code> above the " + w3Math("<msub><mi>x</mi><mn>1</mn></msub>") + " axis, and " + svdMv("v", 2) + ".",
-        "Multiplying by " + w3Math("<mi>V</mi>") + " turns every point by <code>" + w3Num(-eig.th, 2) + "°</code>, so " + svdMv("v", 1) + " now lies along the horizontal axis. The new coordinates are the scores " + Xc + w3Math("<mi>V</mi><mo>=</mo><mi>U</mi><mi>Σ</mi>") + ": wide horizontally (" + w3Math("<msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu1) + "</code>), thin vertically (" + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>).",
+        "Entry (j, k) of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + " (a 2 × 2 table of sums of products of the coordinates) is the dot product of columns j and k. Each shaded rectangle has signed area " + w3Math("<msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub>") + " for one point; all four lie in the first or third quadrant, so all four areas are positive and the off-diagonal entry is <code>" + G[1] + "</code>: positive, because " + w3Math("<msub><mi>x</mi><mn>1</mn></msub>") + " and " + w3Math("<msub><mi>x</mi><mn>2</mn></msub>") + " rise and fall together.",
+        "The cloud has two main axes at right angles: " + svdMv("v", 1) + " (blue), <code>" + w3Num(eig.th, 2) + "°</code> above the " + w3Math("<msub><mi>x</mi><mn>1</mn></msub>") + " axis, and " + svdMv("v", 2) + " (orange). They are the eigenvectors of " + w3Math("<msubsup><mi>X</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>X</mi><mi>c</mi></msub>") + "; its eigenvalues give the singular values " + svdMs(1) + " = <code>" + n4(sig[0]) + "</code> and " + svdMs(2) + " = <code>" + n4(sig[1]) + "</code>, which say how much of the data lies along each axis.",
+        "Multiplying by " + w3Math("<mi>V</mi>") + " turns every point by <code>" + w3Num(-eig.th, 2) + "°</code>, so " + svdMv("v", 1) + " now lies along the horizontal axis. The new coordinates are the scores " + Xc + w3Math("<mi>V</mi><mo>=</mo><mi>U</mi><mi>Σ</mi>") + " (each point's coordinates along " + svdMv("v", 1) + " and " + svdMv("v", 2) + "): wide horizontally (" + w3Math("<msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu1) + "</code>), thin vertically (" + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>).",
         "Dividing the horizontal coordinates by " + svdMs(1) + " and the vertical ones by " + svdMs(2) + " gives the rows of " + w3Math("<mi>U</mi>") + ". The horizontal spread shrinks and the vertical one grows until each column of " + w3Math("<mi>U</mi>") + " has length 1.",
         "Running the steps backwards, multiplying by Σ and then by " + w3Math("<msup><mi>V</mi><mo>⊤</mo></msup>") + ", returns every point to where it started: " + w3Math("<mi>U</mi><mi>Σ</mi><msup><mi>V</mi><mo>⊤</mo></msup><mo>=</mo>") + Xc + " with nothing lost.",
-        "Keeping only " + w3Math("<msub><mi>σ</mi><mn>1</mn></msub><msub>" + svdBold("u") + "<mn>1</mn></msub><msubsup>" + svdBold("v") + "<mn>1</mn><mo>⊤</mo></msubsup>") + " moves each point to its nearest point on the " + svdMv("v", 1) + " axis (open circles). The red residuals are what is lost: their squared lengths add up to " + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>, and <code>" + (100 * eig.mu1 / total).toFixed(2) + "%</code> of the total squared size <code>" + total + "</code> is kept."
+        "Keeping only " + w3Math("<msub><mi>σ</mi><mn>1</mn></msub><msub>" + svdBold("u") + "<mn>1</mn></msub><msubsup>" + svdBold("v") + "<mn>1</mn><mo>⊤</mo></msubsup>") + " (rank 1: one axis kept) moves each point to its nearest point on the " + svdMv("v", 1) + " axis (open circles). The red residuals are what is lost: their squared lengths add up to " + w3Math("<msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup>") + " = <code>" + n4(eig.mu2) + "</code>, and <code>" + (100 * eig.mu1 / total).toFixed(2) + "%</code> of the total squared size <code>" + total + "</code> (the sum of all squared coordinates) is kept."
       ];
-      const NAMES = ["The data", "Step 1", "Steps 2 to 4", "Step 5a", "Step 5b", "Step 6", "Step 7"];
-      caption.innerHTML = "<b>" + NAMES[S.to] + " (panel " + (S.to + 1) + " of " + STEPS.length + ").</b> " + CAP[S.to];
+      const NAMES = ["the data", "step 1", "steps 2 to 4", "step 5a", "step 5b", "step 6", "step 7"];
+      caption.innerHTML = "<b>Panel " + (S.to + 1) + " of " + STEPS.length + "</b> (" + NAMES[S.to] + " of the hand computation). " + CAP[S.to];
       setNotice(root, caption.innerHTML);   // the caption is the widget's "What to notice" line
     }
 

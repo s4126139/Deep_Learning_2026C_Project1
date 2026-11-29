@@ -109,14 +109,24 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
     <h3>Interactive McNemar Coin Demo</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Two models disagree on some validation images: $b$ are the images only Model 1 gets right, $c$ those only Model 2 gets right. The exact test asks how likely so uneven a split would be from a fair coin.</p>
+  <p class="w-what">Two models are scored on the same validation images (illustrative numbers). $b$ counts the images only Model 1 gets right, $c$ those only Model 2 gets right. It answers whether one model is really better: if the models were equally good, each of these images would be a fair coin flip between them, and McNemar's test asks how likely a split as uneven as $b$ against $c$ would then be.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Drag $b$ or $c$.</li>
-      <li>Watch the red tails: their total is the two-sided $p$-value, shown on the gauge against 0.05.</li>
-      <li>Open <i>More controls</i> for presets, or to add the tail terms one at a time.</li>
+      <li>Drag the <b>c</b> slider down from 68 to 66: the red tails at both ends of the chart grow.</li>
+      <li>Watch the gauge: the red tails add up to the $p$-value (how often a split at least this uneven would happen by luck alone if the models were equally good), compared with the 0.05 cut-off.</li>
+      <li>Open <i>More controls</i> for presets, or press <b>Next term ▶</b> to add the red bars one at a time.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>H0 (null hypothesis)</dt><dd>The assumption that the two models are equally good; the bars show how likely each value of $b$ would then be, like heads in $b + c$ fair coin flips.</dd>
+        <dt>Two-sided</dt><dd>Both tails are added, because either model could have been the one ahead.</dd>
+        <dt>α = 0.05</dt><dd>The cut-off below which a p-value counts as too unlikely to be luck.</dd>
+        <dt>pp, ties</dt><dd>pp = percentage points, the difference between two percentages. Ties are images both models get right or both get wrong; they carry no information.</dd>
+        <dt>5 seeds</dt><dd>Five trainings of each model that differ only in their random start.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -133,7 +143,7 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
     <div class="widget-controls" role="group" aria-label="Presets">
       <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
       <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
-      <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
+      <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (p = 0.0215)</button>
       <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
       <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
     </div>
@@ -146,12 +156,14 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
   <div class="s2-plot" tabindex="0" aria-label="Binomial distribution of b under a fair coin with both tails shaded. Left and right arrow keys remove or add one tail term.">
     <svg class="mc-svg" role="img" aria-label="Exact Binomial(b + c, one half) distribution with both tails at least as lopsided as the observed b and c shaded red, and a p-value gauge against alpha 0.05"></svg>
   </div>
+  <p class="w-legend"><span><i class="sw" style="--c:var(--train-bd)"></i>blue: splits less uneven than yours</span><span><i class="sw" style="--c:var(--noise)"></i>red: splits at least as uneven (the tails)</span><span><i class="sw" style="--c:var(--noise-bg);outline:1px solid var(--noise)"></i>pale red: tail bars not yet added</span><span><i class="sw dash" style="--c:var(--ink)"></i>gauge: the 0.05 cut-off</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
     <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided $p$-value stay below $0.05$?</p>
     <div class="widget-readout"></div>
-  <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails ($\le \min(b, c)$ and $\ge \max(b, c)$). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
+  <p class="takeaway"><b>Takeaway:</b> McNemar is <b>two-sided</b>: it adds both tails ($\le \min(b, c)$ and $\ge \max(b, c)$), because either model could have been ahead. It tests two specific trained models (checkpoints) on one set of images, not training randomness, so even when $p < 0.05$ on one seed the project still runs 5 seeds for gaps under about 1 pp.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> two models are always compared on the same validation images, and this test is the fixed rule for deciding whether the gap between them counts as real or could be luck.</p>
   </details>
 </section>
 

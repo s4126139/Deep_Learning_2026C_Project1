@@ -242,14 +242,25 @@ The picture: the unit circle (every input of length 1) becomes an ellipse. Its l
     <h3>Rotate, stretch, rotate: the SVD of a 2 × 2 matrix</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">A 2 × 2 matrix applied to the unit circle in three moves: the rotation $V^\top$, the stretch $\Sigma$, and the rotation $U$.</p>
+  <p class="w-what">Any 2 × 2 matrix A can be split into three simple moves, a rotation $V^\top$, a stretch $\Sigma$ along the two axes, and a second rotation $U$ (this split is the singular value decomposition, SVD). The picture applies them one at a time to the unit circle (every arrow of length 1), answering what any matrix does to space.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Press <b>Play</b>, or <b>Next ▶</b> to apply one factor at a time.</li>
-      <li>Watch the circle turn, stretch into an ellipse, and turn again; the right panel highlights the factor in use.</li>
-      <li>Open <i>More controls</i> to change the four entries or pick a preset matrix.</li>
+      <li>Press <b>Next ▶</b>: the circle turns by the first move; press it twice more to stretch it into an ellipse and turn it again.</li>
+      <li>Watch the right panel: it highlights the move in use and its matrix; the grey dots mark fixed points of the circle so you can see it turn.</li>
+      <li>Open <i>More controls</i> to change the four entries of A or pick a preset matrix; a preset keeps the current stage, so press <b>◀ Prev</b> to replay its moves.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>A, entries</dt><dd>A 2 × 2 table of numbers ($a_{11}$ to $a_{22}$) that sends each point (x, y) to a new point.</dd>
+        <dt>⊤ (transpose)</dt><dd>Rows and columns swapped; $V^\top$ acts first and $U$ last ("applied right to left").</dd>
+        <dt>v1, v2 (blue, orange)</dt><dd>The two input arrows that end up on the long and the short axis of the ellipse.</dd>
+        <dt>σ1, σ2 (singular values)</dt><dd>How much each axis is stretched: the half-lengths (semi-axes) of the ellipse.</dd>
+        <dt>u1, u2</dt><dd>The directions the ellipse's long and short axes point in.</dd>
+        <dt>|det A|, Rank 1</dt><dd>|det A| is how much A scales areas, σ1σ2. A rank-1 matrix flattens the circle onto a line (σ2 = 0).</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the three factors">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
@@ -287,12 +298,14 @@ The picture: the unit circle (every input of length 1) becomes an ellipse. Its l
     <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
     <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
   </div>
+  <p class="w-legend"><span><i class="sw line" style="--c:var(--ink)"></i>the circle as it is moved</span><span><i class="sw dash" style="--c:#8a94a6"></i>dashed circle: where it started</span><span><i class="sw dash" style="--c:var(--noise)"></i>red dashes: A applied in one step</span><span><i class="sw" style="--c:var(--train-bg);outline:1px solid var(--train-bd)"></i>highlighted row: the move in use</span></p>
   <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
     <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through $V^\top$, $\Sigma$, and $U$. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about $\sigma_2$?</p>
     <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Every $2 \times 2$ matrix maps the unit circle to an ellipse, or to a segment if it is flat. The ellipse's semi-axes are the singular values; the inputs that land on them are $\mathbf{v}_1$ and $\mathbf{v}_2$, and the directions they land in are $\mathbf{u}_1$ and $\mathbf{u}_2$. A rotation keeps the circle ($\sigma_1 = \sigma_2 = 1$), and a rank-1 matrix flattens it ($\sigma_2 = 0$).</p>
+  <p class="w-why"><b>Why this matters for the project:</b> the principal component analysis (PCA) of Step 1 is this same split applied to the centred 30,000 × 1,024 data matrix; this picture is the split on a matrix small enough to draw.</p>
   </details>
 </section>
 
@@ -366,14 +379,25 @@ The widget below replays these steps on the four points, one panel per step, wit
     <h3>The four points through every step of the SVD</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">The four centred points carried through every step of the hand computation above, one panel per step, with the matrices of the step beside the drawing.</p>
+  <p class="w-what">Four data points (centred: their average is at the origin) taken through the SVD by hand in 7 panels: find the cloud's two main axes, turn the points onto them, rescale, turn back, and finally keep only the main axis. It answers what each matrix of the decomposition does to the data; the matrices of each step are shown beside the drawing.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Press <b>Next ▶</b> to move to the next step, or <b>Play</b> to run them all.</li>
-      <li>Watch the points turn onto the singular axes, rescale, return, and finally drop onto one axis.</li>
-      <li>Read the line under the drawing for what each step computes.</li>
+      <li>Press <b>Next ▶</b>: the next panel shows the next step, and the drawing moves the points.</li>
+      <li>Watch the points turn until their longest direction lies flat, get rescaled, turn back, and finally drop onto one line.</li>
+      <li>Read <i>What to notice</i> under the drawing for what each step computes, or press <b>Play</b> to run all seven panels.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>SVD</dt><dd>The singular value decomposition: writing the data matrix as $U\Sigma V^\top$, a set of axes, the spread along them, and each point's coordinates.</dd>
+        <dt>$X_c$, x1, x2</dt><dd>The data matrix, one row per point; c = centred, each column has mean 0. x1 and x2 are each point's two coordinates (d = 2 features, n = 4 points).</dd>
+        <dt>v1, v2 (blue, orange), V</dt><dd>v1 is the axis along which the points spread most, v2 the axis at right angles to it (± because either direction along an axis is the same axis); V holds them as columns.</dd>
+        <dt>σ1, σ2, Σ</dt><dd>The singular values: how much of the data lies along each axis.</dd>
+        <dt>Scores, U</dt><dd>Scores are the coordinates of each point along v1 and v2 (UΣ); dividing them by σ gives U.</dd>
+        <dt>Eigenvalues, eigenvectors</dt><dd>Numbers and directions that a square matrix only stretches; here the eigenvectors of the 2 × 2 table are the cloud's main axes.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the hand computation">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
@@ -389,6 +413,7 @@ The widget below replays these steps on the four points, one panel per step, wit
     <summary>Explain more</summary>
     <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by $\sigma_1 = 3.7025$ and the vertical ones by $\sigma_2 = 0.5402$. Will the cloud then look wide, tall, or about equally spread?</p>
     <p class="takeaway"><b>Takeaway:</b> $V$ supplies the axes, $U\Sigma$ the coordinates of each point along them, and $\Sigma$ alone how much of the data lies along each axis. Dropping the smallest $\sigma_k$ projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped $\sigma_k^2$.</p>
+    <p class="w-why"><b>Why this matters for the project:</b> the PCA of Step 1 is this same computation on a data matrix with 30,000 rows (images) and 1,024 columns (spectrum pixels); there 377 components are needed to keep 95% of the variance, while these four points need only one for 97.92%.</p>
   </details>
 </section>
 
