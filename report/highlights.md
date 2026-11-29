@@ -433,8 +433,8 @@ All accuracies are on the 4,502 validation images; "pp" is percentage points.
 ## Step 4: Scale up until it overfits (Sections 4 and 6; budget 2.5 + 1.5 pages)
 
 Written 29/11 from `notebooks/04_capacity.ipynb` (94 runs: the build `bf63fc8` and the fix round
-`9b6cce4`; every accuracy recomputed and three runs retrained exactly by omp). Ranking proposed by
-omp; awaiting the student's approval. Protocol: patience 30, at most 200 epochs, Adam 1e-3, no
+`9b6cce4`; every accuracy recomputed and three runs retrained exactly by omp). Ranking approved by
+the student on 29/11. Protocol: patience 30, at most 200 epochs, Adam 1e-3, no
 regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
 
 ### Ranked insights
