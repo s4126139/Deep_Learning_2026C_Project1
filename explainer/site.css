@@ -1525,7 +1525,7 @@ math[display="block"] {
 [data-widget="wald-wilson"] .btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 /* DFT symmetry explorer (concepts/fourier-transform.html): signal, |X[k]| bars, complex-plane sums */
-.dft-panels, .pca-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; margin: 4px 0 6px; }
+.dft-panels, .pca-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; align-items: start; margin: 4px 0 6px; }
 .dft-sig, .pca-scatter { touch-action: none; }
 .dft-sig { cursor: ns-resize; }
 /* The three panels render at about 0.9 of their 340-unit viewBox at 1280 px; 12.5 keeps labels above 11 CSS px. */

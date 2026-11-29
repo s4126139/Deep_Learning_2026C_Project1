@@ -97,7 +97,7 @@ A hypothesis test is a four-stage logical filter: assume $H_0$, summarise the da
 <text x="580" y="122" text-anchor="end">0.10</text>
 <text x="523.5" y="140" text-anchor="middle" fill="#c8102e"><tspan class="m">p</tspan> = 0.0487</text>
 <text x="523.5" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b"><tspan class="m">p</tspan> ≤ <tspan class="m">α</tspan>: reject <tspan class="m">H</tspan><tspan baseline-shift="sub" font-size="11">0</tspan></text>
-<text x="523.5" y="177" text-anchor="middle">only just</text>
+<text x="523.5" y="182" text-anchor="middle">only just</text>
 <g fill="#4a5263"><polygon points="142,104 154,108 142,112"/><polygon points="292,104 304,108 292,112"/><polygon points="442,104 454,108 442,112"/></g>
 </svg>
 <figcaption>The same four stages on the $46$ versus $68$ example: the null model, the statistic, the tail probability, and the decision. Here $p = 0.0487$ lands just inside the $\alpha = 0.05$ reject zone, a close call.</figcaption>
