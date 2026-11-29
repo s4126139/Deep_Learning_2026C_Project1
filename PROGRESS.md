@@ -722,13 +722,11 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
     - the softmax "+40 shift" preset also changed the logit gap;
     - the optimiser notice suggested Adam's path changed under gradient scaling;
     - the GAP-under-shift claim was false while the streak leaves the frame.
-  - **The worker** (six commits) added:
+  - **The worker** (six commits) fixed the listed defects and added:
     - a "Words used here" list;
     - a named first action and a legend in words;
     - a notice that states what the current state means;
     - a "Why this matters for the project" line on every widget.
-
-    It also fixed the listed defects.
   - **Worker's checks:** facts check 39/39 pages; 0 console errors and 0 overflow at three widths with every control driven; SVG audit clean; every widget within +100 px of its old height.
   - **omp's checks:**
     - the build reproduces the committed pages;
