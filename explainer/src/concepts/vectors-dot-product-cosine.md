@@ -123,7 +123,7 @@ Let $\mathbf{x} = (x_1, \dots, x_d)^\top$ and $\mathbf{y} = (y_1, \dots, y_d)^\t
   $$\cos(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2} \in [-1, 1].$$
 - **Orthogonality:** $\mathbf{x} \perp \mathbf{y}$ iff $\mathbf{x} \cdot \mathbf{y} = 0$.
 
-## 6. Why $\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta$
+## 6. Why $\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta$ {toc="Why the cosine formula holds"}
 
 1. Form the triangle with sides $\mathbf{x}$, $\mathbf{y}$, and $\mathbf{x} - \mathbf{y}$ inside the 2-D plane spanned by $\mathbf{x}$ and $\mathbf{y}$, with angle $\theta$ between $\mathbf{x}$ and $\mathbf{y}$.
 2. By the school **law of cosines** in that 2-D plane:
@@ -155,6 +155,8 @@ Consider two tiny 4-pixel spectra $\mathbf{x} = (1, 2, 3, 4)$ and $\mathbf{y} = 
 Now shift $\mathbf{x}$ upward by $+10$ to $\mathbf{z} = (11, 12, 13, 14)$: since $\mathbf{x}\cdot\mathbf{z} = 130$ and $\|\mathbf{z}\|_2 = \sqrt{630}$, cosine drops slightly from $1.0000$ to $130 / (\sqrt{30}\cdot\sqrt{630}) = 0.9456$ because the constant offset rotates the vector, whereas **Pearson correlation** subtracts each mean first and stays at $1.0000$.
 
 ## 8. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> cosine similarity ignores scaling a vector but not adding a constant to it, while Pearson correlation ignores both.</p>
 
 ```python
 import numpy as np

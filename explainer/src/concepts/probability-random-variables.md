@@ -139,7 +139,7 @@ Let $X$ be a discrete random variable taking values $x$ with probability mass fu
 - **Binomial($n, p$):** $K = \sum_{i=1}^{n} X_i$ for $n$ independent $\operatorname{Bernoulli}(p)$ trials:
   $$P(K = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad \binom{n}{k} = \frac{n!}{k!\,(n - k)!}, \quad k \in \{0, 1, \dots, n\}.$$
 
-## 6. Derivation: expectation and variance of $\hat{p} = K / n$
+## 6. Derivation: expectation and variance of $\hat{p} = K / n$ {toc="Mean and variance of a proportion"}
 
 1. **Single Bernoulli mean:** $\mathbb{E}[X] = 1 \cdot p + 0 \cdot (1 - p) = p$.
 2. **Single Bernoulli second moment:** Because $X \in \{0, 1\}$, $X^2 = X$, so $\mathbb{E}[X^2] = \mathbb{E}[X] = p$.
@@ -172,6 +172,8 @@ This exact number is the red dashed chance baseline in [Step 2](../step-2.html)'
 $$\mathbb{E}[K] = 4{,}500 \times 0.85 = 3{,}825, \qquad \operatorname{SD}(\hat{p}) = \sqrt{\frac{0.85 \times 0.15}{4{,}500}} = 0.005323 = 0.5323\text{ pp}.$$
 
 ## 8. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the mean and spread of the number of correct answers on 4,500 images at 85% accuracy, and the standard error of the accuracy.</p>
 
 ```python
 import numpy as np

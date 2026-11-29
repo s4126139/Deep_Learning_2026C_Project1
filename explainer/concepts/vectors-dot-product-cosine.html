@@ -229,7 +229,7 @@ iff
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = 0</annotation></semantics></math>.</li>
 </ul>
 </div></details>
-<details class="c-sec c-fold" id="why-mathbfx-cdot-mathbfy-mathbfx_2-mathbfy_2-costheta" data-toc="Why 𝒙⋅𝒚=∥𝒙∥2∥𝒚∥2cos⁡θ" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mn>2</mn></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta</annotation></semantics></math></span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<details class="c-sec c-fold" id="why-mathbfx-cdot-mathbfy-mathbfx_2-mathbfy_2-costheta" data-toc="Why the cosine formula holds" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>⋅</mo><mi mathvariant="bold-italic">𝒚</mi><mo>=</mo><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi mathvariant="bold-italic">𝒙</mi><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mi mathvariant="bold-italic">𝒚</mi><msub><mo stretchy="false" form="postfix" lspace="0" rspace="0">∥</mo><mn>2</mn></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\|_2 \|\mathbf{y}\|_2 \cos\theta</annotation></semantics></math></span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Form the triangle with sides
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒙</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math>,
@@ -321,6 +321,11 @@ correlation</strong> subtracts each mean first and stays at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.0000</mn><annotation encoding="application/x-tex">1.0000</annotation></semantics></math>.</p>
 </div></details>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> cosine similarity ignores scaling
+a vector but not adding a constant to it, while Pearson correlation
+ignores both.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

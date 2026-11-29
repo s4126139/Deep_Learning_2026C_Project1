@@ -262,7 +262,7 @@ gives the covariance eigenvalues.
 </figcaption>
 </figure>
 </div></section>
-<details class="c-sec c-fold" id="svd-from-zero" data-toc="SVD from zero: rotate, stretch, rotate" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">SVD from zero: rotate, stretch, rotate</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<section class="c-sec" id="svd-from-zero" data-toc="SVD from zero" data-level="basic" data-kind="derivation"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">SVD from zero: rotate, stretch, rotate</span></span></h2><div class="c-body">
 <p>This section and the next build the SVD from nothing but vectors, dot
 products, and matrix multiplication (see the <a
 href="vectors-dot-product-cosine.html">prerequisite page</a>). This
@@ -541,46 +541,61 @@ the same factorisation with one pair flipped.</p>
     <h3>Rotate, stretch, rotate: the SVD of a 2 × 2 matrix</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math>?</p>
-  <div class="widget-controls">
-    <div class="control-group">
-      <label for="svd-a11"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>11</mn></msub><annotation encoding="application/x-tex">a_{11}</annotation></semantics></math>:</span> <span data-svd-out="0">3</span></label>
-      <input id="svd-a11" type="range" min="-6" max="6" step="0.1" value="3" data-svd-a="0">
-    </div>
-    <div class="control-group">
-      <label for="svd-a12"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>12</mn></msub><annotation encoding="application/x-tex">a_{12}</annotation></semantics></math>:</span> <span data-svd-out="1">0</span></label>
-      <input id="svd-a12" type="range" min="-6" max="6" step="0.1" value="0" data-svd-a="1">
-    </div>
-    <div class="control-group">
-      <label for="svd-a21"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>21</mn></msub><annotation encoding="application/x-tex">a_{21}</annotation></semantics></math>:</span> <span data-svd-out="2">4</span></label>
-      <input id="svd-a21" type="range" min="-6" max="6" step="0.1" value="4" data-svd-a="2">
-    </div>
-    <div class="control-group">
-      <label for="svd-a22"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>22</mn></msub><annotation encoding="application/x-tex">a_{22}</annotation></semantics></math>:</span> <span data-svd-out="3">5</span></label>
-      <input id="svd-a22" type="range" min="-6" max="6" step="0.1" value="5" data-svd-a="3">
-    </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-svd-preset="ex">Example (3, 0; 4, 5)</button>
-    <button type="button" class="btn" data-svd-preset="rot">Pure rotation (36.87°)</button>
-    <button type="button" class="btn" data-svd-preset="diag">Diagonal stretch</button>
-    <button type="button" class="btn" data-svd-preset="rank1">Rank 1 (2, 1; 4, 2)</button>
-  </div>
-  <div class="pca-panels">
-    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
-    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
+  <p class="w-what">A 2 × 2 matrix applied to the unit circle in three moves: the rotation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>, the stretch <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>, and the rotation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Press <b>Play</b>, or <b>Next ▶</b> to apply one factor at a time.</li>
+      <li>Watch the circle turn, stretch into an ellipse, and turn again; the right panel highlights the factor in use.</li>
+      <li>Open <i>More controls</i> to change the four entries or pick a preset matrix.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the three factors">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-svd-step="1">Next ▶</button>
   </div>
-  <p class="pca-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="svd-a11"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>11</mn></msub><annotation encoding="application/x-tex">a_{11}</annotation></semantics></math>:</span> <span data-svd-out="0">3</span></label>
+        <input id="svd-a11" type="range" min="-6" max="6" step="0.1" value="3" data-svd-a="0">
+      </div>
+      <div class="control-group">
+        <label for="svd-a12"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>12</mn></msub><annotation encoding="application/x-tex">a_{12}</annotation></semantics></math>:</span> <span data-svd-out="1">0</span></label>
+        <input id="svd-a12" type="range" min="-6" max="6" step="0.1" value="0" data-svd-a="1">
+      </div>
+      <div class="control-group">
+        <label for="svd-a21"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>21</mn></msub><annotation encoding="application/x-tex">a_{21}</annotation></semantics></math>:</span> <span data-svd-out="2">4</span></label>
+        <input id="svd-a21" type="range" min="-6" max="6" step="0.1" value="4" data-svd-a="2">
+      </div>
+      <div class="control-group">
+        <label for="svd-a22"><span>Entry <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>22</mn></msub><annotation encoding="application/x-tex">a_{22}</annotation></semantics></math>:</span> <span data-svd-out="3">5</span></label>
+        <input id="svd-a22" type="range" min="-6" max="6" step="0.1" value="5" data-svd-a="3">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-svd-preset="ex">Example (3, 0; 4, 5)</button>
+      <button type="button" class="btn" data-svd-preset="rot">Pure rotation (36.87°)</button>
+      <button type="button" class="btn" data-svd-preset="diag">Diagonal stretch</button>
+      <button type="button" class="btn" data-svd-preset="rank1">Rank 1 (2, 1; 4, 2)</button>
+    </div>
+  </details>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
+  </div>
+  <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">V^\top</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math>?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math> matrix maps the unit circle to an ellipse, or to a segment if it is flat. The ellipse's semi-axes are the singular values; the inputs that land on them are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{v}_2</annotation></semantics></math>, and the directions they land in are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒖</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbf{u}_2</annotation></semantics></math>. A rotation keeps the circle (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = \sigma_2 = 1</annotation></semantics></math>), and a rank-1 matrix flattens it (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0</annotation></semantics></math>).</p>
+  </details>
 </section>
 </div>
-</div></details>
+</div></section>
 <details class="c-sec c-fold" id="svd-by-hand" data-toc="SVD by hand on the four points" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">SVD by hand on the four points</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Now the data of Sections 3 and 4: four centred points with two
 features each, stacked as the rows of
@@ -810,18 +825,30 @@ per step, with the matrices of each step beside the drawing.</p>
     <h3>The four points through every step of the SVD</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>3.7025</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 3.7025</annotation></semantics></math> and the vertical ones by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0.5402</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0.5402</annotation></semantics></math>. Will the cloud then look wide, tall, or about equally spread?</p>
-  <div class="pca-panels">
-    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The four centred points in the feature plane, moved step by step: rotated onto the singular axes (scores), divided by the singular values (rows of U), returned to the original positions, and projected onto the v1 axis with red residuals. Use the left and right arrow keys to step."></svg>
-    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrices and the arithmetic of the current step, with the entry being computed highlighted."></svg>
+  <p class="w-what">The four centred points carried through every step of the hand computation above, one panel per step, with the matrices of the step beside the drawing.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Press <b>Next ▶</b> to move to the next step, or <b>Play</b> to run them all.</li>
+      <li>Watch the points turn onto the singular axes, rescale, return, and finally drop onto one axis.</li>
+      <li>Read the line under the drawing for what each step computes.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the hand computation">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-svd-step="1">Next ▶</button>
   </div>
-  <p class="pca-check" aria-live="polite"></p>
-  <p class="takeaway"><b>Takeaway:</b> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> supplies the axes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">U\Sigma</annotation></semantics></math> the coordinates of each point along them, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> alone how much of the data lies along each axis. Dropping the smallest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math> projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_k^2</annotation></semantics></math>.</p>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The four centred points in the feature plane, moved step by step: rotated onto the singular axes (scores), divided by the singular values (rows of U), returned to the original positions, and projected onto the v1 axis with red residuals. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrices and the arithmetic of the current step, with the entry being computed highlighted."></svg>
+  </div>
+  <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>=</mo><mn>3.7025</mn></mrow><annotation encoding="application/x-tex">\sigma_1 = 3.7025</annotation></semantics></math> and the vertical ones by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>2</mn></msub><mo>=</mo><mn>0.5402</mn></mrow><annotation encoding="application/x-tex">\sigma_2 = 0.5402</annotation></semantics></math>. Will the cloud then look wide, tall, or about equally spread?</p>
+    <p class="takeaway"><b>Takeaway:</b> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> supplies the axes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">U\Sigma</annotation></semantics></math> the coordinates of each point along them, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> alone how much of the data lies along each axis. Dropping the smallest <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\sigma_k</annotation></semantics></math> projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_k^2</annotation></semantics></math>.</p>
+  </details>
 </section>
 </div>
 <h3 id="from-four-points-to-30000-spectra">From four points to 30,000
@@ -987,6 +1014,12 @@ and
 </ol>
 </div></details>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the four points’ covariance
+eigenvalues computed two ways (eigen-decomposition and SVD), the
+singular values and directions, and the error of the best rank-1
+approximation.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

@@ -149,7 +149,7 @@ An $n \times d$ centred matrix $X_c$ factors directly by SVD into three pieces: 
 <figcaption>SVD of the same four points, computed step by step in [Section 6](#svd-by-hand). Each colour links a column of $U$, a singular value in $\Sigma$, and a row of $V^\top$; squaring each $\sigma_k$ and dividing by $n - 1 = 3$ gives the covariance eigenvalues.</figcaption>
 </figure>
 
-## 5. SVD from zero: rotate, stretch, rotate {#svd-from-zero}
+## 5. SVD from zero: rotate, stretch, rotate {#svd-from-zero .level-basic toc="SVD from zero"}
 
 This section and the next build the SVD from nothing but vectors, dot products, and matrix multiplication (see the [prerequisite page](vectors-dot-product-cosine.html)). This section shows what the three factors mean on one $2 \times 2$ matrix; [Section 6](#svd-by-hand) then computes every number of the two figures above by hand.
 
@@ -242,43 +242,58 @@ The picture: the unit circle (every input of length 1) becomes an ellipse. Its l
     <h3>Rotate, stretch, rotate: the SVD of a 2 × 2 matrix</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through $V^\top$, $\Sigma$, and $U$. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about $\sigma_2$?</p>
-  <div class="widget-controls">
-    <div class="control-group">
-      <label for="svd-a11"><span>Entry $a_{11}$:</span> <span data-svd-out="0">3</span></label>
-      <input id="svd-a11" type="range" min="-6" max="6" step="0.1" value="3" data-svd-a="0">
-    </div>
-    <div class="control-group">
-      <label for="svd-a12"><span>Entry $a_{12}$:</span> <span data-svd-out="1">0</span></label>
-      <input id="svd-a12" type="range" min="-6" max="6" step="0.1" value="0" data-svd-a="1">
-    </div>
-    <div class="control-group">
-      <label for="svd-a21"><span>Entry $a_{21}$:</span> <span data-svd-out="2">4</span></label>
-      <input id="svd-a21" type="range" min="-6" max="6" step="0.1" value="4" data-svd-a="2">
-    </div>
-    <div class="control-group">
-      <label for="svd-a22"><span>Entry $a_{22}$:</span> <span data-svd-out="3">5</span></label>
-      <input id="svd-a22" type="range" min="-6" max="6" step="0.1" value="5" data-svd-a="3">
-    </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-svd-preset="ex">Example (3, 0; 4, 5)</button>
-    <button type="button" class="btn" data-svd-preset="rot">Pure rotation (36.87°)</button>
-    <button type="button" class="btn" data-svd-preset="diag">Diagonal stretch</button>
-    <button type="button" class="btn" data-svd-preset="rank1">Rank 1 (2, 1; 4, 2)</button>
-  </div>
-  <div class="pca-panels">
-    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
-    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
+  <p class="w-what">A 2 × 2 matrix applied to the unit circle in three moves: the rotation $V^\top$, the stretch $\Sigma$, and the rotation $U$.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Press <b>Play</b>, or <b>Next ▶</b> to apply one factor at a time.</li>
+      <li>Watch the circle turn, stretch into an ellipse, and turn again; the right panel highlights the factor in use.</li>
+      <li>Open <i>More controls</i> to change the four entries or pick a preset matrix.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the three factors">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-svd-step="1">Next ▶</button>
   </div>
-  <p class="pca-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="svd-a11"><span>Entry $a_{11}$:</span> <span data-svd-out="0">3</span></label>
+        <input id="svd-a11" type="range" min="-6" max="6" step="0.1" value="3" data-svd-a="0">
+      </div>
+      <div class="control-group">
+        <label for="svd-a12"><span>Entry $a_{12}$:</span> <span data-svd-out="1">0</span></label>
+        <input id="svd-a12" type="range" min="-6" max="6" step="0.1" value="0" data-svd-a="1">
+      </div>
+      <div class="control-group">
+        <label for="svd-a21"><span>Entry $a_{21}$:</span> <span data-svd-out="2">4</span></label>
+        <input id="svd-a21" type="range" min="-6" max="6" step="0.1" value="4" data-svd-a="2">
+      </div>
+      <div class="control-group">
+        <label for="svd-a22"><span>Entry $a_{22}$:</span> <span data-svd-out="3">5</span></label>
+        <input id="svd-a22" type="range" min="-6" max="6" step="0.1" value="5" data-svd-a="3">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-svd-preset="ex">Example (3, 0; 4, 5)</button>
+      <button type="button" class="btn" data-svd-preset="rot">Pure rotation (36.87°)</button>
+      <button type="button" class="btn" data-svd-preset="diag">Diagonal stretch</button>
+      <button type="button" class="btn" data-svd-preset="rank1">Rank 1 (2, 1; 4, 2)</button>
+    </div>
+  </details>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The unit circle with the input directions v1 (blue) and v2 (orange), carried through V transpose (a rotation), Sigma (a stretch along the axes), and U (a second rotation) to the ellipse A applied to the circle. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrix A and its three factors V transpose, Sigma, and U with their entries; the factor being applied is highlighted."></svg>
+  </div>
+  <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> (or <i>Next</i>) and follow the unit circle through $V^\top$, $\Sigma$, and $U$. How long will the ellipse's long semi-axis be for the example? Then pick <i>Rank 1</i>: what happens to the circle at stage ②, and what does that say about $\sigma_2$?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Every $2 \times 2$ matrix maps the unit circle to an ellipse, or to a segment if it is flat. The ellipse's semi-axes are the singular values; the inputs that land on them are $\mathbf{v}_1$ and $\mathbf{v}_2$, and the directions they land in are $\mathbf{u}_1$ and $\mathbf{u}_2$. A rotation keeps the circle ($\sigma_1 = \sigma_2 = 1$), and a rank-1 matrix flattens it ($\sigma_2 = 0$).</p>
+  </details>
 </section>
 
 ## 6. SVD by hand on the four points {#svd-by-hand}
@@ -351,18 +366,30 @@ The widget below replays these steps on the four points, one panel per step, wit
     <h3>The four points through every step of the SVD</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by $\sigma_1 = 3.7025$ and the vertical ones by $\sigma_2 = 0.5402$. Will the cloud then look wide, tall, or about equally spread?</p>
-  <div class="pca-panels">
-    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The four centred points in the feature plane, moved step by step: rotated onto the singular axes (scores), divided by the singular values (rows of U), returned to the original positions, and projected onto the v1 axis with red residuals. Use the left and right arrow keys to step."></svg>
-    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrices and the arithmetic of the current step, with the entry being computed highlighted."></svg>
+  <p class="w-what">The four centred points carried through every step of the hand computation above, one panel per step, with the matrices of the step beside the drawing.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Press <b>Next ▶</b> to move to the next step, or <b>Play</b> to run them all.</li>
+      <li>Watch the points turn onto the singular axes, rescale, return, and finally drop onto one axis.</li>
+      <li>Read the line under the drawing for what each step computes.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Step through the hand computation">
     <button type="button" class="btn" data-svd-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-svd-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-svd-step="1">Next ▶</button>
   </div>
-  <p class="pca-check" aria-live="polite"></p>
-  <p class="takeaway"><b>Takeaway:</b> $V$ supplies the axes, $U\Sigma$ the coordinates of each point along them, and $\Sigma$ alone how much of the data lies along each axis. Dropping the smallest $\sigma_k$ projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped $\sigma_k^2$.</p>
+  <div class="pca-panels">
+    <svg class="w3-svg svd-plane" viewBox="0 0 340 300" tabindex="0" role="img" aria-label="The four centred points in the feature plane, moved step by step: rotated onto the singular axes (scores), divided by the singular values (rows of U), returned to the original positions, and projected onto the v1 axis with red residuals. Use the left and right arrow keys to step."></svg>
+    <svg class="w3-svg svd-factors" viewBox="0 0 340 300" role="img" aria-label="The matrices and the arithmetic of the current step, with the entry being computed highlighted."></svg>
+  </div>
+  <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> At panel 4 the scores span 4.45 units horizontally and 0.65 units vertically. Step 5b divides the horizontal coordinates by $\sigma_1 = 3.7025$ and the vertical ones by $\sigma_2 = 0.5402$. Will the cloud then look wide, tall, or about equally spread?</p>
+    <p class="takeaway"><b>Takeaway:</b> $V$ supplies the axes, $U\Sigma$ the coordinates of each point along them, and $\Sigma$ alone how much of the data lies along each axis. Dropping the smallest $\sigma_k$ projects the points onto the remaining axes, and the squared error is exactly the sum of the dropped $\sigma_k^2$.</p>
+  </details>
 </section>
 
 ### From four points to 30,000 spectra
@@ -415,6 +442,8 @@ Suppose 4 centred 2-D points form $X_c = \begin{pmatrix} -2 & -1 \\ -1 & -1 \\ 1
 5. The SVD side gives the same numbers: with $\sigma_1 = 3.7025$ and $\sigma_2 = 0.5402$ from [Section 6](#svd-by-hand), $\sigma_k^2 / 3$ is $4.5694$ and $0.0973$.
 
 ## 10. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the four points' covariance eigenvalues computed two ways (eigen-decomposition and SVD), the singular values and directions, and the error of the best rank-1 approximation.</p>
 
 ```python
 import numpy as np

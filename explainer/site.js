@@ -3435,6 +3435,7 @@
         "③ " + w3Math("<mi>U</mi>") + (d.flip ? " flips the vertical axis and rotates by <code>" : " rotates by <code>") + w3Num(d.thU, 2) + "°</code>: " + svdMv("e", 1) + " goes to " + svdMv("u", 1) + " = " + n4(d.u1) + " and " + svdMv("e", 2) + " to " + svdMv("u", 2) + " = " + n4(d.u2) + ". The result coincides with " + w3Math("<mi>A</mi>") + " applied in one step (red dashes)."
       ];
       caption.innerHTML = "<b>Stage " + st + " of 3.</b> " + CAP[st];
+      setNotice(root, caption.innerHTML);   // the caption is the widget's "What to notice" line
       const [p, q, r] = d.ata;
       const ataM = w3Math("<msup><mi>A</mi><mo>⊤</mo></msup><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>" + w3Num(p, 2) + "</mn></mtd><mtd><mn>" + w3Num(q, 2) + "</mn></mtd></mtr><mtr><mtd><mn>" + w3Num(q, 2) + "</mn></mtd><mtd><mn>" + w3Num(r, 2) + "</mn></mtd></mtr></mtable><mo>]</mo></mrow>");
       let note = "";
@@ -3720,6 +3721,7 @@
       ];
       const NAMES = ["The data", "Step 1", "Steps 2 to 4", "Step 5a", "Step 5b", "Step 6", "Step 7"];
       caption.innerHTML = "<b>" + NAMES[S.to] + " (panel " + (S.to + 1) + " of " + STEPS.length + ").</b> " + CAP[S.to];
+      setNotice(root, caption.innerHTML);   // the caption is the widget's "What to notice" line
     }
 
     function syncControls() {
