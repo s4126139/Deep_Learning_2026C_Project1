@@ -2994,17 +2994,26 @@
       const head = "After term " + w3Math("<mi>n</mi><mo>=</mo><mn>" + n + "</mn>") + ": " + ex(k) + " = <code>" + cplx(a) + "</code>";
       checkOut.innerHTML = k === kk
         ? head + ". For " + w3Math("<mi>k</mi><mo>=</mo><mn>" + k + "</mn>") + " every term is real, so " + mX(k) + " is its own partner. Running sum: <code>" + cplx(A) + "</code>."
-        : head + "; for " + w3Math("<mi>k</mi><mo>=</mo><mn>" + kk + "</mn>") + " the term is <code>" + cplx(b) + "</code>, its complex conjugate. Running sums: " + mX(k) + " = <code>" + cplx(A) + "</code>, " + mX(kk) + " = <code>" + cplx(B) + "</code>" + (S.step === N ? ", equal in length." : ".");
+        : head + "; for " + w3Math("<mi>k</mi><mo>=</mo><mn>" + kk + "</mn>") + " the term is <code>" + cplx(b) + "</code>, its complex conjugate (the same arrow flipped top to bottom). Running sums: " + mX(k) + " = <code>" + cplx(A) + "</code>, " + mX(kk) + " = <code>" + cplx(B) + "</code>" + (S.step === N ? ", equal in length. All 8 terms added; press Next term or Play to rebuild from the first." : ".");
     }
 
     function renderReadout(mags) {
       const X0 = chain(0)[N][0], X4 = chain(4)[N][0];
       readout.innerHTML = "<b>Mirror pairs:</b> " +
         [1, 2, 3].map(q => mX(q, true) + " = <code>" + mags[q].toFixed(2) + "</code> and " + mX(N - q, true) + " = <code>" + mags[N - q].toFixed(2) + "</code>").join(" · ") +
-        ". <b>Self-paired:</b> " + mX(0) + " = <code>" + w3Num(X0, 2) + "</code> (sum of the samples) and " + mX(4) + " = <code>" + w3Num(X4, 2) + "</code> (alternating sum), both real. " +
+        ". <b>Bars that are their own mirror:</b> " + mX(0) + " = <code>" + w3Num(X0, 2) + "</code> (sum of the samples) and " + mX(4) + " = <code>" + w3Num(X4, 2) + "</code> (samples added with alternating sign), both real. " +
         "Only " + w3Math("<mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>4</mn>") + " (5 of 8 bins) are free; on a 32 × 32 spectrum the same rule leaves <b>514 of 1,024</b> pixels.";
-      setNotice(root, "The bars joined by an arc always match: " +
-        [1, 2, 3].map(q => mX(q, true) + " = " + mX(N - q, true) + " = <code>" + mags[q].toFixed(2) + "</code>").join(", ") + ", whatever the samples.");
+      const k = S.k, kk = (N - k) % N;
+      if (S.building && S.step > 0 && S.step < N) {
+        setNotice(root, k === kk
+          ? "Building " + mX(k) + " term by term (" + S.step + " of 8 added): every term is real, so " + mX(k) + " is its own mirror."
+          : "Building " + mX(k) + " (solid) and " + mX(kk) + " (dashed) term by term (" + S.step + " of 8 added): every arrow of one is the other's arrow flipped top to bottom, so the two paths stay mirror images.");
+      } else if (S.building && S.step === N && k !== kk) {
+        setNotice(root, "Every arrow of " + mX(kk) + " (dashed) is the arrow of " + mX(k) + " (solid) flipped top to bottom, so the two paths are mirror images and end at the same distance from the centre: <code>" + mags[k].toFixed(2) + "</code> for both.");
+      } else {
+        setNotice(root, "Whatever the 8 samples are, bars joined by an arc have equal height: " +
+          [1, 2, 3].map(q => "bars " + q + " and " + (N - q) + " = <code>" + mags[q].toFixed(2) + "</code>").join(", ") + ". So only bars 0 to 4 carry information; bars 5, 6 and 7 repeat bars 3, 2 and 1.");
+      }
     }
 
     function syncControls() {
@@ -3023,7 +3032,7 @@
     function startPlay() {
       if (W3_REDUCED.matches) return;
       if (S.step >= N) S.step = 0;
-      S.playing = true; S.frac = 0;
+      S.playing = true; S.frac = 0; S.building = true;
       let t0 = performance.now();
       const per = 650;
       const tick = now => {
@@ -3034,13 +3043,13 @@
         if (S.step >= N) { stopPlay(); render(); return; }
         S.frac = u;
         renderPlane();
-        if (advanced) renderCheck();
+        if (advanced) { renderCheck(); renderReadout(dft1dMag(S.x)); }
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
       render();
     }
-    function setSamples(x, preset) { stopPlay(); S.x = x; S.preset = preset; S.step = N; render(); }
+    function setSamples(x, preset) { stopPlay(); S.x = x; S.preset = preset; S.step = N; S.building = false; render(); }
     function setSample(n, v) {
       const x = S.x.slice();
       x[n] = Math.max(-1, Math.min(1, Math.round(v * 20) / 20));
@@ -3080,8 +3089,10 @@
       } else setSamples(PRESETS[key].slice(), key);
     }));
     root.querySelectorAll("[data-dft-step]").forEach(b => b.addEventListener("click", () => {
-      stopPlay();
-      S.step = Math.max(0, Math.min(N, S.step + Number(b.dataset.dftStep)));
+      stopPlay(); S.building = true;
+      // From the finished sum, Next starts again at the first term
+      const d = Number(b.dataset.dftStep);
+      S.step = d > 0 && S.step >= N ? 1 : Math.max(0, Math.min(N, S.step + d));
       render();
     }));
     playBtn.addEventListener("click", () => { if (S.playing) { stopPlay(); render(); } else startPlay(); });
@@ -3229,9 +3240,9 @@
       w3El("circle", { cx: X(phi1), cy: Y(st.l1), r: 5, class: "pca-max" }, curve);
       w3El("circle", { cx: X(phi2), cy: Y(st.l2), r: 5, class: "pca-min" }, curve);
       const lx = X(phi1) > (L + R) / 2 ? X(phi1) - 8 : X(phi1) + 8, la = X(phi1) > (L + R) / 2 ? "end" : "start";
-      w3Text(curve, lx, Y(st.l1) - 8, ["PC1: ", ["λ", "it"], ["1", "sub"], " = " + st.l1.toFixed(4)], { class: "pca-pc1-lab", "text-anchor": la });
+      w3Text(curve, lx, Y(st.l1) - 8, ["PC1, largest: ", ["λ", "it"], ["1", "sub"], " = " + st.l1.toFixed(4)], { class: "pca-pc1-lab", "text-anchor": la });
       const lx2 = X(phi2) > (L + R) / 2 ? X(phi2) - 8 : X(phi2) + 8, la2 = X(phi2) > (L + R) / 2 ? "end" : "start";
-      w3Text(curve, lx2, Y(st.l2) - 8, ["PC2: ", ["λ", "it"], ["2", "sub"], " = " + st.l2.toFixed(4)], { class: "pca-pc2-lab", "text-anchor": la2 });
+      w3Text(curve, lx2, Y(st.l2) - 8, ["PC2, smallest: ", ["λ", "it"], ["2", "sub"], " = " + st.l2.toFixed(4)], { class: "pca-pc2-lab", "text-anchor": la2 });
       const v = varAt(st, S.phi);
       w3El("line", { x1: X(S.phi), x2: X(S.phi), y1: T - 6, y2: B, class: "pca-cursor" }, curve);
       w3El("circle", { cx: X(S.phi), cy: Y(v), r: 4.5, class: "pca-now" }, curve);
@@ -3242,17 +3253,21 @@
       const w = [Math.cos(S.phi * RAD), Math.sin(S.phi * RAD)], v1 = signFix(st.v1);
       const mn = x => "<mn>" + w3Num(x, 4) + "</mn>";
       const wSw = w3Math("<msup><mi mathvariant='bold'>w</mi><mo>⊤</mo></msup><mi>S</mi><mi mathvariant='bold'>w</mi>");
-      checkOut.innerHTML = "Line at " + w3Math("<mi>φ</mi>") + " = <code>" + S.phi.toFixed(Number.isInteger(S.phi) ? 0 : 1) + "°</code>: " + w3Math("<mi mathvariant='bold'>w</mi>") +
-        " = <code>(" + w3Num(w[0], 3) + ", " + w3Num(w[1], 3) + ")</code>, spread " + wSw + " = <code>" + v.toFixed(4) + "</code>, which is <code>" + (100 * v / total).toFixed(2) +
-        "%</code> of the total. The largest spread, " + w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>, is at <code>" + phi1.toFixed(1) + "°</code>.";
-      setNotice(root, checkOut.innerHTML);   // the line-angle check is the widget's "What to notice" line
+      const angGap = a => { const d = Math.abs(((S.phi - a) % 180 + 180) % 180); return Math.min(d, 180 - d); };
+      const phiTxt = "<code>" + S.phi.toFixed(Number.isInteger(S.phi) ? 0 : 1) + "°</code>", share = "<code>" + (100 * v / total).toFixed(2) + "%</code>";
       const ratio = st.l2 > 0 ? st.l1 / st.l2 : Infinity;
-      readout.innerHTML = "<b>Sample covariance</b> " + w3Math("<mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd>" + mn(st.sxx) + "</mtd><mtd>" + mn(st.sxy) + "</mtd></mtr><mtr><mtd>" + mn(st.sxy) + "</mtd><mtd>" + mn(st.syy) + "</mtd></mtr></mtable><mo>]</mo></mrow>") +
-        " from " + (S.mode === "hand" ? "the 4 points of the Section 7 hand check" : "60 points") + ". " +
+      checkOut.innerHTML = (angGap(phi1) < 0.5
+        ? "The line is at " + phiTxt + ", on PC1: its spread " + wSw + " = <code>" + v.toFixed(4) + "</code> is the largest any line can reach, " + share + " of the cloud's total variance."
+        : angGap(phi1 + 90) < 0.5
+          ? "The line is at " + phiTxt + ", on PC2, at right angles to PC1: its spread " + wSw + " = <code>" + v.toFixed(4) + "</code> is the smallest any line can have, " + share + " of the total variance."
+          : "The line is at " + phiTxt + ". The dropped points have spread " + wSw + " = <code>" + v.toFixed(4) + "</code>, " + share + " of the cloud's total variance. The best line, PC1, is at <code>" + phi1.toFixed(1) + "°</code> with spread " + w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>: turn towards it.") +
+        (ratio < 2 ? " Nearly round: the two eigenvalues (the spreads along PC1 and PC2) are close, so PC1's direction is set by which points happened to be sampled." : "");
+      setNotice(root, checkOut.innerHTML);   // the line-angle check is the widget's "What to notice" line
+      readout.innerHTML = "Line direction " + w3Math("<mi mathvariant='bold'>w</mi>") + " = <code>(" + w3Num(w[0], 3) + ", " + w3Num(w[1], 3) + ")</code>. <b>Sample covariance</b> (the table of the variances and the covariance of the two coordinates) " + w3Math("<mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd>" + mn(st.sxx) + "</mtd><mtd>" + mn(st.sxy) + "</mtd></mtr><mtr><mtd>" + mn(st.sxy) + "</mtd><mtd>" + mn(st.syy) + "</mtd></mtr></mtable><mo>]</mo></mrow>") +
+        " from " + (S.mode === "hand" ? "the 4 points of the worked example" : "60 points") + ". " +
         w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>, " + w3Math("<msub><mi>λ</mi><mn>2</mn></msub>") + " = <code>" + st.l2.toFixed(4) + "</code>; PC1 keeps <b>" + (100 * st.share1).toFixed(2) + "%</b> of the variance. " +
         w3Math("<msub><mi mathvariant='bold'>v</mi><mn>1</mn></msub>") + " = <code>±(" + w3Num(v1[0], 4) + ", " + w3Num(v1[1], 4) + ")</code>: either sign spans the same axis, and " +
-        w3Math("<msub><mi mathvariant='bold'>v</mi><mn>1</mn></msub><mo>·</mo><msub><mi mathvariant='bold'>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn>") + "." +
-        (ratio < 2 ? " <b>Nearly round:</b> the two eigenvalues are close, so the curve is almost flat and PC1's direction is set by which points happened to be sampled." : "");
+        w3Math("<msub><mi mathvariant='bold'>v</mi><mn>1</mn></msub><mo>·</mo><msub><mi mathvariant='bold'>v</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn>") + ".";
     }
 
     function syncControls() {
@@ -3267,7 +3282,7 @@
         b.setAttribute("aria-pressed", String(on));
       });
       playBtn.disabled = W3_REDUCED.matches;
-      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.textContent = S.playing ? "Pause" : "Play sweep";
       playBtn.setAttribute("aria-pressed", String(S.playing));
     }
     function render() {
@@ -4052,12 +4067,18 @@
         "<td class='num'><b>" + pct(p.f1, 1) + "</b></td></tr>"
       ).join("");
       readout.innerHTML =
-        "<div class='cm-scores'><span class='tag tag-train'>Accuracy: " + pct(res.accuracy, 2) + "</span> " +
-        "<span class='tag tag-val'>Macro-F1: " + pct(res.macroF1, 2) + "</span> " +
-        "(gap = <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>, <code>N = " + res.total + "</code>)</div>" +
-        "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Support</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>" + F1 + "</th></tr>" + rows + "</table></div>";
-      setNotice(root, "Accuracy <b>" + pct(res.accuracy, 2) + "</b> and macro-F1 <b>" + pct(res.macroF1, 2) + "</b> differ by <b>" + ((res.accuracy - res.macroF1) * 100).toFixed(2) + " pp</b>. Class " + n + "'s column is " +
-        pct(wAcc, 1) + " wide for accuracy and " + pct(1 / K, 1) + " for macro-F1.");
+        "<p class='cm-scores'>Per class, over all <code>N = " + res.total + "</code> images:</p>" +
+        "<div class='table-wrap'><table><tr><th>Class</th><th class='num'>Images</th><th class='num'>Precision</th><th class='num'>Recall</th><th class='num'>" + F1 + "</th></tr>" + rows + "</table></div>";
+      const gap = (res.accuracy - res.macroF1) * 100;
+      const gapTxt = Math.abs(gap) < 0.005 ? (gap === 0 ? "0.00 pp" : "less than 0.01 pp") : Math.abs(gap).toFixed(2) + " pp";
+      const scores = "Accuracy is <b>" + pct(res.accuracy, 2) + "</b> and macro-F1 <b>" + pct(res.macroF1, 2) + "</b>";
+      let meaning;
+      if (res.total === 0) meaning = "There are no images, so both scores are 0.";
+      else if (S.built < K) meaning = "Summing class by class: " + S.built + " of 3 classes added so far. Accuracy gives each class a share equal to its number of images; macro-F1 gives each class one third.";
+      else if (Math.abs(gap) < 1) meaning = "The two scores almost agree: " + scores + ", " + gapTxt + " apart. On this matrix, counting images or counting classes gives about the same picture.";
+      else if (gap > 0) meaning = "Accuracy flatters this model: " + scores + ", " + gapTxt + " apart. A class that is small or handled badly drags macro-F1 down, because it keeps one third of the vote whatever its size.";
+      else meaning = "Macro-F1 is above accuracy: " + scores + ", " + gapTxt + " apart. Counting every class equally helps here, because the classes the model handles best count for more than their share of images.";
+      setNotice(root, meaning + (res.total > 0 ? " Class " + n + " has " + c.support + " of the " + res.total + " images, so its column is " + pct(wAcc, 1) + " wide for accuracy and always " + pct(1 / K, 1) + " for macro-F1." : ""));
     }
 
     function syncControls() {
@@ -4093,7 +4114,8 @@
     // Prev/Next add or remove one class column from both sums; the newest class is traced
     function stepBuild(dir) {
       stop();
-      S.built = Math.min(K, Math.max(1, S.built + dir));
+      // From the full sum, Next starts again at class a
+      S.built = dir > 0 && S.built >= K ? 1 : Math.min(K, Math.max(1, S.built + dir));
       S.sel = S.built - 1;
       render();
     }
@@ -4101,7 +4123,7 @@
       const t0 = performance.now(), dur = 700;
       const tick = t => {
         if (!S.playing) return;
-        S.grow = Math.min(1, (t - t0) / dur);
+        S.grow = Math.max(0, Math.min(1, (t - t0) / dur));   // the first frame's timestamp can precede t0
         renderPlot();
         if (S.grow < 1) raf = requestAnimationFrame(tick);
         else { raf = 0; onDone(); }
@@ -4309,20 +4331,26 @@
           "</b> bits flipped. So far: mean <b>" + sw.mean.toFixed(1) + "</b>" + (S.n > 1 ? ", SD <b>" + sw.sd.toFixed(1) + "</b>" : "") +
           " (Binomial(256, 0.5): mean 128, SD 8).";
       } else {
-        stepOut.textContent = "Press Play or Next to compare neighbouring split indices 3007:i and 3007:i+1.";
+        stepOut.textContent = "Press Play or Next to compare neighbouring pairs such as 3007:5 and 3007:6; Play fills the two input boxes with each pair in turn.";
       }
       const keyA = c.ha.slice(0, 16), keyB = c.hb.slice(0, 16);
-      const order = keyA === keyB ? "equal sort keys" : (keyA < keyB ? "A sorts before B" : "B sorts before A");
+      const order = keyA === keyB ? "equal sort keys" : (keyA < keyB ? "A sorts before B, so A's image would come first in the project's order" : "B sorts before A, so B's image would come first in the project's order");
       readout.innerHTML =
         "<div><b>A</b> <code class='av-digest'>" + hexDiff(c.ha, c.hb) + "</code></div>" +
         "<div><b>B</b> <code class='av-digest'>" + hexDiff(c.hb, c.ha) + "</code></div>" +
         "<div style='margin-top:6px'><span class='tag tag-noise'>Bits flipped: " + c.k + " / 256 (" + (c.k / 256 * 100).toFixed(1) + "%)</span> " +
-        "that is " + ((c.k - 128) / 8 >= 0 ? "+" : "−") + Math.abs((c.k - 128) / 8).toFixed(2) + " SD from the expected 128. " +
+        "that is " + Math.abs((c.k - 128) / 8).toFixed(2) + " typical spreads (SD, 8 bits) " + ((c.k - 128) / 8 >= 0 ? "above" : "below") + " the expected 128. " +
         "Sort keys (first 8 bytes): <code>" + keyA + "</code> vs <code>" + keyB + "</code>, " + order + ".</div>";
       const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-      setNotice(root, S.a === S.b
-        ? "The two inputs are identical, so <b>" + c.k + " of 256</b> bits differ."
-        : "Changing <code>" + esc(S.a) + "</code> to <code>" + esc(S.b) + "</code> flips <b>" + c.k + " of 256</b> bits (" + (c.k / 256 * 100).toFixed(1) + "%); the expected count for unrelated outputs is 128.");
+      const inSweep = S.n > 0 && (() => { const [pa, pb] = pairOf(S.n - 1); return pa === S.a && pb === S.b; })();
+      const half = Math.abs(c.k - 128) <= 24 ? ": about half, as if the two fingerprints had nothing to do with each other (128 expected)." : " (128 expected for unrelated outputs).";
+      setNotice(root, inSweep && sw
+        ? "Pair <b>" + S.n + "</b> of " + PAIRS + ": <b>" + c.k + " of 256</b> bits differ. After " + S.n + " neighbouring pairs the counts average <b>" + sw.mean.toFixed(1) + "</b>" + (S.n > 1 ? " with spread (SD) " + sw.sd.toFixed(1) : "") + ", as 256 fair coin flips would give (128, spread 8)."
+        : S.a === S.b
+          ? "The two inputs are identical, so <b>" + c.k + " of 256</b> bits differ: the same text always gives the same fingerprint."
+          : S.b === ""
+            ? "Input B is empty; the fingerprint of empty text differs from A's in <b>" + c.k + " of 256</b> bits" + half
+            : "Inputs <code>" + esc(S.a) + "</code> and <code>" + esc(S.b) + "</code> differ in <b>" + c.k + " of 256</b> output bits (" + (c.k / 256 * 100).toFixed(1) + "%)" + half);
     }
 
     function renderAll() {
@@ -4580,27 +4608,27 @@
       aSlider.value = String(sel.acc);
       const why = M.filter(o => sel.dominatedBy.includes(o.name)).map(o => {
         const dp = sel.params - o.params, da = o.acc - sel.acc;
-        const how = dp > 0 && da > 0 ? "better on both axes" : "on the edge of the region";
+        const how = dp > 0 && da > 0 ? "better on both axes" : "equal on one axis and better on the other, on the edge of the shaded region";
         return "<b>" + o.name + "</b> (" + (dp > 0 ? dp + "k fewer parameters" : "equal parameters") + ", " + (da > 0 ? ppTxt(da) : "equal accuracy") + ": " + how + ")";
       });
       const twins = M.filter(o => o.name !== sel.name && o.params === sel.params && o.acc === sel.acc).map(o => o.name);
       const ties = M.filter(o => o.name !== sel.name && o.onFront && sel.onFront && Math.abs(o.acc - sel.acc) < TIE && o.params < sel.params)
         .map(o => "<b>" + o.name + "</b> (" + ppTxt(o.acc - sel.acc) + ", " + o.params + "k)");
       readout.innerHTML =
-        "<b>Selected (illustrative):</b> <code>" + sel.name + "</code>, <code>" + sel.params + "k</code> parameters, <code>" + accTxt(sel.acc) + "</code> val accuracy. " +
-        (sel.onFront
-          ? "<span class='tag tag-train'>On the Pareto front</span> No other model sits inside or on the edge of its better region" +
-            (twins.length ? " (" + twins.join(", ") + " is identical: equal on every axis, so neither dominates the other)" : "") + "."
-          : "<span class='tag tag-test'>Dominated</span> No worse on every axis and strictly better on at least one: " + why.join("; ") + ".") +
-        (ties.length ? "<br><b>0.5 pp tie rule:</b> " + ties.join(", ") + (ties.length > 1 ? " are within 0.5 pp and smaller, so the project rule prefers them." : " is within 0.5 pp and smaller, so the project rule prefers it.") : "");
-      setNotice(root, "<b>" + sel.name + "</b> (" + sel.params + "k, " + accTxt(sel.acc) + ") " +
-        (sel.onFront ? "is <b>on the Pareto front</b>: no other model is at least as good on both axes and better on one."
-          : "is <b>dominated</b> by " + M.filter(o => sel.dominatedBy.includes(o.name)).map(o => o.name).join(", ") + "."));
+        "<b>Selected (illustrative):</b> <code>" + sel.name + "</code>, <code>" + sel.params + "k</code> parameters, <code>" + accTxt(sel.acc) + "</code> validation accuracy. " +
+        (sel.onFront ? "<span class='tag tag-train'>On the Pareto front</span>" : "<span class='tag tag-test'>Dominated</span>") +
+        " A model is dominated when another one is no worse on both axes and strictly better on at least one.";
+      const head = "<b>" + sel.name + "</b> (" + sel.params + "k, " + accTxt(sel.acc) + ") ";
+      setNotice(root, sel.onFront
+        ? head + "is <b>on the Pareto front</b>: no other model is at least as good on both axes and better on one, so it is a fair candidate." +
+          (twins.length ? " " + twins.join(", ") + " is an identical copy: equal on both axes, so neither dominates the other and both stay on the front." : "") +
+          (ties.length ? " But " + ties.join(", ") + (ties.length > 1 ? " are" : " is") + " less than 0.5 pp away in accuracy and smaller, so the project's tie rule would pick " + (ties.length > 1 ? "them" : "it") + " instead." : "")
+        : head + "is <b>dominated</b>, so it is never worth choosing: " + why.join("; ") + ".");
     }
 
     function renderCheck(M) {
       const seq = order();
-      if (S.scan >= M.length && !S.playing) {
+      if (!S.scanOn && !S.playing) {
         check.innerHTML = "Scan from the smallest model: press <i>Play</i> or <i>Next</i>. A model joins the front unless an earlier (no larger) model is at least as accurate.";
         return;
       }
@@ -4636,19 +4664,20 @@
       const m = S.models.find(x => x.name === S.sel);
       m.params = Math.min(240, Math.max(5, Math.round(params)));
       m.acc = Math.min(A_HI, Math.max(A_LO, Math.round(acc)));
-      S.preset = null; S.scan = S.models.length;
+      S.preset = null; S.scan = S.models.length; S.scanOn = false;
       render();
     }
     function stepScan(dir) {
       stop();
       const n = S.models.length;
       S.scan = Math.min(n, Math.max(1, (S.scan >= n && dir > 0 ? 0 : S.scan) + dir));
+      S.scanOn = true;
       S.sel = order()[S.scan - 1];
       render();
     }
     function play() {
       if (reduceMQ.matches) return;
-      S.playing = true; S.scan = 1; S.sel = order()[0];
+      S.playing = true; S.scanOn = true; S.scan = 1; S.sel = order()[0];
       render();
       const tick = () => {
         if (!S.playing) return;
@@ -4660,12 +4689,12 @@
       timer = setTimeout(tick, 1100);
     }
 
-    presetBtns.forEach(btn => btn.addEventListener("click", () => { stop(); applyPreset(btn.dataset.pfPreset); S.scan = S.models.length; render(); }));
+    presetBtns.forEach(btn => btn.addEventListener("click", () => { stop(); applyPreset(btn.dataset.pfPreset); S.scan = S.models.length; S.scanOn = false; render(); }));
     pSlider.addEventListener("input", () => moveSel(parseInt(pSlider.value, 10), S.models.find(x => x.name === S.sel).acc));
     aSlider.addEventListener("input", () => moveSel(S.models.find(x => x.name === S.sel).params, parseInt(aSlider.value, 10)));
     root.querySelectorAll("[data-pf-step]").forEach(btn => btn.addEventListener("click", () => stepScan(Number(btn.dataset.pfStep))));
     playBtn.addEventListener("click", () => { if (S.playing) { stop(); render(); } else play(); });
-    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); applyPreset("base"); S.scan = S.models.length; render(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); applyPreset("base"); S.scan = S.models.length; S.scanOn = false; render(); });
     host.addEventListener("keydown", ev => {
       const k = ev.key, m = S.models.find(x => x.name === S.sel);
       const big = ev.shiftKey ? 10 : 1;

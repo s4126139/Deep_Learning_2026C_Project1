@@ -124,14 +124,25 @@ On all $30{,}000$ images in `notebooks/01_eda.ipynb` Cell 16:
     <h3>Interactive 1-D DFT Symmetry Explorer (N = 8)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Eight real samples, their eight DFT magnitudes as bars, and the complex sums behind two mirror bars $k$ and $8 - k$.</p>
+  <p class="w-what">Left: a signal of 8 ordinary (real) numbers. Middle: how strongly each of 8 frequencies $k$ is present in it, the bar heights of its discrete Fourier transform (DFT). Right: the sums that make two of those bars. It answers why the bars for $k$ and $8 - k$ always have the same height.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a signal, or drag any of the 8 sample dots in the left panel.</li>
+      <li>Press <b>Random</b>, or drag any of the 8 dots in the left panel: the bars redraw at once.</li>
       <li>Compare the bars joined by an arc, such as $k = 1$ and $k = 7$: they always have the same height.</li>
-      <li>Open <i>More controls</i> to build one sum term by term and watch it mirror its partner.</li>
+      <li>Open <i>More controls</i>, choose a <b>Build k</b> button (or click a bar) and press <b>Play</b>: the right panel adds the 8 arrows of the two sums one by one.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>x[n]</dt><dd>Sample number n of the signal, n = 0 to 7 (N = 8 samples).</dd>
+        <dt>X[k], |X[k]|</dt><dd>X[k] is the amount of frequency k in the signal, a complex number (a point in a plane); |X[k]| is its size, the bar height.</dd>
+        <dt>Arc, self</dt><dd>An arc joins bar k to its mirror bar 8 − k; "self" marks bars 0 and 4, which are their own mirror.</dd>
+        <dt>Cosine k = 1, DC, alternating</dt><dd>A wave that fits once into the 8 samples; DC is the constant part, the k = 0 bar (sum of the samples); alternating is the k = 4 wave.</dd>
+        <dt>Re, Im, running sums</dt><dd>The right panel's horizontal (real) and vertical (imaginary) axes. Each arrow is one sample's contribution to X[k]; added tip to tail they end at X[k]. Solid: X[k]; dashed: X[8 − k].</dd>
+        <dt>Dashed circle, axis scale</dt><dd>The circle's radius is the final |X[k]|; both paths end on it. "Axis scale" is the value at the edge of the axes.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Signal presets">
     <button type="button" class="btn" data-dft-preset="cos1">Cosine k = 1</button>
@@ -170,6 +181,7 @@ On all $30{,}000$ images in `notebooks/01_eda.ipynb` Cell 16:
     <p class="predict-prompt"><b>Predict:</b> Drag <em>any</em> of the 8 samples into an ugly random shape (or press <i>Random</i>). Can you EVER make bar $k = 1$ differ from bar $k = 7$? Then press <i>Play</i> and watch both sums being built term by term.</p>
     <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> For every real signal, $|X[k]| = |X[N - k]|$ holds identically as a mathematical theorem — in 2-D on $32 \times 32$, that cuts 1,024 pixels to 514 independent values.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> every project image is a 32 × 32 Fourier magnitude spectrum, so the same rule means only 514 of its 1,024 pixels carry independent information.</p>
   </details>
 </section>
 

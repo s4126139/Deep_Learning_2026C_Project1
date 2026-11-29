@@ -114,14 +114,25 @@ For class `g` (`3,492` images = `3,087` `flag0` + `405` `flag1` in `artifacts/sp
     <h3>Interactive Split Simulator (Real Project Counts)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Each bar counts how many flagged (noisy) images landed in one simulated 4,502-image hold-out drawn from the real 30,000 images, under three ways of splitting.</p>
+  <p class="w-what">We cut a validation-sized set (a hold-out of about 4,500 images) out of our real 30,000 images again and again, in one of three ways. Left to right is how many flagged (probably noisy) images a cut received; the height of a bar is how many cuts received that number. It answers whether the share of noisy images in a hold-out depends on luck.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a splitting method.</li>
-      <li>Watch how wide the histogram is: a wide spread means the flagged share changes from one split to the next.</li>
-      <li>Open <i>More controls</i> to add draws one at a time or a hundred at once.</li>
+      <li>Press <b>9 class strata</b>, then <b>18 class × flag strata (ours)</b>: the pile of bars is redrawn for that way of cutting.</li>
+      <li>Watch how wide the pile is: a wide pile means the noisy share changes from one cut to the next.</li>
+      <li>The chart starts with 100 cuts. Open <i>More controls</i> to add or remove one cut, add 100, or play them in.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>Flagged</dt><dd>The 3,000 images with the highest streak score (10% of the data): how much brighter the brightest line through the centre is than the rest of the image.</dd>
+        <dt>Hold-out</dt><dd>Images set aside for validation or for the test and not used for training.</dd>
+        <dt>Stratum (strata)</dt><dd>A group that is split separately, so that every split gets the same share of it. "9 class strata" splits each class separately; the project uses 18: nine classes, each flagged or not.</dd>
+        <dt>Draw</dt><dd>One simulated cut.</dd>
+        <dt>SD</dt><dd>Standard deviation, the typical distance from the average; "(theory)" is the value the maths predicts.</dd>
+        <dt>pp</dt><dd>Percentage points, the difference between two percentages (85% to 86% is +1 pp).</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Splitting method">
     <span class="s2-row-label">Method:</span>
@@ -132,9 +143,9 @@ For class `g` (`3,492` images = `3,087` `flag0` + `405` `flag1` in `artifacts/sp
   <details class="w-more">
     <summary>More controls</summary>
     <div class="widget-controls" role="group" aria-label="Draws">
-      <button type="button" class="btn" data-ss-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-ss-step="-1">◀ Remove a draw</button>
       <button type="button" class="btn" data-ss-play aria-pressed="false">Play</button>
-      <button type="button" class="btn" data-ss-step="1">Next ▶</button>
+      <button type="button" class="btn" data-ss-step="1">Add a draw ▶</button>
       <button type="button" class="btn" data-ss-step="100">+100 draws</button>
     </div>
   </details>
@@ -142,17 +153,20 @@ For class `g` (`3,492` images = `3,087` `flag0` + `405` `flag1` in `artifacts/sp
     <svg class="ss-svg" role="img" aria-label="Histogram of the number of flagged images in each simulated 4,502-image hold-out, with the exact distribution and its one-SD band"></svg>
   </div>
   <div class="ss-legend">
-    <span><i class="ss-sw ss-sw-bar"></i>simulated draws</span>
-    <span><i class="ss-sw ss-sw-exp"></i>exact distribution (expected draws per bin)</span>
-    <span><i class="ss-sw ss-sw-sd"></i>±1 SD</span>
-    <span><i class="ss-sw ss-sw-last"></i>newest draw</span>
+    <span><i class="ss-sw ss-sw-bar"></i>bars: how many cuts got that number</span>
+    <span><i class="ss-sw ss-sw-exp"></i>dashed curve: what very many cuts would give</span>
+    <span><i class="ss-sw ss-sw-sd"></i>shaded band: ±1 SD around the average</span>
+    <span><i class="ss-sw ss-sw-last"></i>the newest cut</span>
+    <span><i class="ss-sw" style="width:0;height:12px;border-left:1px solid var(--ink);opacity:.5"></i>thin line: exactly 10% flagged</span>
+    <span>Lower axis row: the flagged share of the hold-out</span>
   </div>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
-    <p class="predict-prompt"><b>Predict:</b> Press <i>+100 draws</i>. Does the random-split SD stay near our derived $0.41\text{ pp}$? Then switch to <i>9 class strata</i> and to <i>18 class × flag strata</i>: which one pins the flagged count at exactly $450$ ($9.996\%$)?</p>
+    <p class="predict-prompt"><b>Predict:</b> Press <i>+100 draws</i>. Does the random-split SD stay near the $0.41\text{ pp}$ that the formula predicts? Then switch to <i>9 class strata</i> and to <i>18 class × flag strata</i>: which one pins the flagged count at exactly $450$ ($9.996\%$)?</p>
     <div class="widget-readout"></div>
-  <p class="takeaway"><b>Takeaway:</b> Stratified sampling eliminates composition luck completely without touching a single pixel value or label inside training. The flag has to be one of the strata: stratifying on class alone leaves the same $0.41\text{ pp}$ drift, because the flagged images are spread across all nine classes.</p>
+  <p class="takeaway"><b>Takeaway:</b> Stratified sampling eliminates composition luck (luck in how many noisy images a split receives) completely, without touching a single pixel value or label inside training. The flag has to be one of the strata: stratifying on class alone leaves the same $0.41\text{ pp}$ drift, because the flagged images are spread across all nine classes.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> a hold-out that happens to get more or fewer noisy images shifts its accuracy for no real reason (about 0.30 pp for a 0.41 pp drift), so splitting inside the 18 class × flag groups gives validation and test the same mix and makes their accuracies measure the same thing.</p>
   </details>
 </section>
 

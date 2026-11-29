@@ -1526,6 +1526,8 @@ math[display="block"] {
 
 /* DFT symmetry explorer (concepts/fourier-transform.html): signal, |X[k]| bars, complex-plane sums */
 .dft-panels, .pca-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; align-items: start; margin: 4px 0 6px; }
+/* Three DFT panels fit one row on wide screens, so the how-to, the presets and the panels fit one screen */
+.dft-panels { grid-template-columns: repeat(auto-fit, minmax(min(292px, 100%), 1fr)); }
 .dft-sig, .pca-scatter { touch-action: none; }
 .dft-sig { cursor: ns-resize; }
 /* The three panels render at about 0.9 of their 340-unit viewBox at 1280 px; 12.5 keeps labels above 11 CSS px. */
@@ -1980,7 +1982,8 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
 .w-legend .sw.dot-line { border-top-style: dotted; }
 .w-legend .sw.dot { border-radius: 50%; width: 10px; height: 10px; }
 .w-legend .sw.ring { border-radius: 50%; width: 9px; height: 9px; background: none; border: 2px solid var(--c, #7a8396); }
-.w-legend .sw.ring.dotted { border-style: dotted; }
+.w-legend .sw.ring.dotted, .w-legend .sw.box.dotted { border-style: dotted; }
+.w-legend .sw.box { width: 10px; height: 10px; background: none; border: 2px solid var(--c, #7a8396); }
 .w-legend .sw.band { width: 18px; height: 10px; opacity: .35; }
 .w-notice {
   background: var(--train-bg);

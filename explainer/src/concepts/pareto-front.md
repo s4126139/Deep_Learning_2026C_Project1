@@ -157,19 +157,29 @@ Suppose Step 5 produces 8 illustrative models (same points as the widget below):
     <h3>Interactive Pareto Front Explorer (Illustrative Models)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">Eight illustrative models by size and validation accuracy. The front joins the models that no other model beats on both axes; the shaded region shows what would beat the selected model.</p>
+  <p class="w-what">Eight made-up models placed by size (trainable parameters, left is smaller) and validation accuracy (up is better). It answers which models are worth choosing at all: the Pareto front, the models that no other model beats on both axes at once.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Click a model in the plot to select it.</li>
-      <li>Look at its shaded better region: any model inside it, or on its edge, dominates the selected one.</li>
-      <li>Open <i>More controls</i> to move the selected model or scan the models from smallest to largest.</li>
+      <li>Click a model in the plot, for example <b>Bloated-A</b>: it gets a black outline and its better region is shaded.</li>
+      <li>Look inside the shaded region: any model inside it or on its edge dominates the selected one, and the region turns orange.</li>
+      <li>Press <b>Special case: equal accuracy</b> or <b>Special case: identical copy</b>; open <i>More controls</i> to move the selected model or <b>Play</b> a scan from the smallest model to the largest.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (5)</summary>
+      <dl>
+        <dt>Dominated</dt><dd>Another model is no worse on both axes and strictly better on at least one; a dominated model is never worth choosing.</dd>
+        <dt>Better region</dt><dd>Everything up and to the left of the selected model: smaller or equal size with higher or equal accuracy.</dd>
+        <dt>Front staircase</dt><dd>The dashed line joining the models on the front from small to large; each step up costs more parameters.</dd>
+        <dt>k, pp</dt><dd>k is thousands of parameters; pp (percentage points) is a difference between two percentages.</dd>
+        <dt>Tie band</dt><dd>The grey strip 0.5 pp above and below the selected model's accuracy: the project counts an accuracy gap smaller than 0.5 pp as a tie and then prefers the smaller model.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-pf-preset="base">Baseline (8 models)</button>
-    <button type="button" class="btn" data-pf-preset="edge">Edge: equal accuracy</button>
-    <button type="button" class="btn" data-pf-preset="copy">Edge: identical copy</button>
+    <button type="button" class="btn" data-pf-preset="edge">Special case: equal accuracy</button>
+    <button type="button" class="btn" data-pf-preset="copy">Special case: identical copy</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
@@ -194,19 +204,21 @@ Suppose Step 5 produces 8 illustrative models (same points as the widget below):
     <svg class="pareto-svg" role="img" aria-label="Illustrative models by trainable parameters and validation accuracy, with the dashed front staircase, the selected model's better region, and its 0.5 pp tie band"></svg>
   </div>
   <div class="pf-legend">
-    <span><i class="pf-sw pf-sw-on"></i>on the front</span>
-    <span><i class="pf-sw pf-sw-off"></i>dominated</span>
-    <span><i class="pf-sw pf-sw-ring"></i>dominates the selected model</span>
-    <span><i class="pf-sw pf-sw-front"></i>front staircase</span>
-    <span><i class="pf-sw pf-sw-region"></i>better region (edges included)</span>
-    <span><i class="pf-sw pf-sw-tie"></i>±0.5 pp tie band</span>
+    <span><i class="pf-sw pf-sw-on"></i>blue dot: on the front</span>
+    <span><i class="pf-sw pf-sw-off"></i>hollow grey dot: dominated</span>
+    <span><i class="pf-sw pf-sw-ring"></i>orange ring: dominates the selected model</span>
+    <span><i class="pf-sw pf-sw-front"></i>blue dashed line: front staircase</span>
+    <span><i class="pf-sw pf-sw-region"></i>shaded corner: better region, orange when a model is inside or on its edge</span>
+    <span><i class="pf-sw pf-sw-tie"></i>grey strip: ±0.5 pp tie band</span>
+    <span><i class="pf-sw pf-sw-off" style="border: 2px dashed #c3cad6"></i>dashed pale dot: not yet reached by the scan</span>
   </div>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
-    <p class="predict-prompt"><b>Predict:</b> Click <code>Bloated-B (160k, 89.3%)</code>. Which models sit inside or on the edge of its shaded better region? Then click <i>Edge: equal accuracy</i>, which lifts Bloated-B to 90.2%, level with Mid-85k: is it still dominated? Press <i>Play</i> to scan the models from smallest to largest.</p>
+    <p class="predict-prompt"><b>Predict:</b> Click <code>Bloated-B (160k, 89.3%)</code>. Which models sit inside or on the edge of its shaded better region? Then click <i>Special case: equal accuracy</i>, which lifts Bloated-B to 90.2%, level with Mid-85k: is it still dominated? Press <i>Play</i> to scan the models from smallest to largest.</p>
     <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Never pick a dominated model — and among non-dominated Pareto models, check whether tiny accuracy gains (&lt; 0.5 pp) are worth doubling parameters or latency.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> the project is ranked on accuracy and on size and speed together, so its proposed rule picks the final model from the front, and the approved tie rule counts any mean accuracy gap under 0.5 pp as a tie.</p>
   </details>
 </section>
 

@@ -243,18 +243,32 @@ decorrelated from raw file order!</p>
     <h3>Interactive 256-Bit Hash Avalanche Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">The 256 output bits of SHA-256 for two inputs, red where they differ, and how many bits flip across 200 neighbouring split indices.</p>
+  <p class="w-what">SHA-256 turns any text into a 256-bit fingerprint. The grid compares the fingerprints of Input A and Input B bit by bit (red = the bit differs), and the chart on the right counts the differing bits for up to 200 pairs of neighbouring inputs, such as 3007:0 and 3007:1. It answers how much the fingerprint changes when the input changes a little.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Edit Input B by one character, for example <code>3007:1</code> to <code>3007:2</code>.</li>
-      <li>Count the red squares in the grid: about half the bits change.</li>
-      <li>Open <i>More controls</i> for presets, or play through 200 neighbouring indices.</li>
+      <li>Type in the <b>Input B</b> box, for example change <code>3007:1</code> to <code>3007:2</code>: the grid recolours at once, about half red.</li>
+      <li>Press <b>Play</b>: the right-hand chart fills with 200 neighbouring pairs; Play writes each pair into the two input boxes in turn.</li>
+      <li>Open <i>More controls</i> for presets such as <i>Identical inputs</i>.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>Bit, flipped</dt><dd>A bit is a 0 or a 1; a flipped bit is one that differs between A and B.</dd>
+        <dt>3007:&lt;number&gt;</dt><dd>The text the project hashes for image number &lt;number&gt; when it builds its split.</dd>
+        <dt>Hex column</dt><dd>Each row of B's fingerprint written in hexadecimal (base 16): 4 characters = 16 bits, so each row is 2 bytes.</dd>
+        <dt>Sort key</dt><dd>The first 8 bytes (64 bits) of the fingerprint, read as the number the project sorts images by.</dd>
+        <dt>Binomial(256, 0.5)</dt><dd>What 256 fair coin flips would give: 128 differing bits on average, typically within 8 either way (128 ± 8: mean ± 1 SD, standard deviation).</dd>
+        <dt>Avalanche (title)</dt><dd>A tiny change of input flips about half of the output bits.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls">
     <label for="av-a"><b>Input A:</b> <input id="av-a" class="av-input" type="text" value="3007:0" data-av="a" spellcheck="false"></label>
     <label for="av-b"><b>Input B:</b> <input id="av-b" class="av-input" type="text" value="3007:1" data-av="b" spellcheck="false"></label>
+    <button type="button" class="btn" data-av-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-av-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-av-step="1">Next ▶</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
@@ -263,22 +277,18 @@ decorrelated from raw file order!</p>
     <button type="button" class="btn" data-av-preset="3007:1|3007:2">1 vs 2</button>
     <button type="button" class="btn" data-av-preset="3007:0|3007:0">Identical inputs</button>
   </div>
-  <div class="widget-controls" role="group" aria-label="Sweep neighbouring split indices">
-    <button type="button" class="btn" data-av-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-av-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-av-step="1">Next ▶</button>
-  </div>
   <p class="av-step" aria-live="polite"></p>
   </details>
   <div class="av-plot" tabindex="0" aria-label="Bit grid and flip distribution. Use the left and right arrow keys to step through neighbouring split-index pairs.">
     <svg class="av-svg" role="img" aria-label="Left: 16 by 16 grid of the 256 SHA-256 output bits, red where Input A and Input B differ, with B's digest in hex beside each row and the first 8 bytes marked as the sort key. Right: the exact Binomial(256, 0.5) distribution of flipped bits with a histogram of the swept pairs and a line at the current pair."></svg>
   </div>
   <div class="av-legend">
-    <span><i class="av-sw av-sw-flip"></i>bit differs</span>
-    <span><i class="av-sw av-sw-same"></i>bit equal</span>
-    <span><i class="av-sw av-sw-band"></i>128 ± 8: mean ± 1 SD</span>
-    <span><i class="av-sw av-sw-bar"></i>swept pairs</span>
-    <span><i class="av-sw av-sw-curve"></i>Binomial(256, 0.5)</span>
+    <span><i class="av-sw av-sw-flip"></i>red: the bit differs</span>
+    <span><i class="av-sw av-sw-same"></i>pale: the bit is the same</span>
+    <span><i class="av-sw av-sw-band"></i>shaded: 128 ± 8, mean ± 1 SD</span>
+    <span><i class="av-sw av-sw-bar"></i>bars: the pairs compared so far</span>
+    <span><i class="av-sw av-sw-curve"></i>curve: Binomial(256, 0.5), what fair coin flips give</span>
+    <span>red characters in the hex column: those that differ from A</span>
   </div>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
@@ -286,6 +296,7 @@ decorrelated from raw file order!</p>
     <p class="predict-prompt"><b>Predict:</b> Change just one character in Input B (e.g., <code>3007:1</code> → <code>3007:2</code>). Roughly how many of the 256 bits flip red? Then press <i>Play</i> to compare 200 neighbouring split indices: where do their flip counts pile up?</p>
     <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Even a 1-bit input change scrambles roughly 128 of the 256 output bits (50%). Across 200 neighbouring indices the flip counts pile up around 128 with a spread of about 8 bits, as Binomial(256, 0.5) predicts, giving a clean deterministic shuffle and tamper-proof integrity check.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> inside each of its 18 groups the project orders the images by the first 8 bytes of SHA-256 of "3007:&lt;index&gt;"; because neighbouring indices get unrelated fingerprints, that order behaves like a fair shuffle, yet it is exactly the same on every machine and library version.</p>
   </details>
 </section>
 </div>

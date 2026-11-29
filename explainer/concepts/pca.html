@@ -283,14 +283,25 @@ of variance.</li>
     <h3>Interactive 2-D PCA &amp; Projection Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">A cloud of points, a line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> through its middle, and the spread of the points projected onto that line as it turns; PC1 is the line with the largest spread.</p>
+  <p class="w-what">A cloud of points and a line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> through its middle. Each point is dropped straight onto the line (projected), and the right panel plots how spread out (the variance) the dropped points are for every angle of the line. It answers which direction keeps the most of the cloud's spread: principal component analysis (PCA) calls that line PC1, the first principal component.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Drag the angle of the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math>, or drag in the left panel to turn it.</li>
-      <li>Watch the spread curve on the right: its peak is PC1 and its dip is PC2.</li>
-      <li>Open <i>More controls</i> to reshape the cloud, pick a preset, or step between landmarks.</li>
+      <li>Drag the slider <b>Angle of the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math></b> (0° to 180°), or drag inside the left panel: the dashed line turns and the black dot moves along the curve on the right.</li>
+      <li>Stop where the curve peaks: the line now lies along the cloud's long axis, PC1; at the dip, 90° away, is PC2.</li>
+      <li>Open <i>More controls</i> to reshape the cloud, pick a preset, jump between landmarks (the PC1 and PC2 angles and 0°, 45°, 90°, 135°, 180°), or <b>Play sweep</b> from 0° to 180°.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>Projected points</dt><dd>Each point moved straight onto the line; the pink segments show the move and the black dots on the line where they land.</dd>
+        <dt>Spread wᵀSw, φ</dt><dd>The variance of the projected points, computed from S, the covariance matrix of the cloud; φ is the angle of the line.</dd>
+        <dt>PC2</dt><dd>The line at right angles to PC1; its spread is the smallest.</dd>
+        <dt>λ1, λ2</dt><dd>The largest spread (at PC1) and the smallest (at PC2); together they make the cloud's total variance.</dd>
+        <dt>±v1, ±v2 (blue, orange)</dt><dd>Arrows along PC1 and PC2 (eigenvectors of S); ± because both ends of an arrow give the same line.</dd>
+        <dt>Tilt, stretch ratio</dt><dd>The direction the cloud is generated along, and how many times longer than wide it is.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls">
     <div class="control-group">
@@ -314,11 +325,11 @@ of variance.</li>
     <button type="button" class="btn" data-pca-preset="base">Baseline (35°, 3.5×)</button>
     <button type="button" class="btn" data-pca-preset="round">Round cloud (1.0×)</button>
     <button type="button" class="btn" data-pca-preset="cigar">Thin cigar (6.0×)</button>
-    <button type="button" class="btn" data-pca-preset="hand">Section 7 points</button>
+    <button type="button" class="btn" data-pca-preset="hand">Worked-example points</button>
   </div>
     <div class="widget-controls" role="group" aria-label="Turn the line w">
       <button type="button" class="btn" data-pca-step="-1">◀ Prev landmark</button>
-      <button type="button" class="btn" data-pca-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-pca-play aria-pressed="false">Play sweep</button>
       <button type="button" class="btn" data-pca-step="1">Next landmark ▶</button>
     </div>
   </details>
@@ -332,6 +343,7 @@ of variance.</li>
     <p class="predict-prompt"><b>Predict:</b> Drag the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> around the cloud (or press <i>Play</i>) and watch the spread curve on the right. At which angle is the spread largest, and what happens to the curve on the <i>Round cloud</i> preset?</p>
     <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> PC1 is the line along which the projections spread the most, so it always aligns with the longest direction of spread, and PC2 sits strictly perpendicular (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 \cdot \mathbf{v}_2 = 0</annotation></semantics></math>). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="bold-italic">𝒘</mi></mrow><annotation encoding="application/x-tex">-\mathbf{w}</annotation></semantics></math> are the same line, so an eigenvector's sign never matters. When spread is roughly equal in many directions (like our 32×32 spectra), many components are needed.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> in Step 1 the same method on the 1,024 pixels of the spectra needed 377 components to keep 95% of the variance, so the dataset does not sit on a tiny low-dimensional linear subspace: no single line or few lines carry most of its spread, unlike the cigar-shaped cloud here.</p>
   </details>
 </section>
 </div>

@@ -150,14 +150,25 @@ $$C = \begin{pmatrix} 88 & 7 & 5 \\ 6 & 86 & 8 \\ 5 & 6 & 89 \end{pmatrix}.$$
     <h3>Interactive Confusion Matrix Calculator</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="w-what">A 3-class confusion matrix you can edit, and two strips that turn it into scores: accuracy weights each class by its size, macro-F1 gives every class the same weight.</p>
+  <p class="w-what">A table of a model's answers on 3 classes (a confusion matrix: rows are the true class, columns the predicted class) and two bars that turn it into scores. It answers when accuracy, which counts images, and macro-F1, which counts classes, tell different stories.</p>
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Pick a preset, or type new counts into the matrix.</li>
-      <li>Compare the two strips: how much area each loses when a class does badly.</li>
-      <li>Open <i>More controls</i> to add the classes to both sums one column at a time.</li>
+      <li>Press <b>Imbalanced collapse</b>, or type new counts into the table: both bars and both scores redraw.</li>
+      <li>Compare the two bars: the filled area is the score, and a badly handled class takes more area away from the macro-F1 bar when it has few images.</li>
+      <li>Click a class column in either bar to trace that class; open <i>More controls</i> and press <b>Play</b> to add the classes to both sums one at a time.</li>
     </ol>
+    <details class="w-terms">
+      <summary>Words used here (6)</summary>
+      <dl>
+        <dt>Recall</dt><dd>Of the images that truly are class c, the share the model labelled c (its row).</dd>
+        <dt>Precision</dt><dd>Of the images the model labelled c, the share that truly are c (its column).</dd>
+        <dt>F1, macro-F1</dt><dd>F1 combines precision and recall into one score per class; macro-F1 is the plain average of the classes' F1, so each class counts one third.</dd>
+        <dt>N, K</dt><dd>N is the number of images (the bottom-right total); K = 3 is the number of classes.</dd>
+        <dt>Row Σ, Col Σ</dt><dd>Row totals: the images of each true class. Column totals: the images given each predicted label.</dd>
+        <dt>Area, so far</dt><dd>A bar's score is its filled area; while classes are being added, the figure on the right is the area summed so far.</dd>
+      </dl>
+    </details>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-cm-preset="88,7,5,6,86,8,5,6,89">Balanced realistic</button>
@@ -187,12 +198,14 @@ $$C = \begin{pmatrix} 88 & 7 & 5 \\ 6 & 86 & 8 \\ 5 & 6 & 89 \end{pmatrix}.$$
       <svg class="cm-svg" role="img" aria-label="Accuracy strip with class columns as wide as their share of images and filled to their recall, above a macro-F1 strip with equal-width class columns filled to their F1"></svg>
     </div>
   </div>
+  <p class="w-legend"><span><i class="sw" style="--c:var(--train-bd)"></i>blue cells: correct answers (true class = predicted class)</span><span><i class="sw" style="--c:#cfe6d7"></i>green cells: the traced class's row</span><span><i class="sw" style="--c:var(--test-bd)"></i>grey cells: its column</span><span><i class="sw box" style="--c:var(--ink)"></i>black box: the traced class in each bar</span><span><i class="sw dash" style="--c:var(--ink)"></i>dashed line: the bar's average height, the score</span><span><i class="sw box dotted" style="--c:#8a94a6"></i>dotted outline: a class not yet added</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>
     <p class="predict-prompt"><b>Predict:</b> Click <i>Imbalanced collapse</i>: class c shrinks to 20 images and every one is missed. Which strip loses more area: accuracy, where c's column is only 20/220 wide, or macro-F1, where every class column is 1/3 wide? Then press <i>Play</i> to add the classes to both sums one column at a time.</p>
     <div class="widget-readout"></div>
-  <p class="takeaway"><b>Takeaway:</b> Accuracy is $\sum_c (\text{row}_c / N)\,\operatorname{Rec}_c$, so a rare class gets a thin column and its failure barely dents the score; macro-F1 gives every class the same $1/K$ column. When classes are balanced (like our 1.14 ratio), the widths match and accuracy and macro-F1 move together; macro-F1 and the confusion matrix still stay essential diagnostics to catch any neglected class.</p>
+  <p class="takeaway"><b>Takeaway:</b> Accuracy is $\sum_c (\text{row}_c / N)\,\operatorname{Rec}_c$, so a rare class gets a thin column and its failure barely dents the score; macro-F1 gives every class the same $1/K$ column. When classes are balanced (in our data the largest class is 1.14 times the smallest), the widths match and accuracy and macro-F1 move together; macro-F1 and the confusion matrix still stay essential diagnostics to catch any neglected class.</p>
+  <p class="w-why"><b>Why this matters for the project:</b> our nine classes are nearly balanced, so accuracy, the score the project ranks on, and macro-F1 move together; macro-F1 and the confusion matrix stay as checks that no class is neglected.</p>
   </details>
 </section>
 
