@@ -430,6 +430,146 @@ All accuracies are on the 4,502 validation images; "pp" is percentage points.
 - **The first screen comparison** against the ten-seed mean (unpaired) was replaced by paired
   comparisons; it had credited every seed-0 screen with rung 5's lucky seed 0.
 
-## Steps 4 to 7
+## Step 4: Scale up until it overfits (Sections 4 and 6; budget 2.5 + 1.5 pages)
+
+Written 29/11 from `notebooks/04_capacity.ipynb` (94 runs: the build `bf63fc8` and the fix round
+`9b6cce4`; every accuracy recomputed and three runs retrained exactly by omp). Ranking proposed by
+omp; awaiting the student's approval. Protocol: patience 30, at most 200 epochs, Adam 1e-3, no
+regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
+
+### Ranked insights
+
+**1. Capacity saturates near 0.3 million parameters, and that model is the main model (Lead).**
+
+- *Finding.*
+  - A grid of plain CoordConv convnets (3 or 4 stages, base width 16, 32, or 64, one or two
+    convolutions per stage; 24,313 to 4,690,569 parameters) rises from 82.25% to a plateau.
+  - The 3-stage, width-32, two-convolution model (288,457 parameters) reaches 84.48 ± 0.11%
+    over five seeds (84.44 ± 0.26% over ten), +1.12 ± 0.17 pp over the step 3 model under the
+    same protocol.
+  - Four times the width (1,148,297 parameters) adds nothing (−0.03 ± 0.18 pp).
+  - At matched width, a fourth stage (4 × 4 final map) is worse than three (8 × 8).
+  - The most accurate model of any family, a mini-Xception with 2,147,385 parameters, is
+    +0.30 ± 0.09 pp better: a real gap but under X = 0.5 pp, at 7.4 times the parameters and
+    10.9 times the CPU time.
+- *Interpretation.* Beyond about 0.3 M parameters, extra capacity buys memorisation, not
+  accuracy (insight 3). Keeping an 8 × 8 map before pooling keeps where in the spectrum a
+  pattern sits, which step 3 showed matters.
+- *Decision (the student, 29/11).* The main model for step 5 is the 288,457-parameter convnet;
+  the mini-Xception stays as the accuracy ceiling and a possible distillation teacher.
+
+**2. BatchNorm's moving statistics made BN models look worse than they were (Lead).**
+
+- *Finding.*
+  - In the first build, every BN model's validation accuracy jumped between epochs (for
+    example 43%, 71%, 64%) while its training-mode accuracy rose smoothly. Early stopping
+    then picked epochs after the model had memorised all 1,050 random-label training images.
+  - On the same weights over 12 epochs, accuracy was 19–71% with Keras's moving statistics but
+    81–84% with statistics re-estimated on 10,240 training images at the current weights
+    (PreciseBN; Wu & Johnson 2021). A shorter moving average (momentum 0.9) did not fix it.
+  - Re-run with PreciseBN validation, the 0.3 M BN models peak at epochs 11–14 instead of 83–171.
+    They still trail the plain model by 0.56–0.79 pp over five seeds; the large BN models
+    become the most accurate (mini-Xception 84.78 ± 0.23%).
+- *Interpretation.* The moving average is stale when the weights change fast under Adam at a
+  constant learning rate. It was a measurement error, not a property of BN, and it reversed a
+  conclusion.
+- *For the whole project.* Any BN model is validated with PreciseBN. The main model has no BN,
+  so Cell 2 and step 6 are unaffected.
+
+**3. Where the models overfit, and what they memorise (Supporting).**
+
+- *Finding.*
+  - Validation loss reaches its minimum earlier as capacity grows: epoch 177 at 24 k
+    parameters, 63 at 95 k, 18 at 288 k, and 8 above 1.1 M. Afterwards it rises up to 3.4-fold
+    (to 1.71 at epoch 200 on the 4.7 M model).
+  - Validation accuracy stays nearly flat while the loss rises, which is why early stopping
+    monitors accuracy.
+  - Training accuracy on the 1,050 random-label images starts near 11% and climbs after the
+    best epoch: to 64% at the main model's last epoch (seed 0) and to 78–100% in models above
+    1 M parameters. At the main model's best epoch it is 21% (median of ten seeds).
+  - Validation accuracy above τ stays at chance in every run (2,546 of 22,372 pooled over 94
+    runs, 11.4%; chance 11.1%), even for models that memorised all random training labels.
+- *Interpretation.* Memorised random labels do not transfer. The overfitting the book asks
+  for is real, and early stopping on accuracy keeps most of it out of the chosen weights.
+- *For the whole project.* Step 5 regularisation and cleaning aim at the memorisation phase;
+  their effect is read on the clean band and on the random-label training accuracy.
+
+**4. The compact frontier: a 75 k-parameter model 1 pp behind (Supporting).**
+
+- *Finding.*
+  - A 3-stage residual model at width 16 without BN (75,545 parameters) reaches
+    83.47 ± 0.21% over five seeds: −1.00 ± 0.11 pp from the main model, with 3.8 times fewer
+    parameters and 3.2 times less CPU time (0.025 against 0.081 ms per image).
+  - It ties the step 3 model (+0.12 ± 0.21 pp) with fewer parameters and half its seed spread.
+  - The smallest grid model (24,313 parameters) is 2.23 ± 0.21 pp behind the main model and
+    seven times faster.
+- *Decision (the student, 29/11).* It is the compact model carried into step 5.
+- *For the whole project.* Step 5 decides the trade between the two models with the
+  regularised numbers. Accuracy is ranked, and so are parameters and time.
+
+**5. Speed follows neither parameters nor FLOPs alone, and timing needs care (Supporting).**
+
+- *Finding.*
+  - Interleaved timing (21 alternating rounds, one process) gives each model's median CPU time
+    with an interquartile range of about 6–18% of the median.
+  - The four-stage width-16 model has more parameters than the step 3 model (98,745 against
+    94,697) yet is 1.7 times faster, because its first stage has half the channels at full
+    resolution.
+  - The mini-Xception's separable convolutions and BN make it 10.9 times slower than the main
+    model at 6.7 times the FLOPs.
+- *For the whole project.* Speed claims rest on interleaved timing, and close calls use the
+  interquartile range (decided 28/11).
+
+**6. The main model's seed noise sets a finer tie band (Supporting).**
+
+- *Finding.* Over ten seeds the main model's single-run SD is 0.261 pp (95% CI 0.180–0.477),
+  so two standard errors of a five-seed mean are 0.23 pp, half of step 3's 0.46.
+- *Decision (the student, 29/11).* Changes that add no parameters or time are a tie under
+  0.25 pp; changes that make the model larger or slower are judged by X = 0.5 pp; the cleaning
+  gate is unchanged. Section 3.3's rule 3 is updated.
+
+**7. Free exploration found nothing better than the plain model (Brief).**
+
+- Thirteen seed-0 ideas on the residual model, each within the theme and paired with its base:
+  - squeeze-and-excitation 84.63%;
+  - polar coordinates matching the spectrum's symmetry 84.56%;
+  - GroupNorm 84.36% and LayerNorm 84.21% (batch-independent, so unaffected by insight 2);
+  - width 48 and 64, and two blocks per stage, 84.34–84.74%;
+  - a 5 × 5 stem 84.05%;
+  - GAP and max pooling together 83.92%;
+  - stride-2 convolutions 83.81% at 40% less CPU time;
+  - a ConvNeXt-style block 82.90%;
+  - pre-activation ResNet-20 82.21% (BN, stale statistics).
+- None beat the five-seed main model. Stride-2 downsampling and squeeze-and-excitation are
+  leads for step 5's shrinking.
+
+### Order in the report
+
+- **Section 4, Model Architecture (2.5 pages):**
+  - the capacity curve and the choice of the main model (1), with one grid figure and the
+    printed builder;
+  - why it has no BN (2, short, with the PreciseBN table);
+  - the compact model (4);
+  - parameter counts per layer for the main model.
+- **Section 5, Training Methodology:** the PreciseBN rule in one paragraph (2), and the
+  ten-seed noise with the split tie band added to the seed-variance part (6).
+- **Section 6, step 4 part (1.5 pages):** overfitting and memorisation, with one figure of
+  learning curves and the random-label accuracy (3); speed against size, with one figure or
+  table (5); the exploration in one table row each, or one paragraph (7).
+
+### Tried in the notebook, mentioned briefly (step 4)
+
+- **Plain grid points off the frontier** (seed 0): 4-stage models at widths 16, 32, 64 with one
+  or two convolutions, 83.19–84.23%.
+- **CIFAR ResNet-20 at widths 8, 16, 32, 40 and mini-Xception at four sizes**, first evaluated
+  with stale moving statistics (superseded); with PreciseBN: ResNet-20 w16 83.56%, w40
+  84.33 ± 0.26%; mini-Xception m 83.85%, l 84.78 ± 0.23%.
+- **Full-length 200-epoch runs** of the largest model of each family: validation loss up 2.1–3.4
+  times from its minimum while validation accuracy stays within 0.7 pp of its best.
+- **Conditional learning-rate check:** its rule did not fire (large models were not worse, and
+  no oscillation above 2 pp), so no extra runs.
+- **Callback overheads:** overfitting diagnostics +7.2% per epoch; PreciseBN validation +4.0%.
+
+## Steps 5 to 7
 
 Added when each step's report phase starts.
