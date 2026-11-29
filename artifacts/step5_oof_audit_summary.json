@@ -1,0 +1,93 @@
+{
+  "oof_acc_all": 0.8360640121927986,
+  "oof_acc_clean": 0.9216070828196795,
+  "oof_acc_trans": 0.47095238095238096,
+  "oof_acc_tau": 0.11238095238095239,
+  "inner_best_epochs": [
+    39,
+    38,
+    18,
+    19,
+    50
+  ],
+  "thresholds_t_j": {
+    "a": 0.8771686764864809,
+    "b": 0.8406683405167639,
+    "c": 0.8279637331415192,
+    "d": 0.8552005581345423,
+    "e": 0.8453679726836051,
+    "f": 0.774342786397887,
+    "g": 0.8425068736635336,
+    "h": 0.8474356873975755,
+    "k": 0.7345647975779183
+  },
+  "cl_joint_total": 811,
+  "cl_pbc_total": 994,
+  "est_noise_rate_qhat": 0.04734505494828689,
+  "clean_flag_total": 767,
+  "clean_flag_fk_pairs": 228,
+  "clean_flag_near_edge_gt2": 71,
+  "clean_flag_maxprob_ge090": 598,
+  "band_overlap": [
+    {
+      "Band": "Clean (<= 2.1633)",
+      "Train n": 17846,
+      "CL_joint n": 767,
+      "CL_joint % of band": 4.2978818782920545,
+      "CL_joint % of all flags": 94.57459926017263,
+      "CL_PBC n": 661,
+      "CL_PBC % of band": 3.703911240614143,
+      "Mean OOF loss": 0.34903778475078745
+    },
+    {
+      "Band": "Transition (2.1633, 2.7595]",
+      "Train n": 2100,
+      "CL_joint n": 40,
+      "CL_joint % of band": 1.9047619047619049,
+      "CL_joint % of all flags": 4.932182490752158,
+      "CL_PBC n": 193,
+      "CL_PBC % of band": 9.19047619047619,
+      "Mean OOF loss": 1.5583867473200097
+    },
+    {
+      "Band": "  Bin 17 (2.1633, 2.3989]",
+      "Train n": 1050,
+      "CL_joint n": 24,
+      "CL_joint % of band": 2.2857142857142856,
+      "CL_joint % of all flags": 2.9593094944512948,
+      "CL_PBC n": 63,
+      "CL_PBC % of band": 6.0,
+      "Mean OOF loss": 0.8265567255378354
+    },
+    {
+      "Band": "  Bin 18 (2.3989, 2.7595]",
+      "Train n": 1050,
+      "CL_joint n": 16,
+      "CL_joint % of band": 1.5238095238095237,
+      "CL_joint % of all flags": 1.972872996300863,
+      "CL_PBC n": 130,
+      "CL_PBC % of band": 12.380952380952381,
+      "Mean OOF loss": 2.2902167691021837
+    },
+    {
+      "Band": "Above tau (> 2.7595, Bin 19)",
+      "Train n": 1050,
+      "CL_joint n": 4,
+      "CL_joint % of band": 0.38095238095238093,
+      "CL_joint % of all flags": 0.4932182490752158,
+      "CL_PBC n": 140,
+      "CL_PBC % of band": 13.333333333333334,
+      "Mean OOF loss": 2.511331714731953
+    },
+    {
+      "Band": "All > tau_wide (Bins 18+19)",
+      "Train n": 2100,
+      "CL_joint n": 20,
+      "CL_joint % of band": 0.9523809523809524,
+      "CL_joint % of all flags": 2.466091245376079,
+      "CL_PBC n": 270,
+      "CL_PBC % of band": 12.857142857142856,
+      "Mean OOF loss": 2.400774241917069
+    }
+  ]
+}
