@@ -163,11 +163,21 @@ The `Normalization(axis=None)` layer in front adds three non-trainable values (i
     <h3>ReLU Kink Builder</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Choose <i>Linear stack</i>: four hidden units feed one output. How many bends will the output curve have? Then switch to ReLU and press <i>Play</i> to add the units one at a time.</p>
+  <p class="w-what">A tiny network on one input $x$: each hidden unit is a straight line passed through an activation, and the units add up to the output curve.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Switch between <b>No activation</b> and <b>ReLU</b>.</li>
+      <li>Count the bends in the thick output curve.</li>
+      <li>Open <i>More controls</i> to change the number of units and the layer width, pick a preset, or add the units one at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Activation between the layers">
     <button type="button" class="btn" data-nn-set="act:linear">No activation (linear)</button>
     <button type="button" class="btn" data-nn-set="act:relu">ReLU</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls">
     <div class="control-group">
       <label for="nr-units"><span>Hidden units in the sum:</span> <span data-nn-out="units"></span></label>
@@ -184,20 +194,28 @@ The `Normalization(axis=None)` layer in front adds three non-trainable values (i
     <button type="button" class="btn" data-nn-preset="zig">4 ReLU units</button>
     <button type="button" class="btn" data-nn-preset="six">6 ReLU units</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Output of the network over inputs x from −3 to 3. Use the left and right arrow keys to add or remove units.">
-    <svg class="nn-svg" role="img" aria-label="Each hidden unit's contribution as a thin line and their sum as a thick line"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Build the sum one unit at a time">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Output of the network over inputs x from −3 to 3. Use the left and right arrow keys to add or remove units.">
+    <svg class="nn-svg" role="img" aria-label="Each hidden unit's contribution as a thin line and their sum as a thick line"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Choose <i>Linear stack</i>: four hidden units feed one output. How many bends will the output curve have? Then switch to ReLU and press <i>Play</i> to add the units one at a time.</p>
   <p class="takeaway"><b>Takeaway:</b> Without an activation, any number of units adds up to one straight line, so extra width and depth buy nothing. Each ReLU unit switches on at its own point and adds one bend, which is where a hidden layer's extra parameters become extra expressive power.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> one dense layer by hand, two linear layers collapsing into a single layer, and the parameter count of a hidden layer on 1,024 inputs.</p>
 
 ```python
 import numpy as np

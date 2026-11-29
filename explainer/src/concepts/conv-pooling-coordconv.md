@@ -212,13 +212,23 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
     <h3>Convolution &amp; Pooling Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> The toy spectrum has its centre at $(4, 4)$ and a streak through it. Press <i>Play</i> to slide the filter. Then use <i>Shift the pattern</i>: will the GAP value change much? Will the location of the strongest response, and its coordinates $(u, v, r)$, change?</p>
+  <p class="w-what">An 8 × 8 toy spectrum with a streak, a 3 × 3 filter sliding over it, the output map, and what global average pooling keeps of it.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a streak angle.</li>
+      <li>See where the output map lights up: where the input looks like the filter.</li>
+      <li>Open <i>More controls</i> to change the kernel, the padding or the other settings, pick a preset, or slide the filter one window at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Streak angle">
     <button type="button" class="btn" data-nn-set="ang:0">Streak 0°</button>
     <button type="button" class="btn" data-nn-set="ang:45">45°</button>
     <button type="button" class="btn" data-nn-set="ang:90">90°</button>
     <button type="button" class="btn" data-nn-set="ang:135">135°</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Kernel">
     <button type="button" class="btn" data-nn-set="ker:h">Kernel: horizontal</button>
     <button type="button" class="btn" data-nn-set="ker:d">diagonal 45°</button>
@@ -241,20 +251,28 @@ The book's listing 8.1 layer stack (three $3 \times 3$ convolutions with 64, 128
     <button type="button" class="btn" data-nn-preset="shifted">Shifted by 2</button>
     <button type="button" class="btn" data-nn-preset="same">Same padding</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Input grid, kernel, and output map. Use the left and right arrow keys to move the filter window.">
-    <svg class="nn-svg" role="img" aria-label="An 8 by 8 toy spectrum, a 3 by 3 kernel, and the ReLU output map with the current window highlighted"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Slide the filter">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Input grid, kernel, and output map. Use the left and right arrow keys to move the filter window.">
+    <svg class="nn-svg" role="img" aria-label="An 8 by 8 toy spectrum, a 3 by 3 kernel, and the ReLU output map with the current window highlighted"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> The toy spectrum has its centre at $(4, 4)$ and a streak through it. Press <i>Play</i> to slide the filter. Then use <i>Shift the pattern</i>: will the GAP value change much? Will the location of the strongest response, and its coordinates $(u, v, r)$, change?</p>
   <p class="takeaway"><b>Takeaway:</b> A filter responds where the input looks like it, wherever that is. GAP keeps how strongly each filter fired but forgets where, so shifting the pattern barely changes it. Flatten and coordinate channels keep the location, which on a centred spectrum is the frequency.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> a 3 × 3 filter by hand on a 5 × 5 input, then the parameter counts of a book-style network with a GAP head, a Flatten head, and GAP plus CoordConv.</p>
 
 ```python
 import os

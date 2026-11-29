@@ -142,7 +142,15 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
     <h3>Augmentation Safety Dial</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Pick <i>180° about (16, 16)</i>: which class medians move? Then try <i>left–right flip</i> and <i>90° turn</i> and press <i>Play</i> to watch the medians travel. How far can the small-rotation slider go before a class median passes its neighbour's?</p>
+  <p class="w-what">The nine class median streak angles on a half-circle, before and after an image transformation.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a transformation.</li>
+      <li>Watch where each class median lands: on its own angle, on an empty angle, or on another class's.</li>
+      <li>Open <i>More controls</i> to set the small-turn angle, pick a preset, or animate step by step.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Transformation">
     <button type="button" class="btn" data-nn-set="tf:none">None</button>
     <button type="button" class="btn" data-nn-set="tf:r180">180° about (16, 16)</button>
@@ -151,6 +159,8 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
     <button type="button" class="btn" data-nn-set="tf:r90">90° turn</button>
     <button type="button" class="btn" data-nn-set="tf:small">Small turn</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls">
     <div class="control-group">
       <label for="au-d"><span>Small turn δ (degrees):</span> <span data-nn-out="delta"></span></label>
@@ -163,20 +173,28 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
     <button type="button" class="btn" data-nn-preset="noop">180° (no-op)</button>
     <button type="button" class="btn" data-nn-preset="small">±5° candidate</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Half-circle of streak angles with the nine class medians before and after the transformation. Use the left and right arrow keys to step the animation.">
-    <svg class="nn-svg" role="img" aria-label="Class median streak angles on a half-circle from 0 to 180 degrees, original and transformed"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Animate the transformation">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Half-circle of streak angles with the nine class medians before and after the transformation. Use the left and right arrow keys to step the animation.">
+    <svg class="nn-svg" role="img" aria-label="Class median streak angles on a half-circle from 0 to 180 degrees, original and transformed"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Pick <i>180° about (16, 16)</i>: which class medians move? Then try <i>left–right flip</i> and <i>90° turn</i> and press <i>Play</i> to watch the medians travel. How far can the small-rotation slider go before a class median passes its neighbour's?</p>
   <p class="takeaway"><b>Takeaway:</b> A transformation is safe only if it keeps every class where that class lives. On these spectra the 180° turn about $(16, 16)$ is already in the data, flips and 90° turns move the classes into empty or foreign angles, and only turns of a few degrees stay inside each class's spread.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> a 180° turn about pixel (16, 16) leaves a centred spectrum unchanged while a turn about (15.5, 15.5) does not, and where a flip or a 90° turn sends the class median angles.</p>
 
 ```python
 import numpy as np

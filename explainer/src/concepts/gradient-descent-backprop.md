@@ -162,13 +162,23 @@ Step 2 fixes $N = 20{,}996$ training images. Keras shuffles them every epoch and
     <h3>Mini-Batch Descent Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Switch from <i>Full batch</i> to <i>SGD (B = 1)</i> and press <i>Play</i>. Will the path still reach the minimum, and how many steps does one epoch take now? Then try <i>Step too large</i>.</p>
+  <p class="w-what">Gradient descent on a toy straight-line fit: the path of the slope $w$ and intercept $b$ over the loss contours, for different batch sizes.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a batch size.</li>
+      <li>Watch how straight or how noisy the path to the minimum is.</li>
+      <li>Open <i>More controls</i> to change the learning rate, pick a preset, or take the steps one at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Batch size">
     <button type="button" class="btn" data-nn-set="B:200">Full batch (200)</button>
     <button type="button" class="btn" data-nn-set="B:32">B = 32</button>
     <button type="button" class="btn" data-nn-set="B:8">B = 8</button>
     <button type="button" class="btn" data-nn-set="B:1">B = 1</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls">
     <div class="control-group">
       <label for="mb-lr"><span>Learning rate α:</span> <span data-nn-out="lr"></span></label>
@@ -181,20 +191,28 @@ Step 2 fixes $N = 20{,}996$ training images. Keras shuffles them every epoch and
     <button type="button" class="btn" data-nn-preset="sgd">SGD (B = 1)</button>
     <button type="button" class="btn" data-nn-preset="big">Step too large (α = 1.0)</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Loss contours over slope w and intercept b with the descent path. Use the left and right arrow keys to step.">
-    <svg class="nn-svg" role="img" aria-label="Descent path over the loss contours and the loss after each step"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Descent steps">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Loss contours over slope w and intercept b with the descent path. Use the left and right arrow keys to step.">
+    <svg class="nn-svg" role="img" aria-label="Descent path over the loss contours and the loss after each step"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Switch from <i>Full batch</i> to <i>SGD (B = 1)</i> and press <i>Play</i>. Will the path still reach the minimum, and how many steps does one epoch take now? Then try <i>Step too large</i>.</p>
   <p class="takeaway"><b>Takeaway:</b> Smaller batches take more, cheaper, noisier steps per epoch: the path still heads downhill on average but never settles exactly. The learning rate is bounded by the steepest direction of the bowl; past $2/\lambda_{\max}$ every step overshoots further.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the chain rule on a two-weight example, checked against a finite difference, one descent step, and the number of steps per epoch on the training set.</p>
 
 ```python
 import math

@@ -135,7 +135,24 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
     <h3>Softmax &amp; Cross-Entropy Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Start from <i>Untrained (all logits 0)</i>. What loss do you expect? Then pick <i>Confident and wrong</i> and press <i>Play</i>: does the loss level off as the wrong logit grows, or keep climbing? Finally try <i>Shift every logit by +40</i>.</p>
+  <p class="w-what">Nine logits turned into probabilities by softmax, and the cross-entropy loss for the true class.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a preset, such as <i>Untrained</i> or <i>Confident and wrong</i>.</li>
+      <li>Read the true class's probability and the loss under the chart.</li>
+      <li>Open <i>More controls</i> to choose the classes, set the logit gap, temperature or shift, or grow the logit step by step.</li>
+    </ol>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="init">Untrained (all logits 0)</button>
+    <button type="button" class="btn" data-nn-preset="right">Confident and right</button>
+    <button type="button" class="btn" data-nn-preset="wrong">Confident and wrong</button>
+    <button type="button" class="btn" data-nn-preset="shift">Shift every logit by +40</button>
+    <button type="button" class="btn" data-nn-preset="hot">Temperature 4</button>
+  </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls">
     <div class="control-group">
       <label for="sm-t"><span>True class:</span> <span data-nn-out="t"></span></label>
@@ -162,27 +179,28 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
       <input id="sm-s" type="range" min="-50" max="50" step="1" value="0" data-nn="s">
     </div>
   </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-nn-preset="init">Untrained (all logits 0)</button>
-    <button type="button" class="btn" data-nn-preset="right">Confident and right</button>
-    <button type="button" class="btn" data-nn-preset="wrong">Confident and wrong</button>
-    <button type="button" class="btn" data-nn-preset="shift">Shift every logit by +40</button>
-    <button type="button" class="btn" data-nn-preset="hot">Temperature 4</button>
-  </div>
-  <div class="nn-plot" tabindex="0" aria-label="Probabilities of the nine classes and the loss curve. Use the left and right arrow keys to step the logit gap.">
-    <svg class="nn-svg" role="img" aria-label="Bar chart of softmax probabilities for classes a to k, and the cross-entropy loss as the raised logit grows"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Grow the raised logit">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Probabilities of the nine classes and the loss curve. Use the left and right arrow keys to step the logit gap.">
+    <svg class="nn-svg" role="img" aria-label="Bar chart of softmax probabilities for classes a to k, and the cross-entropy loss as the raised logit grows"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Start from <i>Untrained (all logits 0)</i>. What loss do you expect? Then pick <i>Confident and wrong</i> and press <i>Play</i>: does the loss level off as the wrong logit grows, or keep climbing? Finally try <i>Shift every logit by +40</i>.</p>
   <p class="takeaway"><b>Takeaway:</b> Equal logits give $p = 1/9$ and loss $\ln 9 = 2.197$ for any label. Adding the same number to every logit changes nothing. Raising the true logit drives the loss towards $0$; raising a wrong one makes the loss grow by about one unit per unit of logit gap, with no ceiling.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> softmax and the loss by hand, the starting loss of ln 9 for nine equal logits, why the shifted softmax avoids overflow, and that sparse and one-hot labels give the same loss.</p>
 
 ```python
 import numpy as np

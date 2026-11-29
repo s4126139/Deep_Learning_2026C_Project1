@@ -155,7 +155,15 @@ Running statistics in BatchNormalization forget old batches geometrically: after
     <h3>Normalisation Mode Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Six pixels run from the centre of a spectrum to its edge (four example training images). Which mode keeps the falling profile of image 1, and which makes the faint edge look as important as the bright centre? Then compare <i>BatchNorm, training</i> with two different batch-mates.</p>
+  <p class="w-what">Six pixels from the centre to the edge of four example spectra, before and after each kind of normalisation.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a normalisation mode.</li>
+      <li>Compare the normalised bars with the raw ones: does the falling centre-to-edge shape survive?</li>
+      <li>Open <i>More controls</i> to choose the image and the BatchNorm batch-mate, pick a preset, or morph step by step.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Normalisation mode">
     <button type="button" class="btn" data-nn-set="mode:raw">Raw</button>
     <button type="button" class="btn" data-nn-set="mode:pooled">Normalization(axis=None)</button>
@@ -163,6 +171,8 @@ Running statistics in BatchNormalization forget old batches geometrically: after
     <button type="button" class="btn" data-nn-set="mode:bntrain">BatchNorm, training</button>
     <button type="button" class="btn" data-nn-set="mode:bninfer">BatchNorm, inference</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Image shown">
     <button type="button" class="btn" data-nn-set="img:0">Image 1</button>
     <button type="button" class="btn" data-nn-set="img:1">Image 2</button>
@@ -180,20 +190,28 @@ Running statistics in BatchNormalization forget old batches geometrically: after
     <button type="button" class="btn" data-nn-preset="pixel">Per-pixel (Step 5 ablation)</button>
     <button type="button" class="btn" data-nn-preset="bn">BatchNorm, training</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Raw and normalised pixel values. Use the left and right arrow keys to morph from raw to normalised.">
-    <svg class="nn-svg" role="img" aria-label="Bars of the six pixel values before and after normalisation"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Morph from raw to normalised">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Raw and normalised pixel values. Use the left and right arrow keys to morph from raw to normalised.">
+    <svg class="nn-svg" role="img" aria-label="Bars of the six pixel values before and after normalisation"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Six pixels run from the centre of a spectrum to its edge (four example training images). Which mode keeps the falling profile of image 1, and which makes the faint edge look as important as the bright centre? Then compare <i>BatchNorm, training</i> with two different batch-mates.</p>
   <p class="takeaway"><b>Takeaway:</b> Pooled normalisation is one shift and one scale, so the spectrum keeps its shape and every ratio of differences. Per-pixel normalisation rescales each frequency separately and erases the centre-to-edge contrast. BatchNorm in training mode makes an image's output depend on its batch-mates; inference mode removes that dependence.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> how many values pooled and per-pixel normalisation store, that <code>adapt()</code> matches the NumPy mean and variance, and that one shared shift and scale keeps every ratio of pixel differences.</p>
 
 ```python
 import os

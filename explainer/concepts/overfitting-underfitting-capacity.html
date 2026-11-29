@@ -336,13 +336,23 @@ validation accuracy (Step 3 item 7) separates the two.</p>
     <h3>Capacity Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> to raise the degree from 0 to 11. At which degree is the validation error lowest? Switch on <i>10% noisy labels</i> and play again: does the best degree move, and does the lowest validation error stay the same?</p>
+  <p class="w-what">Polynomials of growing degree fitted to 12 training points, with their training and validation errors.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag the polynomial degree.</li>
+      <li>Watch the training error keep falling while the validation error falls and then rises.</li>
+      <li>Open <i>More controls</i> to add noisy labels, pick a preset, or sweep the degree.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="cp-d"><span>Polynomial degree (capacity):</span> <span data-nn-out="d"></span></label>
       <input id="cp-d" type="range" min="0" max="11" step="1" value="3" data-nn="d">
     </div>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Label noise">
     <button type="button" class="btn" data-nn-set="noise:0">Clean labels</button>
     <button type="button" class="btn" data-nn-set="noise:1">10% noisy labels</button>
@@ -353,21 +363,32 @@ validation accuracy (Step 3 item 7) separates the two.</p>
     <button type="button" class="btn" data-nn-preset="over">Overfit (degree 11)</button>
     <button type="button" class="btn" data-nn-preset="noisy">Noisy, degree 8</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Fit to the training points and error curves against degree. Use the left and right arrow keys to change the degree.">
-    <svg class="nn-svg" role="img" aria-label="Left: training and validation points with the fitted polynomial. Right: training and validation error against degree."></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Sweep the degree">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Fit to the training points and error curves against degree. Use the left and right arrow keys to change the degree.">
+    <svg class="nn-svg" role="img" aria-label="Left: training and validation points with the fitted polynomial. Right: training and validation error against degree."></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> to raise the degree from 0 to 11. At which degree is the validation error lowest? Switch on <i>10% noisy labels</i> and play again: does the best degree move, and does the lowest validation error stay the same?</p>
   <p class="takeaway"><b>Takeaway:</b> Training error always falls with capacity, so it cannot choose the capacity; the validation curve can. Random labels raise the floor that no capacity can beat, and every degree past the best one costs more than on clean data.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> training and validation error of
+polynomial fits of growing degree on the toy data, and the validation
+ceiling the project’s noisy images impose.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> numpy.polynomial <span class="im">import</span> legendre</span>

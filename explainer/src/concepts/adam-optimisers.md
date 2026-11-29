@@ -142,12 +142,22 @@ Without bias correction the first step is $\alpha (1 - \beta_1)/\sqrt{1 - \beta_
     <h3>Optimiser Race on a Narrow Valley</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> on the default, then choose <i>Gradients × 0.01</i> and <i>Gradients × 10</i>. Which optimisers change behaviour, and which trace exactly the same path? Finally switch Adam's bias correction off and watch its first steps.</p>
+  <p class="w-what">Four optimisers (SGD, momentum, RMSprop and Adam) racing down the same narrow valley from the same starting point.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a gradient scale.</li>
+      <li>See which paths change and which stay exactly the same.</li>
+      <li>Open <i>More controls</i> to switch Adam's bias correction, change the other settings, pick a preset, or step the race.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Gradient scale">
     <button type="button" class="btn" data-nn-set="scale:0.01">Gradients × 0.01</button>
     <button type="button" class="btn" data-nn-set="scale:1">Gradients × 1</button>
     <button type="button" class="btn" data-nn-set="scale:10">Gradients × 10</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Adam bias correction">
     <button type="button" class="btn" data-nn-set="bias:on">Adam bias correction on</button>
     <button type="button" class="btn" data-nn-set="bias:off">off</button>
@@ -164,21 +174,29 @@ Without bias correction the first step is $\alpha (1 - \beta_1)/\sqrt{1 - \beta_
     <button type="button" class="btn" data-nn-preset="steep">Gradients × 10</button>
     <button type="button" class="btn" data-nn-preset="nobias">Adam without bias correction</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Paths of four optimisers on the contours of the loss. Use the left and right arrow keys to step.">
-    <svg class="nn-svg" role="img" aria-label="Contours of the loss one half of x squared plus 25 y squared, with the paths of SGD, momentum, RMSprop and Adam"></svg>
-  </div>
-  <div class="nn-legend"><span><i style="border-color:#4a5568"></i>SGD (α 0.07)</span><span><i style="border-color:#a85400"></i>Momentum 0.9 (α 0.02)</span><span><i style="border-color:#1e6b43"></i>RMSprop (α 0.15)</span><span><i style="border-color:#005ab5"></i>Adam (α 0.3)</span></div>
   <div class="widget-controls" role="group" aria-label="Optimisation steps">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Paths of four optimisers on the contours of the loss. Use the left and right arrow keys to step.">
+    <svg class="nn-svg" role="img" aria-label="Contours of the loss one half of x squared plus 25 y squared, with the paths of SGD, momentum, RMSprop and Adam"></svg>
+  </div>
+  <div class="nn-legend"><span><i style="border-color:#4a5568"></i>SGD (α 0.07)</span><span><i style="border-color:#a85400"></i>Momentum 0.9 (α 0.02)</span><span><i style="border-color:#1e6b43"></i>RMSprop (α 0.15)</span><span><i style="border-color:#005ab5"></i>Adam (α 0.3)</span></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> Press <i>Play</i> on the default, then choose <i>Gradients × 0.01</i> and <i>Gradients × 10</i>. Which optimisers change behaviour, and which trace exactly the same path? Finally switch Adam's bias correction off and watch its first steps.</p>
   <p class="takeaway"><b>Takeaway:</b> SGD and momentum step in gradient units, so rescaling the loss stalls or explodes them. RMSprop and Adam divide by the running root mean square of the gradient, so their paths do not change at all. That is why Adam at $10^{-3}$ is a safe untuned default; it is not a guarantee of the fastest descent.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> two Adam updates by hand checked against Keras, and how the bias-correction terms fade over the first steps.</p>
 
 ```python
 import os

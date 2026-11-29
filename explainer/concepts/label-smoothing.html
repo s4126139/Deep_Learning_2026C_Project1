@@ -321,7 +321,15 @@ changes which metric selects the model.</li>
     <h3>Label-Smoothing Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>, press <i>Play</i> to grow the logit gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> from 0 to 12. Where does the smoothed loss stop falling? Move <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>: what happens to that minimum? Then try <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.3</annotation></semantics></math>.</p>
+  <p class="w-what">Hard and smoothed targets for nine classes, the predicted probabilities, and the loss as the logit gap of the labelled class grows.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag the smoothing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> and the logit gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>.</li>
+      <li>Watch where the smoothed loss stops falling while the hard-target loss keeps going down.</li>
+      <li>Open <i>More controls</i> for presets, or grow <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> step by step.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="ls-e"><span>Smoothing ε:</span> <span data-nn-out="eps"></span></label>
@@ -332,14 +340,13 @@ changes which metric selects the model.</li>
       <input id="ls-d" type="range" min="0" max="12" step="0.1" value="4.4" data-nn="gap">
     </div>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-nn-preset="hard">ε = 0 (hard target)</button>
     <button type="button" class="btn" data-nn-preset="armd">ε = 0.1 (arm D)</button>
     <button type="button" class="btn" data-nn-preset="heavy">ε = 0.3</button>
     <button type="button" class="btn" data-nn-preset="over">Overconfident (Δ = 10)</button>
-  </div>
-  <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
-    <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
   </div>
   <div class="widget-controls" role="group" aria-label="Grow the logit gap">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -347,12 +354,26 @@ changes which metric selects the model.</li>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
+    <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>, press <i>Play</i> to grow the logit gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> from 0 to 12. Where does the smoothed loss stop falling? Move <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>: what happens to that minimum? Then try <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.3</annotation></semantics></math>.</p>
   <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ε</mi><mo>+</mo><mi>ε</mi><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1 - \varepsilon + \varepsilon/K</annotation></semantics></math>, so the loss has a finite best logit gap, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ε</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)</annotation></semantics></math>, and a floor equal to the target's entropy. Larger <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> means a smaller best gap and a higher floor.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the smoothed targets for nine
+classes, the loss at the best logit gap matching the target’s entropy,
+and that the sparse loss has no smoothing option in Keras 3.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>

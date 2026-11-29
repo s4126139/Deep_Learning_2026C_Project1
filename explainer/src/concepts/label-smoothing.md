@@ -121,7 +121,15 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
     <h3>Label-Smoothing Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> With $\varepsilon = 0.1$, press <i>Play</i> to grow the logit gap $\Delta$ from 0 to 12. Where does the smoothed loss stop falling? Move $\varepsilon$ to $0$: what happens to that minimum? Then try $\varepsilon = 0.3$.</p>
+  <p class="w-what">Hard and smoothed targets for nine classes, the predicted probabilities, and the loss as the logit gap of the labelled class grows.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag the smoothing $\varepsilon$ and the logit gap $\Delta$.</li>
+      <li>Watch where the smoothed loss stops falling while the hard-target loss keeps going down.</li>
+      <li>Open <i>More controls</i> for presets, or grow $\Delta$ step by step.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="ls-e"><span>Smoothing ε:</span> <span data-nn-out="eps"></span></label>
@@ -132,14 +140,13 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
       <input id="ls-d" type="range" min="0" max="12" step="0.1" value="4.4" data-nn="gap">
     </div>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-nn-preset="hard">ε = 0 (hard target)</button>
     <button type="button" class="btn" data-nn-preset="armd">ε = 0.1 (arm D)</button>
     <button type="button" class="btn" data-nn-preset="heavy">ε = 0.3</button>
     <button type="button" class="btn" data-nn-preset="over">Overconfident (Δ = 10)</button>
-  </div>
-  <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
-    <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
   </div>
   <div class="widget-controls" role="group" aria-label="Grow the logit gap">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
@@ -147,11 +154,22 @@ Take an image whose given label $t$ is wrong and whose real pattern belongs to c
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Targets and predictions for nine classes, and the loss against the logit gap. Use the left and right arrow keys to step the logit gap.">
+    <svg class="nn-svg" role="img" aria-label="Bars of the smoothed target and the predicted probabilities, and loss curves for the hard and smoothed targets"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> With $\varepsilon = 0.1$, press <i>Play</i> to grow the logit gap $\Delta$ from 0 to 12. Where does the smoothed loss stop falling? Move $\varepsilon$ to $0$: what happens to that minimum? Then try $\varepsilon = 0.3$.</p>
   <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to $1 - \varepsilon + \varepsilon/K$, so the loss has a finite best logit gap, $\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)$, and a floor equal to the target's entropy. Larger $\varepsilon$ means a smaller best gap and a higher floor.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the smoothed targets for nine classes, the loss at the best logit gap matching the target's entropy, and that the sparse loss has no smoothing option in Keras 3.</p>
 
 ```python
 import os

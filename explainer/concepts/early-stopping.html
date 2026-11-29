@@ -326,11 +326,21 @@ epoch.</li>
     <h3>Early-Stopping Simulator</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> With the curves of Section 4, press <i>Play</i> for <code>val_accuracy</code> with patience 10. Then switch the monitor to <code>val_loss</code>: at which epoch does training stop, and how much validation accuracy do the restored weights lose? Try patience 0 and 20 as well.</p>
+  <p class="w-what">The example training and validation curves of Section 4 with an early-stopping rule: which epoch is best and when training stops.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick what to monitor: validation accuracy or validation loss.</li>
+      <li>Read the best epoch and the stopping epoch in the chart.</li>
+      <li>Open <i>More controls</i> to switch weight restoring, change the patience, pick a preset, or step through the epochs.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Monitored metric">
     <button type="button" class="btn" data-nn-set="mon:acc">monitor="val_accuracy"</button>
     <button type="button" class="btn" data-nn-set="mon:loss">monitor="val_loss"</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
   <div class="widget-controls" role="group" aria-label="restore_best_weights">
     <button type="button" class="btn" data-nn-set="restore:1">restore_best_weights=True</button>
     <button type="button" class="btn" data-nn-set="restore:0">False</button>
@@ -347,21 +357,32 @@ epoch.</li>
     <button type="button" class="btn" data-nn-preset="impatient">Patience 0</button>
     <button type="button" class="btn" data-nn-preset="norestore">No restore</button>
   </div>
-  <div class="nn-plot" tabindex="0" aria-label="Accuracy and loss curves with the best and stopping epochs. Use the left and right arrow keys to step through epochs.">
-    <svg class="nn-svg" role="img" aria-label="Training and validation accuracy, validation loss, the patience window, and the best and stopping epochs"></svg>
-  </div>
   <div class="widget-controls" role="group" aria-label="Epochs">
     <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
     <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
     <button type="button" class="btn" data-nn-step="1">Next ▶</button>
   </div>
   <p class="nn-step" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  </details>
+  <div class="nn-plot" tabindex="0" aria-label="Accuracy and loss curves with the best and stopping epochs. Use the left and right arrow keys to step through epochs.">
+    <svg class="nn-svg" role="img" aria-label="Training and validation accuracy, validation loss, the patience window, and the best and stopping epochs"></svg>
+  </div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+  <div class="widget-readout"></div>
+  <p class="predict-prompt"><b>Predict:</b> With the curves of Section 4, press <i>Play</i> for <code>val_accuracy</code> with patience 10. Then switch the monitor to <code>val_loss</code>: at which epoch does training stop, and how much validation accuracy do the restored weights lose? Try patience 0 and 20 as well.</p>
   <p class="takeaway"><b>Takeaway:</b> The run stops <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> epochs after the last strict improvement of the monitored value, and restoring returns the weights of that best epoch. When noisy labels make validation loss rise early, monitoring the loss stops too soon; monitoring the selection metric, accuracy, keeps the better model.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the Keras early-stopping rule on
+an example sequence of validation accuracies, and how many extra steps
+patience 10 costs in the project.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>

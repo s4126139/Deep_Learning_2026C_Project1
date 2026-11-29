@@ -4736,6 +4736,8 @@
       const out = cfg.render(S, svg) || {};
       readout.innerHTML = out.readout || "";
       stepOut.innerHTML = out.step || "";
+      // The first line of each nn readout is its one-sentence result: show it as "What to notice".
+      setNotice(root, out.notice || (out.readout || "").split("<br>")[0]);
       sync();
     }
     function stop() { clearTimeout(timer); timer = 0; S.playing = false; }
