@@ -19,7 +19,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
       - the `f`/`k` diagnosis: of the 87 hard clean `f`/`k` images, 34 are confident disagreements with the label (opposite class ≥ 0.70) and only 12 are coin flips, so the remaining `f`/`k` error is label noise or a real overlap of the two classes, which more training cannot remove.
     - **5G** (omp's go for the training block only, 29/11): eleven finalists at ten seeds, plus seed-0 distillation screens of the narrow autocorrelation models. Neon stops before the interleaved timing until omp's go on an idle machine.
     - **Open for the student (5G table):** a distilled model's Cell 1 must also train its teachers, because Cell 1 may use only the dataset: 11 runs for the distilled main model, 12 for born-again generation 2. Each finalist gets a Cell 1 cost column (models trained, GPU minutes) beside accuracy, parameters, and CPU time.
-  - Explainer readability (Decisions, 29/11): step pages 0–4 merged (`b287225`) and the Concepts Library merged (`c820563`..`86d0512`). **In progress (the student, 29/11): a widget clarity review of all 32 widgets** (11 on step pages, 21 on 20 concept pages). Four independent readers, who did not write the text, read each widget as a beginner against a fixed eight-point test (`/tmp/widget-review/CONTEXT.md`) and operated it; their findings are in `/tmp/widget-review/findings-A.md` to `findings-D.md` (1 widget rated clear, 22 mostly clear, 9 hard to follow). Next: omp rules on the findings, the worker applies the wording fixes, omp merges.
+  - Explainer readability (Decisions, 29/11): step pages 0–4 merged (`b287225`), the Concepts Library merged (`c820563`..`86d0512`), and the widget wording round merged (`d540b4e`..`cea11af`). **In progress: a second independent clarity review** of the 32 rewritten widgets by two fresh readers (`/tmp/widget-review2/`). Any remaining problems go back to the worker for a final small round.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
   - Done 29/11: step 4 fix round (items 14–17: deterministic 12-epoch BN probe, 6 PreciseBN seed-0 + 4 five-seed BN models, 3 compact five-seed models, 11-model 21-round interleaved timing with 231 raw rounds saved, updated figures).
   - Done 28/11: step 4 build (`notebooks/04_capacity.ipynb`, 60 runs including 13 free-exploration runs and 21-round interleaved timing, items 1–12).
@@ -713,3 +713,29 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
     - the 33 new leads were read for accuracy.
   - **Not changed:** prose, formulas, and numbers inside the sections; the section numbers (the "Read first" row keeps "2.", because the prose and the checker refer to sections by number).
   - **Not done by the worker:** the widget-text clarity test omp sent as an addition during the run. The independent review above covers it.
+- **Widget wording round (the student, 29/11: "check every widget's explanation is easy to understand"; merged by omp as `d540b4e`..`cea11af`).**
+  - **First review:** four independent readers read all 32 widgets as beginners against an eight-point test and operated them. They rated 1 clear, 22 mostly clear, and 9 hard to follow (`/tmp/widget-review/findings-A.md` to `findings-D.md`).
+  - **omp's ruling** (`/tmp/widget-review/omp-decisions.md`): one definition per term across the site, and a list of more than 30 defects. Examples:
+    - the split-simulator text described its bars wrongly;
+    - a console error in the confusion-matrix widget;
+    - the capacity widget called degree 2 "overfitting";
+    - the softmax "+40 shift" preset also changed the logit gap;
+    - the optimiser notice suggested Adam's path changed under gradient scaling;
+    - the GAP-under-shift claim was false while the streak leaves the frame.
+  - **The worker** (six commits) added:
+    - a "Words used here" list;
+    - a named first action and a legend in words;
+    - a notice that states what the current state means;
+    - a "Why this matters for the project" line on every widget.
+
+    It also fixed the listed defects.
+  - **Worker's checks:** facts check 39/39 pages; 0 console errors and 0 overflow at three widths with every control driven; SVG audit clean; every widget within +100 px of its old height.
+  - **omp's checks:**
+    - the build reproduces the committed pages;
+    - `check_concepts.py` 41/41;
+    - all 32 widgets carry the "Words used here" list (except `symmetry-picker`, which defines its terms inline) and the "Why this matters" line;
+    - the confusion-matrix preset raises no console error;
+    - degree 2 now reads "underfitting";
+    - the +40 shift leaves the probabilities unchanged;
+    - the split-simulator text says what the bars count.
+  - The worker's earlier text pass (`5a5baa0`) was dropped when its branch was reset; the merged round covers the same points.
