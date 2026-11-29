@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 4 · Scale Up Until It Overfits (Planned) — COSC3007 Project 1</title>
+<title>Step 4 · Scale Up Until It Overfits — COSC3007 Project 1</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -29,81 +29,303 @@
 </nav>
 
 <main id="main">
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
-      <span>Step 4 of 7 · Planned 29 November 2026 · Book §6.6</span>
+      <span>Step 4 of 7 · 29 November 2026 · Book §6.6</span>
       <span class="chip doing">in progress</span>
     </div>
-    <h1>Scale Up Until It Overfits (Planned Preview)</h1>
-    <p class="hero-question">How much model capacity does this 9-class spectrum problem actually need before validation loss starts getting worse?</p>
+    <h1>Scale Up Until It Overfits</h1>
+    <p class="hero-question">Where does capacity actually saturate on these 32 × 32 spectra, why did BatchNorm initially look broken, and which main and compact models carry into Step 5?</p>
     <div class="tldr">
-      <p class="tldr-title">In 30 seconds (planned — no experiments run yet)</p>
+      <p class="tldr-title">In 30 seconds</p>
       <ul>
-        <li>Intentionally increase layers, filter width, and epochs beyond the Step 3 baseline until <span class="tag tag-val">Val</span> loss stops improving and climbs.</li>
-        <li>Plot <span class="tag tag-train">Train</span> vs <span class="tag tag-val">Val</span> learning curves to find the boundary between <a class="term" href="concepts/overfitting-underfitting-capacity.html" data-term="concept-overfitting">underfitting and overfitting</a>.</li>
-        <li>Draft the capacity findings for the report's Model Architecture section before Step 5 regularises and shrinks.</li>
+        <li><b>Capacity saturates near 0.3 M parameters (94 runs):</b> on the plain CoordConv grid (24k–4.69M params), <b><code>grid_s3_w32_c2</code></b> (<b>288,457</b> params) reaches <b>84.48% ± 0.11</b> over 5 seeds (<b>84.44% ± 0.26</b> over 10; <b>+1.12 ± 0.17 pp</b> over Step 3's anchor). Quadrupling to 1.15M adds <b>−0.03 pp</b>; the 2.15M <code>pbn_xcep_l</code> reaches <b>84.78% ± 0.23</b> (<b>+0.30 pp &lt; X = 0.5 pp</b> at 7.4× params and 10.9× CPU time).</li>
+        <li><b>Stale BatchNorm moving statistics exposed &amp; fixed:</b> Keras's exponential moving average (EMA) lagged behind fast weight updates under Adam (<a href="references.html#ref-wu2021">Wu &amp; Johnson, 2021</a>), making <code>2x2_bn</code> swing between <b>19.5% and 70.6%</b> on weights that actually scored <b>81.3%–83.8%</b>. Re-estimating BN population statistics on 80 training batches (<b>PreciseBN</b>) restored clean peaks at epochs 11–14, yet at 0.3M parameters BN still trailed the plain model by 0.56–0.79 pp.</li>
+        <li><b>Two models into Step 5 + finer tie band:</b> <b>Main model</b> <code>grid_s3_w32_c2</code> (288,457 params, <code>0.0814 ms/img</code> CPU); <b>Compact model</b> <code>explore_res_s3_w16</code> (75,545 params, <b>83.47% ± 0.21</b>, 3.8× fewer params, 3.2× faster CPU). Main model's 10-seed SD fell to <b>0.261 pp</b>, splitting the tie band into <b>&lt; 0.25 pp</b> for cost-free changes and <b>X = 0.5 pp</b> for larger or slower models.</li>
       </ul>
     </div>
   </section>
 
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
   <h2 class="section-head">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/overfitting-underfitting-capacity.html">
-      <b>Overfitting &amp; underfitting</b>
-      <span>Underfitting = too weak to learn; overfitting = memorising training quirks while val degrades.</span>
+      <b>Capacity saturation &amp; overfitting</b>
+      <span>Beyond 0.3 M parameters, extra capacity memorises random labels instead of raising validation accuracy.</span>
     </a>
-    <a class="term-chip" href="concepts/early-stopping.html">
-      <b>Early stopping</b>
-      <span>Stopping at peak validation score before late epochs memorise the ~10% streak-dominated noise.</span>
+    <a class="term-chip" href="concepts/normalisation-layers.html">
+      <b>Stale EMA vs PreciseBN</b>
+      <span>Moving averages lag fast Adam updates; re-estimating exact population variance over 80 train batches fixes validation.</span>
     </a>
-    <a class="term-chip" href="concepts/overfitting-underfitting-capacity.html">
-      <b>Model capacity</b>
-      <span>Number of layers and channels controlling how complex a pattern the network can represent.</span>
+    <a class="term-chip" href="concepts/pareto-front.html">
+      <b>Pareto X-tolerance</b>
+      <span>Within <code>X = 0.5 pp</code> of the ceiling (<code>pbn_xcep_l</code>), choose the model with 7.4× fewer params and 10.9× faster CPU.</span>
+    </a>
+    <a class="term-chip" href="concepts/label-noise.html">
+      <b>Random-label memorisation</b>
+      <span><code>train_tau_acc</code> tracks how fast a model memorises the 1,050 above-<code>τ</code> training images while val above <code>τ</code> stays at 11.4%.</span>
+    </a>
+    <a class="term-chip" href="concepts/params-flops-latency.html">
+      <b>Interleaved timing &amp; IQR</b>
+      <span>21 alternating rounds in one process pin CPU medians within 6%–18% IQR and show params, FLOPs, and latency diverge.</span>
+    </a>
+    <a class="term-chip" href="concepts/seed-variance.html">
+      <b>Split tie band (0.25 / 0.5 pp)</b>
+      <span>Main model's 0.261 pp 10-seed SD cuts 2 SE to 0.234 pp: <code>&lt;0.25 pp</code> ties cost-free changes; <code>X = 0.5 pp</code> governs size/speed.</span>
     </a>
   </div>
 
-  <h2 class="section-head">What Is Planned</h2>
+  <!-- 3. IDEA CARDS -->
+  <h2 class="section-head">Key Results &amp; Evidence</h2>
 
   <article class="idea-card">
     <div class="idea-visual">
-      <svg viewBox="0 0 360 236" role="img" aria-label="Illustrative sketch with no measured values: over the epochs, training loss keeps falling while validation loss falls to a minimum and then rises. The minimum marks the best epoch, the one early stopping keeps; to its right the gap between the curves widens as the model starts to overfit.">
-        <rect x="40" y="16" width="310" height="160" fill="#fff"/>
-        <rect x="190.0" y="16" width="160.0" height="160" fill="#fff6eb"/>
-        <text x="344" y="32" font-size="11.5" font-weight="700" fill="#a85400" text-anchor="end">overfitting zone</text>
-        <line x1="40" y1="176" x2="350" y2="176" stroke="#8a94a6"/>
-        <line x1="40" y1="16" x2="40" y2="176" stroke="#8a94a6"/>
-        <text x="350" y="192" font-size="11.2" fill="#4a5263" text-anchor="end">epochs →</text>
-        <text x="14" y="96.0" font-size="11.2" fill="#4a5263" text-anchor="middle" transform="rotate(-90 14 96.0)">loss</text>
-        <polyline points="46.0,34.7 51.0,41.2 55.9,47.3 60.9,53.1 65.9,58.7 70.8,63.9 75.8,68.8 80.8,73.6 85.7,78.0 90.7,82.2 95.7,86.2 100.6,90.0 105.6,93.7 110.6,97.1 115.5,100.3 120.5,103.4 125.5,106.3 130.4,109.0 135.4,111.7 140.4,114.1 145.3,116.5 150.3,118.7 155.3,120.8 160.2,122.8 165.2,124.7 170.2,126.5 175.1,128.3 180.1,129.9 185.1,131.4 190.0,132.9 195.0,134.2 200.0,135.6 204.9,136.8 209.9,138.0 214.9,139.1 219.8,140.1 224.8,141.1 229.8,142.1 234.7,143.0 239.7,143.8 244.7,144.7 249.6,145.4 254.6,146.1 259.6,146.8 264.5,147.5 269.5,148.1 274.5,148.7 279.4,149.3 284.4,149.8 289.4,150.3 294.3,150.8 299.3,151.2 304.3,151.6 309.2,152.0 314.2,152.4 319.2,152.8 324.1,153.1 329.1,153.5 334.1,153.8 339.0,154.1 344.0,154.3" fill="none" stroke="#005ab5" stroke-width="2.4"/>
-        <polyline points="46.0,34.7 51.0,40.5 55.9,45.9 60.9,51.0 65.9,55.8 70.8,60.3 75.8,64.4 80.8,68.3 85.7,71.9 90.7,75.3 95.7,78.4 100.6,81.2 105.6,83.9 110.6,86.3 115.5,88.6 120.5,90.6 125.5,92.4 130.4,94.1 135.4,95.6 140.4,97.0 145.3,98.1 150.3,99.2 155.3,100.1 160.2,100.8 165.2,101.4 170.2,101.9 175.1,102.3 180.1,102.5 185.1,102.7 190.0,102.7 195.0,102.6 200.0,102.4 204.9,102.1 209.9,101.7 214.9,101.2 219.8,100.7 224.8,100.0 229.8,99.3 234.7,98.4 239.7,97.5 244.7,96.6 249.6,95.5 254.6,94.4 259.6,93.1 264.5,91.9 269.5,90.5 274.5,89.1 279.4,87.6 284.4,86.1 289.4,84.5 294.3,82.8 299.3,81.1 304.3,79.3 309.2,77.4 314.2,75.5 319.2,73.5 324.1,71.5 329.1,69.4 334.1,67.3 339.0,65.1 344.0,62.9" fill="none" stroke="#e69f00" stroke-width="2.4"/>
-        <line x1="190.0" y1="16" x2="190.0" y2="176" stroke="#a85400" stroke-width="1.3" stroke-dasharray="4,3"/>
-        <circle cx="190.0" cy="102.7" r="4.5" fill="#a85400" stroke="#fff" stroke-width="1.5"/>
-        <line x1="338" y1="66.9" x2="338" y2="150.3" stroke="#1b202b" stroke-width="1.2"/>
-        <text x="333" y="112.6" font-size="11.2" font-weight="700" fill="#1b202b" text-anchor="end">gap widens</text>
-        <text x="52" y="107.3" font-size="11.5" font-weight="700" fill="#005ab5">train loss</text>
-        <text x="198.0" y="93.1" font-size="11.5" font-weight="700" fill="#a85400">val loss</text>
-        <text x="190.0" y="192" font-size="11.2" font-weight="700" fill="#a85400" text-anchor="middle">best epoch</text>
-        <text x="190.0" y="206" font-size="11.2" fill="#4a5263" text-anchor="middle">(early stopping restores it)</text>
-        <text x="180" y="228" font-size="11.2" fill="#4a5263" text-anchor="middle">Illustrative sketch: Step 4 measures the real curves</text>
-      </svg>
+      <figure>
+        <img src="../artifacts/figures/step4_acc_vs_params.png" alt="Validation accuracy against trainable parameters across Step 4 families showing capacity saturating near 0.3 million parameters with grid_s3_w32_c2 inside X equals 0.5 percentage points of pbn_xcep_l">
+        <figcaption>Step 4 accuracy vs trainable parameters (log scale): five-seed means ± SD for confirmed models alongside seed-0 screens across all families.</figcaption>
+      </figure>
     </div>
     <div class="idea-body">
-      <h3>Why deliberately overfit first?</h3>
-      <p>Following Chollet &amp; Watson (§6.6), you cannot tell how much regularisation a model needs until you first prove it has enough capacity to capture all real texture signal in the data. Once <span class="tag tag-train">Train</span> keeps improving while <span class="tag tag-val">Val</span> turns upward, we know our capacity ceiling.</p>
-      <p>Every scaled run will still be logged with its parameter count and inference speed so Step 5 knows exactly where to start trimming back down.</p>
+      <h3>1. Capacity saturates near 0.3 M parameters — and picks our main model</h3>
+      <p>Starting from Step 3's winning baseline (<code>anchor_r5</code>, 94,697 params, <b>83.36% ± 0.41</b> under the Step 4 patience-30, 200-epoch protocol), we swept a 12-configuration plain CoordConv grid (3 or 4 stages, widths 16/32/64, 1 or 2 convs/stage; 24,313 to 4,690,569 params), a 2 × 2 factorial of BatchNorm (<a href="references.html#ref-ioffe2015">Ioffe &amp; Szegedy, 2015</a>) and residual shortcuts (<a href="references.html#ref-he2016a">He et al., 2016a</a>), CIFAR-style ResNet-20 (<a href="references.html#ref-zagoruyko2016">Zagoruyko &amp; Komodakis, 2016</a>), and mini-Xception (<a href="references.html#ref-chollet2017">Chollet, 2017</a>; <a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>, §9.5):</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Model</th><th class="num">5-seed val</th><th class="num">vs Main (pp)</th><th class="num">Params</th><th class="num">CPU ms [IQR]</th></tr>
+          <tr><td><code>grid_s3_w16_c1</code> (smallest)</td><td class="num">82.25% ± 0.54</td><td class="num">−2.23 ± 0.21</td><td class="num">24,313</td><td class="num">0.0116 [0.0015]</td></tr>
+          <tr><td><code>anchor_r5</code> (Step 3 ref.)</td><td class="num">83.36% ± 0.41</td><td class="num">−1.12 ± 0.17</td><td class="num">94,697</td><td class="num">0.0239 [0.0036]</td></tr>
+          <tr class="hl-row"><td><b>Compact:</b> <code>explore_res_s3_w16</code></td><td class="num"><b>83.47% ± 0.21</b></td><td class="num">−1.00 ± 0.11</td><td class="num"><b>75,545</b></td><td class="num"><b>0.0251</b> [0.0031]</td></tr>
+          <tr class="hl-row"><td><b>Main:</b> <code>grid_s3_w32_c2</code></td><td class="num"><b>84.48% ± 0.11</b><br>(10s: 84.44 ± 0.26)</td><td class="num">0.00</td><td class="num"><b>288,457</b></td><td class="num"><b>0.0814</b> [0.0060]</td></tr>
+          <tr><td><code>grid_s3_w64_c2</code> (4× wider)</td><td class="num">84.45% ± 0.34</td><td class="num">−0.03 ± 0.18</td><td class="num">1,148,297</td><td class="num">0.2646 [0.0165]</td></tr>
+          <tr><td><b>Ceiling:</b> <code>pbn_xcep_l</code></td><td class="num">84.78% ± 0.23</td><td class="num">+0.30 ± 0.09</td><td class="num">2,147,385</td><td class="num">0.8901 [0.0624]</td></tr>
+        </table>
+      </div>
+      <p><b>Decision (29 Nov):</b> Keeping three stages (an <code>8 × 8</code> map before global average pooling) beat four stages (<code>4 × 4</code>, seed-0 83.19%–84.23%) at every matched width, because finer spatial resolution preserves frequency location. <b><code>grid_s3_w32_c2</code></b> sits inside <code>X = 0.5 pp</code> of <code>pbn_xcep_l</code> at <b>7.4× fewer parameters</b> and <b>10.9× faster CPU inference</b>, so it becomes our <b>main model</b> while <code>pbn_xcep_l</code> stays as the accuracy ceiling and a candidate distillation teacher.</p>
     </div>
   </article>
 
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step4_learning_curves.png" alt="Learning curves across small, medium, and large Step 4 models showing validation loss minimum shifting earlier, random-label training accuracy climbing, and BatchNorm stale-EMA oscillation before PreciseBN">
+        <figcaption>Per-epoch trajectories across capacities (seed 0): validation loss minimum shifts earlier while random-label training accuracy climbs, and stale EMA caused early-epoch swings on BN models.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>2. Stale BatchNorm moving statistics were an evaluation artefact</h3>
+      <p>In the first build, every BatchNorm model jumped wildly on validation between epochs (for example <b>19.48% → 61.93% → 43.40%</b> on epochs 1–3 of <code>2x2_bn</code> while training accuracy climbed smoothly from 72.59% to 84.10%), forcing early stopping onto epochs 83–171 only after memorising 100% of random training labels.</p>
+      <p>A 12-epoch probe on <code>2x2_bn</code> (seed 0) scoring the <i>exact same weights</i> three ways caught the bug (<a href="references.html#ref-wu2021">Wu &amp; Johnson, 2021</a>, §3): Keras's moving averages (EMA) lagged behind fast weight updates under constant-rate Adam (scoring <b>19.48%–70.64%</b>), whereas re-estimating population mean and variance on training batches at the current weights (<b>PreciseBN</b>) gave <b>81.32%–83.76%</b>, matching validation-batch statistics (<b>80.94%–83.50%</b>). Even momentum 0.9 failed to fix it.</p>
+      <p><b>After re-running with PreciseBN (80 fixed training batches, +4.0% net epoch overhead):</b> the 0.3M BN models peaked cleanly at median epochs 11–14 (<code>train_tau_acc</code> 16.3%–19.7% instead of 100%), yet still trailed BN-free <code>grid_s3_w32_c2</code> by <b>−0.79 ± 0.16 pp</b> (<code>pbn_2x2_bn</code>, 83.69%) and <b>−0.56 ± 0.18 pp</b> (<code>pbn_2x2_bn_res</code>, 83.92%). Meanwhile <code>pbn_xcep_l</code> jumped to the top overall (84.78%), reversing the stale-EMA conclusion. Every future BN run uses PreciseBN validation; because our main and compact models omit BN, Cell 2 and Step 6 are unaffected.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step4_full_length_curves.png" alt="Full 200-epoch trajectories for the largest model of each family showing validation loss rising 2.1 to 3.4 fold while validation accuracy stays within 0.3 to 0.7 percentage points and random-label training accuracy reaches 100 percent">
+        <figcaption>Full 200-epoch runs without early stopping (largest model per family): validation loss climbs 2.08–3.42× while validation accuracy stays nearly flat and random-label memorisation reaches 99.4%–100%.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>3. Where models overfit — and what they memorise</h3>
+      <p>Validation loss reaches its minimum earlier as capacity grows: <b>epoch 177</b> at 24k params, <b>63</b> at 95k, <b>18</b> at 288k, and <b>8</b> at 1.15M and above. Afterwards it climbs up to <b>3.42×</b> (to <b>1.71</b> at epoch 200 on the 4.69M plain model; 2.08–3.42× across all three full-200 family runs) while validation accuracy remains within <b>0.31 pp</b> of its peak (<a href="references.html#ref-nakkiran2020">Nakkiran et al., 2020</a>), confirming why early stopping monitors accuracy instead of loss.</p>
+      <p>Training accuracy on the 1,050 random-label images above <code>τ</code> (<code>train_tau_acc</code>; <a href="references.html#ref-arpit2017">Arpit et al., 2017</a>; <a href="references.html#ref-zhang2017">Zhang et al., 2017</a>) begins near 11%, sits at a 10-seed median of <b>20.9%</b> at the main model's best epoch, then surges to <b>63.5%</b> by the main model's final epoch (seed 0) and <b>78.1%–100.0%</b> above 1M params. Yet pooled across all <b>94</b> Step 4 runs, validation accuracy above <code>τ</code> is <b>2,546 / 22,372 (11.4%)</b> — pure 11.1% chance even at 100% random-label memorisation. Step 5 regularisation and cleaning target this exact memorisation phase.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step4_acc_vs_cpu.png" alt="Validation accuracy against 21-round interleaved CPU inference time showing the Pareto frontier from grid_s3_w16_c1 through compact explore_res_s3_w16 and main grid_s3_w32_c2 to ceiling pbn_xcep_l">
+        <figcaption>Accuracy vs 21-round interleaved CPU latency (horizontal bars show IQR, 6%–18% of median): compact <code>explore_res_s3_w16</code> sits 3.2× left of the main model and 35× left of <code>pbn_xcep_l</code>.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>4. The compact frontier: 3.8× smaller, 3.2× faster, 1 pp behind</h3>
+      <p>Because the rubric ranks trainable parameters and inference speed beside accuracy, Step 4 confirmed three compact candidates across five seeds (<code>grid_s3_w16_c1</code>, <code>grid_s4_w16_c1</code>, and <code>explore_res_s3_w16</code>). The 3-stage BN-free residual width-16 model <b><code>explore_res_s3_w16</code></b> (<b>75,545</b> params, 20.9M FLOPs) reaches <b>83.47% ± 0.21</b>: <b>−1.00 ± 0.11 pp</b> below the main model with <b>3.8× fewer parameters</b> and <b>3.2× faster CPU inference</b> (<code>0.0251</code> vs <code>0.0814 ms/img</code>).</p>
+      <p>It matches Step 3's anchor (<code>+0.12 ± 0.21 pp</code>) with 20% fewer parameters and half its seed SD (<code>0.21</code> vs <code>0.41 pp</code>). Meanwhile the tiniest model (<code>grid_s3_w16_c1</code>, 24,313 params) trails the main model by <b>−2.23 ± 0.21 pp</b> at 7.0× faster CPU. Carrying both <b><code>grid_s3_w32_c2</code></b> (main) and <b><code>explore_res_s3_w16</code></b> (compact) into Step 5 lets us pick the final trade-off once both are regularised and tuned.</p>
+    </div>
+  </article>
+
+  <article class="idea-card">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step4_flops_vs_cpu.png" alt="FLOPs per image against 21-round interleaved CPU latency showing strong divergence where four-stage width-16 is 1.7 times faster than anchor despite more parameters and mini-Xception is 10.9 times slower than main at 6.7 times FLOPs">
+        <figcaption>FLOPs per image vs 21-round interleaved CPU latency (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>): memory bandwidth and layer overhead break naive parameter/FLOPs scaling.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>5. Speed follows neither parameters nor FLOPs — plus free exploration</h3>
+      <p>Using 21 alternating interleaved rounds in one process (<a href="references.html#ref-reddi2020">Reddi et al., 2020</a>; CPU IQR <b>6%–18%</b> of the median), two sharp divergences stand out (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>): <code>grid_s4_w16_c1</code> has <i>more</i> parameters than <code>anchor_r5</code> (98,745 vs 94,697) yet runs <b>1.7× faster on CPU</b> (<code>0.0138</code> vs <code>0.0239 ms/img</code>) because stage 1 uses half as many channels at full <code>32 × 32</code> resolution; conversely, <code>pbn_xcep_l</code>'s depthwise separable convolutions and BN layers make it <b>10.9× slower</b> than the main model on CPU at <b>6.7×</b> the FLOPs.</p>
+      <p><b>Ten-seed noise calibration:</b> Over 10 seeds, the main model's single-run SD fell by half to <b>0.261 pp</b> (95% CI <code>[0.180, 0.477]</code>), cutting <code>2s/√5</code> from 0.46 to <b>0.234 pp</b>. We therefore split the tie band (29 Nov): <b>&lt; 0.25 pp</b> for parameter-/latency-neutral changes (regularisation, schedules, optimiser), <b>X = 0.5 pp</b> for larger/slower architectures, and the cleaning-arm gate unchanged (<code>&gt; 2 SE</code> and <code>≥ 0.5 pp</code>).</p>
+      <details>
+        <summary>13 free-exploration ideas &amp; other runs tried in <code>notebooks/04_capacity.ipynb</code></summary>
+        <ul>
+          <li><b>Free exploration (seed 0 on residual base):</b> <code>explore_res_s3_w16</code> (promoted to compact slot); squeeze-and-excitation (<a href="references.html#ref-hu2018">Hu et al., 2018</a>) 84.63%; polar coordinates 84.56%; GroupNorm (<a href="references.html#ref-wu2018">Wu &amp; He, 2018</a>) 84.36% and LayerNorm 84.21% (immune to EMA lag); wider/2-block residuals 84.34%–84.74%; 5×5 stem 84.05%; GAP+GMP 83.92%; stride-2 downsampling 83.81% at <b>41% less CPU time</b>; ConvNeXt-style block (<a href="references.html#ref-liu2022">Liu et al., 2022</a>) 82.90%; pre-activation ResNet-20 (<a href="references.html#ref-he2016b">He et al., 2016b</a>) 82.21% (stale EMA). Stride-2 and SE stay as Step 5 shrinking leads.</li>
+          <li><b>Also logged:</b> 4-stage plain grid (83.19%–84.23%), superseded stale-EMA ResNet-20 (w8/16/32/40) and mini-Xception (xs/s/m/l) sweeps, conditional LR check (not triggered: large models neither trailed small ones nor oscillated &gt; 2 pp), and callback overheads (+11.7% overfitting diagnostics, +4.0% PreciseBN).</li>
+        </ul>
+      </details>
+    </div>
+  </article>
+
+  <!-- 4. INTERACTIVE WIDGETS (built by Opus 5.5 worker with explain-visually skill) -->
+  <h2 class="section-head">Try It: Interactive Step 4 Labs</h2>
+
+  <section class="widget-card" data-widget="step4-pbn-probe">
+    <div class="widget-head">
+      <h3>Lab 1 · Stale EMA vs PreciseBN Scrubber (<code>2x2_bn</code>, Seed 0)</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p>Scrub across epochs 1–45 of the exact same training run to see why Keras's moving averages hid the real epoch-15 peak and pushed early stopping past 100% random-label memorisation.</p>
+    <p class="predict-prompt"><b>Predict:</b> Both validation curves score the <i>same weights</i> after every epoch; only the BatchNorm mean and variance used for scoring differ. Before you move the slider: how far apart are the two scores after epoch 1, and which epoch would early stopping keep under each?</p>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="s4p-epoch"><span>Epoch (one set of weights, scored two ways):</span> <span data-s4p-out="epoch">15</span></label>
+        <input id="s4p-epoch" type="range" min="1" max="45" step="1" value="15" data-s4p="epoch">
+      </div>
+      <button type="button" class="btn" data-s4p-play aria-pressed="false">Play</button>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Epoch presets">
+      <span class="s2-row-label">Jump to:</span>
+      <button type="button" class="btn" data-s4p-epoch="1">Epoch 1 (61.7 pp gap!)</button>
+      <button type="button" class="btn" data-s4p-epoch="15">Epoch 15 (PreciseBN peak)</button>
+      <button type="button" class="btn" data-s4p-epoch="35">Epoch 35 (EMA dips to 53%)</button>
+      <button type="button" class="btn" data-s4p-epoch="45">Epoch 45 (85.9% memorised)</button>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Curves shown">
+      <span class="s2-row-label">Show:</span>
+      <button type="button" class="btn s4-pill" data-s4p-show="ema" aria-pressed="true"><i class="s4-sw s4-sw-ema" aria-hidden="true"></i>Stale EMA</button>
+      <button type="button" class="btn s4-pill" data-s4p-show="pbn" aria-pressed="true"><i class="s4-sw s4-sw-pbn" aria-hidden="true"></i>PreciseBN</button>
+      <button type="button" class="btn s4-pill" data-s4p-show="tau" aria-pressed="true"><i class="s4-sw s4-sw-tau" aria-hidden="true"></i>Random-label memorisation (<code>tr_tau</code>)</button>
+      <span class="s4-key"><i class="s4-sw s4-sw-train" aria-hidden="true"></i>training accuracy (always shown)</span>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Accuracy per epoch for 2x2_bn seed 0. Hover, drag, or use the left and right arrow keys to move the epoch cursor.">
+      <svg class="s4p-svg" role="img" aria-label="Training accuracy, validation accuracy under stale Keras moving statistics, validation accuracy under PreciseBN, and random-label training accuracy for epochs 1 to 45 of 2x2_bn seed 0, with the stale-EMA run's early-stopping pick at epoch 83"></svg>
+    </div>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> The training curve is identical in both runs because the weights are identical. Only the scoring changed: Keras's moving averages under-reported these weights by 4.1 to 61.7 pp in epochs 1–45, so early stopping on them missed the real epoch-15 peak and kept epoch 83 after every random label was memorised. Re-estimating the statistics at the current weights (PreciseBN) turns validation back into a measurement of the model.</p>
+  </section>
+
+  <section class="widget-card" data-widget="step4-pareto">
+    <div class="widget-head">
+      <h3>Lab 2 · Pareto Tolerance (<code>X</code>) &amp; Speed–Accuracy Explorer</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p>Slide the Pareto tolerance <code>X</code> and switch the horizontal axis between Parameters, FLOPs, and interleaved CPU latency to see why <code>grid_s3_w32_c2</code> wins the main slot and <code>explore_res_s3_w16</code> wins the compact slot.</p>
+    <p class="predict-prompt"><b>Predict:</b> At the project's <code>X = 0.50 pp</code>, the band from the most accurate model down to <code>X</code> below it holds five models. Which of them is cheapest, and does the answer change when cost means CPU time instead of parameters?</p>
+    <div class="widget-controls" role="group" aria-label="Cost axis">
+      <span class="s2-row-label">Cost axis:</span>
+      <button type="button" class="btn" data-s4x-axis="params">Trainable parameters</button>
+      <button type="button" class="btn" data-s4x-axis="flops">FLOPs per image</button>
+      <button type="button" class="btn" data-s4x-axis="cpu">CPU latency</button>
+    </div>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="s4x-tol"><span>Tolerance <code>X</code> below the most accurate model:</span> <span data-s4x-out="tol">0.50 pp</span></label>
+        <input id="s4x-tol" type="range" min="0" max="2.5" step="0.05" value="0.5" data-s4x="tol">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Tolerance presets">
+      <span class="s2-row-label">Presets:</span>
+      <button type="button" class="btn" data-s4x-x="0.2">Strict (X = 0.20 pp → <code>pbn_xcep_l</code>)</button>
+      <button type="button" class="btn" data-s4x-x="0.5">Project rule (X = 0.50 pp → Main <code>grid_s3_w32_c2</code>)</button>
+      <button type="button" class="btn" data-s4x-x="1.35">Compact trade (X = 1.35 pp → <code>explore_res_s3_w16</code>)</button>
+      <button type="button" class="btn" data-s4x-x="2.05">Wide (X = 2.05 pp: the axes disagree)</button>
+    </div>
+    <div class="s2-plot" tabindex="0" aria-label="Eleven Step 4 models: five-seed validation accuracy against the chosen cost on a log scale. Tab to a model and press Enter to inspect it.">
+      <svg class="s4x-svg" role="img" aria-label="Scatter of the eleven five-seed Step 4 models, five-seed validation accuracy against trainable parameters, FLOPs per image, or interleaved CPU latency on a log scale, with the tolerance band below the most accurate model and the cheapest model inside it marked"></svg>
+    </div>
+    <div class="s4x-legend" aria-hidden="true">
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5" class="s4x-k"/></svg>plain CoordConv</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><rect x="2" y="2" width="10" height="10" class="s4x-k"/></svg>residual</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" class="s4x-k"/></svg>BatchNorm (PreciseBN)</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 1.5 L13 12 L1 12 Z" class="s4x-k"/></svg>mini-Xception</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5" class="s4x-k s4x-k-in"/></svg>inside the band</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="3.5" class="s4x-k s4x-k-in"/><circle cx="7" cy="7" r="6" class="s4x-k-win"/></svg>cheapest inside the band</span>
+    </div>
+    <p class="s4x-note" aria-live="polite"></p>
+    <div class="widget-readout" aria-live="polite"></div>
+    <p class="takeaway"><b>Takeaway:</b> <code>X</code> decides which models compete; the cost axis only matters when the models inside the band rank differently on it. Up to <code>X = 0.30 pp</code> only <code>pbn_xcep_l</code> qualifies; from <code>0.35</code> to <code>1.30 pp</code> <code>grid_s3_w32_c2</code> is cheapest on all three axes, and from <code>1.35</code> to <code>2.00 pp</code> <code>explore_res_s3_w16</code> is (on CPU through the timing tie rule once <code>anchor_r5</code> enters at <code>1.45 pp</code>). Only when <code>grid_s4_w16_c1</code> enters at <code>2.05 pp</code> do parameters and measured speed pick different models.</p>
+  </section>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <div class="compare-grid">
+    <article class="compare-card">
+      <h3>Main model for Step 5</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Plain CoordConv <code>grid_s3_w32_c2</code> (288,457 params, 84.48% ± 0.11, 0.0814 ms CPU).</div>
+      <div class="compare-rejected"><b>Rejected:</b> <code>pbn_xcep_l</code> (2,147,385 params, 84.78% ± 0.23, 0.8901 ms CPU) or <code>grid_s3_w64_c2</code> (1.15M, 84.45%).</div>
+      <p class="compare-why"><code>pbn_xcep_l</code> gains only +0.30 ± 0.09 pp (&lt; X = 0.5 pp) while costing 7.4× more parameters and 10.9× slower CPU inference; it stays untuned as a ceiling/teacher.</p>
+    </article>
+    <article class="compare-card">
+      <h3>BatchNorm at 0.3 M parameters</h3>
+      <div class="compare-chosen"><b>Chosen:</b> BN-free plain CoordConv (<code>grid_s3_w32_c2</code>) and BN-free compact residual (<code>explore_res_s3_w16</code>).</div>
+      <div class="compare-rejected"><b>Rejected:</b> <code>pbn_2x2_bn</code> (83.69%, −0.79 pp) and <code>pbn_2x2_bn_res</code> (83.92%, −0.56 pp).</div>
+      <p class="compare-why">Even after fixing stale EMA with PreciseBN, unregularised BN trailed BN-free models at 0.3M params and adds CPU latency plus BN-statistics care in Step 6.</p>
+    </article>
+    <article class="compare-card">
+      <h3>Compact model slot</h3>
+      <div class="compare-chosen"><b>Chosen:</b> <code>explore_res_s3_w16</code> (75,545 params, 83.47% ± 0.21, 0.0251 ms CPU).</div>
+      <div class="compare-rejected"><b>Rejected:</b> <code>anchor_r5</code> (94,697 params, 83.36% ± 0.41) or <code>grid_s3_w16_c1</code> (24,313 params, 82.25% ± 0.54).</div>
+      <p class="compare-why"><code>explore_res_s3_w16</code> ties the anchor with 20% fewer params and half its seed SD, while <code>grid_s3_w16_c1</code> gives up over 2.2 pp from the main model.</p>
+    </article>
+  </div>
+
+  <!-- 6. COMMON MISTAKES -->
   <section class="mistakes-box">
-    <h3>Mistakes to Guard Against in Step 4</h3>
+    <h3>Common Mistakes Caught &amp; Avoided in Step 4</h3>
     <ul>
-      <li><b>Adding dropout or augmentation too early:</b> Hides whether the architecture itself has enough capacity.</li>
-      <li><b>Keeping the biggest overfitted model as final:</b> Step 4 is a diagnostic probe—efficiency is ranked (30% of marks), so Step 5 regularises and shrinks back down.</li>
+      <li><b>Blaming BatchNorm for stale EMA statistics:</b> Default Keras validation made BN look unstable and over-memorising; diagnosing the moving-average lag with PreciseBN (<a href="references.html#ref-wu2021">Wu &amp; Johnson, 2021</a>) saved us from drawing a false architectural conclusion.</li>
+      <li><b>Judging speed by parameter count or FLOPs:</b> <code>grid_s4_w16_c1</code> has more parameters than <code>anchor_r5</code> yet is 1.7× faster on CPU; <code>pbn_xcep_l</code> is 10.9× slower than main at 6.7× FLOPs. Interleaved timing with IQRs measures real latency.</li>
+      <li><b>Keeping a single static tie band after variance drops:</b> Re-measuring 10-seed SD on the scaled model (0.261 pp vs 0.513 pp) revealed that cost-free Step 5 tweaks can resolve 0.25 pp gains without loosening the 0.5 pp bar for heavier models.</li>
     </ul>
   </section>
 
+  <!-- 7. WORKED EXAMPLE & QUIZ -->
+  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> Over five paired seeds, <code>pbn_xcep_l</code> beats <code>grid_s3_w32_c2</code> by <code>+0.30 ± 0.09 pp</code> (<code>84.78%</code> vs <code>84.48%</code>). That difference is more than 3 SE above zero, so it is statistically real. Why did we still pick <code>grid_s3_w32_c2</code> as the main model?</p>
+    <p><b>Reasoning:</b> Statistical significance only tells us the gap is unlikely to be zero; our Pareto selection rule (Section 1.2) balances accuracy against ranked efficiency. Because <code>pbn_xcep_l</code> uses <code>2,147,385 / 288,457 = 7.4×</code> as many parameters and <code>0.8901 / 0.0814 = 10.9×</code> the CPU time, it must clear the architectural tolerance <code>X = 0.5 pp</code>. Since <code>0.30 pp &lt; 0.50 pp</code>, <code>grid_s3_w32_c2</code> wins the main slot while <code>pbn_xcep_l</code> stays as a possible distillation teacher.</p>
+  </div>
+
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Under constant-rate Adam (1e-3), weights moved faster than Keras's BatchNorm exponential moving average (momentum 0.99, and even 0.9) could track. Re-estimating exact population variance on 80 training batches at the current weights (PreciseBN) immediately raised epoch 1–12 accuracy from 19.5–70.6% to 81.3–83.8%.">
+      <p class="quiz-q">1. Why did BatchNorm models swing wildly on validation during early epochs in the first Step 4 run?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because BatchNorm randomly dropped 50% of activations during validation.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because Keras's moving mean and variance went stale while weights changed quickly under Adam, mismatching the current weights.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because the validation split had a different class balance from training.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Even when models above 1 million parameters memorised 78%–100% of the 1,050 random-label training images above τ, pooled validation accuracy above τ across all 94 runs stayed at 2,546 / 22,372 = 11.4% (chance = 11.1%). Memorised random labels do not transfer.">
+      <p class="quiz-q">2. When large Step 4 models memorised 100% of the random-label training images above <code>τ</code>, what happened to their validation accuracy above <code>τ</code>?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">It climbed to ~45% as deeper convnets extracted hidden texture.</button>
+        <button type="button" class="quiz-opt" data-correct="true">It stayed pinned at chance (11.4% pooled across 94 runs vs 11.1% uniform chance), proving memorised random labels do not transfer.</button>
+        <button type="button" class="quiz-opt" data-correct="false">It dropped to 0% because early stopping rejected those predictions.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="On the scaled main model, ten-seed SD dropped to 0.261 pp, making 2 SE of a five-seed mean 0.234 pp. Cost-free changes (dropout, schedules, augmentation) therefore use a 0.25 pp tie band, while larger or slower models keep X = 0.5 pp so we do not pay extra parameters or latency for small gains.">
+      <p class="quiz-q">3. After measuring a <code>0.261 pp</code> ten-seed SD on the main model, how did our tie-band rule change for Step 5?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">It split: &lt; 0.25 pp ties parameter- and latency-neutral changes, while X = 0.5 pp still governs larger or slower models (and the cleaning gate stays unchanged).</button>
+        <button type="button" class="quiz-opt" data-correct="false">Every comparison now uses a 0.1 pp threshold regardless of model size.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Five-seed runs were replaced by single-seed McNemar screens everywhere.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
   <div class="repo-strip">
-    <b>Where Step 4 will live (planned):</b> <code>notebooks/04_capacity.ipynb</code> · <code>artifacts/experiments.csv</code> · <code>artifacts/figures/</code> · <code>report/report.ipynb</code> (Model Architecture capacity findings).
+    <b>Where Step 4 lives in the repo:</b> <code>notebooks/04_capacity.ipynb</code> (94 runs + BN probe + 21-round interleaved timing) · <code>artifacts/experiments.csv</code> · <code>artifacts/step4_timing.csv</code> &amp; <code>step4_timing_rounds.csv</code> · <code>artifacts/runs/s4_*.npz</code> · <code>artifacts/figures/step4_*.png</code> · <code>report/report.ipynb</code> (Sections 4, 5 &amp; 6.2).
   </div>
 
   <nav class="pager" aria-label="Chapter pagination">

@@ -5420,6 +5420,556 @@
   }
 
   /* =====================================================================
+     16c. STEP 4 LABS (step-4.html): STALE EMA vs PRECISEBN SCRUBBER AND PARETO TOLERANCE EXPLORER
+     Both plots reuse the Step 2 helpers: 1 SVG unit = 1 CSS px of .s2-plot, a 560 px floor, and
+     sideways scrolling on phones, so 11 px labels stay 11 px.
+     ===================================================================== */
+
+  // Source: artifacts/runs/s4_2x2_bn_s0.npz (validation under Keras's moving statistics) and
+  // artifacts/runs/s4_pbn_2x2_bn_s0.npz (validation under PreciseBN), seed 0, epochs 1-45.
+  // Both runs hold the same weights at every epoch: history_accuracy and history_loss are identical.
+  const STEP4_PBN = {
+    // history_accuracy (%), training-mode BatchNorm on the training batches
+    train: [72.59, 82.49, 84.10, 85.46, 86.43, 87.25, 87.96, 88.53, 88.65, 89.38, 89.68, 89.86, 90.39, 90.24, 90.63,
+      91.19, 91.24, 91.56, 91.66, 92.34, 92.71, 93.14, 93.44, 94.24, 94.26, 94.77, 95.29, 95.52, 96.09, 96.51,
+      97.02, 97.61, 97.28, 97.44, 98.31, 98.39, 98.66, 98.96, 98.79, 98.81, 99.08, 99.16, 99.15, 99.10, 99.30],
+    // history_val_accuracy (%) of the stale-EMA run
+    ema: [19.48, 61.93, 43.40, 48.18, 47.73, 60.24, 56.69, 57.40, 70.01, 70.64, 69.95, 58.15, 69.88, 56.55, 58.51,
+      61.91, 68.41, 64.95, 65.62, 67.26, 67.53, 70.81, 71.21, 68.77, 68.75, 64.46, 61.62, 55.09, 57.24, 64.10,
+      65.75, 74.94, 65.99, 68.77, 53.02, 54.75, 67.41, 68.08, 76.99, 71.95, 75.77, 70.06, 78.88, 75.54, 75.28],
+    // history_val_accuracy (%) of the PreciseBN run
+    pbn: [81.19, 82.67, 82.61, 83.14, 82.70, 83.74, 83.25, 83.50, 83.65, 83.52, 83.74, 83.67, 83.41, 83.59, 84.01,
+      83.47, 82.96, 83.90, 83.87, 83.14, 83.85, 83.59, 83.61, 83.07, 83.76, 83.19, 82.45, 82.94, 82.41, 82.10,
+      82.96, 83.07, 82.19, 82.21, 81.47, 82.12, 82.01, 82.39, 83.21, 82.56, 83.21, 83.10, 83.01, 82.25, 82.47],
+    // history_train_tau_acc of the PreciseBN run as exact counts of the 1,050 training images above τ
+    tauK: [112, 116, 122, 125, 136, 158, 161, 150, 143, 156, 161, 145, 165, 196, 198, 200, 223, 222, 253, 250,
+      275, 339, 374, 362, 426, 429, 433, 479, 517, 582, 655, 747, 651, 761, 774, 744, 752, 794, 840, 895,
+      889, 871, 921, 880, 902],
+    tauN: 1050,
+    // Logged stale-EMA run (experiments.csv, s4_2x2_bn_s0): best epoch 83 of 113, where train_tau_acc = 100%
+    emaStop: { epoch: 83, of: 113, val: 83.45, tau: 100 }
+  };
+
+  function initStep4PbnProbe(root) {
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
+    const readout = root.querySelector(".widget-readout");
+    const slider = root.querySelector('[data-s4p="epoch"]');
+    const epochOut = root.querySelector('[data-s4p-out="epoch"]');
+    const playBtn = root.querySelector("[data-s4p-play]");
+    const jumpBtns = Array.from(root.querySelectorAll("[data-s4p-epoch]"));
+    const showBtns = Array.from(root.querySelectorAll("[data-s4p-show]"));
+    const resetBtn = root.querySelector(".btn-reset");
+    const D = STEP4_PBN, N = D.train.length, STEP_MS = 240, CHANCE = 100 / 9;
+    const tau = D.tauK.map(k => k / D.tauN * 100);
+    // Early stopping keeps the first epoch with the highest score (Keras needs a strict improvement)
+    const firstMax = (arr, n) => { let b = 0; for (let k = 1; k < n; k++) if (arr[k] > arr[b]) b = k; return b; };
+    const PEAK = firstMax(D.pbn, N) + 1;
+    const S = { epoch: PEAK, show: { ema: true, pbn: true, tau: true }, playing: false };
+    const geo = { xe: null, L: 0, R1: 0 };
+    let timer = 0;
+    const f2 = v => v.toFixed(2) + "%";
+    const ppTxt = v => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2) + " pp";
+
+    function renderSvg() {
+      const H = 296, W = s2Frame(svg, host, 560, H);
+      const L = 54, T = 38, B = 246, R = W - 14, STUB = 64, R1 = R - STUB - 18;
+      const xe = e => L + 10 + (e - 1) / (N - 1) * (R1 - L - 20);
+      const ys = v => B - v / 100 * (B - T);
+      const xStop = R - STUB / 2;
+      const e = S.epoch, i = e - 1, sh = S.show;
+      geo.xe = xe; geo.L = L; geo.R1 = R1;
+
+      // Grid and y ticks every 20%; the chance level gets its own orange tick
+      for (let v = 0; v <= 100; v += 20) {
+        s2El("line", { x1: L, x2: R1, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
+        s2El("line", { x1: R1 + 18, x2: R, y1: ys(v), y2: ys(v), class: "s2-grid" }, svg);
+        s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, v + "%");
+      }
+      if (sh.tau) {
+        s2El("line", { x1: L, x2: R1, y1: ys(CHANCE), y2: ys(CHANCE), class: "s4p-chance" }, svg);
+        s2El("text", { x: L - 6, y: ys(CHANCE) + 4, "text-anchor": "end", class: "s4p-t-tau" }, svg, "11.1%");
+      }
+      [1, 5, 10, 15, 20, 25, 30, 35, 40, 45].forEach(t => {
+        s2El("line", { x1: xe(t), x2: xe(t), y1: B, y2: B + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xe(t), y: B + 16, "text-anchor": "middle" }, svg, String(t));
+      });
+      s2El("line", { x1: L, x2: R1, y1: B, y2: B, class: "s2-axis" }, svg);
+      s2El("line", { x1: L, x2: L, y1: T, y2: B, class: "s2-axis" }, svg);
+      // Broken axis: epochs 46-82 are skipped; the stub shows the stale-EMA run's early-stopping pick
+      s2El("line", { x1: R1 + 18, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
+      [R1 + 6, R1 + 12].forEach(x => s2El("line", { x1: x - 3, x2: x + 3, y1: B + 5, y2: B - 5, class: "s2-axis" }, svg));
+      s2El("line", { x1: xStop, x2: xStop, y1: B, y2: B + 4, class: "s2-axis" }, svg);
+      s2El("text", { x: xStop, y: B + 16, "text-anchor": "middle" }, svg, String(D.emaStop.epoch));
+      s2El("text", { x: (L + R1) / 2, y: B + 38, "text-anchor": "middle", class: "s2-title" }, svg, "epoch");
+      const yc = (T + B) / 2;
+      s2El("text", { x: 14, y: yc, "text-anchor": "middle", transform: "rotate(-90 14 " + yc + ")", class: "s2-title" }, svg, "accuracy");
+      s2El("text", { x: xStop, y: T - 14, "text-anchor": "middle", class: "s4p-t-ema" }, svg, "EMA's pick");
+
+      // PreciseBN peak: the epoch early stopping keeps when validation measures the current weights
+      if (sh.pbn) {
+        s2El("line", { x1: xe(PEAK), x2: xe(PEAK), y1: T - 8, y2: B, class: "s4p-peak" }, svg);
+        s2El("text", { x: xe(PEAK), y: T - 14, "text-anchor": "middle", class: "s4p-t-pbn" }, svg, "PreciseBN peak · epoch " + PEAK);
+      }
+
+      // Curves: solid up to the cursor, faded after it
+      const pts = (arr, a, b) => arr.slice(a, b).map((v, k) => xe(a + k + 1).toFixed(1) + "," + ys(v).toFixed(1)).join(" ");
+      const series = (arr, cls) => {
+        s2El("polyline", { points: pts(arr, 0, e), class: "s4p-line s4p-" + cls }, svg);
+        if (e < N) s2El("polyline", { points: pts(arr, i, N), class: "s4p-line s4p-future s4p-" + cls }, svg);
+      };
+      if (sh.tau) series(tau, "tau");
+      if (sh.ema) series(D.ema, "ema");
+      series(D.train, "train");
+      if (sh.pbn) series(D.pbn, "pbn");
+
+      // Stub: the stale-EMA run kept epoch 83, after every random label was memorised
+      if (sh.tau) {
+        s2El("circle", { cx: xStop, cy: ys(D.emaStop.tau), r: 4.5, class: "s4p-dot s4p-d-tau" }, svg);
+        s2El("text", { x: xStop, y: ys(D.emaStop.tau) + 17, "text-anchor": "middle", class: "s4p-t-tau" }, svg, D.emaStop.tau + "%");
+      }
+      if (sh.ema) {
+        s2El("circle", { cx: xStop, cy: ys(D.emaStop.val), r: 5, class: "s4p-dot s4p-d-ema" }, svg);
+        s2El("text", { x: xStop, y: ys(D.emaStop.val) + 18, "text-anchor": "middle", class: "s4p-t-ema" }, svg, f2(D.emaStop.val));
+      }
+
+      // Best epoch so far under each scoring (what early stopping would restore if training ended now)
+      const cx = xe(e);
+      if (sh.ema) { const b = firstMax(D.ema, e); if (b !== i) s2El("circle", { cx: xe(b + 1), cy: ys(D.ema[b]), r: 7, class: "s4p-best s4p-best-ema" }, svg); }
+      if (sh.pbn) { const b = firstMax(D.pbn, e); if (b !== i) s2El("circle", { cx: xe(b + 1), cy: ys(D.pbn[b]), r: 7, class: "s4p-best s4p-best-pbn" }, svg); }
+
+      // Cursor, the EMA's measurement error as a red span, and the four values at the cursor
+      s2El("line", { x1: cx, x2: cx, y1: T, y2: B, class: "s4p-cursor" }, svg);
+      if (sh.ema && sh.pbn) s2El("line", { x1: cx, x2: cx, y1: ys(D.pbn[i]), y2: ys(D.ema[i]), class: "s4p-gap" }, svg);
+      const items = [];
+      if (sh.pbn) items.push({ v: D.pbn[i], cls: "pbn", text: "PreciseBN " + f2(D.pbn[i]) });
+      items.push({ v: D.train[i], cls: "train", text: "train " + f2(D.train[i]) });
+      if (sh.ema) items.push({ v: D.ema[i], cls: "ema", text: "stale EMA " + f2(D.ema[i]) + (sh.pbn ? " (" + ppTxt(D.ema[i] - D.pbn[i]) + ")" : "") });
+      if (sh.tau) items.push({ v: tau[i], cls: "tau", text: "random labels " + tau[i].toFixed(1) + "%" });
+
+      // Badges: measured widths, placed on whichever side of the cursor has room, stacked without overlap
+      const BH = 18, GAP = BH + 4;
+      const probe = s2El("text", { x: 0, y: 0, class: "s4p-btext" }, svg, "");
+      items.forEach(it => { probe.textContent = it.text; it.w = probe.getComputedTextLength() + 12; it.y = ys(it.v); });
+      probe.remove();
+      const maxW = Math.max.apply(null, items.map(it => it.w));
+      const right = cx + 14 + maxW <= R1 - 2;
+      items.sort((a, b) => a.y - b.y);
+      let lim = -Infinity;
+      items.forEach(it => { it.by = Math.max(it.y, lim + GAP); lim = it.by; });
+      lim = B - BH / 2;
+      for (let k = items.length - 1; k >= 0; k--) { items[k].by = Math.min(items[k].by, lim); lim = items[k].by - GAP; }
+      lim = T + BH / 2;
+      items.forEach(it => { it.by = Math.max(it.by, lim); lim = it.by + GAP; });
+      items.forEach(it => {
+        const x0 = right ? cx + 14 : cx - 14 - it.w;
+        s2El("line", { x1: cx, y1: it.y, x2: right ? x0 : x0 + it.w, y2: it.by, class: "s4p-leader s4p-k-" + it.cls }, svg);
+      });
+      items.forEach(it => s2El("circle", { cx, cy: it.y, r: 4.5, class: "s4p-dot s4p-d-" + it.cls }, svg));
+      items.forEach(it => {
+        const x0 = right ? cx + 14 : cx - 14 - it.w;
+        const g = s2El("g", { class: "s4p-badge s4p-k-" + it.cls }, svg);
+        s2El("rect", { x: x0, y: it.by - BH / 2, width: it.w, height: BH, rx: 4 }, g);
+        s2El("text", { x: x0 + 6, y: it.by + 4, class: "s4p-btext s4p-t-" + it.cls }, g, it.text);
+      });
+    }
+
+    function diagnose(i) {
+      const gap = D.pbn[i] - D.ema[i], e = i + 1, t = tau[i].toFixed(1) + "%";
+      let a;
+      if (i === 0) {
+        a = "The weights already score " + f2(D.pbn[0]) + " when BatchNorm normalises with statistics of the current weights, but Keras's moving averages (momentum 0.99) still carry activations of the random initial weights, so the same weights score " + f2(D.ema[0]) + ".";
+      } else {
+        const dE = D.ema[i] - D.ema[i - 1], dP = D.pbn[i] - D.pbn[i - 1];
+        const size = gap >= 15 ? "lag far behind the weights Adam has moved" : gap >= 8 ? "still lag the weights" : "happen to land close to the current weights this epoch";
+        a = "The moving averages " + size + ", so the stale score is off by " + gap.toFixed(2) + " pp. Since epoch " + (e - 1) + " it moved " + ppTxt(dE) + " while PreciseBN moved " + ppTxt(dP) + ": the swings come from the statistics, not the model.";
+      }
+      let m;
+      if (e < PEAK) m = "This is before the PreciseBN peak at epoch " + PEAK + ", and only " + t + " of the random-label images are memorised (chance is 11.1%).";
+      else if (e === PEAK) m = "This is the PreciseBN peak, the best validation accuracy of the run, with only " + t + " of the random labels memorised.";
+      else m = "Past the peak, memorised random labels have risen to " + t + " (" + tau[PEAK - 1].toFixed(1) + "% at epoch " + PEAK + ") while PreciseBN validation sits " + (D.pbn[PEAK - 1] - D.pbn[i]).toFixed(2) + " pp below its peak: extra fitting now goes into labels that cannot transfer.";
+      return a + " " + m;
+    }
+
+    function renderText() {
+      const e = S.epoch, i = e - 1;
+      const bE = firstMax(D.ema, e), bP = firstMax(D.pbn, e);
+      const kpi = (cls, label, value, note) =>
+        "<div class='s4-kpi s4-kpi-" + cls + "'><span class='s4-kpi-l'>" + label + "</span><b>" + value + "</b><span class='s4-kpi-n'>" + note + "</span></div>";
+      readout.innerHTML =
+        "<div class='s4-kpis'>" +
+          kpi("train", "Training accuracy", f2(D.train[i]), "same in both runs") +
+          kpi("ema", "Validation, stale EMA", f2(D.ema[i]), "Keras moving mean and variance") +
+          kpi("pbn", "Validation, PreciseBN", f2(D.pbn[i]), "statistics re-estimated on 80 training batches") +
+          kpi("gap", "EMA measurement error", (D.pbn[i] - D.ema[i]).toFixed(2) + " pp", "PreciseBN minus stale EMA") +
+          kpi("tau", "Random labels memorised", D.tauK[i] + " / 1,050 = " + tau[i].toFixed(1) + "%", "training images above τ, PreciseBN scoring") +
+        "</div>" +
+        "<p><b>Epoch " + e + ":</b> " + diagnose(i) + "</p>" +
+        "<p><b>If training stopped here,</b> early stopping would restore epoch " + (bP + 1) + " (" + f2(D.pbn[bP]) + ") under PreciseBN but epoch " + (bE + 1) + " (" + f2(D.ema[bE]) + ") under the stale EMA. " +
+        "In the real runs (patience 30), PreciseBN stopped at epoch 45 and kept epoch " + PEAK + " (" + f2(D.pbn[PEAK - 1]) + ", " + tau[PEAK - 1].toFixed(1) + "% of random labels memorised). The stale-EMA run missed epoch " + PEAK + " completely (it scored " + f2(D.ema[PEAK - 1]) + " there), ran to epoch " + D.emaStop.of + ", and kept epoch " + D.emaStop.epoch + " (" + f2(D.emaStop.val) + ", " + D.emaStop.tau + "% memorised).</p>";
+    }
+
+    function sync() {
+      slider.value = String(S.epoch);
+      epochOut.textContent = String(S.epoch);
+      s2Press(jumpBtns, b => Number(b.dataset.s4pEpoch) === S.epoch);
+      s2Press(showBtns, b => S.show[b.dataset.s4pShow]);
+      playBtn.disabled = s2ReduceMQ.matches;
+      playBtn.textContent = S.playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(S.playing));
+    }
+    function renderAll() { renderSvg(); renderText(); sync(); }
+    function stop() { S.playing = false; clearTimeout(timer); timer = 0; }
+    function setEpoch(e) {
+      e = Math.min(N, Math.max(1, Math.round(e)));
+      if (e === S.epoch) return;
+      S.epoch = e;
+      renderAll();
+    }
+    function tick() {
+      if (!S.playing) return;
+      if (S.epoch >= N) { stop(); sync(); return; }
+      setEpoch(S.epoch + 1);
+      timer = setTimeout(tick, STEP_MS);
+    }
+
+    slider.addEventListener("input", () => { stop(); setEpoch(Number(slider.value)); sync(); });
+    jumpBtns.forEach(b => b.addEventListener("click", () => { stop(); setEpoch(Number(b.dataset.s4pEpoch)); sync(); }));
+    showBtns.forEach(b => b.addEventListener("click", () => { const k = b.dataset.s4pShow; S.show[k] = !S.show[k]; renderAll(); }));
+    playBtn.addEventListener("click", () => {
+      if (S.playing) { stop(); sync(); return; }
+      if (s2ReduceMQ.matches) return;
+      S.playing = true;
+      if (S.epoch >= N) S.epoch = 0;
+      tick();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stop(); S.epoch = PEAK; S.show = { ema: true, pbn: true, tau: true }; renderAll(); });
+    const epochAt = ev => {
+      const r = svg.getBoundingClientRect(), x = ev.clientX - r.left;
+      if (x < geo.L || x > geo.R1) return null;
+      return 1 + (x - geo.xe(1)) / (geo.xe(N) - geo.xe(1)) * (N - 1);
+    };
+    host.addEventListener("pointermove", ev => {
+      if (S.playing || (ev.pointerType !== "mouse" && !ev.buttons)) return;
+      const e = epochAt(ev);
+      if (e !== null) setEpoch(e);
+    });
+    host.addEventListener("pointerdown", ev => { const e = epochAt(ev); if (e !== null) { stop(); setEpoch(e); sync(); } });
+    host.addEventListener("keydown", ev => {
+      const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -5, PageUp: 5 }[ev.key];
+      if (step === undefined && ev.key !== "Home" && ev.key !== "End") return;
+      ev.preventDefault();
+      stop();
+      setEpoch(ev.key === "Home" ? 1 : ev.key === "End" ? N : S.epoch + step);
+      sync();
+    });
+    s2ReduceMQ.addEventListener("change", () => { if (s2ReduceMQ.matches) stop(); sync(); });
+    s2Observe(host, renderSvg);
+    root.s4pState = S;
+    renderAll();
+  }
+
+  // Source: artifacts/step4_timing.csv (five-seed means and SDs at full precision; 21 interleaved rounds,
+  // whole validation split at batch 256, ms per image), artifacts/step4_timing_rounds.csv (CPU quartiles,
+  // np.percentile 25/75), and artifacts/experiments.csv (paired gap vs grid_s3_w32_c2 over seeds 0-4,
+  // mean ± SE of the five differences).
+  const STEP4_MODELS = [
+    { id: "grid_s3_w16_c1", family: "plain", role: "", arch: "plain CoordConv, 3 stages, width 16, 1 conv per stage", params: 24313, flops: 5958839, val: 82.25233229675698, sd: 0.5356355198483965, cpu: 0.011592398044965195, q1: 0.011144800090111224, q3: 0.012639090404722688, iqr: 0.0014942903146114642, gpu: 0.004870362283948682, gap: -2.2256774766770326, gapSe: 0.20948024438653523 },
+    { id: "grid_s4_w16_c1", family: "plain", role: "", arch: "plain CoordConv, 4 stages, width 16, 1 conv per stage", params: 98745, flops: 8323383, val: 82.77210128831629, sd: 0.4708284730349616, cpu: 0.013819995999843277, q1: 0.013098248114003848, q3: 0.015542392715354963, iqr: 0.0024441446013511153, gpu: 0.005157161485024172, gap: -1.7059084851177264, gapSe: 0.23141388743916422 },
+    { id: "anchor_r5", family: "plain", role: "", arch: "Step 3 anchor: plain CoordConv, 3 stages, width 32, 1 conv per stage", params: 94697, flops: 21352759, val: 83.35850733007553, sd: 0.40818781819715183, cpu: 0.023914003109091687, q1: 0.02314465371056107, q3: 0.02672586183735802, iqr: 0.0035812081267969503, gpu: 0.008289529097305593, gap: -1.1195024433585066, gapSe: 0.17470263973554626 },
+    { id: "explore_res_s3_w16", family: "residual", role: "Compact", arch: "BatchNorm-free residual, 3 stages, width 16", params: 75545, flops: 20855991, val: 83.47401155042203, sd: 0.2053891826844387, cpu: 0.02510046490471912, q1: 0.024334765661153893, q3: 0.027455976676878113, iqr: 0.0031212110157242193, gpu: 0.010199811195177683, gap: -1.0039982230119948, gapSe: 0.11225480913810058 },
+    { id: "pbn_2x2_bn", family: "bn", role: "", arch: "2 × 2 corner: plain + BatchNorm, PreciseBN validation", params: 288905, flops: 78150583, val: 83.69169258107507, sd: 0.28463027062889756, cpu: 0.08643275166611195, q1: 0.08244430253185271, q3: 0.09425456774979996, iqr: 0.011810265217947244, gpu: 0.017578845623305944, gap: -0.786317192358954, gapSe: 0.15700219499842183 },
+    { id: "pbn_2x2_bn_res", family: "bn", role: "", arch: "2 × 2 corner: residual + BatchNorm, PreciseBN validation", params: 299721, flops: 80683255, val: 83.91825855175477, sd: 0.36464804885344304, cpu: 0.10648541581561592, q1: 0.1047161628154929, q3: 0.11722902110267865, iqr: 0.012512858287185749, gpu: 0.024486808974892877, gap: -0.5597512216792522, gapSe: 0.17733748250743933 },
+    { id: "pbn_resnet20_w40", family: "bn", role: "", arch: "CIFAR-style ResNet-20, width 40, BatchNorm, PreciseBN validation", params: 1693209, flops: 508821863, val: 84.3269657929809, sd: 0.26450423183659116, cpu: 0.5403920706346896, q1: 0.5368989695707633, q3: 0.574710968235019, iqr: 0.037811998664255664, gpu: 0.12472857752141428, gap: -0.1510439804531316, gapSe: 0.10332921678909782 },
+    { id: "2x2_res", family: "residual", role: "", arch: "2 × 2 corner: BatchNorm-free residual, 3 stages, width 32, 2 convs per stage", params: 299049, flops: 80507191, val: 84.39804531319413, sd: 0.46635356630868813, cpu: 0.08785499266863055, q1: 0.08574421990375058, q3: 0.09330312150228179, iqr: 0.007558901598531204, gpu: 0.021680821634118243, gap: -0.0799644602398919, gapSe: 0.22096543963475673 },
+    { id: "grid_s3_w64_c2", family: "plain", role: "", arch: "plain CoordConv, 3 stages, width 64, 2 convs per stage", params: 1148297, flops: 307059255, val: 84.45135495335407, sd: 0.3408709296584354, cpu: 0.2645933282971097, q1: 0.25633941892343554, q3: 0.27283481785679287, iqr: 0.01649539893335733, gpu: 0.044823152374806975, gap: -0.026654820079963226, gapSe: 0.17705904383278231 },
+    { id: "grid_s3_w32_c2", family: "plain", role: "Main", arch: "plain CoordConv, 3 stages, width 32, 2 convs per stage", params: 288457, flops: 78033207, val: 84.47800977343402, sd: 0.11150511237681644, cpu: 0.08136787316847761, q1: 0.07977782807429062, q3: 0.0857482132376124, iqr: 0.005970385163321781, gpu: 0.01740724722155991, gap: 0, gapSe: 0 },
+    { id: "pbn_xcep_l", family: "xception", role: "Ceiling", arch: "mini-Xception (large): depthwise separable convolutions, BatchNorm, PreciseBN validation", params: 2147385, flops: 522571255, val: 84.78009773434029, sd: 0.23370516992559087, cpu: 0.8900693733911407, q1: 0.8556607629942365, q3: 0.9180808856064027, iqr: 0.06242012261216612, gpu: 0.1745515148843126, gap: 0.30208796090626544, gapSe: 0.09011756008485501 }
+  ];
+  const STEP4_FAMILY = { plain: "plain CoordConv", residual: "residual", bn: "BatchNorm (PreciseBN)", xception: "mini-Xception" };
+
+  // The cheapest model inside the tolerance band on one cost axis. Parameters and FLOPs are exact
+  // counts. CPU follows the project's timing rule (04_capacity.ipynb, item 17): the fastest median
+  // wins unless another model's median lies within the larger of the two IQRs; such ties go to
+  // fewer trainable parameters.
+  function step4Winner(models, axis) {
+    if (axis !== "cpu") return { model: models.reduce((b, m) => (m[axis] < b[axis] ? m : b)), fastest: null, tied: [] };
+    const fastest = models.reduce((b, m) => (m.cpu < b.cpu ? m : b));
+    const tied = models.filter(m => Math.abs(m.cpu - fastest.cpu) <= Math.max(fastest.iqr, m.iqr));
+    const model = tied.reduce((b, m) => (m.params < b.params || (m.params === b.params && m.cpu < b.cpu) ? m : b));
+    return { model, fastest, tied };
+  }
+
+  function initStep4Pareto(root) {
+    const host = root.querySelector(".s2-plot");
+    const svg = host.querySelector("svg");
+    const readout = root.querySelector(".widget-readout");
+    const note = root.querySelector(".s4x-note");
+    const slider = root.querySelector('[data-s4x="tol"]');
+    const tolOut = root.querySelector('[data-s4x-out="tol"]');
+    const axisBtns = Array.from(root.querySelectorAll("[data-s4x-axis]"));
+    const presetBtns = Array.from(root.querySelectorAll("[data-s4x-x]"));
+    const resetBtn = root.querySelector(".btn-reset");
+    const M = STEP4_MODELS;
+    const CEIL = M.reduce((b, m) => (m.val > b.val ? m : b));
+    const MAIN = M.find(m => m.role === "Main");
+    const byId = id => M.find(m => m.id === id);
+    const AX = {
+      params: { name: "trainable parameters", btn: "Params", lo: 17000, hi: 3.3e6, ticks: [3e4, 1e5, 3e5, 1e6, 3e6],
+        tick: v => (v >= 1e6 ? v / 1e6 + "M" : v / 1e3 + "k"), val: m => s2Int(m.params), unit: "" },
+      flops: { name: "FLOPs per image", btn: "FLOPs", lo: 4.2e6, hi: 7.8e8, ticks: [1e7, 3e7, 1e8, 3e8],
+        tick: v => v / 1e6 + "M", val: m => (m.flops / 1e6).toFixed(1) + " M", unit: "" },
+      cpu: { name: "CPU latency (ms per image)", btn: "CPU", lo: 0.0092, hi: 1.12, ticks: [0.01, 0.03, 0.1, 0.3, 1],
+        tick: v => String(v), val: m => m.cpu.toFixed(4) + " ms", unit: "ms" }
+    };
+    const A_LO = 81.8, A_HI = 85.0;
+    const BASE = { axis: "params", tol: 0.5, sel: "grid_s3_w32_c2" };
+    const S = { axis: BASE.axis, tol: BASE.tol, sel: BASE.sel };
+    let tween = null;
+
+    const inBand = m => m.val >= CEIL.val - S.tol - 1e-9;
+    const band = () => M.filter(inBand);
+    const label = m => m.id + (m.role ? " · " + m.role : "");
+    const ratio = (a, b) => (a / b).toFixed(1) + "×";
+    const pp2 = v => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(2);
+    // Cost relative to the main model, phrased so that ratios below 1 stay readable
+    const vsMain = (m, k, less) => {
+      if (m === MAIN) return "the main model";
+      const r = m[k] / MAIN[k];
+      return r >= 1 ? ratio(m[k], MAIN[k]) + " the main model" : (1 / r).toFixed(1) + "× " + less + " than the main model";
+    };
+    // Normalised log position on an axis, in [0, 1]
+    const u = (m, axis) => { const a = AX[axis]; return (Math.log(m[axis]) - Math.log(a.lo)) / (Math.log(a.hi) - Math.log(a.lo)); };
+
+    // Marker shape by family, drawn at (x, y) with half-size r
+    function marker(parent, fam, x, y, r, cls) {
+      if (fam === "residual") return s2El("rect", { x: x - r * 0.9, y: y - r * 0.9, width: r * 1.8, height: r * 1.8, class: cls }, parent);
+      if (fam === "bn") return s2El("path", { d: "M" + x + "," + (y - r * 1.2) + " L" + (x + r * 1.2) + "," + y + " L" + x + "," + (y + r * 1.2) + " L" + (x - r * 1.2) + "," + y + " Z", class: cls }, parent);
+      if (fam === "xception") return s2El("path", { d: "M" + x + "," + (y - r * 1.2) + " L" + (x + r * 1.15) + "," + (y + r * 0.85) + " L" + (x - r * 1.15) + "," + (y + r * 0.85) + " Z", class: cls }, parent);
+      return s2El("circle", { cx: x, cy: y, r, class: cls }, parent);
+    }
+
+    // Greedy label placement: each label tries positions around its marker (nearest first, then with a
+    // leader line) and keeps the one that overlaps the fewest labels, markers, and fixed obstacles;
+    // lines in `soft` (band edges, quartile bars) cost less than a marker but more than distance.
+    function placeLabels(items, bounds, fixed, soft) {
+      const boxes = items.map(it => ({ x0: it.cx - it.r - 2, x1: it.cx + it.r + 2, y0: it.cy - it.r - 2, y1: it.cy + it.r + 2 }));
+      const placed = [];
+      const hits = (b, list) => list.reduce((n, q) => n + (b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0 ? 1 : 0), 0);
+      const probe = s2El("text", { x: 0, y: 0, class: "s4x-lab" }, svg, "");
+      items.forEach(it => {
+        probe.setAttribute("class", "s4x-lab" + (it.bold ? " s4x-lab-b" : ""));
+        probe.textContent = it.text;
+        const w = probe.getComputedTextLength() + 2, d = it.r + 4;
+        const opts = [];
+        // Same-row positions start beyond the marker's own quartile bar; rings 1-2 get a leader line
+        [0, 1, 2].forEach(ring => {
+          const far = ring * 16;
+          opts.push([d + far + (it.padR || 0), 4, "start", ring], [-d - far - (it.padL || 0), 4, "end", ring], [0, -d - 4 - far, "middle", ring], [0, d + 11 + far, "middle", ring]);
+          [-1, 1].forEach(s => {
+            opts.push([d + far, 4 + s * (14 + far), "start", ring], [-d - far, 4 + s * (14 + far), "end", ring]);
+            opts.push([s * (w / 2 + 4 + far), -d - 4 - far, "middle", ring], [s * (w / 2 + 4 + far), d + 11 + far, "middle", ring]);
+          });
+        });
+        let best = null;
+        opts.forEach((o, k) => {
+          const x0 = o[2] === "start" ? it.cx + o[0] : o[2] === "end" ? it.cx + o[0] - w : it.cx + o[0] - w / 2;
+          const b = { x0, x1: x0 + w, y0: it.cy + o[1] - 10, y1: it.cy + o[1] + 3 };
+          const inside = b.x0 >= bounds.x0 && b.x1 <= bounds.x1 && b.y0 >= bounds.y0 && b.y1 <= bounds.y1;
+          const cost = (inside ? 0 : 1e5) + 1000 * hits(b, placed) + 300 * hits(b, boxes) + 200 * hits(b, fixed) + 80 * hits(b, soft) + k;
+          if (!best || cost < best.cost) best = { o, b, cost };
+        });
+        placed.push(best.b);
+        it.lx = it.cx + best.o[0]; it.ly = it.cy + best.o[1]; it.anchor = best.o[2]; it.box = best.b;
+        it.lead = best.o[3] > 0;
+      });
+      probe.remove();
+    }
+
+    function renderSvg() {
+      const H = 330, W = s2Frame(svg, host, 560, H);
+      const L = 70, T = 50, B = 270, R = W - 16;
+      const ys = v => B - (v - A_LO) / (A_HI - A_LO) * (B - T);
+      const xu = t => L + 12 + t * (R - L - 24);
+      const ax = AX[S.axis], moving = tween !== null;
+      const xOf = m => xu(moving ? tween.from[m.id] + (u(m, S.axis) - tween.from[m.id]) * tween.k : u(m, S.axis));
+      const xv = v => xu((Math.log(v) - Math.log(ax.lo)) / (Math.log(ax.hi) - Math.log(ax.lo)));
+      const inside = band(), win = step4Winner(inside, S.axis).model;
+      const yTop = ys(CEIL.val), yLow = ys(Math.max(A_LO, CEIL.val - S.tol));
+
+      // Tolerance band: from the ceiling down to ceiling − X
+      s2El("rect", { x: L, y: yTop, width: R - L, height: Math.max(0, yLow - yTop), class: "s4x-band" }, svg);
+      // Accuracy grid; tick labels give way to the two band-edge labels
+      const edgeY = [yTop].concat(S.tol >= 0.2 ? [yLow] : []);
+      for (let a = 82; a <= A_HI + 1e-9; a += 0.5) {
+        s2El("line", { x1: L, x2: R, y1: ys(a), y2: ys(a), class: "s2-grid" }, svg);
+        if (edgeY.every(y => Math.abs(y - ys(a)) >= 13)) s2El("text", { x: L - 6, y: ys(a) + 4, "text-anchor": "end" }, svg, a.toFixed(1) + "%");
+      }
+      s2El("line", { x1: L, x2: R, y1: yTop, y2: yTop, class: "s4x-edge" }, svg);
+      s2El("text", { x: L - 6, y: yTop + 4, "text-anchor": "end", class: "s4x-t-band" }, svg, CEIL.val.toFixed(2) + "%");
+      if (S.tol > 0) s2El("line", { x1: L, x2: R, y1: yLow, y2: yLow, class: "s4x-edge s4x-edge-low" }, svg);
+      if (S.tol >= 0.2) s2El("text", { x: L - 6, y: yLow + 4, "text-anchor": "end", class: "s4x-t-band" }, svg, (CEIL.val - S.tol).toFixed(2) + "%");
+      // Band name: inside the band when it is tall enough, else just above the ceiling line
+      const bandTxt = "X = " + S.tol.toFixed(2) + " pp band";
+      const bandY = yLow - yTop >= 17 ? yTop + 13 : yTop - 4;
+      const bandLab = s2El("text", { x: L + 6, y: bandY, class: "s4x-t-band" }, svg, bandTxt);
+      const bw = bandLab.getComputedTextLength();
+      const fixed = [{ x0: L + 4, x1: L + 8 + bw, y0: bandY - 11, y1: bandY + 3 }];
+      const soft = [yTop].concat(S.tol > 0 ? [yLow] : []).map(y => ({ x0: L, x1: R, y0: y - 2, y1: y + 2 }));
+      if (S.axis === "cpu") M.forEach(m => soft.push({ x0: xv(m.q1), x1: xv(m.q3), y0: ys(m.val) - 4, y1: ys(m.val) + 4 }));
+
+      // Cost axis (log scale)
+      if (!moving) ax.ticks.forEach(v => {
+        s2El("line", { x1: xv(v), x2: xv(v), y1: T, y2: B, class: "s2-grid" }, svg);
+        s2El("line", { x1: xv(v), x2: xv(v), y1: B, y2: B + 4, class: "s2-axis" }, svg);
+        s2El("text", { x: xv(v), y: B + 16, "text-anchor": "middle" }, svg, ax.tick(v));
+      });
+      s2El("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
+      s2El("line", { x1: L, x2: L, y1: T, y2: B, class: "s2-axis" }, svg);
+      s2El("text", { x: R, y: B + 36, "text-anchor": "end", class: "s2-title" }, svg, ax.name + ", log scale: cheaper to the left");
+      const yc = (T + B) / 2;
+      s2El("text", { x: 13, y: yc, "text-anchor": "middle", transform: "rotate(-90 13 " + yc + ")", class: "s2-title" }, svg, "5-seed val accuracy");
+
+      // CPU quartile bars: first to third quartile of the 21 interleaved rounds
+      if (S.axis === "cpu" && !moving) M.forEach(m => {
+        const y = ys(m.val), cls = "s4x-iqr" + (inBand(m) ? " s4x-iqr-in" : "");
+        s2El("line", { x1: xv(m.q1), x2: xv(m.q3), y1: y, y2: y, class: cls }, svg);
+        [m.q1, m.q3].forEach(q => s2El("line", { x1: xv(q), x2: xv(q), y1: y - 4, y2: y + 4, class: cls }, svg));
+      });
+
+      // Cost ratio of the ceiling over the winner, drawn as a dimension line above the plot
+      if (!moving && win) {
+        const xw = xOf(win), xc = xOf(CEIL), yd = T - 12;
+        const txt = win === CEIL
+          ? "Only " + CEIL.id + " is inside the band"
+          : CEIL.id + ": " + ratio(CEIL[S.axis], win[S.axis]) + " the " + (S.axis === "cpu" ? "CPU time" : S.axis === "flops" ? "FLOPs" : "parameters") + " of " + win.id + " for " + pp2(CEIL.val - win.val) + " pp";
+        if (win !== CEIL) {
+          s2El("line", { x1: xw, x2: xc, y1: yd, y2: yd, class: "s4x-dim" }, svg);
+          [xw, xc].forEach(x => s2El("line", { x1: x, x2: x, y1: yd - 5, y2: yd + 5, class: "s4x-dim" }, svg));
+        }
+        const t = s2El("text", { x: 0, y: yd - 9, "text-anchor": "start", class: "s4x-t-dim" }, svg, txt);
+        const tw = t.getComputedTextLength(), mid = win === CEIL ? xc : (xw + xc) / 2;
+        t.setAttribute("x", Math.min(R - tw, Math.max(L, mid - tw / 2)).toFixed(1));
+      }
+
+      // Markers and labels; the winner, the selection, and the three named roles are placed first
+      const cpuBars = S.axis === "cpu" && !moving;
+      const items = M.map(m => ({ m, cx: xOf(m), cy: ys(m.val), r: m === win ? 7 : 6, text: label(m), bold: m === win || m.id === S.sel,
+        padL: cpuBars ? Math.max(0, xOf(m) - xv(m.q1)) : 0, padR: cpuBars ? Math.max(0, xv(m.q3) - xOf(m)) : 0 }));
+      const prio = it => (it.m === win ? 0 : it.m.id === S.sel ? 1 : it.m.role ? 2 : 3);
+      const order = items.slice().sort((a, b) => prio(a) - prio(b) || b.cy - a.cy);
+      if (!moving) {
+        placeLabels(order, { x0: L + 2, x1: R, y0: T + 1, y1: B - 2 }, fixed, soft);
+        items.forEach(it => {
+          if (!it.lead) return;
+          const bx = Math.min(it.box.x1, Math.max(it.box.x0, it.cx)), by = Math.min(it.box.y1, Math.max(it.box.y0, it.cy));
+          s2El("line", { x1: it.cx, y1: it.cy, x2: bx, y2: by, class: "s4x-lead" }, svg);
+        });
+      }
+      const drawOrder = items.slice().sort((a, b) => (a.m.id === S.sel) - (b.m.id === S.sel) || (a.m === win) - (b.m === win));
+      drawOrder.forEach(it => {
+        const m = it.m, isIn = inBand(m), isSel = m.id === S.sel, isWin = m === win;
+        const g = s2El("g", { class: "s4x-pt", tabindex: 0, role: "button", "data-id": m.id, "aria-pressed": String(isSel),
+          "aria-label": label(m) + ": " + STEP4_FAMILY[m.family] + ", " + m.val.toFixed(2) + "% five-seed accuracy, " + s2Int(m.params) + " parameters, " + (m.flops / 1e6).toFixed(1) + " million FLOPs, " + m.cpu.toFixed(4) + " ms per image on CPU" + (isIn ? ", inside the band" : ", outside the band") + (isWin ? ", cheapest inside the band" : "") }, svg);
+        s2El("circle", { cx: it.cx, cy: it.cy, r: 12, class: "s4x-hit" }, g);
+        if (isSel) s2El("circle", { cx: it.cx, cy: it.cy, r: 11.5, class: "s4x-selring" }, g);
+        if (isWin) s2El("circle", { cx: it.cx, cy: it.cy, r: 10.5, class: "s4x-winring" }, g);
+        marker(g, m.family, it.cx, it.cy, it.r * (m.family === "plain" ? 0.9 : 0.85), "s4x-mk" + (isIn ? " s4x-mk-in" : ""));
+        if (!moving) s2El("text", { x: it.lx.toFixed(1), y: it.ly.toFixed(1), "text-anchor": it.anchor, class: "s4x-lab" + (it.bold ? " s4x-lab-b" : "") + (isIn ? "" : " s4x-lab-out") }, g, it.text);
+      });
+    }
+
+    function renderNote() {
+      const s4 = byId("grid_s4_w16_c1"), an = byId("anchor_r5");
+      const xr = (a, b, k) => ratio(a[k], b[k]);
+      if (S.axis === "params") {
+        note.innerHTML = "<b>Parameters:</b> <code>grid_s4_w16_c1</code> (" + s2Int(s4.params) + ") sits just right of <code>anchor_r5</code> (" + s2Int(an.params) + "), and <code>pbn_xcep_l</code> holds " + xr(CEIL, MAIN, "params") + " the parameters of <code>grid_s3_w32_c2</code>. Switch to CPU to see whether size predicts speed.";
+      } else if (S.axis === "flops") {
+        note.innerHTML = "<b>FLOPs:</b> <code>grid_s4_w16_c1</code> needs " + (s4.flops / 1e6).toFixed(1) + " M FLOPs per image against " + (an.flops / 1e6).toFixed(1) + " M for <code>anchor_r5</code>, because its first stage runs half as many channels at the full 32 × 32 resolution. <code>pbn_xcep_l</code> needs " + xr(CEIL, MAIN, "flops") + " the FLOPs of <code>grid_s3_w32_c2</code>.";
+      } else {
+        note.innerHTML = "<b>Measured CPU time:</b> <code>grid_s4_w16_c1</code> (" + s4.cpu.toFixed(4) + " ms) runs " + ratio(an.cpu, s4.cpu) + " faster than <code>anchor_r5</code> (" + an.cpu.toFixed(4) + " ms) with " + ((s4.params / an.params - 1) * 100).toFixed(0) + "% more parameters, so it now sits to its left. <code>pbn_xcep_l</code> takes " + xr(CEIL, MAIN, "cpu") + " the CPU time of <code>grid_s3_w32_c2</code>, more than its " + xr(CEIL, MAIN, "flops") + " FLOPs predict. Bars span the first to third quartile of 21 interleaved rounds.";
+      }
+    }
+
+    function renderText() {
+      const inside = band();
+      const names = inside.slice().sort((a, b) => b.val - a.val).map(m => "<code>" + m.id + "</code>").join(", ");
+      const axes = ["params", "flops", "cpu"].map(k => {
+        const w = step4Winner(inside, k), m = w.model;
+        let extra = "";
+        if (k === "cpu" && w.tied.length > 1 && w.fastest !== m) extra = " (<code>" + w.fastest.id + "</code> is faster by " + (m.cpu - w.fastest.cpu).toFixed(4) + " ms, inside the timing IQR, so the tie goes to fewer parameters)";
+        return "<span class='s4x-ax" + (k === S.axis ? " s4x-ax-on" : "") + "'>" + AX[k].btn + " → <code>" + m.id + "</code> (" + AX[k].val(m) + ")" + extra + "</span>";
+      }).join(" · ");
+      const sel = byId(S.sel), selIn = inBand(sel);
+      const kpi = (label, value, noteTxt) => "<div class='s4-kpi'><span class='s4-kpi-l'>" + label + "</span><b>" + value + "</b>" + (noteTxt ? "<span class='s4-kpi-n'>" + noteTxt + "</span>" : "") + "</div>";
+      const gapTxt = sel === MAIN ? "reference" : pp2(sel.gap) + " ± " + sel.gapSe.toFixed(2) + " pp";
+      readout.innerHTML =
+        "<p><b>X = " + S.tol.toFixed(2) + " pp:</b> the band runs from " + (CEIL.val - S.tol).toFixed(2) + "% up to the ceiling " + CEIL.val.toFixed(2) + "% (<code>" + CEIL.id + "</code>) and holds " + inside.length + " of " + M.length + " models: " + names + ".</p>" +
+        "<p><b>Cheapest inside the band:</b> " + axes + "</p>" +
+        "<p class='s4x-sel-head'><b>Inspecting <code>" + sel.id + "</code></b>" + (sel.role ? " (" + sel.role + ")" : "") + ": " + sel.arch + ". " +
+          (selIn ? "<span class='tag tag-train'>inside the band</span>" : "<span class='tag tag-test'>" + (CEIL.val - S.tol - sel.val).toFixed(2) + " pp below the band</span>") + "</p>" +
+        "<div class='s4-kpis'>" +
+          kpi("5-seed val accuracy", sel.val.toFixed(2) + "% ± " + sel.sd.toFixed(2), "mean ± SD over seeds 0–4") +
+          kpi("Paired gap vs main", gapTxt, sel === MAIN ? "grid_s3_w32_c2" : "mean ± SE of 5 seed-matched differences") +
+          kpi("Trainable parameters", s2Int(sel.params), vsMain(sel, "params", "fewer")) +
+          kpi("FLOPs per image", (sel.flops / 1e6).toFixed(2) + " M", vsMain(sel, "flops", "fewer")) +
+          kpi("CPU, ms per image", sel.cpu.toFixed(4) + " [IQR " + sel.iqr.toFixed(4) + "]", "quartiles " + sel.q1.toFixed(4) + " to " + sel.q3.toFixed(4) + "; " + (sel === MAIN ? "the main model" : sel.cpu < MAIN.cpu ? (MAIN.cpu / sel.cpu).toFixed(1) + "× faster than the main model" : ratio(sel.cpu, MAIN.cpu) + " the main model's time")) +
+          kpi("GPU, ms per image", sel.gpu.toFixed(4), "median of 21 rounds") +
+        "</div>";
+    }
+
+    function sync() {
+      s2Press(axisBtns, b => b.dataset.s4xAxis === S.axis);
+      s2Press(presetBtns, b => Math.abs(Number(b.dataset.s4xX) - S.tol) < 1e-9);
+      slider.value = String(S.tol);
+      tolOut.textContent = S.tol.toFixed(2) + " pp";
+    }
+    function render() {
+      const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute("data-id") : null;
+      renderSvg(); renderNote(); renderText(); sync();
+      if (focused) { const g = svg.querySelector('.s4x-pt[data-id="' + focused + '"]'); if (g) g.focus(); }
+    }
+    function setAxis(axis) {
+      if (axis === S.axis) return;
+      const from = {};
+      M.forEach(m => { from[m.id] = u(m, S.axis); });
+      S.axis = axis;
+      if (s2ReduceMQ.matches) { tween = null; render(); return; }
+      const t0 = performance.now(), DUR = 650;
+      tween = { from, k: 0 };
+      renderNote(); renderText(); sync();
+      const frame = now => {
+        if (!tween || tween.from !== from) return;
+        const p = Math.min(1, (now - t0) / DUR);
+        tween.k = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        if (p >= 1) { tween = null; render(); return; }
+        renderSvg();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+    function setTol(x) { S.tol = Math.round(Math.min(2.5, Math.max(0, x)) * 100) / 100; render(); }
+    function select(id) { S.sel = id; render(); }
+
+    axisBtns.forEach(b => b.addEventListener("click", () => setAxis(b.dataset.s4xAxis)));
+    presetBtns.forEach(b => b.addEventListener("click", () => {
+      S.tol = Number(b.dataset.s4xX);
+      S.sel = step4Winner(band(), S.axis).model.id;
+      render();
+    }));
+    slider.addEventListener("input", () => setTol(Number(slider.value)));
+    if (resetBtn) resetBtn.addEventListener("click", () => { tween = null; S.axis = BASE.axis; S.tol = BASE.tol; S.sel = BASE.sel; render(); });
+    svg.addEventListener("click", ev => { const g = ev.target.closest(".s4x-pt"); if (g) select(g.getAttribute("data-id")); });
+    svg.addEventListener("keydown", ev => {
+      const g = ev.target.closest && ev.target.closest(".s4x-pt");
+      if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); select(g.getAttribute("data-id")); }
+    });
+    s2Observe(host, () => { if (!tween) renderSvg(); });
+    root.s4xState = S;
+    render();
+  }
+
+  /* =====================================================================
      17. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
      ===================================================================== */
   window.Project1Explainer = {
@@ -5480,6 +6030,8 @@
       if (kind === "nn-earlystop")    initNnEarlyStop(el);
       if (kind === "nn-augsafe")      initNnAugSafe(el);
       if (kind === "nn-smooth")       initNnSmooth(el);
+      if (kind === "step4-pbn-probe") initStep4PbnProbe(el);
+      if (kind === "step4-pareto")    initStep4Pareto(el);
     });
   });
 })();
