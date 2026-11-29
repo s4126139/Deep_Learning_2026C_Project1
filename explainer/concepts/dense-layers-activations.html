@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,22 @@
     </div>
     <h1>Dense Layers &amp; Activation Functions</h1>
     <p class="hero-question">A dense layer is one matrix product plus a bias; ReLU between layers is what stops a deep stack collapsing into a single linear map.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A dense layer multiplies its inputs by learned weights and adds them up, one sum per output unit. An activation function such as ReLU then bends the result; without that bend, stacking layers would add nothing, because a chain of straight-line maps is still a straight-line map.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="vectors-dot-product-cosine.html">Vectors, Dot Product &amp;
+Cosine</a> · <a href="matrices-covariance-svd.html">Matrices,
+Covariance, Eigen &amp; SVD</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>The <a href="../step-3.html">Step 3</a> baseline ladder climbs from a
 <strong>linear softmax on the 1,024 pixels</strong> (rung 2) to a
 <strong>one-hidden-layer dense network</strong> (rung 3) before any
@@ -59,11 +71,8 @@ spectrum, and why the hidden layer only adds expressive power when an
 activation such as ReLU sits between the two matrix products (<a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson,
 2025</a>).</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product &amp;
-Cosine</a> · <a href="matrices-covariance-svd.html">Matrices,
-Covariance, Eigen &amp; SVD</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Take an input with three values
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>0.9</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x = (0.2, 0.5, 0.9)</annotation></semantics></math>
 and a dense layer with two units. Each unit takes one dot product of its
@@ -131,7 +140,8 @@ is one unit. The matrix product gives the pre-activations
 ReLU zeroes the negative one and passes the positive one unchanged.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Without an activation, two layers in a row are still one
 straight-line map. Composing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_1(x) = 2x + 1</annotation></semantics></math>
@@ -189,7 +199,8 @@ then follows the slope
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">-6</annotation></semantics></math>.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>A <strong>dense</strong> (fully connected) layer with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 inputs and
@@ -225,7 +236,8 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">h^{(0)} = x</annotation></semantics></math>;
 the last layer of a classifier uses softmax instead of ReLU (<a
 href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a>).</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Two dense layers without an activation compute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">W_2(W_1 x + b_1) + b_2</annotation></semantics></math>.</li>
@@ -302,8 +314,8 @@ the derivative is undefined; frameworks use
 there, which never matters in practice because exact zeros have
 probability zero for float inputs.</p>
 </details>
-<h2 id="worked-example-project-1-parameter-counts-on-32-32-spectra">7.
-Worked example (Project 1, parameter counts on 32 × 32 spectra)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-parameter-counts-on-32-32-spectra" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, parameter counts on 32 × 32 spectra</span></h2></summary><div class="c-body">
 <p>A <code>Flatten</code> layer turns one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>
 spectrum into a vector of
@@ -394,7 +406,8 @@ width-128 network would spend
 parameters on a map that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9,225</mn></mrow><annotation encoding="application/x-tex">9{,}225</annotation></semantics></math>
 parameters express exactly (Section 6).</p>
-<h2 id="try-it-relu-kink-builder">8. Try it: ReLU Kink Builder</h2>
+</div></details>
+<section class="c-sec" id="try-it-relu-kink-builder" data-toc="Try it: ReLU Kink Builder" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">ReLU Kink Builder</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-relu">
   <div class="widget-head">
@@ -435,7 +448,8 @@ parameters express exactly (Section 6).</p>
   <p class="takeaway"><b>Takeaway:</b> Without an activation, any number of units adds up to one straight line, so extra width and depth buy nothing. Each ReLU unit switches on at its own point and adds one bend, which is where a hidden layer's extra parameters become extra expressive power.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -464,7 +478,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># same outputs: True  rank: 9</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># hidden width 0: 9,225 trainable parameters</span></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># hidden width 128: 132,361 trainable parameters</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“A deeper dense network is always more expressive.”</strong>
 Only with a non-linearity between the layers. Activation-free layers
@@ -487,7 +502,8 @@ parameters.”</strong> Its mean and variance are fixed by
 <code>adapt()</code> on the training split and stored as non-trainable
 weights.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: How many trainable parameters has a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>→</mo><mn>64</mn><mo>→</mo><mn>64</mn><mo>→</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1{,}024 \to 64 \to 64 \to 9</annotation></semantics></math>
@@ -544,13 +560,14 @@ so the slope of the output changes by
 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">x = 0.5</annotation></semantics></math>.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (dense layers, ReLU, the universal workflow’s baseline first)
 · <a href="../references.html#ref-canziani2016">Canziani et
 al. (2016)</a> (parameter counts against accuracy) · Used in the Step 3
 baseline ladder (<a href="../step-3.html">Step 3</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

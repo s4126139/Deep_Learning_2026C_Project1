@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Steps 1–2
 one_line: Measuring pixel-pattern similarity with Pearson r and testing whether each image's closest visual match shares its label.
 prereqs: vectors-dot-product-cosine
+plain: Correlation measures how closely two images rise and fall together pixel by pixel, ignoring their overall brightness and contrast. An image's nearest neighbour is the most correlated other image; checking whether it shares the label shows how strongly the labels follow the pictures.
 ---
 
 ## 1. Why it matters here

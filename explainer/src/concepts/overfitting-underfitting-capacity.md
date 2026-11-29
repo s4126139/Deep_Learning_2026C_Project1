@@ -5,6 +5,7 @@ step_link: step-4.html
 step_label: Steps 3–5
 one_line: Reading training and validation curves, the U-shaped validation error as capacity grows, why random labels raise the error floor and make excess capacity cost more, and the book's scale-up-then-regularise workflow.
 prereqs: train-val-test-generalisation, gradient-descent-backprop, label-noise
+plain: A model that is too simple misses real patterns (underfitting); a model with too much capacity can memorise its training images, noise included, and do worse on new ones (overfitting). Capacity is how much a model is able to fit, roughly how large and flexible it is.
 ---
 
 ## 1. Why it matters here

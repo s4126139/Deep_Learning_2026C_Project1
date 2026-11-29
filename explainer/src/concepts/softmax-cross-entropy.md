@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 3–5
 one_line: Turning nine logits into probabilities, scoring them with −ln p of the true class, why an untrained model starts at ln 9 ≈ 2.1972, and why confident mistakes cost without limit.
 prereqs: probability-random-variables, dense-layers-activations
+plain: Softmax turns a network's raw scores for the nine classes into probabilities that add up to one. Cross-entropy is the training penalty: it is small when the network gives the true class a high probability and grows without limit when it is confidently wrong.
 ---
 
 ## 1. Why it matters here

@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Step 3
 one_line: A dense layer is one matrix product plus a bias; ReLU between layers is what stops a deep stack collapsing into a single linear map.
 prereqs: vectors-dot-product-cosine, matrices-covariance-svd
+plain: A dense layer multiplies its inputs by learned weights and adds them up, one sum per output unit. An activation function such as ReLU then bends the result; without that bend, stacking layers would add nothing, because a chain of straight-line maps is still a straight-line map.
 ---
 
 ## 1. Why it matters here

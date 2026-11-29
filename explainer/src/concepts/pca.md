@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: Finding orthogonal linear directions that capture maximum data variance—showing our 32×32 spectra need 377 components for 95% variance.
 prereqs: matrices-covariance-svd
+plain: Principal component analysis (PCA) finds the directions along which a set of images varies the most, so the data can be summarised with fewer numbers. It turns the axes to line up with the spread of the data and keeps only the most important ones.
 ---
 
 ## 1. Why it matters here

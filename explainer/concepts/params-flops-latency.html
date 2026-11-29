@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>Parameters, FLOPs, Latency &amp; Throughput</h1>
     <p class="hero-question">Counting exact Conv2D parameters and FLOPs, distinguishing batch-1 latency from whole-split throughput, and why single cost metrics mislead.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A model&#x27;s cost can be counted in three ways: how many numbers it stores (parameters), how much arithmetic it does per image (FLOPs), and how long it actually takes to run (latency). The three often disagree, so the project measures each one instead of guessing one from another.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="matrices-covariance-svd.html">Matrices, Covariance,
+Eigen-Decomposition &amp; SVD</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p><strong>Model Efficiency and Design</strong> carries <strong>30% of
 the grade</strong>, ranked primarily on <strong>trainable
 parameters</strong> and <strong>inference time</strong>, while
@@ -58,10 +69,8 @@ al. (2016)</a> mapped their trade-offs against accuracy. That is why
 every run from Step 3 logs all four measures together (Tiers 1 &amp; 2,
 plus MLPerf single-stream latency style from <a
 href="../references.html#ref-reddi2020">Reddi et al., 2020</a>).</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="matrices-covariance-svd.html">Matrices, Covariance,
-Eigen-Decomposition &amp; SVD</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Consider a single
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
 <code>Conv2D</code> layer with <code>16</code> filters and
@@ -172,8 +181,8 @@ multiplying FLOPs by output area
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mtext mathvariant="normal">out</mtext></msub><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub></mrow><annotation encoding="application/x-tex">H_{\text{out}} W_{\text{out}}</annotation></semantics></math>.
 </figcaption>
 </figure>
-<h2 id="schematic-four-distinct-efficiency-dimensions">4. Schematic:
-Four Distinct Efficiency Dimensions</h2>
+</div></section>
+<section class="c-sec" id="schematic-four-distinct-efficiency-dimensions" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span><span class="sec-sub">Four Distinct Efficiency Dimensions</span></h2><div class="c-body">
 <figure>
 <div>
 <svg viewBox="0 0 600 340" role="img" aria-label="Four efficiency measures in two groups. Counted from the model, exact on any machine: parameters, 160 weights and biases for Conv2D(16, 3), drawn as a 16 by 10 grid whose bottom row holds the 16 biases; FLOPs per image, 1,024 positions times 288 FLOPs = 294,912. Timed on hardware after a warm-up: (b) batch-1 latency, one image per call, each call paying a fixed overhead, summarised by the median p50 and the 90th percentile p90 over at least 1,000 calls; (a) predict_fn on a whole split, where batches share the overhead and the total time is divided by the 4,502 images, on CPU and GPU.">
@@ -513,8 +522,8 @@ batch-1 call pays the fixed call overhead for one image, while a
 whole-split run shares it across each batch.
 </figcaption>
 </figure>
-<h2 id="formal-exact-formulas-conv2d-separableconv2d-dense">5. Formal
-exact formulas (Conv2D, SeparableConv2D, Dense)</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-exact-formulas-conv2d-separableconv2d-dense" data-toc="Formal exact formulas" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal exact formulas</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Conv2D, SeparableConv2D, Dense</span></h2></summary><div class="c-body">
 <p>For a standard 2-D convolution (<code>Conv2D</code>) with kernel size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>h</mi></msub><mo>×</mo><msub><mi>k</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">k_h \times k_w</annotation></semantics></math>,
 input channels
@@ -547,11 +556,8 @@ pointwise step, cutting parameters and MACs to a fraction of roughly
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>D</mi><mtext mathvariant="normal">out</mtext></msub></mrow><annotation encoding="application/x-tex">+ D_{\text{out}}</annotation></semantics></math>
 bias).</li>
 </ul>
-<h2
-id="why-parameters-flops-and-latency-disagree-dehghani-et-al.-2022">6.
-Why parameters, FLOPs, and latency disagree (<a
-href="../references.html#ref-dehghani2022">Dehghani et al.,
-2022</a>)</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-parameters-flops-and-latency-disagree-dehghani-et-al.-2022" data-toc="Why parameters, FLOPs, and latency disagree" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why parameters, FLOPs, and latency disagree</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub"><a href="../references.html#ref-dehghani2022">Dehghani et al., 2022</a></span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Memory bandwidth vs compute:</strong> A GPU can perform
 trillions of FLOPs/s, so tiny fragmented ops (like depthwise
@@ -573,8 +579,8 @@ and <strong>(b)</strong> batch-1 median and p90 latency over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>1,000</mn></mrow><annotation encoding="application/x-tex">\ge 1{,}000</annotation></semantics></math>
 calls.</li>
 </ol>
-<h2 id="worked-example-by-hand-2-layer-toy-convnet">7. Worked example by
-hand (2-layer toy ConvNet)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-by-hand-2-layer-toy-convnet" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example by hand</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">2-layer toy ConvNet</span></h2></summary><div class="c-body">
 <p>Consider an illustrative 2-layer <code>Conv2D</code> block
 (<code>padding="same"</code>, stride 1):</p>
 <ol type="1">
@@ -617,7 +623,8 @@ params
 fewer!) — a prime Step 5 ablation candidate whose real CPU &amp; GPU
 latency we must <em>time</em>, not guess.</li>
 </ol>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+</div></details>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> conv2d_cost(h_out, w_out, c_in, c_out, kh<span class="op">=</span><span class="dv">3</span>, kw<span class="op">=</span><span class="dv">3</span>):</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    params <span class="op">=</span> (kh <span class="op">*</span> kw <span class="op">*</span> c_in <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> c_out</span>
@@ -630,7 +637,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;L2: </span><span class="sc">{</span>p2<span class="sc">}</span><span class="ss"> params, </span><span class="sc">{</span>f2<span class="sc">:,}</span><span class="ss"> FLOPs (</span><span class="sc">{</span>f2b<span class="sc">:,}</span><span class="ss"> w/ bias)&quot;</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># L1: 160 params, 294,912 FLOPs (311,296 w/ bias)</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># L2: 4640 params, 9,437,184 FLOPs (9,469,952 w/ bias)</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Fewer parameters always means faster inference.”</strong>
 False! A deep narrow network with 30k params can run slower on GPU than
@@ -642,7 +650,8 @@ gives accurate inference speed.”</strong> False — TensorFlow traces and
 compiles the graph on the first call. Always run warm-up calls first and
 take the median of repeated timed runs.</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: If you insert <code>MaxPooling2D(2)</code> between Layer
 1 and Layer 2 above (so Layer 2 outputs
@@ -672,12 +681,13 @@ vs MACs + bias + activations; checking TF’s profiler against an
 analytical hand count ensures our Tier 2 FLOP numbers are verifiable and
 transparent.</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-dehghani2022">Dehghani et
 al. (2022)</a> · <a href="../references.html#ref-canziani2016">Canziani
 et al. (2016)</a> · <a href="../references.html#ref-reddi2020">Reddi et
 al. (2020)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 3–5
 one_line: Stopping when the monitored validation metric has not improved for a set number of epochs, restoring the best weights, and why Project 1 monitors validation accuracy rather than validation loss when about 10% of labels are random.
 prereqs: overfitting-underfitting-capacity, softmax-cross-entropy, label-noise
+plain: Early stopping watches the validation score during training, keeps the best version seen so far, and stops once there has been no improvement for a set number of epochs (the patience). It saves time and stops the model before it spends long memorising noise.
 ---
 
 ## 1. Why it matters here

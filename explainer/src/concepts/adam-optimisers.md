@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 3–5
 one_line: From plain SGD to momentum, RMSprop and Adam: two running averages per weight, bias correction, and why Adam's step size ignores the scale of the gradient.
 prereqs: gradient-descent-backprop
+plain: An optimiser decides how big a step each weight takes during training. Adam keeps a running average of each weight's recent slopes and of their size, so it scales each weight's step by how large that weight's slopes usually are.
 ---
 
 ## 1. Why it matters here

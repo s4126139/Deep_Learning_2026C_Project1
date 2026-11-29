@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: When information from validation or test images enters training or preprocessing, inflating local scores while failing on private grading data.
 prereqs: train-val-test-generalisation
+plain: Data leakage is when information from the images used for evaluation slips into training or model choice, so the score looks better than it will be on truly new data. It is like seeing the exam questions in advance: the mark no longer measures what you know.
 ---
 
 ## 1. Why it matters here

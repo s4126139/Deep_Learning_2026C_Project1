@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: The fraction (0 to 1) of a numeric feature's total variance explained by class membership, used as our shortcut screen.
 prereqs: probability-random-variables
+plain: Eta-squared answers one question: how much of the spread in a simple number, such as an image's average brightness, is explained by the class the image belongs to? Zero means the class tells you nothing about that number; one means the class fixes it completely.
 ---
 
 ## 1. Why it matters here

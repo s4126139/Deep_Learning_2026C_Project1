@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Steps 1–2
 one_line: A deterministic 256-bit fingerprint with the avalanche property, used to verify dataset integrity and freeze our split across every library version.
 prereqs: prng-reproducibility
+plain: SHA-256 turns any text into a fixed-length fingerprint that looks random but is always the same for the same input, and changes completely when the input changes slightly. The project sorts images by the fingerprint of their index, a shuffle that every computer and library version reproduces exactly.
 ---
 
 ## 1. Why it matters here

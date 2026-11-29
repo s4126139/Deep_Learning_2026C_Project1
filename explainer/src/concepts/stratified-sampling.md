@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: Splitting inside homogeneous strata (18 class × flag strata) so Train, Val, and Test measure the same quantity without composition drift.
 prereqs: standard-error-ci
+plain: Stratified sampling splits the data group by group, for example class by class, so that every split gets the same mix as the whole dataset. It removes the luck of a random split putting too many of one kind of image into one set.
 ---
 
 ## 1. Why it matters here

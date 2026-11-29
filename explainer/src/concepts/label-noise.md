@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Steps 1–2
 one_line: Distinguishing wrong labels among valid classes (closed-set) from alien images belonging to no valid class (open-set), and why open-set noise rules out relabelling.
 prereqs: wilson-interval, correlation-nearest-neighbour
+plain: Label noise means some training images carry a wrong or meaningless label. In this dataset roughly one image in ten is a lone streak whose label looks random; that limits the accuracy any model can reach and raises the question of whether to drop those images.
 ---
 
 ## 1. Why it matters here

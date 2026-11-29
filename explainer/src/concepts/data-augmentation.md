@@ -5,6 +5,7 @@ step_link: step-5.html
 step_label: Steps 1 & 5
 one_line: Training on label-preserving copies of the images, and why the usual flips, 90° turns, shifts and brightness changes break the labels of centred Fourier spectra while a 180° turn about (16, 16) changes nothing.
 prereqs: overfitting-underfitting-capacity, fourier-transform
+plain: Data augmentation makes extra training images by changing existing ones in ways that should not change their label, such as a small turn. On these frequency pictures most of the usual changes, like flips, do change what an image means, so each one must be checked before it is used.
 ---
 
 ## 1. Why it matters here

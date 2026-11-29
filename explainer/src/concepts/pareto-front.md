@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Steps 1–2
 one_line: Multi-objective dominance across validation accuracy, trainable parameters, and inference speed—identifying non-dominated models for our selection rule.
 prereqs: accuracy-macro-f1, params-flops-latency
+plain: When you want a model that is both accurate and cheap, no single model may be best at both. The Pareto front is the set of models that cannot get better on one goal without getting worse on the other; the final choice is made from that set.
 ---
 
 ## 1. Why it matters here

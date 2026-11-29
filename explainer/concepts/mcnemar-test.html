@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,22 @@
     </div>
     <h1>McNemar&#x27;s Test</h1>
     <p class="hero-question">Exact two-sided paired test comparing two classifiers on the exact same validation images using only their disagreements b and c.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>McNemar&#x27;s test compares two models on the same images. It ignores the images both models get right or both get wrong, and asks whether the images that only one of them gets right are split too unevenly to be a coin toss.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="hypothesis-tests-p-values.html">Hypothesis Tests &amp;
+p-Values</a> · <a href="probability-random-variables.html">Probability
+&amp; Random Variables</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>In <a href="../step-2.html">Step 2</a>, we chose <strong>exact
 two-sided McNemar’s test</strong> (<a
 href="../references.html#ref-dietterich1998">Dietterich, 1998</a>) for
@@ -57,12 +69,8 @@ validation split. Because individual 95% CIs are
 wide, comparing two models as if they were independent misses genuine
 paired improvements of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>0.5</mn><mtext mathvariant="normal">–</mtext><mn>1.0</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\sim 0.5\text{–}1.0\text{ pp}</annotation></semantics></math>.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="hypothesis-tests-p-values.html">Hypothesis Tests &amp;
-p-Values</a> · <a href="probability-random-variables.html">Probability
-&amp; Random Variables</a>.</p>
-<h2 id="concrete-example-illustrative">3. Concrete example
-(illustrative)</h2>
+</div></section>
+<section class="c-sec" id="concrete-example-illustrative" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span><span class="sec-sub">illustrative</span></h2><div class="c-body">
 <p>Evaluate two models on the exact same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,502</mn></mrow><annotation encoding="application/x-tex">4{,}502</annotation></semantics></math>
 validation images and sort every image into a
@@ -109,7 +117,8 @@ images (the easy clean spectra and the impossible noisy streaks). Only
 the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>114</mn></mrow><annotation encoding="application/x-tex">m = b + c = 114</annotation></semantics></math>
 disagreements carry information about which model is better.</p>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Throw away the ties
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 and
@@ -176,7 +185,8 @@ is the red mass in both tails of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Binomial</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>114</mn><mo>,</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Binomial}(114, \tfrac{1}{2})</annotation></semantics></math>.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 be the count of validation images classified correctly by Model 1 and
@@ -204,8 +214,8 @@ We use the <strong>exact</strong> binomial sum because it is exact for
 every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.)</em></li>
 </ul>
-<h2 id="step-by-step-derivation-and-log-factorial-stability">6.
-Step-by-step derivation (and log-factorial stability)</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation-and-log-factorial-stability" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">and log-factorial stability</span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Condition on the total number of disagreements
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">m = b + c</annotation></semantics></math>.
@@ -237,8 +247,8 @@ grow huge), so we compute every term safely in log space using
 (or <code>math.lgamma(n + 1)</code>):
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mi>!</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>m</mi><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\ln P(X = i) = \ln(m!) - \ln(i!) - \ln((m - i)!) - m \ln 2.</annotation></semantics></math></div></li>
 </ol>
-<h2 id="worked-example-illustrative-pairs">7. Worked example
-(illustrative pairs)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-illustrative-pairs" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">illustrative pairs</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>46</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">b = 46, c = 68</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>114</mn><mo>,</mo><mi>k</mi><mo>=</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">m = 114, k = 46</annotation></semantics></math>,
@@ -268,8 +278,8 @@ any mean gap under
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
 is a tie (rule 3).</li>
 </ol>
-<h2 id="try-it-exact-two-sided-mcnemar-coin-demo">8. Try it: Exact
-Two-Sided McNemar Coin Demo</h2>
+</div></details>
+<section class="c-sec" id="try-it-exact-two-sided-mcnemar-coin-demo" data-toc="Try it: Exact Two-Sided McNemar Coin Demo" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Exact Two-Sided McNemar Coin Demo</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="mcnemar-demo">
   <div class="widget-head">
@@ -306,7 +316,8 @@ Two-Sided McNemar Coin Demo</h2>
   <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\le \min(b, c)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ge \max(b, c)</annotation></semantics></math>). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binomtest</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -315,7 +326,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;b=</span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">, c=</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss"> -&gt; exact two-sided McNemar p = </span><span class="sc">{</span>p<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># b=46, c=68 -&gt; exact two-sided McNemar p = 0.0487</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># b=46, c=66 -&gt; exact two-sided McNemar p = 0.0721</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“McNemar tests whether training Algorithm B beats Algorithm
 A on new training runs.”</strong> No (<a
@@ -335,7 +347,8 @@ or
 giving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0487</mn><annotation encoding="application/x-tex">0.0487</annotation></semantics></math>.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Compute the exact two-sided McNemar
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
@@ -356,12 +369,13 @@ when each model’s individual 95% CI is
 of images! Paired comparison cancels out the shared image-to-image
 difficulty variance.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-dietterich1998">Dietterich (1998)</a>
 · <a href="../references.html#ref-raschka2018">Raschka (2018)</a> · <a
 href="../references.html#ref-bouthillier2021">Bouthillier et
 al. (2021)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,22 @@
     </div>
     <h1>Label Noise: Closed-Set vs Open-Set</h1>
     <p class="hero-question">Distinguishing wrong labels among valid classes (closed-set) from alien images belonging to no valid class (open-set), and why open-set noise rules out relabelling.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Label noise means some training images carry a wrong or meaningless label. In this dataset roughly one image in ten is a lone streak whose label looks random; that limits the accuracy any model can reach and raises the question of whether to drop those images.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="wilson-interval.html">Wilson Confidence Interval</a> · <a
+href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
+Neighbour (1-NN)</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>The assignment warns that <code>student_dataset.npz</code> may
 contain irrelevant or mislabelled images (just as real test benchmarks
 frequently contain label errors; <a
@@ -64,11 +76,8 @@ href="../references.html#ref-wang2018">Wang et al., 2018</a>), kept Val
 and Test unmodified by our own project rule to preserve parity with
 <code>instructor_dataset.npz</code>, and designed six planned cleaning
 arms (A–F) to test in Steps 3–5.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="wilson-interval.html">Wilson Confidence Interval</a> · <a
-href="correlation-nearest-neighbour.html">Correlation &amp; Nearest
-Neighbour (1-NN)</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Compare two very different kinds of bad labels:</p>
 <ul>
 <li><strong>Closed-set noise:</strong> A real spectrum of class
@@ -88,7 +97,8 @@ High-<code>line_ratio</code> spectra from Step 1: lone bright lines
 scattered across all nine letters — characteristic of open-set noise.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>A dataset with noise rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\eta \in [0, 1]</annotation></semantics></math>
 mixes clean examples
@@ -213,8 +223,8 @@ and
 of its 10 points, depending on the prediction mix.
 </figcaption>
 </figure>
-<h2 id="formal-model-the-91-conditional-ceiling">5. Formal model &amp;
-the ~91% conditional ceiling</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-model-the-91-conditional-ceiling" data-toc="Formal model &amp; the ~91% conditional ceiling" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal model &amp; the ~91% conditional ceiling</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Let clean images occur with probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>η</mi></mrow><annotation encoding="application/x-tex">1 - \eta</annotation></semantics></math>
 and truly label-independent open-set noise occur with probability
@@ -246,8 +256,8 @@ the noisy component scores between
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 puts all weight on <code>e</code> or on <code>g</code>) — roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>11.11</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1/9 = 11.11\%</annotation></semantics></math>!</p>
-<h2 id="why-our-step-2-strategy-tests-cleaning-empirically-arms-af">6.
-Why our Step 2 strategy tests cleaning empirically (Arms A–F)</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-our-step-2-strategy-tests-cleaning-empirically-arms-af" data-toc="Why our Step 2 strategy tests cleaning empirically" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why our Step 2 strategy tests cleaning empirically</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Arms A–F</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Early-learning phenomenon:</strong> Deep networks learn
 clean, shared patterns first and memorise random labels only in later
@@ -310,8 +320,8 @@ closed-set label errors in training using out-of-fold confident learning
 (<a href="../references.html#ref-northcutt2021confident">Northcutt,
 Jiang, &amp; Chuang, 2021</a>).</li>
 </ol>
-<h2 id="worked-example-project-1-conditional-accuracy-cap">7. Worked
-example (Project 1 conditional accuracy cap)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-conditional-accuracy-cap" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1 conditional accuracy cap</span></h2></summary><div class="c-body">
 <p>Using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>≈</mo><mn>0.10</mn></mrow><annotation encoding="application/x-tex">\eta \approx 0.10</annotation></semantics></math>
 (from Step 1’s mixture estimate
@@ -340,7 +350,8 @@ That is why Tier 3 logs <strong>accuracy on images at or below
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></strong>
 separately alongside overall accuracy!</li>
 </ul>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+</div></details>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -351,7 +362,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>cap_max <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> eta) <span class="op">*</span> <span class="fl">1.0</span> <span class="op">+</span> eta <span class="op">*</span> p_cls.<span class="bu">max</span>()</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Conditional cap: uniform=</span><span class="sc">{</span>cap_unif<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">% (range </span><span class="sc">{</span>cap_min<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%–</span><span class="sc">{</span>cap_max<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%)&quot;</span>)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditional cap: uniform=91.11% (range 91.02%–91.16%)</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“We already proved those 10% images have zero class
 signal.”</strong> Careful! Step 1 used only <em>model-free</em> checks
@@ -369,7 +381,8 @@ our 5-seed paired
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mtext mathvariant="normal">SE</mtext></mrow><annotation encoding="application/x-tex">2\,\text{SE}</annotation></semantics></math>
 decision rule!</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: If a model reaches
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>89.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">89.5\%</annotation></semantics></math>
@@ -392,7 +405,8 @@ time to refuse to answer on noisy images?</summary>
 <code>instructor_dataset.npz</code>, and accuracy scores every
 prediction against its label.</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-wang2018">Wang et al. (2018)</a> · <a
 href="../references.html#ref-arpit2017">Arpit et al. (2017)</a> · <a
 href="../references.html#ref-chen2019">Chen et al. (2019)</a> · <a
@@ -401,7 +415,7 @@ href="../references.html#ref-northcutt2021confident">Northcutt, Jiang,
 &amp; Chuang (2021)</a> · <a
 href="../references.html#ref-northcutt2021pervasive">Northcutt, Athalye,
 &amp; Mueller (2021)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

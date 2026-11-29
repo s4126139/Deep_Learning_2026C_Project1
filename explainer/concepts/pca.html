@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Principal Component Analysis (PCA)</h1>
     <p class="hero-question">Finding orthogonal linear directions that capture maximum data variance—showing our 32×32 spectra need 377 components for 95% variance.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Principal component analysis (PCA) finds the directions along which a set of images varies the most, so the data can be summarised with fewer numbers. It turns the axes to line up with the spread of the data and keeps only the most important ones.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="matrices-covariance-svd.html">Matrices, Covariance,
+Eigen-Decomposition &amp; SVD</a> · <a
+href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms &amp;
+Cosine</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>In <a href="../step-1.html">Step 1</a>, we ran PCA across all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn><mo>×</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">30{,}000 \times 1{,}024</annotation></semantics></math>
 spectrum pixels (<code>01_eda.ipynb</code>, Section 7) to check whether
@@ -64,12 +77,8 @@ components
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">73\%</annotation></semantics></math>)</strong>
 (<code>208</code> for 80%, <code>306</code> for 90%, <code>468</code>
 for 99%), giving no reason to try linear PCA compression.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="matrices-covariance-svd.html">Matrices, Covariance,
-Eigen-Decomposition &amp; SVD</a> · <a
-href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms &amp;
-Cosine</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Imagine a 2-D scatter cloud tilted at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>35</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">35^\circ</annotation></semantics></math>.
 If you must summarise each 2-D point
@@ -89,7 +98,8 @@ holds 67% of between-class variance,
 holds 80%).
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>PCA centres the data
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>=</mo><mi>X</mi><mo>−</mo><mover accent="true"><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false">¯</mo></mover></mrow><annotation encoding="application/x-tex">X_c = X - \bar{\mathbf{x}}</annotation></semantics></math>),
 finds the
@@ -173,7 +183,8 @@ against the rank limit of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>513</mn><annotation encoding="application/x-tex">513</annotation></semantics></math>.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Given centred data
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">X_c \in \mathbb{R}^{n \times d}</annotation></semantics></math>
 with covariance matrix
@@ -192,8 +203,8 @@ where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>≥</mo><mi>…</mi><mo>≥</mo><msub><mi>λ</mi><mi>d</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d \ge 0</annotation></semantics></math>
 are the eigenvalues of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.</p>
-<h2 id="derivation-via-lagrange-multipliers">6. Derivation via Lagrange
-multipliers</h2>
+</div></details>
+<details class="c-sec c-fold" id="derivation-via-lagrange-multipliers" data-toc="Derivation via Lagrange multipliers" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Derivation via Lagrange multipliers</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>For PC1, maximise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi mathvariant="bold-italic">𝒗</mi><mi>⊤</mi></msup><mi>S</mi><mi mathvariant="bold-italic">𝒗</mi></mrow><annotation encoding="application/x-tex">f(\mathbf{v}) = \mathbf{v}^\top S \mathbf{v}</annotation></semantics></math>
@@ -235,11 +246,8 @@ mean squared reconstruction error! In Step 1 Section 10, we used
 <code>0</code> above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>3</mn></msub><mo>+</mo><mn>3</mn><mo>⋅</mo><mtext mathvariant="normal">IQR</mtext></mrow><annotation encoding="application/x-tex">Q_3 + 3\cdot\text{IQR}</annotation></semantics></math>).</p>
 </details>
-<h2
-id="worked-example-project-1-pca-thresholds-small-2-times-2-hand-check">7.
-Worked example (Project 1 PCA thresholds + small
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
-hand check)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-pca-thresholds-small-2-times-2-hand-check" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1 PCA thresholds + small <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math> hand check</span></h2></summary><div class="c-body">
 <ul>
 <li><strong>Project 1 (<code>01_eda.ipynb</code>, Cell 22):</strong> On
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn><mo>×</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">30{,}000 \times 1{,}024</annotation></semantics></math>
@@ -267,7 +275,8 @@ so PC1 alone captures
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.5694</mn><mi>/</mi><mn>4.6667</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟗𝟕.𝟗𝟐</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">4.5694 / 4.6667 = \mathbf{97.92\%}</annotation></semantics></math>
 of variance.</li>
 </ul>
-<h2 id="try-it-2-d-pca-demo">8. Try it: 2-D PCA Demo</h2>
+</div></details>
+<section class="c-sec" id="try-it-2-d-pca-demo" data-toc="Try it: 2-D PCA Demo" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">2-D PCA Demo</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="pca-2d">
   <div class="widget-head">
@@ -309,7 +318,8 @@ of variance.</li>
   <p class="takeaway"><b>Takeaway:</b> PC1 is the line along which the projections spread the most, so it always aligns with the longest direction of spread, and PC2 sits strictly perpendicular (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒗</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi mathvariant="bold-italic">𝒗</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}_1 \cdot \mathbf{v}_2 = 0</annotation></semantics></math>). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒘</mi><annotation encoding="application/x-tex">\mathbf{w}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="bold-italic">𝒘</mi></mrow><annotation encoding="application/x-tex">-\mathbf{w}</annotation></semantics></math> are the same line, so an eigenvector's sign never matters. When spread is roughly equal in many directions (like our 32×32 spectra), many components are needed.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -318,7 +328,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>evr <span class="op">=</span> (s <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>(s <span class="op">**</span> <span class="dv">2</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;PC1 direction:&quot;</span>, np.<span class="bu">round</span>(Vt[<span class="dv">0</span>], <span class="dv">4</span>), <span class="st">&quot;EVR:&quot;</span>, np.<span class="bu">round</span>(evr <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># PC1 direction: [0.8507 0.5257] EVR: [97.92  2.08]  (sign of PC1 is arbitrary)</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“High-variance PCA directions always separate the classes
 best.”</strong> False! PCA is completely <strong>unsupervised</strong>
@@ -331,7 +342,8 @@ href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
 2023</a>). Our Step 1 PCA was strictly descriptive and never entered a
 model.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Why does <code>01_eda.ipynb</code> find 377 components
 for 95% variance out of 1,024 pixels, even though conjugate symmetry
@@ -354,12 +366,13 @@ pixels already share the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>
 unit).</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p>Standard linear-algebraic derivation shown above; see <a
 href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan
 (2023)</a> on why unsupervised transforms entering a model must be
 fitted on training data only.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

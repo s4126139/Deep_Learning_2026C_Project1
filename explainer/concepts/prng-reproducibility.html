@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,20 @@
     </div>
     <h1>Pseudo-Random Numbers &amp; Reproducibility</h1>
     <p class="hero-question">How deterministic PRNGs generate apparent randomness from a seed, why NumPy NEP 19 allows streams to evolve, and why our split uses SHA-256 instead.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Computers make &quot;random&quot; numbers with a fixed recipe started from a seed, so the same seed always gives the same sequence. Fixing the seeds, and the library versions that implement the recipe, is what makes an experiment repeatable.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="seed-variance.html">Seed &amp; Seed Variance</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Cell 1 of our submission notebook
 (<code>s4126139_project1_reduced_notebook.ipynb</code>) must recreate
 our exact 70/15/15 split on the grader’s computer, which may run a
@@ -56,9 +66,8 @@ explicitly allows <code>np.random.default_rng()</code> streams to change
 across releases, <a href="../step-2.html">Step 2</a> uses <a
 href="sha256-hashing.html">SHA-256</a> for splitting and reserves
 <code>keras.utils.set_random_seed(seed)</code> for training runs.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="seed-variance.html">Seed &amp; Seed Variance</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>A computer cannot flip a physical coin. Instead, a
 <strong>Pseudo-Random Number Generator (PRNG)</strong> keeps a hidden
 internal integer state
@@ -118,7 +127,8 @@ own, so no library stream is involved (<a
 href="../references.html#ref-kern2018">Kern, 2018</a>).
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Every PRNG has a finite state space of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 (period
@@ -163,8 +173,8 @@ and the grey chords finish the cycle back to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>.
 </figcaption>
 </figure>
-<h2 id="formal-definition-classic-lcg-toy-example">5. Formal definition
-(classic LCG toy example)</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition-classic-lcg-toy-example" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">classic LCG toy example</span></h2></summary><div class="c-body">
 <p>The simplest PRNG is a <strong>Linear Congruential Generator
 (LCG)</strong>:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mi>m</mi></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>u</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>m</mi></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">s_{t+1} = (a\,s_t + c) \bmod m, \qquad u_{t+1} = \frac{s_{t+1}}{m} \in [0, 1),</annotation></semantics></math></div>
@@ -182,10 +192,8 @@ statistical randomness tests, while still remaining
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>
 deterministic given
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>0</mn></msub><annotation encoding="application/x-tex">s_0</annotation></semantics></math>.</p>
-<h2
-id="why-reproducibility-in-deep-learning-requires-three-separate-controls">6.
-Why reproducibility in deep learning requires three separate
-controls</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-reproducibility-in-deep-learning-requires-three-separate-controls" data-toc="Why reproducibility in deep learning requires three separate controls" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why reproducibility in deep learning requires three separate controls</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Data split determinism (frozen across machines):</strong>
 Solved by SHA-256 ordering + asserted split SHA-256 digests
@@ -203,8 +211,8 @@ can differ in the last bit unless deterministic ops
 (<code>tf.config.experimental.enable_op_determinism()</code>) are
 enabled.</li>
 </ol>
-<h2 id="worked-example-toy-lcg-by-hand">7. Worked example (toy LCG by
-hand)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-toy-lcg-by-hand" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">toy LCG by hand</span></h2></summary><div class="c-body">
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>5</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>m</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">a = 5, c = 1, m = 16</annotation></semantics></math>,
 seed
@@ -225,7 +233,8 @@ or
 (analogous to a NumPy stream upgrade under <a
 href="../references.html#ref-kern2018">NEP 19</a>) changes the sequence
 (generally)!</p>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+</div></details>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -236,7 +245,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    seq.append(s)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;LCG states:&quot;</span>, seq, <span class="st">&quot;uniform:&quot;</span>, [v <span class="op">/</span> <span class="dv">16</span> <span class="cf">for</span> v <span class="kw">in</span> seq])</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LCG states: [0, 1, 6, 15] uniform: [0.0, 0.0625, 0.375, 0.9375]</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Passing <code>random_state=42</code> to
 <code>sklearn.train_test_split</code> guarantees the same split
@@ -252,7 +262,8 @@ architectures or CPU vs GPU execution can differ slightly in
 floating-point rounding — which is why the spec checks comparable
 performance and why we log hardware and package versions.</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Compute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>5</mn></msub><annotation encoding="application/x-tex">s_5</annotation></semantics></math>
@@ -284,12 +295,13 @@ is computing <code>line_ratio</code> on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30,000</mn></mrow><annotation encoding="application/x-tex">30{,}000</annotation></semantics></math>
 images).</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-kern2018">Kern (2018, NEP 19)</a> ·
 <a href="../references.html#ref-bouthillier2021">Bouthillier et
 al. (2021)</a> · <a href="../references.html#ref-picard2021">Picard
 (2021)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

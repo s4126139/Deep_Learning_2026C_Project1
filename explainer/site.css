@@ -1982,8 +1982,122 @@ details.w-explain .widget-readout { margin-top: 6px; }
 /* Step-page tables: headers and numbers stay on one line; wide tables scroll inside .table-wrap */
 .idea-card th, .idea-card td.num, [data-widget="sha256-order"] th { white-space: nowrap; }
 
+/* =====================================================================
+   Concept pages: plain-words lead, "Read first" row, reading modes, levelled sections,
+   calmer prose, widget panel zoom, and the concept map's learning path.
+   ===================================================================== */
+.read-first { font-size: .92rem; margin: 12px 0 0; max-width: 72ch; }
+.read-first-label {
+  margin-right: 6px;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.read-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.read-mode[hidden] { display: none; }
+.read-mode-label { font-size: .84rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.read-mode .btn[aria-pressed="true"] { background: var(--train); border-color: var(--train); color: #fff; }
+
+/* One rhythm for sections; headings keep number and title together, qualifier below */
+.concept-article .c-sec { margin: 0; }
+.concept-article .c-sec + .c-sec { margin-top: 36px; }
+.concept-article h2.sec-head { margin: 0 0 12px; }
+.sec-main { display: block; text-wrap: balance; }
+.sec-num { color: var(--muted); white-space: nowrap; }
+.sec-sub { display: block; margin-top: 3px; font-size: .86rem; font-weight: 500; color: var(--muted); text-wrap: balance; }
+.sec-head .lvl { margin-left: 6px; vertical-align: 3px; }
+
+/* Deeper sections fold; the summary is the heading itself */
+.concept-article details.c-fold { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+.concept-article details.c-fold > summary { list-style: none; font-size: inherit; font-weight: inherit; }
+.concept-article details.c-fold > summary::-webkit-details-marker { display: none; }
+.concept-article details.c-fold > summary:hover h2 { color: var(--train); }
+.concept-article details.c-fold > summary .sec-main::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.1em;
+  color: var(--train);
+  transition: transform .15s;
+}
+.concept-article details.c-fold[open] > summary .sec-main::before { transform: rotate(90deg); }
+.concept-article details.c-fold[open] > summary { margin-bottom: 0; }
+.concept-article details.c-fold:not([open]) h2.sec-head { margin-bottom: 0; }
+.concept-article details.code-fold { margin: 10px 0; }
+
+/* Prose: about 72 characters per line; tables scroll instead of wrapping */
+.c-body > p, .c-body > ul, .c-body > ol, .c-body > blockquote, .c-body > details { max-width: 66ch; }
+.c-body li { margin: 6px 0; }
+.c-body .table-wrap th, .c-body .table-wrap td { white-space: nowrap; }
+.code-what { font-size: .92rem; color: var(--muted); margin: 0 0 6px; }
+strong.b-soft { font-weight: inherit; }
+
+/* Widget panel rows open in the lightbox as live, still-interactive panels */
+.panel-zoom { margin: 6px 0 0; font-size: .8rem; }
+.lightbox-body .zoom-live {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 14px;
+  width: min(1400px, calc(96vw - 36px));
+  max-width: none;
+}
+.lightbox-body .zoom-live svg { width: 100%; max-height: calc(94vh - 160px); }
+
+/* Concept map: plain lead, how-to, and the numbered learning path */
+.how-to-library {
+  max-width: 72ch;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .94rem;
+}
+.how-to-library ol { margin: 0; padding-left: 1.3em; }
+.path-list { list-style: none; padding: 0; max-width: none; counter-reset: none; }
+.path-list > li.path-stage { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.path-list > li.path-stage:first-child { border-top: 0; }
+.path-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--train-bg);
+  border: 1px solid var(--train-bd);
+  color: var(--train);
+  font-weight: 700;
+}
+.path-stage h3 { margin: 3px 0 6px; font-size: 1.02rem; }
+.path-links { display: flex; flex-wrap: wrap; gap: 6px 8px; list-style: none; margin: 0 0 6px; padding: 0; counter-reset: link; }
+.path-links li { margin: 0; counter-increment: link; }
+.path-links a {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .88rem;
+  text-decoration: none;
+}
+.path-links a::before { content: counter(link) ". "; color: var(--muted); }
+.path-links a:hover { border-color: var(--train); color: var(--train); background: var(--train-bg); }
+.path-after { margin: 0; font-size: .9rem; color: var(--muted); max-width: 72ch; }
+.path-chip {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 @media print {
-  .site-nav, .pager, .widget-controls, .btn-reset { display: none; }
+  .site-nav, .pager, .widget-controls, .btn-reset, .page-outline, .read-mode { display: none; }
   body { background: #fff; }
   .idea-card, .card, aside.concept { break-inside: avoid; }
 }

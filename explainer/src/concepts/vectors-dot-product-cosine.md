@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: Treating 32×32 images as 1,024-element vectors to measure length (norm), alignment (dot product), and brightness-free similarity (cosine).
 prereqs: none
+plain: A vector is a list of numbers, such as the pixels of an image, pictured as an arrow in space. The dot product and the cosine measure how much two arrows point the same way, which is how the project compares images and how every network layer combines its inputs.
 ---
 
 ## 1. Why it matters here

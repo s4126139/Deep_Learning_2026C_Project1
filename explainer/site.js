@@ -6071,21 +6071,34 @@
     mark();
   }
 
-  // Every idea-card figure (image or inline SVG) becomes a button that opens a native <dialog>.
-  // Esc, a click on the backdrop, or the close button closes it; focus returns to the figure.
+  // Every figure on a step or concept page (image or inline SVG) becomes a button that opens a
+  // native <dialog>; the SVG itself is enlarged, never rasterised. Multi-panel SVG rows inside a
+  // widget get an "Enlarge panels" button that moves the live panels into the dialog (they stay
+  // interactive) and puts them back on close. Esc, a click on the backdrop, or the close button
+  // closes the dialog; focus returns to the button that opened it.
   function initLightbox() {
-    const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-visual > svg"));
-    if (!media.length || typeof HTMLDialogElement === "undefined") return;
+    const inWidget = n => !!n.closest(".widget-card");
+    const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-visual > svg, .concept-article figure"))
+      .map(n => (n.tagName === "FIGURE" ? n.querySelector("img, svg") : n))
+      .filter(n => n && !inWidget(n));
+    const rows = Array.from(document.querySelectorAll(".widget-card *"))
+      .filter(n => Array.from(n.children).filter(c => c.tagName.toLowerCase() === "svg").length >= 2);
+    if ((!media.length && !rows.length) || typeof HTMLDialogElement === "undefined") return;
     const dlg = document.createElement("dialog");
     dlg.className = "lightbox";
     dlg.setAttribute("aria-label", "Enlarged figure");
     dlg.innerHTML = '<div class="lightbox-inner"><button type="button" class="btn lightbox-close">Close ✕</button><div class="lightbox-body"></div></div>';
     document.body.appendChild(dlg);
     const body = dlg.querySelector(".lightbox-body");
-    let opener = null;
-    dlg.addEventListener("close", () => { body.innerHTML = ""; if (opener) opener.focus(); });
+    let opener = null, restore = null;
+    dlg.addEventListener("close", () => {
+      if (restore) { restore(); restore = null; }
+      body.innerHTML = "";
+      if (opener) opener.focus();
+    });
     dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
     dlg.querySelector(".lightbox-close").addEventListener("click", () => dlg.close());
+    const show = btn => { opener = btn; dlg.showModal(); dlg.querySelector(".lightbox-close").focus(); };
 
     media.forEach(m => {
       const fig = m.closest("figure");
@@ -6101,9 +6114,9 @@
       if (cap) cap.insertAdjacentHTML("beforeend", ' <span class="zoom-cue" aria-hidden="true">⤢ Click to enlarge</span>');
       else btn.insertAdjacentHTML("afterend", '<p class="zoom-cue" aria-hidden="true">⤢ Click to enlarge</p>');
       btn.addEventListener("click", () => {
-        opener = btn;
         const clone = m.cloneNode(true);
         clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        clone.removeAttribute("id");
         body.innerHTML = "";
         body.appendChild(clone);
         // Scale the image up to the largest size that fits the viewport (the CSS caps stay as a guard).
@@ -6119,20 +6132,90 @@
           c.querySelectorAll(".zoom-cue").forEach(n => n.remove());
           body.appendChild(c);
         }
-        dlg.showModal();
-        dlg.querySelector(".lightbox-close").focus();
+        show(btn);
+      });
+    });
+
+    rows.forEach(row => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn panel-zoom";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.textContent = "⤢ Enlarge panels";
+      row.insertAdjacentElement("afterend", btn);
+      btn.addEventListener("click", () => {
+        const mark = document.createComment("panels");
+        row.parentNode.insertBefore(mark, row);
+        body.innerHTML = "";
+        row.classList.add("zoom-live");
+        body.appendChild(row);
+        restore = () => { row.classList.remove("zoom-live"); mark.parentNode.insertBefore(row, mark); mark.remove(); };
+        show(btn);
       });
     });
   }
 
   // Inside "Show the numbers", keep bold only for paragraph labels (a <b> that opens its
   // paragraph or list item); mid-sentence bold is set to normal weight so the eye is not pulled.
+  // Concept prose keeps one bold run per paragraph (its label or its key result).
   function softenBold() {
-    document.querySelectorAll(".idea-numbers p > b, .idea-numbers li > b").forEach(b => {
+    const opensBlock = b => {
       let prev = b.previousSibling;
       while (prev && prev.nodeType === 3 && !prev.textContent.trim()) prev = prev.previousSibling;
-      if (prev) b.classList.add("b-soft");
+      return !prev;
+    };
+    document.querySelectorAll(".idea-numbers p > b, .idea-numbers li > b").forEach(b => {
+      if (!opensBlock(b)) b.classList.add("b-soft");
     });
+    document.querySelectorAll(".concept-article .c-body p, .concept-article .c-body li").forEach(block => {
+      if (block.closest(".widget-card")) return;
+      const bolds = Array.from(block.children).filter(c => c.tagName === "STRONG" || c.tagName === "B");
+      const keep = bolds.find(opensBlock) || bolds[0];
+      bolds.forEach(b => { if (b !== keep) b.classList.add("b-soft"); });
+    });
+    // Long text cells may wrap; short cells and headers stay on one line (the table scrolls).
+    document.querySelectorAll(".concept-article .c-body .table-wrap td, .concept-article .c-body .table-wrap th").forEach(c => {
+      if (c.textContent.trim().length > 48) c.style.whiteSpace = "normal";
+    });
+  }
+
+  // Concept pages: "Basics first" closes every Deeper section, "Everything" opens them. The choice
+  // persists in localStorage; without a stored choice, wide screens start with Everything. An
+  // anchor jump into a closed section opens it, and printing shows everything.
+  function initReadingMode() {
+    const ctl = document.querySelector(".read-mode");
+    const folds = Array.from(document.querySelectorAll("details.c-fold"));
+    if (!ctl || !folds.length) return;
+    const KEY = "p1-concept-reading-mode";
+    const buttons = Array.from(ctl.querySelectorAll("[data-mode]"));
+    let stored = null;
+    try { stored = window.localStorage.getItem(KEY); } catch (e) { stored = null; }
+    const apply = (mode, save) => {
+      folds.forEach(d => { d.open = mode === "all"; });
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      if (save) { try { window.localStorage.setItem(KEY, mode); } catch (e) { /* storage blocked: keep the choice for this visit */ } }
+    };
+    ctl.hidden = false;
+    buttons.forEach(b => b.addEventListener("click", () => apply(b.dataset.mode, true)));
+    apply(stored === "basics" || stored === "all" ? stored : (window.matchMedia("(min-width: 900px)").matches ? "all" : "basics"), false);
+
+    const openTarget = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const el = id && document.getElementById(id);
+      if (!el) return;
+      for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+      el.scrollIntoView();
+    };
+    window.addEventListener("hashchange", openTarget);
+    document.addEventListener("click", ev => {
+      const a = ev.target.closest('a[href^="#"]');
+      if (a && a.getAttribute("href") === window.location.hash) setTimeout(openTarget, 0);
+    });
+    openTarget();
+
+    let saved = null;
+    window.addEventListener("beforeprint", () => { saved = folds.map(d => d.open); folds.forEach(d => { d.open = true; }); });
+    window.addEventListener("afterprint", () => { if (saved) folds.forEach((d, i) => { d.open = saved[i]; }); saved = null; });
   }
 
   /* =====================================================================
@@ -6165,6 +6248,7 @@
     initOutline();
     initLightbox();
     softenBold();
+    initReadingMode();
     initGlossaryTooltips();
     initQuizzes();
     initConceptSearch();

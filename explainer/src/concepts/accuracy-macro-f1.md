@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: Deriving accuracy, precision, recall, F1, and macro-F1 from the confusion matrix, and why accuracy is our primary metric on balanced classes.
 prereqs: probability-random-variables
+plain: Accuracy is the share of images a model gets right. Macro-F1 scores each class separately and then averages, so every class counts equally. When the classes are nearly the same size, as here, accuracy is a fair summary.
 ---
 
 ## 1. Why it matters here

@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,22 @@
     </div>
     <h1>Pareto Front &amp; Dominance</h1>
     <p class="hero-question">Multi-objective dominance across validation accuracy, trainable parameters, and inference speed—identifying non-dominated models for our selection rule.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>When you want a model that is both accurate and cheap, no single model may be best at both. The Pareto front is the set of models that cannot get better on one goal without getting worse on the other; the final choice is made from that set.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="accuracy-macro-f1.html">Accuracy vs Macro-F1</a> · <a
+href="params-flops-latency.html">Parameters, FLOPs, Latency &amp;
+Throughput</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Project 1 ranks us on <strong>two competing axes at once</strong>:
 <strong>Model Performance (50%)</strong> (accuracy) and <strong>Model
 Efficiency &amp; Design (30%)</strong> (fewer trainable parameters and
@@ -58,12 +70,8 @@ href="../references.html#ref-dehghani2022">Dehghani et al., 2022</a>).
 Our proposed selection rule (<a href="../step-1.html">Step 1</a>) and
 tie-breaker (<a href="../step-2.html">Step 2</a>) therefore restrict
 choices strictly to the <strong>Pareto front</strong>.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="accuracy-macro-f1.html">Accuracy vs Macro-F1</a> · <a
-href="params-flops-latency.html">Parameters, FLOPs, Latency &amp;
-Throughput</a>.</p>
-<h2 id="concrete-example-illustrative">3. Concrete example
-(illustrative)</h2>
+</div></section>
+<section class="c-sec" id="concrete-example-illustrative" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span><span class="sec-sub">illustrative</span></h2><div class="c-body">
 <p>Suppose two models achieve validation accuracy
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>88.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">88.2\%</annotation></semantics></math>
 (Model S:
@@ -138,7 +146,8 @@ falls inside or on the boundary of its better-on-all-axes region (not
 identical).
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>In our project, every trained model maps to a 3-D objective vector
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Val Acc</mtext><mo>↑</mo><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Params</mtext><mo>↓</mo><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">Inference time (a)</mtext><mo>↓</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{Val Acc}\uparrow,\; \text{Params}\downarrow,\; \text{Inference time (a)}\downarrow)</annotation></semantics></math>,
 filtered in two stages:</p>
@@ -203,7 +212,8 @@ still to be set after the Step 3 baseline. Inference time (a), the third
 axis, is not drawn.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Represent each candidate model
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi></mrow><annotation encoding="application/x-tex">m \in \mathcal{M}</annotation></semantics></math>
 by a vector of costs to <strong>minimise</strong>:
@@ -229,10 +239,8 @@ if and only if
 The set of all non-dominated models:
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒫</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℳ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>m</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mspace width="0.278em"></mspace><mi>∄</mi><mspace width="0.167em"></mspace><mi>a</mi><mo>∈</mo><mi mathvariant="script">ℳ</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> such that </mtext><mspace width="0.333em"></mspace></mrow><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>≺</mo><mi mathvariant="bold-italic">𝒄</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal{P}(\mathcal{M}) = \bigl\{\, m \in \mathcal{M} \;\big|\; \nexists\, a \in \mathcal{M} \text{ such that } \mathbf{c}(a) \prec \mathbf{c}(m) \,\bigr\}.</annotation></semantics></math></div></li>
 </ul>
-<h2
-id="how-this-connects-to-our-proposed-selection-rule-0.5-pp-tie-rule">6.
-How this connects to our proposed selection rule &amp; 0.5 pp tie
-rule</h2>
+</div></details>
+<details class="c-sec c-fold" id="how-this-connects-to-our-proposed-selection-rule-0.5-pp-tie-rule" data-toc="How this connects to our proposed selection rule &amp; 0.5 pp tie rule" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">How this connects to our proposed selection rule &amp; 0.5 pp tie rule</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Step 1 proposal (still open — margin
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
@@ -265,8 +273,8 @@ cross-validation on train + val
 not fixed) is used only if two finalists still tie and neither is both
 smaller and faster.</li>
 </ol>
-<h2 id="worked-example-illustrative-8-model-sweep">7. Worked example
-(illustrative 8-model sweep)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-illustrative-8-model-sweep" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">illustrative 8-model sweep</span></h2></summary><div class="c-body">
 <p>Suppose Step 5 produces 8 illustrative models (same points as the
 widget below):</p>
 <ul>
@@ -291,8 +299,8 @@ above <code>Slim-45k</code>, beyond the
 tie, so choosing between those two depends on our margin
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>).</li>
 </ul>
-<h2 id="try-it-pareto-front-scatter">8. Try it: Pareto Front
-Scatter</h2>
+</div></details>
+<section class="c-sec" id="try-it-pareto-front-scatter" data-toc="Try it: Pareto Front Scatter" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Pareto Front Scatter</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="pareto-scatter">
   <div class="widget-head">
@@ -336,7 +344,8 @@ Scatter</h2>
   <p class="takeaway"><b>Takeaway:</b> Never pick a dominated model — and among non-dominated Pareto models, check whether tiny accuracy gains (&lt; 0.5 pp) are worth doubling parameters or latency.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -347,7 +356,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>         <span class="cf">if</span> <span class="kw">not</span> np.<span class="bu">any</span>(np.<span class="bu">all</span>(costs <span class="op">&lt;=</span> c, axis<span class="op">=</span><span class="dv">1</span>) <span class="op">&amp;</span> np.<span class="bu">any</span>(costs <span class="op">&lt;</span> c, axis<span class="op">=</span><span class="dv">1</span>))]</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Pareto front indices:&quot;</span>, front, <span class="st">&quot;count:&quot;</span>, <span class="bu">len</span>(front))</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Pareto front indices: [0, 1, 2, 3, 4] count: 5</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“There is only one optimal model on the Pareto
 front.”</strong> No — the Pareto front is a <em>set</em> of optimal
@@ -361,7 +371,8 @@ is <strong>weight-free</strong>: if Model A beats Model B on accuracy,
 parameters, <em>and</em> speed, Model A wins under <em>every</em>
 monotonic grading scheme!</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Can adding a brand-new candidate model ever turn a
 previously <em>dominated</em> model into a non-dominated model?</summary>
@@ -399,12 +410,13 @@ while Model B wins on inference time
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.12</mn><mo>&lt;</mo><mn>0.20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> ms/img</mtext></mrow></mrow><annotation encoding="application/x-tex">0.12 &lt; 0.20\text{ ms/img}</annotation></semantics></math>).
 Neither dominates the other — both stay on the 3-D Pareto front!</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-canziani2016">Canziani et
 al. (2016)</a> · <a href="../references.html#ref-dehghani2022">Dehghani
 et al. (2022)</a> · <a href="../references.html#ref-picard2021">Picard
 (2021)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

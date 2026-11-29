@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>Hypothesis Tests &amp; p-Values</h1>
     <p class="hero-question">Testing a baseline null claim H0 by computing how extreme the observed data would be if H0 were true.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A hypothesis test asks whether a pattern in the data is too strong to be a fluke. It assumes that nothing is going on (the null hypothesis) and measures how surprising the data would be in that case; that surprise is the p-value. A small p-value is evidence against the null, not the chance that the null is true.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="probability-random-variables.html">Probability &amp; Random
+Variables</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>In <a href="../step-1.html">Step 1</a>, we asked whether
 streak-dominated images carry real labels or random labels using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
@@ -62,10 +73,8 @@ classifiers on the same 4,502 validation images with <a
 href="mcnemar-test.html">McNemar’s test</a>. Every one of these checks
 uses a null hypothesis and a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="probability-random-variables.html">Probability &amp; Random
-Variables</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Suppose two models disagree on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>114</mn><annotation encoding="application/x-tex">114</annotation></semantics></math>
 validation images: Model 1 gets
@@ -125,7 +134,8 @@ the red bars in both tails,
 of the total probability (strip below).
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>A hypothesis test is a four-stage logical filter: assume
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>,
 summarise the data into one test statistic
@@ -202,7 +212,8 @@ lands just inside the
 reject zone, a close call.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ul>
 <li><strong>Null hypothesis
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>:</strong>
@@ -241,11 +252,8 @@ when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>1</mn></msub><annotation encoding="application/x-tex">H_1</annotation></semantics></math>
 is true.</li>
 </ul>
-<h2 id="why-it-works-and-why-p-is-not-ph_0-mid-textdata">6. Why it works
-— and why
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-is not
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><mtext mathvariant="normal">data</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(H_0 \mid \text{data})</annotation></semantics></math></h2>
+</div></details>
+<details class="c-sec c-fold" id="why-it-works-and-why-p-is-not-ph_0-mid-textdata" data-toc="Why it works" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why it works</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">and why <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is not <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>∣</mo><mtext mathvariant="normal">data</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(H_0 \mid \text{data})</annotation></semantics></math></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Before collecting data, fix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
@@ -302,8 +310,8 @@ href="../step-2.html">Step 2</a> protocol also requires clearing the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ pp}</annotation></semantics></math>
 practical tie band alongside a locked test set.</p>
 </details>
-<h2 id="worked-example-step-1-streak-direction-tests">7. Worked example
-(Step 1 streak-direction tests)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-step-1-streak-direction-tests" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Step 1 streak-direction tests</span></h2></summary><div class="c-body">
 <p>In <a href="../step-1.html">Step 1</a>, we tested
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>:
 “class label is independent of whether the brightest line lies within
@@ -328,7 +336,8 @@ Neither rejects
 consistent with random labels (not proof of zero signal, which is why
 Steps 3 and 5 still test with trained models).</li>
 </ul>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+</div></details>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binomtest</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -336,7 +345,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> binomtest(k<span class="op">=</span><span class="dv">46</span>, n<span class="op">=</span><span class="dv">46</span> <span class="op">+</span> <span class="dv">68</span>, p<span class="op">=</span><span class="fl">0.5</span>, alternative<span class="op">=</span><span class="st">&quot;two-sided&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Observed k=46/114, two-sided p = </span><span class="sc">{</span>res<span class="sc">.</span>pvalue<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Observed k=46/114, two-sided p = 0.0487</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">p = 0.04</annotation></semantics></math>
 means there is a 4% chance
@@ -372,7 +382,8 @@ gain at
 yet the gain may still be worthless compared with a faster, smaller
 model.</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: If you test 10 unrelated changes at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.05</annotation></semantics></math>
@@ -389,12 +400,13 @@ validation accuracy. A two-sided test honestly budgets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha/2</annotation></semantics></math>
 in each tail.</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p>See <a href="../references.html#ref-dietterich1998">Dietterich
 (1998)</a> for statistical hypothesis tests comparing classifiers and <a
 href="../references.html#ref-raschka2018">Raschka (2018)</a> for
 evaluation pitfalls.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

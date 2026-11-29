@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,22 @@
     </div>
     <h1>Softmax &amp; Cross-Entropy Loss</h1>
     <p class="hero-question">Turning nine logits into probabilities, scoring them with −ln p of the true class, why an untrained model starts at ln 9 ≈ 2.1972, and why confident mistakes cost without limit.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Softmax turns a network&#x27;s raw scores for the nine classes into probabilities that add up to one. Cross-entropy is the training penalty: it is small when the network gives the true class a high probability and grows without limit when it is confidently wrong.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="probability-random-variables.html">Probability &amp; Random
+Variables</a> · <a href="dense-layers-activations.html">Dense Layers
+&amp; Activation Functions</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Every network in Project 1 ends in a 9-unit softmax and is trained
 with <code>sparse_categorical_crossentropy</code> (<a
 href="../step-3.html">Step 3</a> protocol). The first Step 3 sanity
@@ -60,11 +72,8 @@ Stopping</a>), and why label smoothing caps the logits (<a
 href="label-smoothing.html">Label Smoothing</a>) (<a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson,
 2025</a>).</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="probability-random-variables.html">Probability &amp; Random
-Variables</a> · <a href="dense-layers-activations.html">Dense Layers
-&amp; Activation Functions</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Three classes, logits
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2.0</mn><mo>,</mo><mn>1.0</mn><mo>,</mo><mn>0.1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z = (2.0, 1.0, 0.1)</annotation></semantics></math>
 from the last dense layer, true class = class 1. Softmax exponentiates
@@ -113,7 +122,8 @@ Softmax keeps the order of the logits and turns gaps into ratios: class
 times larger. Cross-entropy reads only the true class’s probability.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>The loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>p</mi></mrow><annotation encoding="application/x-tex">-\ln p</annotation></semantics></math>
 is a straight line on a logarithmic probability axis: every factor of 10
@@ -159,7 +169,8 @@ image whose label is random puts little probability on that label and
 pays a large loss that keeps growing as the model grows surer.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 classes, the last dense layer outputs <strong>logits</strong>
@@ -198,7 +209,8 @@ in that order, <code>g</code> is
 The training loss is the mean of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 over the images in a batch.</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>Shift invariance.</strong> For any constant
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>k</mi></msub><mo>−</mo><mi>c</mi></mrow></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>−</mo><mi>c</mi></mrow></msup></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>c</mi></mrow></msup><mspace width="0.167em"></mspace><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup></mrow><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>c</mi></mrow></msup><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mstyle><mo>=</mo><msub><mi>p</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\dfrac{e^{z_k - c}}{\sum_j e^{z_j - c}} = \dfrac{e^{-c}\,e^{z_k}}{e^{-c}\sum_j e^{z_j}} = p_k</annotation></semantics></math>.
@@ -279,8 +291,8 @@ grows linearly. A confident model on an image with a random label
 therefore contributes a large, growing loss, while the same image
 contributes at most one wrong answer to accuracy.</p>
 </details>
-<h2 id="worked-example-project-1-nine-classes">7. Worked example
-(Project 1, nine classes)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-nine-classes" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, nine classes</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Untrained network.</strong> Nine classes, logits near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>:
@@ -342,8 +354,8 @@ to the mean validation loss, while costing at most
 percentage points of accuracy (an illustrative scenario, not a measured
 result).</li>
 </ol>
-<h2 id="try-it-softmax-cross-entropy-explorer">8. Try it: Softmax &amp;
-Cross-Entropy Explorer</h2>
+</div></details>
+<section class="c-sec" id="try-it-softmax-cross-entropy-explorer" data-toc="Try it: Softmax &amp; Cross-Entropy Explorer" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Softmax &amp; Cross-Entropy Explorer</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-softmax">
   <div class="widget-head">
@@ -397,7 +409,8 @@ Cross-Entropy Explorer</h2>
   <p class="takeaway"><b>Takeaway:</b> Equal logits give <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>9</mn></mrow><annotation encoding="application/x-tex">p = 1/9</annotation></semantics></math> and loss <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mn>9</mn><mo>=</mo><mn>2.197</mn></mrow><annotation encoding="application/x-tex">\ln 9 = 2.197</annotation></semantics></math> for any label. Adding the same number to every logit changes nothing. Raising the true logit drives the loss towards <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>; raising a wrong one makes the loss grow by about one unit per unit of logit gap, with no ceiling.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -428,7 +441,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># initial loss = 2.1972  ln 9 = 2.1972</span></span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co"># naive: [nan, nan]  shifted: [0.7311, 0.2689]</span></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co"># sparse: 1.3046  one-hot: 1.3046</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Softmax probabilities are calibrated confidences.”</strong>
 They are the model’s scores after training to minimise cross-entropy; on
@@ -448,7 +462,8 @@ correctly.</li>
 proves the pipeline is right.”</strong> It only rules out gross errors.
 A model that ignores its input gets the same value.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: With 9 classes and the true logit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
@@ -505,14 +520,15 @@ the network finally memorises the image, which is the late-training
 phase that early stopping avoids (<a
 href="../references.html#ref-arpit2017">Arpit et al., 2017</a>).</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (softmax output, sparse and categorical cross-entropy) · <a
 href="../references.html#ref-arpit2017">Arpit et al. (2017)</a>
 (memorisation of random labels) · Class counts from
 <code>artifacts/split.json</code>; used by the Step 3 initial-loss
 sanity check (<a href="../step-3.html">Step 3</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

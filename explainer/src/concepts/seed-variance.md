@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: Why changing only the random seed shifts model validation accuracy, and how paired multi-seed repeats separate real gains from luck.
 prereqs: standard-error-ci
+plain: Training the same network twice with different random seeds (different starting weights and a different batch order) gives slightly different accuracies. Seed variance measures that spread, so that a small gain between two models can be told apart from luck.
 ---
 
 ## 1. Why it matters here

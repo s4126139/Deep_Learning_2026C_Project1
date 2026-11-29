@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Early Stopping &amp; Checkpointing</h1>
     <p class="hero-question">Stopping when the monitored validation metric has not improved for a set number of epochs, restoring the best weights, and why Project 1 monitors validation accuracy rather than validation loss when about 10% of labels are random.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Early stopping watches the validation score during training, keeps the best version seen so far, and stops once there has been no improvement for a set number of epochs (the patience). It saves time and stops the model before it spends long memorising noise.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="overfitting-underfitting-capacity.html">Overfitting,
+Underfitting &amp; Model Capacity</a> · <a
+href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a> · <a
+href="label-noise.html">Label Noise</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Every Step 3 run uses
 <code>EarlyStopping(monitor="val_accuracy", mode="max", patience=10, restore_best_weights=True)</code>
 with at most 100 epochs (<a href="../step-3.html">Step 3</a> protocol),
@@ -59,12 +72,8 @@ href="../references.html#ref-arpit2017">Arpit et al., 2017</a>), and
 stopping in between is provably robust to label noise for
 over-parameterised networks (<a href="../references.html#ref-li2020">Li
 et al., 2020</a>).</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="overfitting-underfitting-capacity.html">Overfitting,
-Underfitting &amp; Model Capacity</a> · <a
-href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a> · <a
-href="label-noise.html">Label Noise</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>An example run with <code>patience=3</code> (an example sequence, not
 a Project 1 result). After each epoch Keras checks whether validation
 accuracy beat the best so far; if not, a counter <code>wait</code> goes
@@ -113,7 +122,8 @@ as improvement, so the counter keeps running through epoch 4 and epoch
 the higher value an epoch 11 would have reached is never seen.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>On data with noisy labels, validation loss and validation accuracy
 can disagree about the best epoch. As the network grows confident, the
 few validation images with random labels cost more and more
@@ -178,7 +188,8 @@ would stop after epoch 26 and keep a model 2.3 percentage points less
 accurate.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>e</mi></msub><annotation encoding="application/x-tex">s_e</annotation></semantics></math>
 be the monitored validation score after epoch
@@ -218,7 +229,8 @@ reaching the epoch limit. With <code>mode="min"</code> the comparison is
 applies the same strict comparison and writes the model to disk at each
 improvement, so the file on disk always holds the best epoch so far,
 even if training crashes.</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>When does a run stop?</strong> If the best epoch is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mo>*</mo></msup><annotation encoding="application/x-tex">e^\ast</annotation></semantics></math>
 and nothing after it beats
@@ -267,8 +279,8 @@ CI</a>); the maximum over many correlated epochs sits a fraction of that
 above the true value. This is one reason Project 1 compares models with
 several seeds and keeps the test split for one final measurement.</p>
 </details>
-<h2 id="worked-example-project-1-patience-10-at-165-steps-per-epoch">7.
-Worked example (Project 1, patience 10 at 165 steps per epoch)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-patience-10-at-165-steps-per-epoch" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, patience 10 at 165 steps per epoch</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Training length.</strong> At batch 128 one epoch is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>165</mn><annotation encoding="application/x-tex">165</annotation></semantics></math>
@@ -306,8 +318,8 @@ also the monitored value.</li>
 run; the reported validation accuracy is that of the restored best
 epoch.</li>
 </ol>
-<h2 id="try-it-early-stopping-simulator">8. Try it: Early-Stopping
-Simulator</h2>
+</div></details>
+<section class="c-sec" id="try-it-early-stopping-simulator" data-toc="Try it: Early-Stopping Simulator" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Early-Stopping Simulator</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-earlystop">
   <div class="widget-head">
@@ -348,7 +360,8 @@ Simulator</h2>
   <p class="takeaway"><b>Takeaway:</b> The run stops <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> epochs after the last strict improvement of the monitored value, and restoring returns the weights of that best epoch. When noisy labels make validation loss rise early, monitoring the loss stops too soon; monitoring the selection metric, accuracy, keeps the better model.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
@@ -385,7 +398,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># best epoch 6 (val_acc 0.79), stopped after epoch 9</span></span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># best epoch 30: trains 40 epochs = 6,600 steps, 1,650 after the best</span></span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co"># best epoch 95: trains 100 epochs = 16,500 steps, 825 after the best</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Early stopping keeps the last epoch’s weights.”</strong>
 Only with <code>restore_best_weights=False</code>; Project 1 restores
@@ -402,7 +416,8 @@ than patience 10.</li>
 Validation exists to guide such choices; the leak would be stopping on
 the test split, which Project 1 touches once, at Step 6.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: With patience 10 and at most 100 epochs, a run’s best
 epoch is 93. How many epochs run, and which weights are kept?</summary>
@@ -432,7 +447,8 @@ they are lost. The checkpoint writes them to disk at every improvement,
 so the best model survives a crash and can be reloaded and checked
 separately.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-arpit2017">Arpit et al. (2017)</a>
 (clean patterns first, memorisation later) · <a
 href="../references.html#ref-li2020">Li et al. (2020)</a> (early
@@ -441,7 +457,7 @@ href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (<code>EarlyStopping</code> and <code>ModelCheckpoint</code>
 callbacks) · Step 3 training protocol (<a href="../step-3.html">Step
 3</a>); Step 5 cleaning arm A (<a href="../step-5.html">Step 5</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

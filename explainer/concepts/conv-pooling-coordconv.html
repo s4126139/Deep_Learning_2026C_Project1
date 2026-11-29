@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Convolution, Pooling, GAP vs Flatten &amp; CoordConv</h1>
     <p class="hero-question">Sliding 3 × 3 filters, padding and max pooling, receptive fields, what global average pooling throws away compared with Flatten, and why coordinate channels matter when position in a centred spectrum means frequency.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A convolution slides a small learned filter over the image and responds wherever the same local pattern appears, so one filter serves every position. Pooling then summarises the result, and CoordConv adds each pixel&#x27;s coordinates as extra inputs so the network can still tell where a pattern sits.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="dense-layers-activations.html">Dense Layers &amp; Activation
+Functions</a> · <a href="fourier-transform.html">Fourier Transform (1-D
+&amp; 2-D DFT)</a> · <a href="params-flops-latency.html">Parameters,
+FLOPs, Latency &amp; Throughput</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Rungs 4 and 5 of the <a href="../step-3.html">Step 3</a> ladder are
 convnets: the book’s small convnet adapted to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>,
@@ -66,12 +79,8 @@ is a spatial frequency and its angle is an orientation. A convolution
 applies the same filter everywhere and GAP averages over all positions,
 so together they can lose exactly the “where” that carries meaning in a
 spectrum.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="dense-layers-activations.html">Dense Layers &amp; Activation
-Functions</a> · <a href="fourier-transform.html">Fourier Transform (1-D
-&amp; 2-D DFT)</a> · <a href="params-flops-latency.html">Parameters,
-FLOPs, Latency &amp; Throughput</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>A
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
 filter that responds to a diagonal line (weight
@@ -161,7 +170,8 @@ the matches. Global average pooling then reduces the map to one number
 per filter, which no longer says where the matches were.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>The book’s small convnet (listing 8.1) shrinks the spatial grid while
 widening the channels; on a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>
@@ -235,7 +245,8 @@ number of channels. GAP keeps “how much” of each pattern; Flatten keeps
 “how much, and where”, at 16 times the head’s parameters.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>Convolution.</strong> A <code>Conv2D</code> layer with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 filters of size
@@ -299,7 +310,8 @@ convolution grows, from
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">C + 3</annotation></semantics></math>
 input channels.</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>Equivariance, then invariance.</strong></p>
 <ol type="1">
 <li>Shift the input by
@@ -378,8 +390,8 @@ position at the cost of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>64</mn><mo>=</mo><mn>1,728</mn></mrow><annotation encoding="application/x-tex">3 \times 9 \times 64 = 1{,}728</annotation></semantics></math>
 extra first-layer weights in this stack.</p>
 </details>
-<h2 id="worked-example-project-1-hand-counts-on-32-32-1">7. Worked
-example (Project 1, hand counts on 32 × 32 × 1)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-hand-counts-on-32-32-1" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, hand counts on 32 × 32 × 1</span></h2></summary><div class="c-body">
 <p>The book’s listing 8.1 layer stack (three
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
 convolutions with 64, 128, and 256 filters, two max pools,
@@ -525,8 +537,8 @@ to
 near two corners. With <code>padding="same"</code> every pixel is
 seen.</li>
 </ol>
-<h2 id="try-it-convolution-pooling-explorer">8. Try it: Convolution
-&amp; Pooling Explorer</h2>
+</div></details>
+<section class="c-sec" id="try-it-convolution-pooling-explorer" data-toc="Try it: Convolution &amp; Pooling Explorer" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Convolution &amp; Pooling Explorer</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-conv">
   <div class="widget-head">
@@ -575,7 +587,8 @@ seen.</li>
   <p class="takeaway"><b>Takeaway:</b> A filter responds where the input looks like it, wherever that is. GAP keeps how strongly each filter fired but forgets where, so shifting the pattern barely changes it. Flatten and coordinate channels keep the location, which on a centred spectrum is the frequency.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
@@ -611,7 +624,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># output row 0: [2.5, -0.65, -0.6]  GAP after ReLU: 0.8222</span></span>
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># last feature map: (None, 4, 4, 256)</span></span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># GAP head 371,977 | Flatten head 406,537 | GAP + CoordConv 373,705</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Convolutional networks are translation-invariant.”</strong>
 Convolutions are translation-equivariant; invariance comes from pooling,
@@ -632,7 +646,8 @@ same.”</strong> It keeps the spatial size, but the border outputs now
 mix real pixels with padded zeros, which is one way absolute position
 leaks into a convnet.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Replace the first convolution by 32 filters (the rest
 unchanged). What are its parameters and the second convolution’s?</summary>
@@ -676,7 +691,8 @@ with the convention of Section 5.</summary>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>11.3</mn><annotation encoding="application/x-tex">11.3</annotation></semantics></math>
 cycles per 32 pixels).</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (convolution, max pooling, the small convnet of listings 8.1
 and 8.7 with global average pooling) · <a
@@ -693,7 +709,7 @@ frequency) · <a href="../references.html#ref-canziani2016">Canziani et
 al. (2016)</a> (parameters and operations as separate costs) · Used in
 the Step 3 ladder, rungs 4 and 5, and the Flatten screen (<a
 href="../step-3.html">Step 3</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>SHA-256 &amp; Cryptographic Hashing</h1>
     <p class="hero-question">A deterministic 256-bit fingerprint with the avalanche property, used to verify dataset integrity and freeze our split across every library version.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>SHA-256 turns any text into a fixed-length fingerprint that looks random but is always the same for the same input, and changes completely when the input changes slightly. The project sorts images by the fingerprint of their index, a shuffle that every computer and library version reproduces exactly.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="prng-reproducibility.html">Pseudo-Random Numbers &amp;
+Reproducibility</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>SHA-256 serves two jobs in our repository:</p>
 <ol type="1">
 <li><strong>Integrity seal (<a href="../step-1.html">Step 1</a> &amp; <a
@@ -61,10 +72,8 @@ the first 8 bytes of <code>SHA-256("3007:&lt;index&gt;")</code> so the
 split never changes across NumPy releases (<a
 href="../references.html#ref-kern2018">Kern, 2018, NEP 19</a>).</li>
 </ol>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="prng-reproducibility.html">Pseudo-Random Numbers &amp;
-Reproducibility</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Compare <code>"3007:0"</code> and <code>"3007:1"</code> — only the
 final digit changes by 1. Yet their SHA-256 outputs look completely
 unrelated:</p>
@@ -79,7 +88,8 @@ unrelated:</p>
 <p>Because a 1-bit input change flips roughly half of all 256 output
 bits (<strong>avalanche effect</strong>), sorting indices by their hash
 produces a clean, reproducible permutation without any PRNG state.</p>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>A cryptographic hash function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>:</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mo>*</mo></msup><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>256</mn></msup></mrow><annotation encoding="application/x-tex">H : \{0, 1\}^* \to \{0, 1\}^{256}</annotation></semantics></math>
 pads any input message into 512-bit blocks and mixes them through 64
@@ -138,7 +148,8 @@ land far apart on
 which shuffles the split.
 </figcaption>
 </figure>
-<h2 id="formal-properties">5. Formal properties</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-properties" data-toc="Formal properties" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal properties</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>A cryptographic hash
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>:</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mo>*</mo></msup><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>256</mn></msup></mrow><annotation encoding="application/x-tex">H : \{0, 1\}^* \to \{0, 1\}^{256}</annotation></semantics></math>
 provides:</p>
@@ -172,8 +183,8 @@ with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">H(x) = H(y)</annotation></semantics></math>
 is computationally infeasible.</li>
 </ol>
-<h2 id="why-8-bytes-64-bits-is-plenty-as-a-sort-key-for-30000-images">6.
-Why 8 bytes (64 bits) is plenty as a sort key for 30,000 images</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-8-bytes-64-bits-is-plenty-as-a-sort-key-for-30000-images" data-toc="Why 8 bytes (64 bits) is plenty as a sort key for 30,000 images" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why 8 bytes (64 bits) is plenty as a sort key for 30,000 images</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Each 8-byte prefix is an integer in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><msup><mn>2</mn><mn>64</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0, 1, \dots, 2^{64} - 1\}</annotation></semantics></math>
@@ -187,8 +198,8 @@ uniformly hashed keys collide is
 deterministically by the original integer index <code>i</code>
 (<code>sorted([(key, i) ...])</code>).</li>
 </ol>
-<h2 id="worked-example-verified-project-1-inputs">7. Worked example
-(verified Project 1 inputs)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-verified-project-1-inputs" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">verified Project 1 inputs</span></h2></summary><div class="c-body">
 <p>From <code>notebooks/02_split.ipynb</code> Cell 17
 (<code>int.from_bytes(hashlib.sha256(s.encode()).digest()[:8], "big")</code>):</p>
 <div class="table-wrap"><table>
@@ -224,8 +235,8 @@ style="text-align: right;"><code>9,181,046,222,960,343,369</code></td>
 <p>Sorted ascending, <code>"3007:1"</code> comes first, then
 <code>"3007:29999"</code>, then <code>"3007:0"</code> — completely
 decorrelated from raw file order!</p>
-<h2 id="try-it-hash-avalanche-demo-256-bit-grid">8. Try it: Hash
-Avalanche Demo (256-Bit Grid)</h2>
+</div></details>
+<section class="c-sec" id="try-it-hash-avalanche-demo-256-bit-grid" data-toc="Try it: Hash Avalanche Demo" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Hash Avalanche Demo (256-Bit Grid)</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="hash-avalanche">
   <div class="widget-head">
@@ -262,7 +273,8 @@ Avalanche Demo (256-Bit Grid)</h2>
   <p class="takeaway"><b>Takeaway:</b> Even a 1-bit input change scrambles roughly 128 of the 256 output bits (50%). Across 200 neighbouring indices the flip counts pile up around 128 with a spread of about 8 bits, as Binomial(256, 0.5) predicts, giving a clean deterministic shuffle and tamper-proof integrity check.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hashlib</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -272,7 +284,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 3007:    0 -&gt; e82e0acd5e55d2c2  uint64=16730321542895227586</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3007:    1 -&gt; 2cc51d2bb2cbf4cd  uint64=3226016781601338573</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 3007:29999 -&gt; 7f69a0e581fe3949  uint64=9181046222960343369</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Hashing is encryption — you can decrypt a SHA-256 hash back
 to the original file.”</strong> False! Hashing is a one-way compression:
@@ -284,7 +297,8 @@ portable.”</strong> Always specify exact byte encoding — in
 64-bit integers (<code>arr.astype("&lt;i8").tobytes()</code>) before
 hashing so every CPU architecture produces the exact same digest.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Why does <code>project1_utils.py</code> hash
 <code>train_idx</code> only <em>after</em> sorting it in ascending
@@ -302,11 +316,12 @@ in the 256-bit grid?</summary>
 — determinism requires identical inputs to produce identical
 outputs.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p>See <a href="../references.html#ref-kern2018">Kern (2018, NEP 19)</a>
 for why NumPy’s PRNG streams are not frozen across versions, motivating
 our SHA-256 split in <a href="../step-2.html">Step 2</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

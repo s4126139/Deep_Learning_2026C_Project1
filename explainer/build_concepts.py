@@ -134,6 +134,8 @@ def render_concept_page(
     one_line = html.escape(meta["one_line"])
     step_link = html.escape(meta["step_link"])
     step_label = html.escape(meta["step_label"])
+    plain = html.escape(meta["plain"])
+    read_first, sections = structure_sections(body_html)
 
     prev_html = (
         f'<a href="{prev_item[0]}.html">← Previous in {html.escape(topic_label)}: {html.escape(prev_item[1])}</a>'
@@ -159,7 +161,7 @@ def render_concept_page(
 
 {nav_html("../", "concepts")}
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -174,10 +176,20 @@ def render_concept_page(
     </div>
     <h1>{title}</h1>
     <p class="hero-question">{one_line}</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>{plain}</p>
+    </div>
+    {read_first}
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-{body_html}
+{sections}
   </article>
 
   <nav class="pager" aria-label="Concept navigation">
@@ -328,6 +340,46 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
 </svg>"""
 
 
+# Beginner learning path: six stages in reading order. Each concept belongs to exactly one stage;
+# the stage number is shown on its card as its place in the path (foundations first).
+LEARNING_PATH = [
+    ("Foundations", "read the probability, vector and matrix notation that every other page uses.", [
+        ("probability-random-variables", "Probability & RVs"), ("vectors-dot-product-cosine", "Vectors & Cosine"),
+        ("matrices-covariance-svd", "Matrices & SVD")]),
+    ("Step 1: EDA & spectra", "explain what the images are, why they are symmetric, and how the noisy tenth was found.", [
+        ("fourier-transform", "Fourier Transform"), ("eta-squared", "Eta-Squared (η²)"),
+        ("correlation-nearest-neighbour", "Correlation & 1-NN"), ("pca", "PCA"), ("tsne", "t-SNE"), ("label-noise", "Label Noise")]),
+    ("Step 1: metrics & efficiency", "say how a model is scored and why its size and speed are reported beside its accuracy.", [
+        ("accuracy-macro-f1", "Accuracy vs Macro-F1"), ("params-flops-latency", "Params, FLOPs & Latency"),
+        ("pareto-front", "Pareto Front")]),
+    ("Step 2: splitting & comparisons", "explain how the data was split without leakage and how two models are compared fairly.", [
+        ("train-val-test-generalisation", "Train/Val/Test"), ("data-leakage", "Data Leakage"), ("standard-error-ci", "SE & 95% CI"),
+        ("stratified-sampling", "Stratified Sampling"), ("prng-reproducibility", "PRNGs"), ("sha256-hashing", "SHA-256"),
+        ("wilson-interval", "Wilson CI"), ("hypothesis-tests-p-values", "Hypothesis Tests"), ("chi-squared-test", "χ² Test"),
+        ("mcnemar-test", "McNemar's Test"), ("seed-variance", "Seed Variance")]),
+    ("Step 3: networks & training", "describe what each part of the baseline network does and how it learns.", [
+        ("dense-layers-activations", "Dense Layers & ReLU"), ("softmax-cross-entropy", "Softmax & Cross-Entropy"),
+        ("gradient-descent-backprop", "Gradient Descent & Backprop"), ("adam-optimisers", "Adam"),
+        ("normalisation-layers", "Normalisation Layers"), ("conv-pooling-coordconv", "Convolution, GAP & CoordConv")]),
+    ("Steps 4–5: capacity & regularisation", "explain overfitting and the tools used to keep it in check.", [
+        ("overfitting-underfitting-capacity", "Overfitting & Capacity"), ("early-stopping", "Early Stopping"),
+        ("data-augmentation", "Data Augmentation"), ("label-smoothing", "Label Smoothing")]),
+]
+PATH_STAGE = {slug: i + 1 for i, (_n, _a, items) in enumerate(LEARNING_PATH) for slug, _l in items}
+
+
+def render_learning_path() -> str:
+    stages = []
+    for i, (name, after, items) in enumerate(LEARNING_PATH, start=1):
+        links = "".join(f'<li><a href="concepts/{s}.html">{html.escape(label)}</a></li>' for s, label in items)
+        stages.append(
+            f'      <li class="path-stage"><span class="path-num" aria-hidden="true">{i}</span><div>'
+            f'<h3>{html.escape(name)}</h3><ol class="path-links">{links}</ol>'
+            f'<p class="path-after">After this you can {html.escape(after)}</p></div></li>'
+        )
+    return "\n".join(stages)
+
+
 def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
     topic_sections = []
     for t_key, t_title, t_desc in TOPICS:
@@ -341,6 +393,7 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
                 if prereqs
                 else "No prerequisites — start here"
             )
+            stage = PATH_STAGE[s]
             cards.append(
                 f"""    <a class="concept-card" href="concepts/{s}.html" data-search="{html.escape((m['title'] + ' ' + m['one_line'] + ' ' + t_title).lower())}">
       <div class="concept-card-top">
@@ -348,7 +401,7 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
         <span class="tag tag-train">{html.escape(m['step_label'])}</span>
       </div>
       <p>{html.escape(m['one_line'])}</p>
-      <span class="concept-card-meta">{prereq_txt}</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage {stage} of {len(LEARNING_PATH)}</span> {prereq_txt}</span>
     </a>"""
             )
         topic_sections.append(
@@ -380,7 +433,18 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
   <section class="hero">
     <div class="hero-kicker"><span>Concepts Library · Batches 1–2 (Steps 0–5 · {len(CONCEPT_ORDER)} Maths-Complete Pages)</span></div>
     <h1>Concept Map &amp; Library</h1>
-    <p class="prose">Every concept behind Steps 0–5 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 36 report sources in <code>references.bib</code>.</p>
+    <div class="plain-words">
+      <p class="tldr-title">In plain words</p>
+      <p>This library explains every idea used in Steps 0–5, one page per idea, from a plain example up to the formulas and the code. Every page follows the same order: a concrete example, a schematic, the formal maths, a step-by-step derivation, a worked example from the project, an interactive widget or runnable Python, common misconceptions, and exercises. All citations come strictly from the 36 report sources in <code>references.bib</code>.</p>
+    </div>
+    <div class="how-to-library">
+      <p class="w-how-title">How to use it</p>
+      <ol>
+        <li>Pick a concept from the learning path below, or type a name in the filter.</li>
+        <li>On its page, read "In plain words" and the Basics sections first; switch to <i>Everything</i> when you want the derivations and code.</li>
+        <li>Try the widget, then check yourself with the exercises at the end.</li>
+      </ol>
+    </div>
     <div class="glossary-search-bar">
       <label for="concept-search" class="skip-link">Filter concepts</label>
       <input id="concept-search" class="search-input" type="search" placeholder="Filter all {len(CONCEPT_ORDER)} concepts (e.g., Fourier, Wilson, softmax, Adam, CoordConv, augmentation)…" autocomplete="off">
@@ -391,14 +455,9 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
 
   <section class="card">
     <h2>Suggested Learning Path for a Beginner</h2>
-    <p class="prose">If you have school maths and basic Python but no machine learning yet, read in this order—each rung unlocks the next:</p>
+    <p class="prose">If you have school maths and basic Python but no machine learning yet, read the six stages in order; each stage unlocks the next.</p>
     <ol class="path-list">
-      <li><b>Foundations:</b> <a href="concepts/probability-random-variables.html">Probability &amp; RVs</a> → <a href="concepts/vectors-dot-product-cosine.html">Vectors &amp; Cosine</a> → <a href="concepts/matrices-covariance-svd.html">Matrices &amp; SVD</a></li>
-      <li><b>Step 1 (EDA &amp; Spectra):</b> <a href="concepts/fourier-transform.html">Fourier Transform</a> → <a href="concepts/eta-squared.html">Eta-Squared (η²)</a> → <a href="concepts/correlation-nearest-neighbour.html">Correlation &amp; 1-NN</a> → <a href="concepts/pca.html">PCA</a> → <a href="concepts/tsne.html">t-SNE</a> → <a href="concepts/label-noise.html">Label Noise</a></li>
-      <li><b>Step 1 (Metrics &amp; Efficiency):</b> <a href="concepts/accuracy-macro-f1.html">Accuracy vs Macro-F1</a> → <a href="concepts/params-flops-latency.html">Params, FLOPs &amp; Latency</a> → <a href="concepts/pareto-front.html">Pareto Front</a></li>
-      <li><b>Step 2 (Splitting &amp; Comparisons):</b> <a href="concepts/train-val-test-generalisation.html">Train/Val/Test</a> → <a href="concepts/data-leakage.html">Data Leakage</a> → <a href="concepts/standard-error-ci.html">SE &amp; 95% CI</a> → <a href="concepts/stratified-sampling.html">Stratified Sampling</a> → <a href="concepts/prng-reproducibility.html">PRNGs</a> → <a href="concepts/sha256-hashing.html">SHA-256</a> → <a href="concepts/wilson-interval.html">Wilson CI</a> → <a href="concepts/hypothesis-tests-p-values.html">Hypothesis Tests</a> → <a href="concepts/chi-squared-test.html">χ² Test</a> → <a href="concepts/mcnemar-test.html">McNemar's Test</a> → <a href="concepts/seed-variance.html">Seed Variance</a></li>
-      <li><b>Step 3 (Networks &amp; Training):</b> <a href="concepts/dense-layers-activations.html">Dense Layers &amp; ReLU</a> → <a href="concepts/softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a> → <a href="concepts/gradient-descent-backprop.html">Gradient Descent &amp; Backprop</a> → <a href="concepts/adam-optimisers.html">Adam</a> → <a href="concepts/normalisation-layers.html">Normalisation Layers</a> → <a href="concepts/conv-pooling-coordconv.html">Convolution, GAP &amp; CoordConv</a></li>
-      <li><b>Steps 4–5 (Capacity &amp; Regularisation):</b> <a href="concepts/overfitting-underfitting-capacity.html">Overfitting &amp; Capacity</a> → <a href="concepts/early-stopping.html">Early Stopping</a> → <a href="concepts/data-augmentation.html">Data Augmentation</a> → <a href="concepts/label-smoothing.html">Label Smoothing</a></li>
+{render_learning_path()}
     </ol>
   </section>
 
@@ -530,6 +589,129 @@ def convert_markdown_to_html(md_body: str) -> str:
     )
 
     return tidy_svg_text(tidy_mathml(html_body))
+
+
+# Section types, in the order the pages use them. The level drives the outline dots and the
+# reading modes: Deeper sections become collapsible blocks that "Basics first" closes.
+SECTION_TYPES = [
+    ("why", r"why it matters", "basic", "Why it matters"),
+    ("prereq", r"prerequisites", "basic", "Read first"),
+    ("concrete", r"concrete example", "basic", "Concrete example"),
+    ("schematic", r"schematic", "basic", "Schematic"),
+    ("formal", r"formal", "deeper", None),
+    ("worked", r"worked example", "deeper", "Worked example"),
+    ("widget", r"try it", "try", None),
+    ("code", r"runnable python", "deeper", "Code"),
+    ("misc", r"common misconceptions", "check", "Misconceptions"),
+    ("exercises", r"exercises", "check", "Exercises"),
+    ("sources", r"sources", "check", "Sources"),
+]
+LEVEL_NAMES = {"basic": "Basics", "deeper": "Deeper", "try": "Try it", "check": "Check"}
+CODE_FOLD_LINES = 40
+
+
+def _text(fragment: str) -> str:
+    """Visible text of an HTML fragment (MathML collapses to its characters, TeX annotations dropped)."""
+    fragment = re.sub(r"<annotation\b.*?</annotation>", "", fragment, flags=re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+
+
+def _split_heading(inner: str) -> tuple[str, str, str]:
+    """Split '6. Title (qualifier)' into number, short title, and subtitle HTML."""
+    inner = re.sub(r"\s+", " ", inner)
+    m = re.match(r"\s*(\d+)\.\s*(.*)$", inner, flags=re.S)
+    num, rest = (m.group(1), m.group(2).strip()) if m else ("", inner.strip())
+    sub = ""
+    lead = re.match(r"(Try it|Schematic):\s*(.+)$", rest, flags=re.S)
+    if lead:
+        return num, lead.group(1), lead.group(2)
+    dash = re.match(r"(.+?)\s+—\s+(.+)$", rest, flags=re.S)
+    paren = re.match(r"(.+?)\s+\((.+)\)$", rest, flags=re.S)
+    if paren and _text(paren.group(2)).count("(") == _text(paren.group(2)).count(")"):
+        rest, sub = paren.group(1), paren.group(2)
+    elif dash:
+        rest, sub = dash.group(1), dash.group(2)
+    return num, rest, sub
+
+
+def _classify(title_text: str, classes: str) -> tuple[str, str]:
+    """Section type and level from the heading text; a {.level-x} class on the heading wins."""
+    override = re.search(r"level-(basic|deeper|try|check)", classes)
+    for kind, pattern, level, _label in SECTION_TYPES:
+        if re.match(pattern, title_text, flags=re.I):
+            return kind, override.group(1) if override else level
+    return "derivation", override.group(1) if override else "deeper"
+
+
+def _short_label(kind: str, title_text: str, sub_text: str) -> str:
+    """Outline label: a fixed name for the standard sections, the short title otherwise."""
+    fixed = {k: label for k, _p, _l, label in SECTION_TYPES}
+    if kind == "widget":
+        name = re.sub(r"\s*\(.*\)$", "", sub_text)
+        return "Try it: " + name if name else "Try it"
+    if fixed.get(kind):
+        return fixed[kind]
+    return title_text
+
+
+def _fold_long_code(body: str) -> str:
+    """Wrap code blocks longer than CODE_FOLD_LINES lines in a disclosure that 'Basics first' closes."""
+    def _repl(m: re.Match[str]) -> str:
+        n = m.group(0).count("\n") + 1
+        if n <= CODE_FOLD_LINES:
+            return m.group(0)
+        return f'<details class="c-fold code-fold" data-level="deeper" open><summary>Show the code ({n} lines)</summary>{m.group(0)}</details>'
+    return re.sub(r'<pre\b.*?</pre>', _repl, body, flags=re.S)
+
+
+def structure_sections(body: str) -> tuple[str, str]:
+    """Split the page body at its <h2> headings and wrap each section by level.
+
+    Returns (read_first_html, sections_html). The Prerequisites section becomes the small
+    "Read first" row under the lead (same anchor id); Deeper sections become <details open>
+    blocks so no-JS readers and print see everything; every section carries data-toc and
+    data-level for the page outline.
+    """
+    parts = re.split(r"(?=<h2\b)", body)
+    head, sections = parts[0], parts[1:]
+    read_first = ""
+    out = [head] if head.strip() else []
+    for sec in sections:
+        m = re.match(r'<h2\b([^>]*)>(.*?)</h2>(.*)$', sec, flags=re.S)
+        if not m:
+            raise ValueError(f"Unparsed section: {sec[:120]}")
+        attrs, inner, rest = m.groups()
+        sec_id = re.search(r'id="([^"]+)"', attrs).group(1)
+        classes = (re.search(r'class="([^"]*)"', attrs) or re.match(r"()", "")).group(1)
+        num, title, sub = _split_heading(inner)
+        title_text, sub_text = _text(title), _text(sub)
+        kind, level = _classify(title_text, classes)
+        toc_override = re.search(r'data-toc="([^"]*)"', attrs)
+        label = toc_override.group(1) if toc_override else html.escape(_short_label(kind, title_text, sub_text), quote=True)
+
+        if kind == "prereq":
+            content = rest.strip()
+            content = re.sub(r"^<p>(.*)</p>$", r"\1", content, flags=re.S)
+            read_first = (
+                f'<p class="read-first" id="{sec_id}"><span class="read-first-label">{num}. Read first</span> '
+                f"{content}</p>"
+            )
+            continue
+
+        tag = f' <span class="lvl lvl-{level}">{LEVEL_NAMES[level]}</span>' if level == "deeper" else ""
+        sub_html = f'<span class="sec-sub">{sub}</span>' if sub else ""
+        h2 = (
+            f'<h2 class="sec-head"><span class="sec-main"><span class="sec-num">{num}.</span> '
+            f'<span class="sec-title">{title}</span>{tag}</span>{sub_html}</h2>'
+        )
+        if kind == "code":
+            rest = _fold_long_code(rest)
+        common = f'id="{sec_id}" data-toc="{label}" data-level="{level}" data-kind="{kind}"'
+        if level == "deeper":
+            out.append(f'<details class="c-sec c-fold" {common} open><summary>{h2}</summary><div class="c-body">{rest}</div></details>')
+        else:
+            out.append(f'<section class="c-sec" {common}>{h2}<div class="c-body">{rest}</div></section>')
+    return read_first, "\n".join(out)
 
 
 # Diagram labels are plain SVG text. Underscore notation (E_c) reads like code, and Unicode
@@ -714,6 +896,8 @@ def main() -> None:
         if not src_path.exists():
             raise FileNotFoundError(f"Missing concept source: {src_path}")
         meta, md_body = parse_frontmatter(src_path.read_text(encoding="utf-8"))
+        if not meta.get("plain"):
+            raise ValueError(f"{slug}: missing 'plain:' front-matter line (the 'In plain words' lead)")
         html_body = convert_markdown_to_html(md_body)
         records[slug] = meta
         bodies[slug] = html_body

@@ -5,6 +5,7 @@ step_link: step-5.html
 step_label: Step 5
 one_line: Replacing the one-hot target by (1 − ε)y + ε/K, which gives the true class 0.9111 and every other class 0.0111 for K = 9 and ε = 0.1, keeps the optimal logits finite, and softens the pull of random labels.
 prereqs: softmax-cross-entropy, label-noise
+plain: Label smoothing trains the network to give the true class slightly less than full certainty and to spread a little probability over the other classes. It discourages over-confident predictions, which matters when some labels are wrong.
 ---
 
 ## 1. Why it matters here

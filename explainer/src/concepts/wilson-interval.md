@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Steps 1–2
 one_line: Solving the quadratic score equation for a binomial proportion so the 95% CI stays accurate and inside [0%, 100%] even near 0 or 1.
 prereqs: standard-error-ci
+plain: When you estimate a rate from a count, such as how often an image's closest match shares its label, you want a range of plausible true rates. The Wilson interval gives that range and, unlike the simpler textbook formula, stays sensible for small counts and for rates close to 0 or 1.
 ---
 
 ## 1. Why it matters here

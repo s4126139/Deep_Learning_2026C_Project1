@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: Exact two-sided paired test comparing two classifiers on the exact same validation images using only their disagreements b and c.
 prereqs: hypothesis-tests-p-values
+plain: McNemar's test compares two models on the same images. It ignores the images both models get right or both get wrong, and asks whether the images that only one of them gets right are split too unevenly to be a coin toss.
 ---
 
 ## 1. Why it matters here

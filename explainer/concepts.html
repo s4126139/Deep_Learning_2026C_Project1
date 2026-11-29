@@ -32,7 +32,18 @@
   <section class="hero">
     <div class="hero-kicker"><span>Concepts Library · Batches 1–2 (Steps 0–5 · 33 Maths-Complete Pages)</span></div>
     <h1>Concept Map &amp; Library</h1>
-    <p class="prose">Every concept behind Steps 0–5 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 36 report sources in <code>references.bib</code>.</p>
+    <div class="plain-words">
+      <p class="tldr-title">In plain words</p>
+      <p>This library explains every idea used in Steps 0–5, one page per idea, from a plain example up to the formulas and the code. Every page follows the same order: a concrete example, a schematic, the formal maths, a step-by-step derivation, a worked example from the project, an interactive widget or runnable Python, common misconceptions, and exercises. All citations come strictly from the 36 report sources in <code>references.bib</code>.</p>
+    </div>
+    <div class="how-to-library">
+      <p class="w-how-title">How to use it</p>
+      <ol>
+        <li>Pick a concept from the learning path below, or type a name in the filter.</li>
+        <li>On its page, read "In plain words" and the Basics sections first; switch to <i>Everything</i> when you want the derivations and code.</li>
+        <li>Try the widget, then check yourself with the exercises at the end.</li>
+      </ol>
+    </div>
     <div class="glossary-search-bar">
       <label for="concept-search" class="skip-link">Filter concepts</label>
       <input id="concept-search" class="search-input" type="search" placeholder="Filter all 33 concepts (e.g., Fourier, Wilson, softmax, Adam, CoordConv, augmentation)…" autocomplete="off">
@@ -43,14 +54,14 @@
 
   <section class="card">
     <h2>Suggested Learning Path for a Beginner</h2>
-    <p class="prose">If you have school maths and basic Python but no machine learning yet, read in this order—each rung unlocks the next:</p>
+    <p class="prose">If you have school maths and basic Python but no machine learning yet, read the six stages in order; each stage unlocks the next.</p>
     <ol class="path-list">
-      <li><b>Foundations:</b> <a href="concepts/probability-random-variables.html">Probability &amp; RVs</a> → <a href="concepts/vectors-dot-product-cosine.html">Vectors &amp; Cosine</a> → <a href="concepts/matrices-covariance-svd.html">Matrices &amp; SVD</a></li>
-      <li><b>Step 1 (EDA &amp; Spectra):</b> <a href="concepts/fourier-transform.html">Fourier Transform</a> → <a href="concepts/eta-squared.html">Eta-Squared (η²)</a> → <a href="concepts/correlation-nearest-neighbour.html">Correlation &amp; 1-NN</a> → <a href="concepts/pca.html">PCA</a> → <a href="concepts/tsne.html">t-SNE</a> → <a href="concepts/label-noise.html">Label Noise</a></li>
-      <li><b>Step 1 (Metrics &amp; Efficiency):</b> <a href="concepts/accuracy-macro-f1.html">Accuracy vs Macro-F1</a> → <a href="concepts/params-flops-latency.html">Params, FLOPs &amp; Latency</a> → <a href="concepts/pareto-front.html">Pareto Front</a></li>
-      <li><b>Step 2 (Splitting &amp; Comparisons):</b> <a href="concepts/train-val-test-generalisation.html">Train/Val/Test</a> → <a href="concepts/data-leakage.html">Data Leakage</a> → <a href="concepts/standard-error-ci.html">SE &amp; 95% CI</a> → <a href="concepts/stratified-sampling.html">Stratified Sampling</a> → <a href="concepts/prng-reproducibility.html">PRNGs</a> → <a href="concepts/sha256-hashing.html">SHA-256</a> → <a href="concepts/wilson-interval.html">Wilson CI</a> → <a href="concepts/hypothesis-tests-p-values.html">Hypothesis Tests</a> → <a href="concepts/chi-squared-test.html">χ² Test</a> → <a href="concepts/mcnemar-test.html">McNemar's Test</a> → <a href="concepts/seed-variance.html">Seed Variance</a></li>
-      <li><b>Step 3 (Networks &amp; Training):</b> <a href="concepts/dense-layers-activations.html">Dense Layers &amp; ReLU</a> → <a href="concepts/softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a> → <a href="concepts/gradient-descent-backprop.html">Gradient Descent &amp; Backprop</a> → <a href="concepts/adam-optimisers.html">Adam</a> → <a href="concepts/normalisation-layers.html">Normalisation Layers</a> → <a href="concepts/conv-pooling-coordconv.html">Convolution, GAP &amp; CoordConv</a></li>
-      <li><b>Steps 4–5 (Capacity &amp; Regularisation):</b> <a href="concepts/overfitting-underfitting-capacity.html">Overfitting &amp; Capacity</a> → <a href="concepts/early-stopping.html">Early Stopping</a> → <a href="concepts/data-augmentation.html">Data Augmentation</a> → <a href="concepts/label-smoothing.html">Label Smoothing</a></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">1</span><div><h3>Foundations</h3><ol class="path-links"><li><a href="concepts/probability-random-variables.html">Probability &amp; RVs</a></li><li><a href="concepts/vectors-dot-product-cosine.html">Vectors &amp; Cosine</a></li><li><a href="concepts/matrices-covariance-svd.html">Matrices &amp; SVD</a></li></ol><p class="path-after">After this you can read the probability, vector and matrix notation that every other page uses.</p></div></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">2</span><div><h3>Step 1: EDA &amp; spectra</h3><ol class="path-links"><li><a href="concepts/fourier-transform.html">Fourier Transform</a></li><li><a href="concepts/eta-squared.html">Eta-Squared (η²)</a></li><li><a href="concepts/correlation-nearest-neighbour.html">Correlation &amp; 1-NN</a></li><li><a href="concepts/pca.html">PCA</a></li><li><a href="concepts/tsne.html">t-SNE</a></li><li><a href="concepts/label-noise.html">Label Noise</a></li></ol><p class="path-after">After this you can explain what the images are, why they are symmetric, and how the noisy tenth was found.</p></div></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">3</span><div><h3>Step 1: metrics &amp; efficiency</h3><ol class="path-links"><li><a href="concepts/accuracy-macro-f1.html">Accuracy vs Macro-F1</a></li><li><a href="concepts/params-flops-latency.html">Params, FLOPs &amp; Latency</a></li><li><a href="concepts/pareto-front.html">Pareto Front</a></li></ol><p class="path-after">After this you can say how a model is scored and why its size and speed are reported beside its accuracy.</p></div></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">4</span><div><h3>Step 2: splitting &amp; comparisons</h3><ol class="path-links"><li><a href="concepts/train-val-test-generalisation.html">Train/Val/Test</a></li><li><a href="concepts/data-leakage.html">Data Leakage</a></li><li><a href="concepts/standard-error-ci.html">SE &amp; 95% CI</a></li><li><a href="concepts/stratified-sampling.html">Stratified Sampling</a></li><li><a href="concepts/prng-reproducibility.html">PRNGs</a></li><li><a href="concepts/sha256-hashing.html">SHA-256</a></li><li><a href="concepts/wilson-interval.html">Wilson CI</a></li><li><a href="concepts/hypothesis-tests-p-values.html">Hypothesis Tests</a></li><li><a href="concepts/chi-squared-test.html">χ² Test</a></li><li><a href="concepts/mcnemar-test.html">McNemar&#x27;s Test</a></li><li><a href="concepts/seed-variance.html">Seed Variance</a></li></ol><p class="path-after">After this you can explain how the data was split without leakage and how two models are compared fairly.</p></div></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">5</span><div><h3>Step 3: networks &amp; training</h3><ol class="path-links"><li><a href="concepts/dense-layers-activations.html">Dense Layers &amp; ReLU</a></li><li><a href="concepts/softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a></li><li><a href="concepts/gradient-descent-backprop.html">Gradient Descent &amp; Backprop</a></li><li><a href="concepts/adam-optimisers.html">Adam</a></li><li><a href="concepts/normalisation-layers.html">Normalisation Layers</a></li><li><a href="concepts/conv-pooling-coordconv.html">Convolution, GAP &amp; CoordConv</a></li></ol><p class="path-after">After this you can describe what each part of the baseline network does and how it learns.</p></div></li>
+      <li class="path-stage"><span class="path-num" aria-hidden="true">6</span><div><h3>Steps 4–5: capacity &amp; regularisation</h3><ol class="path-links"><li><a href="concepts/overfitting-underfitting-capacity.html">Overfitting &amp; Capacity</a></li><li><a href="concepts/early-stopping.html">Early Stopping</a></li><li><a href="concepts/data-augmentation.html">Data Augmentation</a></li><li><a href="concepts/label-smoothing.html">Label Smoothing</a></li></ol><p class="path-after">After this you can explain overfitting and the tools used to keep it in check.</p></div></li>
     </ol>
   </section>
 
@@ -81,7 +92,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Formal rules for Bernoulli trials, binomial counts, expectation E[X], and variance Var(X).</p>
-      <span class="concept-card-meta">No prerequisites — start here</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 1 of 6</span> No prerequisites — start here</span>
     </a>
     <a class="concept-card" href="concepts/vectors-dot-product-cosine.html" data-search="vectors, dot product, norms &amp; cosine treating 32×32 images as 1,024-element vectors to measure length (norm), alignment (dot product), and brightness-free similarity (cosine). maths foundations">
       <div class="concept-card-top">
@@ -89,7 +100,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>Treating 32×32 images as 1,024-element vectors to measure length (norm), alignment (dot product), and brightness-free similarity (cosine).</p>
-      <span class="concept-card-meta">No prerequisites — start here</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 1 of 6</span> No prerequisites — start here</span>
     </a>
     <a class="concept-card" href="concepts/matrices-covariance-svd.html" data-search="matrices, covariance, eigen-decomposition &amp; svd how covariance matrices capture paired pixel spread and how eigen-decomposition / svd extract orthogonal principal directions. maths foundations">
       <div class="concept-card-top">
@@ -97,7 +108,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>How covariance matrices capture paired pixel spread and how eigen-decomposition / SVD extract orthogonal principal directions.</p>
-      <span class="concept-card-meta">Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 1 of 6</span> Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
     </a>
     </div>
   </section>
@@ -111,7 +122,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Testing a baseline null claim H0 by computing how extreme the observed data would be if H0 were true.</p>
-      <span class="concept-card-meta">Prereqs: Probability &amp; Random Variables</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Probability &amp; Random Variables</span>
     </a>
     <a class="concept-card" href="concepts/standard-error-ci.html" data-search="standard error &amp; confidence interval quantifying how much a validation accuracy score wobbles on a finite split of size n, shrinking only as 1/√n. statistics">
       <div class="concept-card-top">
@@ -119,7 +130,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>Quantifying how much a validation accuracy score wobbles on a finite split of size n, shrinking only as 1/√n.</p>
-      <span class="concept-card-meta">Prereqs: Probability &amp; Random Variables</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Probability &amp; Random Variables</span>
     </a>
     <a class="concept-card" href="concepts/wilson-interval.html" data-search="wilson confidence interval solving the quadratic score equation for a binomial proportion so the 95% ci stays accurate and inside [0%, 100%] even near 0 or 1. statistics">
       <div class="concept-card-top">
@@ -127,7 +138,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Solving the quadratic score equation for a binomial proportion so the 95% CI stays accurate and inside [0%, 100%] even near 0 or 1.</p>
-      <span class="concept-card-meta">Prereqs: Standard Error &amp; Confidence Interval</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Standard Error &amp; Confidence Interval</span>
     </a>
     <a class="concept-card" href="concepts/chi-squared-test.html" data-search="chi-squared (χ²) test comparing observed class counts against expected shares to check whether a band looks structured or randomly labelled. statistics">
       <div class="concept-card-top">
@@ -135,7 +146,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Comparing observed class counts against expected shares to check whether a band looks structured or randomly labelled.</p>
-      <span class="concept-card-meta">Prereqs: Hypothesis Tests &amp; p-Values</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Hypothesis Tests &amp; p-Values</span>
     </a>
     <a class="concept-card" href="concepts/mcnemar-test.html" data-search="mcnemar&#x27;s test exact two-sided paired test comparing two classifiers on the exact same validation images using only their disagreements b and c. statistics">
       <div class="concept-card-top">
@@ -143,7 +154,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>Exact two-sided paired test comparing two classifiers on the exact same validation images using only their disagreements b and c.</p>
-      <span class="concept-card-meta">Prereqs: Hypothesis Tests &amp; p-Values</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Hypothesis Tests &amp; p-Values</span>
     </a>
     <a class="concept-card" href="concepts/eta-squared.html" data-search="eta-squared (η²) the fraction (0 to 1) of a numeric feature&#x27;s total variance explained by class membership, used as our shortcut screen. statistics">
       <div class="concept-card-top">
@@ -151,7 +162,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>The fraction (0 to 1) of a numeric feature&#x27;s total variance explained by class membership, used as our shortcut screen.</p>
-      <span class="concept-card-meta">Prereqs: Probability &amp; Random Variables</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Probability &amp; Random Variables</span>
     </a>
     <a class="concept-card" href="concepts/correlation-nearest-neighbour.html" data-search="correlation &amp; nearest neighbour (1-nn) measuring pixel-pattern similarity with pearson r and testing whether each image&#x27;s closest visual match shares its label. statistics">
       <div class="concept-card-top">
@@ -159,7 +170,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Measuring pixel-pattern similarity with Pearson r and testing whether each image&#x27;s closest visual match shares its label.</p>
-      <span class="concept-card-meta">Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
     </a>
     <a class="concept-card" href="concepts/seed-variance.html" data-search="seed &amp; seed variance why changing only the random seed shifts model validation accuracy, and how paired multi-seed repeats separate real gains from luck. statistics">
       <div class="concept-card-top">
@@ -167,7 +178,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>Why changing only the random seed shifts model validation accuracy, and how paired multi-seed repeats separate real gains from luck.</p>
-      <span class="concept-card-meta">Prereqs: Standard Error &amp; Confidence Interval</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Standard Error &amp; Confidence Interval</span>
     </a>
     </div>
   </section>
@@ -181,7 +192,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>Separating weight fitting (train), design selection (validation), and one-shot grading simulation (test) to measure true generalisation.</p>
-      <span class="concept-card-meta">Prereqs: Standard Error &amp; Confidence Interval</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Standard Error &amp; Confidence Interval</span>
     </a>
     <a class="concept-card" href="concepts/data-leakage.html" data-search="data leakage when information from validation or test images enters training or preprocessing, inflating local scores while failing on private grading data. data &amp; evaluation">
       <div class="concept-card-top">
@@ -189,7 +200,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>When information from validation or test images enters training or preprocessing, inflating local scores while failing on private grading data.</p>
-      <span class="concept-card-meta">Prereqs: Train / Validation / Test &amp; Generalisation</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Train / Validation / Test &amp; Generalisation</span>
     </a>
     <a class="concept-card" href="concepts/stratified-sampling.html" data-search="stratified sampling splitting inside homogeneous strata (18 class × flag strata) so train, val, and test measure the same quantity without composition drift. data &amp; evaluation">
       <div class="concept-card-top">
@@ -197,7 +208,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>Splitting inside homogeneous strata (18 class × flag strata) so Train, Val, and Test measure the same quantity without composition drift.</p>
-      <span class="concept-card-meta">Prereqs: Standard Error &amp; Confidence Interval</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Standard Error &amp; Confidence Interval</span>
     </a>
     <a class="concept-card" href="concepts/prng-reproducibility.html" data-search="pseudo-random numbers &amp; reproducibility how deterministic prngs generate apparent randomness from a seed, why numpy nep 19 allows streams to evolve, and why our split uses sha-256 instead. data &amp; evaluation">
       <div class="concept-card-top">
@@ -205,7 +216,7 @@
         <span class="tag tag-train">Step 2</span>
       </div>
       <p>How deterministic PRNGs generate apparent randomness from a seed, why NumPy NEP 19 allows streams to evolve, and why our split uses SHA-256 instead.</p>
-      <span class="concept-card-meta">Prereqs: Seed &amp; Seed Variance</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Seed &amp; Seed Variance</span>
     </a>
     <a class="concept-card" href="concepts/sha256-hashing.html" data-search="sha-256 &amp; cryptographic hashing a deterministic 256-bit fingerprint with the avalanche property, used to verify dataset integrity and freeze our split across every library version. data &amp; evaluation">
       <div class="concept-card-top">
@@ -213,7 +224,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>A deterministic 256-bit fingerprint with the avalanche property, used to verify dataset integrity and freeze our split across every library version.</p>
-      <span class="concept-card-meta">Prereqs: Pseudo-Random Numbers &amp; Reproducibility</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 4 of 6</span> Prereqs: Pseudo-Random Numbers &amp; Reproducibility</span>
     </a>
     </div>
   </section>
@@ -227,7 +238,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>Decomposing signals and 32×32 images into spatial frequencies, proving conjugate symmetry, and counting exactly 514 independent pixels.</p>
-      <span class="concept-card-meta">Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Vectors, Dot Product, Norms &amp; Cosine</span>
     </a>
     <a class="concept-card" href="concepts/pca.html" data-search="principal component analysis (pca) finding orthogonal linear directions that capture maximum data variance—showing our 32×32 spectra need 377 components for 95% variance. signals &amp; images">
       <div class="concept-card-top">
@@ -235,7 +246,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>Finding orthogonal linear directions that capture maximum data variance—showing our 32×32 spectra need 377 components for 95% variance.</p>
-      <span class="concept-card-meta">Prereqs: Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
     </a>
     <a class="concept-card" href="concepts/tsne.html" data-search="t-sne a non-linear 2-d embedding that preserves local neighbour probabilities using a heavy-tailed student-t kernel, revealing our 10% streak island. signals &amp; images">
       <div class="concept-card-top">
@@ -243,7 +254,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>A non-linear 2-D embedding that preserves local neighbour probabilities using a heavy-tailed Student-t kernel, revealing our 10% streak island.</p>
-      <span class="concept-card-meta">Prereqs: Principal Component Analysis (PCA), Correlation &amp; Nearest Neighbour (1-NN)</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Principal Component Analysis (PCA), Correlation &amp; Nearest Neighbour (1-NN)</span>
     </a>
     </div>
   </section>
@@ -257,7 +268,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Distinguishing wrong labels among valid classes (closed-set) from alien images belonging to no valid class (open-set), and why open-set noise rules out relabelling.</p>
-      <span class="concept-card-meta">Prereqs: Wilson Confidence Interval, Correlation &amp; Nearest Neighbour (1-NN)</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 2 of 6</span> Prereqs: Wilson Confidence Interval, Correlation &amp; Nearest Neighbour (1-NN)</span>
     </a>
     <a class="concept-card" href="concepts/accuracy-macro-f1.html" data-search="accuracy vs macro-f1 &amp; the confusion matrix deriving accuracy, precision, recall, f1, and macro-f1 from the confusion matrix, and why accuracy is our primary metric on balanced classes. data quality, metrics &amp; efficiency">
       <div class="concept-card-top">
@@ -265,7 +276,7 @@
         <span class="tag tag-train">Step 1</span>
       </div>
       <p>Deriving accuracy, precision, recall, F1, and macro-F1 from the confusion matrix, and why accuracy is our primary metric on balanced classes.</p>
-      <span class="concept-card-meta">Prereqs: Probability &amp; Random Variables</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 3 of 6</span> Prereqs: Probability &amp; Random Variables</span>
     </a>
     <a class="concept-card" href="concepts/params-flops-latency.html" data-search="parameters, flops, latency &amp; throughput counting exact conv2d parameters and flops, distinguishing batch-1 latency from whole-split throughput, and why single cost metrics mislead. data quality, metrics &amp; efficiency">
       <div class="concept-card-top">
@@ -273,7 +284,7 @@
         <span class="tag tag-train">Steps 1 &amp; 3</span>
       </div>
       <p>Counting exact Conv2D parameters and FLOPs, distinguishing batch-1 latency from whole-split throughput, and why single cost metrics mislead.</p>
-      <span class="concept-card-meta">Prereqs: Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 3 of 6</span> Prereqs: Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
     </a>
     <a class="concept-card" href="concepts/pareto-front.html" data-search="pareto front &amp; dominance multi-objective dominance across validation accuracy, trainable parameters, and inference speed—identifying non-dominated models for our selection rule. data quality, metrics &amp; efficiency">
       <div class="concept-card-top">
@@ -281,7 +292,7 @@
         <span class="tag tag-train">Steps 1–2</span>
       </div>
       <p>Multi-objective dominance across validation accuracy, trainable parameters, and inference speed—identifying non-dominated models for our selection rule.</p>
-      <span class="concept-card-meta">Prereqs: Accuracy vs Macro-F1 &amp; the Confusion Matrix, Parameters, FLOPs, Latency &amp; Throughput</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 3 of 6</span> Prereqs: Accuracy vs Macro-F1 &amp; the Confusion Matrix, Parameters, FLOPs, Latency &amp; Throughput</span>
     </a>
     </div>
   </section>
@@ -295,7 +306,7 @@
         <span class="tag tag-train">Step 3</span>
       </div>
       <p>A dense layer is one matrix product plus a bias; ReLU between layers is what stops a deep stack collapsing into a single linear map.</p>
-      <span class="concept-card-meta">Prereqs: Vectors, Dot Product, Norms &amp; Cosine, Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Vectors, Dot Product, Norms &amp; Cosine, Matrices, Covariance, Eigen-Decomposition &amp; SVD</span>
     </a>
     <a class="concept-card" href="concepts/softmax-cross-entropy.html" data-search="softmax &amp; cross-entropy loss turning nine logits into probabilities, scoring them with −ln p of the true class, why an untrained model starts at ln 9 ≈ 2.1972, and why confident mistakes cost without limit. neural networks &amp; training">
       <div class="concept-card-top">
@@ -303,7 +314,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>Turning nine logits into probabilities, scoring them with −ln p of the true class, why an untrained model starts at ln 9 ≈ 2.1972, and why confident mistakes cost without limit.</p>
-      <span class="concept-card-meta">Prereqs: Probability &amp; Random Variables, Dense Layers &amp; Activation Functions</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Probability &amp; Random Variables, Dense Layers &amp; Activation Functions</span>
     </a>
     <a class="concept-card" href="concepts/gradient-descent-backprop.html" data-search="gradient descent, mini-batches &amp; backpropagation how the chain rule turns one loss into a gradient for every weight, why a mini-batch gradient is a noisy but cheap estimate, and the 165 steps of one epoch at batch 128. neural networks &amp; training">
       <div class="concept-card-top">
@@ -311,7 +322,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>How the chain rule turns one loss into a gradient for every weight, why a mini-batch gradient is a noisy but cheap estimate, and the 165 steps of one epoch at batch 128.</p>
-      <span class="concept-card-meta">Prereqs: Softmax &amp; Cross-Entropy Loss, Dense Layers &amp; Activation Functions</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Softmax &amp; Cross-Entropy Loss, Dense Layers &amp; Activation Functions</span>
     </a>
     <a class="concept-card" href="concepts/adam-optimisers.html" data-search="adam &amp; adaptive optimisers from plain sgd to momentum, rmsprop and adam: two running averages per weight, bias correction, and why adam&#x27;s step size ignores the scale of the gradient. neural networks &amp; training">
       <div class="concept-card-top">
@@ -319,7 +330,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>From plain SGD to momentum, RMSprop and Adam: two running averages per weight, bias correction, and why Adam&#x27;s step size ignores the scale of the gradient.</p>
-      <span class="concept-card-meta">Prereqs: Gradient Descent, Mini-Batches &amp; Backpropagation</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Gradient Descent, Mini-Batches &amp; Backpropagation</span>
     </a>
     <a class="concept-card" href="concepts/normalisation-layers.html" data-search="normalisation layers (normalization &amp; batchnormalization) centring and scaling inputs with statistics adapted on the training split inside the saved model, why one pooled mean and variance keep the shape of a spectrum, and how batchnormalization switches statistics between training and inference. neural networks &amp; training">
       <div class="concept-card-top">
@@ -327,7 +338,7 @@
         <span class="tag tag-train">Steps 2–5</span>
       </div>
       <p>Centring and scaling inputs with statistics adapted on the training split inside the saved model, why one pooled mean and variance keep the shape of a spectrum, and how BatchNormalization switches statistics between training and inference.</p>
-      <span class="concept-card-meta">Prereqs: Train / Validation / Test &amp; Generalisation, Data Leakage, Gradient Descent, Mini-Batches &amp; Backpropagation</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Train / Validation / Test &amp; Generalisation, Data Leakage, Gradient Descent, Mini-Batches &amp; Backpropagation</span>
     </a>
     <a class="concept-card" href="concepts/conv-pooling-coordconv.html" data-search="convolution, pooling, gap vs flatten &amp; coordconv sliding 3 × 3 filters, padding and max pooling, receptive fields, what global average pooling throws away compared with flatten, and why coordinate channels matter when position in a centred spectrum means frequency. neural networks &amp; training">
       <div class="concept-card-top">
@@ -335,7 +346,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>Sliding 3 × 3 filters, padding and max pooling, receptive fields, what global average pooling throws away compared with Flatten, and why coordinate channels matter when position in a centred spectrum means frequency.</p>
-      <span class="concept-card-meta">Prereqs: Dense Layers &amp; Activation Functions, Fourier Transform (1-D &amp; 2-D DFT, Symmetry &amp; 514 Pixels), Parameters, FLOPs, Latency &amp; Throughput</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 5 of 6</span> Prereqs: Dense Layers &amp; Activation Functions, Fourier Transform (1-D &amp; 2-D DFT, Symmetry &amp; 514 Pixels), Parameters, FLOPs, Latency &amp; Throughput</span>
     </a>
     <a class="concept-card" href="concepts/overfitting-underfitting-capacity.html" data-search="overfitting, underfitting &amp; model capacity reading training and validation curves, the u-shaped validation error as capacity grows, why random labels raise the error floor and make excess capacity cost more, and the book&#x27;s scale-up-then-regularise workflow. neural networks &amp; training">
       <div class="concept-card-top">
@@ -343,7 +354,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>Reading training and validation curves, the U-shaped validation error as capacity grows, why random labels raise the error floor and make excess capacity cost more, and the book&#x27;s scale-up-then-regularise workflow.</p>
-      <span class="concept-card-meta">Prereqs: Train / Validation / Test &amp; Generalisation, Gradient Descent, Mini-Batches &amp; Backpropagation, Label Noise: Closed-Set vs Open-Set</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 6 of 6</span> Prereqs: Train / Validation / Test &amp; Generalisation, Gradient Descent, Mini-Batches &amp; Backpropagation, Label Noise: Closed-Set vs Open-Set</span>
     </a>
     <a class="concept-card" href="concepts/early-stopping.html" data-search="early stopping &amp; checkpointing stopping when the monitored validation metric has not improved for a set number of epochs, restoring the best weights, and why project 1 monitors validation accuracy rather than validation loss when about 10% of labels are random. neural networks &amp; training">
       <div class="concept-card-top">
@@ -351,7 +362,7 @@
         <span class="tag tag-train">Steps 3–5</span>
       </div>
       <p>Stopping when the monitored validation metric has not improved for a set number of epochs, restoring the best weights, and why Project 1 monitors validation accuracy rather than validation loss when about 10% of labels are random.</p>
-      <span class="concept-card-meta">Prereqs: Overfitting, Underfitting &amp; Model Capacity, Softmax &amp; Cross-Entropy Loss, Label Noise: Closed-Set vs Open-Set</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 6 of 6</span> Prereqs: Overfitting, Underfitting &amp; Model Capacity, Softmax &amp; Cross-Entropy Loss, Label Noise: Closed-Set vs Open-Set</span>
     </a>
     <a class="concept-card" href="concepts/data-augmentation.html" data-search="data augmentation (and spectral safety) training on label-preserving copies of the images, and why the usual flips, 90° turns, shifts and brightness changes break the labels of centred fourier spectra while a 180° turn about (16, 16) changes nothing. neural networks &amp; training">
       <div class="concept-card-top">
@@ -359,7 +370,7 @@
         <span class="tag tag-train">Steps 1 &amp; 5</span>
       </div>
       <p>Training on label-preserving copies of the images, and why the usual flips, 90° turns, shifts and brightness changes break the labels of centred Fourier spectra while a 180° turn about (16, 16) changes nothing.</p>
-      <span class="concept-card-meta">Prereqs: Overfitting, Underfitting &amp; Model Capacity, Fourier Transform (1-D &amp; 2-D DFT, Symmetry &amp; 514 Pixels)</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 6 of 6</span> Prereqs: Overfitting, Underfitting &amp; Model Capacity, Fourier Transform (1-D &amp; 2-D DFT, Symmetry &amp; 514 Pixels)</span>
     </a>
     <a class="concept-card" href="concepts/label-smoothing.html" data-search="label smoothing replacing the one-hot target by (1 − ε)y + ε/k, which gives the true class 0.9111 and every other class 0.0111 for k = 9 and ε = 0.1, keeps the optimal logits finite, and softens the pull of random labels. neural networks &amp; training">
       <div class="concept-card-top">
@@ -367,7 +378,7 @@
         <span class="tag tag-train">Step 5</span>
       </div>
       <p>Replacing the one-hot target by (1 − ε)y + ε/K, which gives the true class 0.9111 and every other class 0.0111 for K = 9 and ε = 0.1, keeps the optimal logits finite, and softens the pull of random labels.</p>
-      <span class="concept-card-meta">Prereqs: Softmax &amp; Cross-Entropy Loss, Label Noise: Closed-Set vs Open-Set</span>
+      <span class="concept-card-meta"><span class="path-chip">Path stage 6 of 6</span> Prereqs: Softmax &amp; Cross-Entropy Loss, Label Noise: Closed-Set vs Open-Set</span>
     </a>
     </div>
   </section>

@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: Quantifying how much a validation accuracy score wobbles on a finite split of size n, shrinking only as 1/√n.
 prereqs: probability-random-variables
+plain: An accuracy measured on a finite set of images wobbles: another set of the same size would give a slightly different number. The standard error measures that wobble, and a confidence interval turns it into a range of plausible true values. Bigger sets wobble less, but only slowly.
 ---
 
 ## 1. Why it matters here

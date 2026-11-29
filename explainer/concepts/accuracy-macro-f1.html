@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>Accuracy vs Macro-F1 &amp; the Confusion Matrix</h1>
     <p class="hero-question">Deriving accuracy, precision, recall, F1, and macro-F1 from the confusion matrix, and why accuracy is our primary metric on balanced classes.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Accuracy is the share of images a model gets right. Macro-F1 scores each class separately and then averages, so every class counts equally. When the classes are nearly the same size, as here, accuracy is a fair summary.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="probability-random-variables.html">Probability &amp; Random
+Variables</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>In <a href="../step-1.html">Step 1</a>, the student chose
 <strong>classification accuracy</strong> as our primary ranking metric
 (<a href="../references.html#ref-chollet2025">Chollet &amp; Watson,
@@ -64,10 +75,8 @@ regardless of the model’s prediction mix (so overall accuracy shifts by
 at most
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0.14</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> pp</mtext></mrow></mrow><annotation encoding="application/x-tex">\approx 0.14\text{ pp}</annotation></semantics></math>),
 whereas macro-F1 depends on that prediction mix far more.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="probability-random-variables.html">Probability &amp; Random
-Variables</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>A <strong>confusion matrix</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 is a
@@ -156,7 +165,8 @@ while class <code>c</code>’s recall divides by its row and its precision
 by its column.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Notice the exact structural difference: <strong>Accuracy</strong>
 weights every <em>image</em> equally, whereas <strong>Macro-F1</strong>
 weights every <em>class</em> equally regardless of class count.</p>
@@ -201,7 +211,8 @@ wide. Equal class sizes give equal widths, so the two areas nearly
 match.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>∈</mo><msubsup><mi mathvariant="double-struck">ℤ</mi><mrow><mo>≥</mo><mn>0</mn></mrow><mrow><mi>K</mi><mo>×</mo><mi>K</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">C \in \mathbb{Z}_{\ge 0}^{K \times K}</annotation></semantics></math>
 be the confusion matrix over
@@ -225,12 +236,8 @@ and
 <li><strong>Macro-F1:</strong>
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Macro-F1</mi><mo>&#8289;</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>F</mi><mrow><mn>1</mn><mo>,</mo><mi>c</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Macro\text{-}F1} = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}.</annotation></semantics></math></div></li>
 </ul>
-<h2
-id="why-f_1-uses-the-harmonic-mean-and-why-noise-shifts-macro-f1-more-than-accuracy">6.
-Why
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mn>1</mn></msub><annotation encoding="application/x-tex">F_1</annotation></semantics></math>
-uses the harmonic mean — and why noise shifts Macro-F1 more than
-Accuracy</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-f_1-uses-the-harmonic-mean-and-why-noise-shifts-macro-f1-more-than-accuracy" data-toc="Why F1 uses the harmonic mean" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mn>1</mn></msub><annotation encoding="application/x-tex">F_1</annotation></semantics></math> uses the harmonic mean</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">and why noise shifts Macro-F1 more than Accuracy</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Harmonic mean punishes lopsided trade-offs:</strong> If a
 class gets
@@ -259,10 +266,8 @@ onto one class while sparing the other 8 classes — changing
 and Macro-F1 much more sharply depending on the prediction mix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.</li>
 </ol>
-<h2
-id="worked-example-illustrative-3-class-matrix-verified-against-sklearn">7.
-Worked example (illustrative 3-class matrix verified against
-<code>sklearn</code>)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-illustrative-3-class-matrix-verified-against-sklearn" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">illustrative 3-class matrix verified against <code>sklearn</code></span></h2></summary><div class="c-body">
 <p>Take an illustrative 3-class balanced matrix
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">N = 300</annotation></semantics></math>,
 100 per class):
@@ -294,8 +299,8 @@ col
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>88.44</mn><mo>+</mo><mn>86.43</mn><mo>+</mo><mn>88.12</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟖𝟕.𝟔𝟔</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">(88.44 + 86.43 + 88.12) / 3 = \mathbf{87.66\%}</annotation></semantics></math>
 (nearly identical to accuracy because classes are balanced!).</li>
 </ul>
-<h2 id="try-it-confusion-matrix-accuracy-vs-macro-f1-calculator">8. Try
-it: Confusion Matrix → Accuracy vs Macro-F1 Calculator</h2>
+</div></details>
+<section class="c-sec" id="try-it-confusion-matrix-accuracy-vs-macro-f1-calculator" data-toc="Try it: Confusion Matrix → Accuracy vs Macro-F1 Calculator" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Confusion Matrix → Accuracy vs Macro-F1 Calculator</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="cm-calc">
   <div class="widget-head">
@@ -332,7 +337,8 @@ it: Confusion Matrix → Accuracy vs Macro-F1 Calculator</h2>
   <p class="takeaway"><b>Takeaway:</b> Accuracy is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">row</mtext><mi>c</mi></msub><mi>/</mi><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mrow><mi mathvariant="normal">Rec</mi><mo>&#8289;</mo></mrow><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\sum_c (\text{row}_c / N)\,\operatorname{Rec}_c</annotation></semantics></math>, so a rare class gets a thin column and its failure barely dents the score; macro-F1 gives every class the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math> column. When classes are balanced (like our 1.14 ratio), the widths match and accuracy and macro-F1 move together; macro-F1 and the confusion matrix still stay essential diagnostics to catch any neglected class.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, f1_score</span>
@@ -342,7 +348,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>y_pred <span class="op">=</span> np.concatenate([np.repeat([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>], row) <span class="cf">for</span> row <span class="kw">in</span> cm])</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;acc=</span><span class="sc">{</span>accuracy_score(y_true, y_pred)<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%, macro_f1=</span><span class="sc">{</span>f1_score(y_true, y_pred, average<span class="op">=</span><span class="st">&#39;macro&#39;</span>)<span class="op">*</span><span class="dv">100</span><span class="sc">:.2f}</span><span class="ss">%&quot;</span>)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># acc=87.67%, macro_f1=87.66%</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Macro-F1 is always better than accuracy.”</strong> On
 balanced classes (ratio
@@ -356,7 +363,8 @@ class is a false negative for another, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Micro-Prec</mtext><mo>=</mo><mtext mathvariant="normal">Micro-Rec</mtext><mo>=</mo><mtext mathvariant="normal">Micro-F1</mtext><mo>=</mo><mtext mathvariant="normal">Accuracy</mtext></mrow><annotation encoding="application/x-tex">\text{Micro-Prec} = \text{Micro-Rec} = \text{Micro-F1} = \text{Accuracy}</annotation></semantics></math>
 identically.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Verify algebraically that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mrow><mn>1</mn><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">TP</mtext><mi>c</mi></msub></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">TP</mtext><mi>c</mi></msub><mo>+</mo><msub><mtext mathvariant="normal">FP</mtext><mi>c</mi></msub><mo>+</mo><msub><mtext mathvariant="normal">FN</mtext><mi>c</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">F_{1,c} = \frac{2\,\text{TP}_c}{2\,\text{TP}_c + \text{FP}_c + \text{FN}_c}</annotation></semantics></math>.</summary>
@@ -382,10 +390,11 @@ while the other 8 classes get
 giving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Macro-F1</mtext><mo>=</mo><mn>20.85</mn><mi>%</mi><mi>/</mi><mn>9</mn><mo>=</mo><mn>2.32</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\text{Macro-F1} = 20.85\% / 9 = 2.32\%</annotation></semantics></math>.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025, §6.4)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Steps 1–2
 one_line: Formal rules for Bernoulli trials, binomial counts, expectation E[X], and variance Var(X).
 prereqs: none
+plain: Probability puts a number between 0 and 1 on how likely something is, and a random variable is a quantity whose value depends on chance, such as whether a model gets the next image right. This page gives the vocabulary (average, spread, counts of successes) that every statistics page in the library builds on.
 ---
 
 ## 1. Why it matters here

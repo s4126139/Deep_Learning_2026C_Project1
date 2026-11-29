@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: Separating weight fitting (train), design selection (validation), and one-shot grading simulation (test) to measure true generalisation.
 prereqs: standard-error-ci
+plain: A model is trained on one set of images, tuned on a second, and judged once on a third that never influenced it, like practice questions, mock exams and the final exam. Generalisation is how well the model does on images it has never seen.
 ---
 
 ## 1. Why it matters here

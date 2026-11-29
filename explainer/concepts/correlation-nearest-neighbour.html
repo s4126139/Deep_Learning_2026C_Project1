@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>Correlation &amp; Nearest Neighbour (1-NN)</h1>
     <p class="hero-question">Measuring pixel-pattern similarity with Pearson r and testing whether each image&#x27;s closest visual match shares its label.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Correlation measures how closely two images rise and fall together pixel by pixel, ignoring their overall brightness and contrast. An image&#x27;s nearest neighbour is the most correlated other image; checking whether it shares the label shows how strongly the labels follow the pictures.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms
+&amp; Cosine</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Pearson correlation and 1-Nearest Neighbour (1-NN) power three core
 checks in our project:</p>
 <ol type="1">
@@ -84,10 +95,8 @@ in Bin 19 (matching
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11.12</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">11.12\%</annotation></semantics></math>
 chance).</li>
 </ol>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product, Norms
-&amp; Cosine</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Take one query image
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>1024</mn></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \in \mathbb{R}^{1024}</annotation></semantics></math>
 and compute its Pearson correlation
@@ -118,7 +127,8 @@ right shoulder consists mainly of thin-line streak images with
 conflicting labels.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Row-standardising every image to zero mean and unit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>2</mn></msub><annotation encoding="application/x-tex">L_2</annotation></semantics></math>
 norm turns an all-pairs correlation search across
@@ -251,7 +261,8 @@ rows of
 pixels.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>For two non-constant image vectors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝒙</mi><mo>,</mo><mi mathvariant="bold-italic">𝒚</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x}, \mathbf{y} \in \mathbb{R}^d</annotation></semantics></math>
 with pixel means
@@ -264,11 +275,8 @@ Given a reference set
 in Step 2 so validation/test never leak), the <strong>1-NN
 index</strong> and <strong>same-label indicator</strong> are
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><munder><mi mathvariant="normal">max</mi><mrow><mi>j</mi><mo>∈</mo><mi mathvariant="script">ℛ</mi></mrow></munder><mspace width="0.1667em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn mathvariant="double-struck">𝟙</mn><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_i = \mathbb{1}\!\left[y_i = y_{j^*(i)}\right].</annotation></semantics></math></div></p>
-<h2
-id="why-pearson-r-is-invariant-to-linear-brightnesscontrast-changes">6.
-Why Pearson
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
-is invariant to linear brightness/contrast changes</h2>
+</div></details>
+<details class="c-sec c-fold" id="why-pearson-r-is-invariant-to-linear-brightnesscontrast-changes" data-toc="Why Pearson r is invariant to linear brightness/contrast changes" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why Pearson <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is invariant to linear brightness/contrast changes</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Replace
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>
@@ -293,8 +301,8 @@ out of the denominator:
 catches duplicate spectra even if one had slightly rescaled contrast or
 brightness.</li>
 </ol>
-<h2 id="worked-example-project-1-audit-numbers">7. Worked example
-(Project 1 audit numbers)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-audit-numbers" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1 audit numbers</span></h2></summary><div class="c-body">
 <ul>
 <li><strong>Step 1 full-dataset 1-NN
 (<code>01_eda.ipynb</code>):</strong>
@@ -339,7 +347,8 @@ training images at or below median <code>line_ratio</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7,504</mn><mi>/</mi><mn>10,498</mn><mo>=</mo><mrow><mn mathvariant="bold">𝟕𝟏.𝟒𝟖</mn><mi mathvariant="bold-italic">%</mi></mrow></mrow><annotation encoding="application/x-tex">7{,}504 / 10{,}498 = \mathbf{71.48\%}</annotation></semantics></math>
 match their training 1-NN’s label.</li>
 </ul>
-<h2 id="runnable-python-code">8. Runnable Python code</h2>
+</div></details>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -353,7 +362,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>nn <span class="op">=</span> R.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;1-NN idx:&quot;</span>, nn, <span class="st">&quot;max r:&quot;</span>, np.<span class="bu">round</span>(R.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>), <span class="dv">4</span>), <span class="st">&quot;same:&quot;</span>, (y <span class="op">==</span> y[nn]).mean())</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 1-NN idx: [1 0 3 2] max r: [1.     1.     0.9971 0.9971] same: 0.5</span></span></code></pre></div>
-<h2 id="common-misconceptions">9. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“High correlation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.96</mn></mrow><annotation encoding="application/x-tex">r = 0.96</annotation></semantics></math>
@@ -367,7 +377,8 @@ those images.”</strong> False — raw-pixel 1-NN weights all 1,024 pixels
 equally and ignores local spatial patterns. Steps 3 and 5 must check
 whether trained models find signal where 1-NN cannot.</li>
 </ul>
-<h2 id="exercises">10. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Why must we set the diagonal of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mi>Z</mi><msup><mi>Z</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">R = Z Z^\top</annotation></semantics></math>
@@ -391,11 +402,12 @@ href="../references.html#ref-kapoor2023">Kapoor &amp; Narayanan,
 2023</a>), which is why Step 2 searches strictly inside
 <code>train_idx</code>.</p>
 </details>
-<h2 id="sources">11. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-barz2020">Barz &amp; Denzler
 (2020)</a> · <a href="../references.html#ref-kapoor2023">Kapoor &amp;
 Narayanan (2023)</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

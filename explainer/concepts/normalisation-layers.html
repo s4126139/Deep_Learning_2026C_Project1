@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Normalisation Layers (Normalization &amp; BatchNormalization)</h1>
     <p class="hero-question">Centring and scaling inputs with statistics adapted on the training split inside the saved model, why one pooled mean and variance keep the shape of a spectrum, and how BatchNormalization switches statistics between training and inference.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Normalisation rescales numbers to a standard range, centred on zero with a typical spread of one, so that nothing dominates just because of its scale. In this project the scaling statistics are learned from the training images only and saved inside the model.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="train-val-test-generalisation.html">Train / Validation /
+Test Sets</a> · <a href="data-leakage.html">Data Leakage</a> · <a
+href="gradient-descent-backprop.html">Gradient Descent &amp;
+Backpropagation</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p><a href="../step-2.html">Step 2</a> fixed the preprocessing rule used
 from <a href="../step-3.html">Step 3</a> on: a
 <code>keras.layers.Normalization(axis=None)</code> layer at the start of
@@ -63,12 +76,8 @@ option, normalises inside the network instead and behaves differently in
 training and inference (<a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson,
 2025</a>).</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="train-val-test-generalisation.html">Train / Validation /
-Test Sets</a> · <a href="data-leakage.html">Data Leakage</a> · <a
-href="gradient-descent-backprop.html">Gradient Descent &amp;
-Backpropagation</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Four pixels of one spectrum on a line from the centre outwards
 (example values):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.90</mn><mo>,</mo><mn>0.40</mn><mo>,</mo><mn>0.10</mn><mo>,</mo><mn>0.02</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x = (0.90, 0.40, 0.10, 0.02)</annotation></semantics></math>.
@@ -132,7 +141,8 @@ own history: the strong centre and the faint edge end up the same size,
 and the order of pixels 2 and 3 flips.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p><code>Normalization</code> uses fixed statistics, the same in
 training and inference. <code>BatchNormalization</code> uses the current
 batch’s statistics during <code>fit()</code> and switches to running
@@ -192,7 +202,8 @@ to
 is the normalised value.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong><code>Normalization</code>.</strong> Given training inputs,
 <code>adapt()</code> computes the mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
@@ -242,7 +253,8 @@ are trainable and the two running statistics are not:
 weights,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>C</mi></mrow><annotation encoding="application/x-tex">2C</annotation></semantics></math>
 of them trainable.</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>Why one shared affine map keeps the shape of a
 spectrum.</strong></p>
 <ol type="1">
@@ -304,8 +316,8 @@ steps, about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.6</mn><annotation encoding="application/x-tex">0.6</annotation></semantics></math>
 of an epoch at batch 128.</p>
 </details>
-<h2 id="worked-example-project-1-what-is-stored-and-what-is-pooled">7.
-Worked example (Project 1, what is stored and what is pooled)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-what-is-stored-and-what-is-pooled" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, what is stored and what is pooled</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>What <code>adapt()</code> sees.</strong> The training split
 only:
@@ -355,8 +367,8 @@ Section 7), so its statistics rest on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3,600</mn></mrow><annotation encoding="application/x-tex">3{,}600</annotation></semantics></math>
 values per channel.</li>
 </ol>
-<h2 id="try-it-normalisation-mode-explorer">8. Try it: Normalisation
-Mode Explorer</h2>
+</div></details>
+<section class="c-sec" id="try-it-normalisation-mode-explorer" data-toc="Try it: Normalisation Mode Explorer" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Normalisation Mode Explorer</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-norm">
   <div class="widget-head">
@@ -401,7 +413,8 @@ Mode Explorer</h2>
   <p class="takeaway"><b>Takeaway:</b> Pooled normalisation is one shift and one scale, so the spectrum keeps its shape and every ratio of differences. Per-pixel normalisation rescales each frequency separately and erases the centre-to-edge contrast. BatchNorm in training mode makes an image's output depend on its batch-mates; inference mode removes that dependence.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
@@ -435,7 +448,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co"># stored values: 3 vs 2049 | trainable: 0</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co"># matches numpy: True True</span></span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># ratio raw 1.7806  pooled 1.7806  per-pixel -0.3186</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Normalising with all 30,000 images is harmless because no
 labels are used.”</strong> The statistics would then carry information
@@ -455,7 +469,8 @@ by its own statistics.</li>
 efficiency count.”</strong> Its mean and variance are non-trainable; the
 ranking counts trainable parameters.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: With pooled
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\mu = 0.2</annotation></semantics></math>,
@@ -503,7 +518,8 @@ against
 for the raw and pooled values: even the sign of the second difference
 flips.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-lecun2012">LeCun et al. (2012)</a>
 (centring and scaling inputs for efficient training) · <a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson
@@ -512,7 +528,7 @@ BatchNormalization) · <a href="../references.html#ref-kapoor2023">Kapoor
 &amp; Narayanan (2023)</a> (preprocessing fitted on all data as a
 leakage path) · Step 2 rule (<a href="../step-2.html">Step 2</a>) and
 Step 5 ablations (<a href="../step-5.html">Step 5</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

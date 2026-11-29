@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Step 2
 one_line: How deterministic PRNGs generate apparent randomness from a seed, why NumPy NEP 19 allows streams to evolve, and why our split uses SHA-256 instead.
 prereqs: seed-variance
+plain: Computers make "random" numbers with a fixed recipe started from a seed, so the same seed always gives the same sequence. Fixing the seeds, and the library versions that implement the recipe, is what makes an experiment repeatable.
 ---
 
 ## 1. Why it matters here

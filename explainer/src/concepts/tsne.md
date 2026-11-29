@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: A non-linear 2-D embedding that preserves local neighbour probabilities using a heavy-tailed Student-t kernel, revealing our 10% streak island.
 prereqs: pca, correlation-nearest-neighbour
+plain: t-SNE draws images with many pixels as points on a flat map, placing similar images close together. It is good for spotting groups, but the distances between far-apart groups and the sizes of the groups on the map carry little meaning.
 ---
 
 ## 1. Why it matters here

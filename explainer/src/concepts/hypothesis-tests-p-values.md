@@ -5,6 +5,7 @@ step_link: step-2.html
 step_label: Steps 1–2
 one_line: Testing a baseline null claim H0 by computing how extreme the observed data would be if H0 were true.
 prereqs: probability-random-variables
+plain: A hypothesis test asks whether a pattern in the data is too strong to be a fluke. It assumes that nothing is going on (the null hypothesis) and measures how surprising the data would be in that case; that surprise is the p-value. A small p-value is evidence against the null, not the chance that the null is true.
 ---
 
 ## 1. Why it matters here

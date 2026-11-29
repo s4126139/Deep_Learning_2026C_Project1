@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,21 @@
     </div>
     <h1>Label Smoothing</h1>
     <p class="hero-question">Replacing the one-hot target by (1 − ε)y + ε/K, which gives the true class 0.9111 and every other class 0.0111 for K = 9 and ε = 0.1, keeps the optimal logits finite, and softens the pull of random labels.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Label smoothing trains the network to give the true class slightly less than full certainty and to spread a little probability over the other classes. It discourages over-confident predictions, which matters when some labels are wrong.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy
+Loss</a> · <a href="label-noise.html">Label Noise</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Label smoothing with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.1</annotation></semantics></math>
 is <strong>cleaning arm D</strong> of the <a href="../step-5.html">Step
@@ -65,10 +76,8 @@ Keras loss option and needs no bibliography entry of its own; it is
 applied with the Keras loss described by <a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a>.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy
-Loss</a> · <a href="label-noise.html">Label Noise</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>An image labelled <code>g</code> (class index 6 of 9). The hard
 target puts
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
@@ -105,7 +114,8 @@ Smoothing keeps the order (the labelled class is still by far the
 largest target) but no longer asks for probability exactly 1.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Let the network give the labelled class a logit
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
 above eight equal others. With the hard target the loss keeps falling as
@@ -157,7 +167,8 @@ and its minimum,
 is the entropy of the smoothed target.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 classes, a one-hot target
@@ -179,7 +190,8 @@ distribution. In Keras 3 (checked in 3.15.1) the option exists on
 one-hot labels; <code>SparseCategoricalCrossentropy</code> has no
 <code>label_smoothing</code> argument, so arm D converts the integer
 labels with <code>keras.utils.to_categorical</code>.</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p><strong>The optimal logits are finite.</strong></p>
 <ol type="1">
 <li>Give the labelled class logit
@@ -260,8 +272,8 @@ project tests it against simply dropping the images above
 magnitudes on the clean images, which acts as a regulariser in its own
 right and tends to make the softmax outputs less extreme.</p>
 </details>
-<h2 id="worked-example-project-1-arm-d-with-k-9-and-ε-0.1">7. Worked
-example (Project 1, arm D with K = 9 and ε = 0.1)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-arm-d-with-k-9-and-ε-0.1" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, arm D with K = 9 and ε = 0.1</span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>Targets.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>=</mo><mn>0.9</mn><mo>+</mo><mn>0.1</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>0.9111</mn></mrow><annotation encoding="application/x-tex">q_t = 0.9 + 0.1/9 = 0.9111</annotation></semantics></math>;
@@ -301,8 +313,8 @@ both.</li>
 still computed from the argmax of the softmax, so smoothing never
 changes which metric selects the model.</li>
 </ol>
-<h2 id="try-it-label-smoothing-explorer">8. Try it: Label-Smoothing
-Explorer</h2>
+</div></details>
+<section class="c-sec" id="try-it-label-smoothing-explorer" data-toc="Try it: Label-Smoothing Explorer" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Label-Smoothing Explorer</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-smooth">
   <div class="widget-head">
@@ -339,7 +351,8 @@ Explorer</h2>
   <p class="takeaway"><b>Takeaway:</b> Smoothing moves the target from 1 to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>ε</mi><mo>+</mo><mi>ε</mi><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1 - \varepsilon + \varepsilon/K</annotation></semantics></math>, so the loss has a finite best logit gap, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ε</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln\!\big(1 + K(1 - \varepsilon)/\varepsilon\big)</annotation></semantics></math>, and a floor equal to the target's entropy. Larger <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> means a smaller best gap and a higher floor.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
@@ -367,7 +380,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># targets: 0.9111 0.0111  sum: 1.0</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># gap 4.4067: keras loss 0.4848, entropy of q 0.4848</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># SparseCategoricalCrossentropy: no label_smoothing argument</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Label smoothing removes the noisy labels.”</strong> It
 keeps every label and only softens every target; removing images is arms
@@ -385,7 +399,8 @@ compare models by validation accuracy.</li>
 too.”</strong> Not in Keras 3; arm D needs one-hot labels and
 <code>CategoricalCrossentropy(label_smoothing=0.1)</code>.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Compute the targets and the optimal logit gap for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math>.</summary>
@@ -420,7 +435,8 @@ overconfidence. With the hard target the gradient would be
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>0.00036</mn></mrow><annotation encoding="application/x-tex">p_t - 1 = -0.00036</annotation></semantics></math>,
 still pushing the gap up.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (Keras losses and one-hot targets) · <a
 href="../references.html#ref-arpit2017">Arpit et al. (2017)</a>
@@ -429,7 +445,7 @@ href="../references.html#ref-li2020">Li et al. (2020)</a> (robustness to
 label noise) · Step 2 cleaning arms D and E (<a
 href="../step-2.html">Step 2</a>), run in <a href="../step-5.html">Step
 5</a>.</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

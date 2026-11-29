@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Overfitting, Underfitting &amp; Model Capacity</h1>
     <p class="hero-question">Reading training and validation curves, the U-shaped validation error as capacity grows, why random labels raise the error floor and make excess capacity cost more, and the book&#x27;s scale-up-then-regularise workflow.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A model that is too simple misses real patterns (underfitting); a model with too much capacity can memorise its training images, noise included, and do worse on new ones (overfitting). Capacity is how much a model is able to fit, roughly how large and flexible it is.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="train-val-test-generalisation.html">Train / Validation /
+Test Sets</a> · <a href="gradient-descent-backprop.html">Gradient
+Descent &amp; Backpropagation</a> · <a href="label-noise.html">Label
+Noise</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Project 1 follows the universal workflow of <a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a>: beat a baseline (<a href="../step-3.html">Step 3</a>),
@@ -59,12 +72,8 @@ poor; overfitting means training keeps improving while validation stops
 or gets worse. About 10% of our images carry labels close to random (<a
 href="label-noise.html">Label Noise</a>), which changes what “good”
 training accuracy means and how early overfitting starts.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="train-val-test-generalisation.html">Train / Validation /
-Test Sets</a> · <a href="gradient-descent-backprop.html">Gradient
-Descent &amp; Backpropagation</a> · <a href="label-noise.html">Label
-Noise</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Twelve training points from a smooth curve plus noise, fitted by
 polynomials of three degrees (the degree is the model’s capacity). A
 straight line misses the shape; degree 3 follows it; degree 11 passes
@@ -104,7 +113,8 @@ lowest at degree 3 and explodes at degree 11, where the model has as
 many coefficients as training points.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>Sweep the degree from 0 to 11 and plot both errors. Training error
 only falls; validation error falls, flattens, then rises. Replace one
 training point in twelve and four validation points in forty by random
@@ -161,7 +171,8 @@ against
 because random targets cannot be predicted by any model.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover accent="true"><mi>R</mi><mo stretchy="false">ˆ</mo></mover><mtext mathvariant="normal">train</mtext></msub><annotation encoding="application/x-tex">\hat{R}_{\text{train}}</annotation></semantics></math>
 and
@@ -188,7 +199,8 @@ and a model
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><annotation encoding="application/x-tex">\hat{f}</annotation></semantics></math>
 trained on a random training sample,
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>=</mo><munder><munder><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mn>2</mn></msup></mrow><mo accent="true">⏟</mo></munder><msup><mtext mathvariant="normal">bias</mtext><mn>2</mn></msup></munder><mo>+</mo><munder><munder><mrow><mrow><mi mathvariant="normal">Var</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">variance</mtext></munder><mo>+</mo><munder><munder><msup><mi>σ</mi><mn>2</mn></msup><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">noise</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}\big[(y - \hat{f}(x))^2\big] = \underbrace{\big(f(x) - \mathbb{E}[\hat{f}(x)]\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big(\hat{f}(x)\big)}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.</annotation></semantics></math></div></p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Add and subtract the average prediction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>f</mi><mo stretchy="false">¯</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mover accent="true"><mi>f</mi><mo stretchy="false">ˆ</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\bar{f}(x) = \mathbb{E}[\hat{f}(x)]</annotation></semantics></math>:
@@ -237,8 +249,8 @@ Restricting what the network memorises is the job of the Step 5 tools:
 early stopping (<a href="../references.html#ref-li2020">Li et al.,
 2020</a>), cleaning, label smoothing, and augmentation.</p>
 </details>
-<h2 id="worked-example-project-1-capacity-and-the-noise-floor">7. Worked
-example (Project 1, capacity and the noise floor)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-capacity-and-the-noise-floor" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, capacity and the noise floor</span></h2></summary><div class="c-body">
 <p><strong>Capacity per training image</strong> (hand counts from <a
 href="dense-layers-activations.html">Dense Layers</a> and <a
 href="conv-pooling-coordconv.html">Convolution</a>;
@@ -316,7 +328,8 @@ not results.</li>
 <p>So a large train–validation accuracy gap is expected in Project 1
 even for a model that generalises well on the clean images; the per-band
 validation accuracy (Step 3 item 7) separates the two.</p>
-<h2 id="try-it-capacity-explorer">8. Try it: Capacity Explorer</h2>
+</div></details>
+<section class="c-sec" id="try-it-capacity-explorer" data-toc="Try it: Capacity Explorer" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Capacity Explorer</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-capacity">
   <div class="widget-head">
@@ -353,7 +366,8 @@ validation accuracy (Step 3 item 7) separates the two.</p>
   <p class="takeaway"><b>Takeaway:</b> Training error always falls with capacity, so it cannot choose the capacity; the validation curve can. Random labels raise the floor that no capacity can beat, and every degree past the best one costs more than on clean data.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> numpy.polynomial <span class="im">import</span> legendre</span>
@@ -379,7 +393,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># degree  3: train MSE 0.0180, val MSE 0.0160</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># degree 11: train MSE 0.0000, val MSE 1.0392</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># val accuracy if clean images were all right: 95.30%, gap to 100% train accuracy: 4.70 pp</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Overfitting means the training accuracy is too
 high.”</strong> Training accuracy near 100% is fine if validation
@@ -397,7 +412,8 @@ loss.”</strong> Project 1 selects by validation accuracy; with noisy
 labels loss and accuracy can disagree about the best epoch (<a
 href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a>).</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: A run ends with 99.6% training and 85.0% validation
 accuracy. Using Section 7, how much of the 14.6 pp gap can the 238 noisy
@@ -432,7 +448,8 @@ validation getting worse. (c) Under-training: neither has converged, so
 train longer before judging capacity.</li>
 </ol>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
 (2025)</a> (the universal workflow: baseline, scale up until
 overfitting, regularise) · <a
@@ -443,7 +460,7 @@ stopping and label noise) · <a
 href="../references.html#ref-northcutt2021pervasive">Northcutt et
 al. (2021)</a> (label errors in benchmark test sets) · Steps 3–5 (<a
 href="../step-4.html">Step 4</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 2–5
 one_line: Centring and scaling inputs with statistics adapted on the training split inside the saved model, why one pooled mean and variance keep the shape of a spectrum, and how BatchNormalization switches statistics between training and inference.
 prereqs: train-val-test-generalisation, data-leakage, gradient-descent-backprop
+plain: Normalisation rescales numbers to a standard range, centred on zero with a typical spread of one, so that nothing dominates just because of its scale. In this project the scaling statistics are learned from the training images only and saved inside the model.
 ---
 
 ## 1. Why it matters here

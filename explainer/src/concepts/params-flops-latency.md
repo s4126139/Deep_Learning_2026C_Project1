@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Steps 1 & 3
 one_line: Counting exact Conv2D parameters and FLOPs, distinguishing batch-1 latency from whole-split throughput, and why single cost metrics mislead.
 prereqs: matrices-covariance-svd
+plain: A model's cost can be counted in three ways: how many numbers it stores (parameters), how much arithmetic it does per image (FLOPs), and how long it actually takes to run (latency). The three often disagree, so the project measures each one instead of guessing one from another.
 ---
 
 ## 1. Why it matters here

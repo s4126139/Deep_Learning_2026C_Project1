@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
@@ -43,10 +43,23 @@
     </div>
     <h1>Data Augmentation (and Spectral Safety)</h1>
     <p class="hero-question">Training on label-preserving copies of the images, and why the usual flips, 90° turns, shifts and brightness changes break the labels of centred Fourier spectra while a 180° turn about (16, 16) changes nothing.</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Data augmentation makes extra training images by changing existing ones in ways that should not change their label, such as a small turn. On these frequency pictures most of the usual changes, like flips, do change what an image means, so each one must be checked before it is used.</p>
+    </div>
+    <p class="read-first" id="prerequisites"><span class="read-first-label">2. Read first</span> <a href="overfitting-underfitting-capacity.html">Overfitting,
+Underfitting &amp; Model Capacity</a> · <a
+href="fourier-transform.html">Fourier Transform (1-D &amp; 2-D
+DFT)</a>.</p>
+    <div class="read-mode" role="group" aria-label="Reading mode" hidden>
+      <span class="read-mode-label">Show:</span>
+      <button type="button" class="btn" data-mode="basics" aria-pressed="false">Basics first</button>
+      <button type="button" class="btn" data-mode="all" aria-pressed="true">Everything</button>
+    </div>
   </section>
 
   <article class="concept-article">
-<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<section class="c-sec" id="why-it-matters-here" data-toc="Why it matters" data-level="basic" data-kind="why"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">1.</span> <span class="sec-title">Why it matters here</span></span></h2><div class="c-body">
 <p>Augmentation is one of the regularisers on the <a
 href="../step-5.html">Step 5</a> list: train on randomly transformed
 copies of each image so the network cannot memorise the exact pixels. It
@@ -63,12 +76,8 @@ href="../references.html#ref-chollet2025">Chollet &amp; Watson,
 spectra, so <a href="../step-1.html">Step 1</a> checked each
 transformation against the spectrum’s geometry and the class streak
 angles before any training.</p>
-<h2 id="prerequisites">2. Prerequisites</h2>
-<p><a href="overfitting-underfitting-capacity.html">Overfitting,
-Underfitting &amp; Model Capacity</a> · <a
-href="fourier-transform.html">Fourier Transform (1-D &amp; 2-D
-DFT)</a>.</p>
-<h2 id="concrete-example">3. Concrete example</h2>
+</div></section>
+<section class="c-sec" id="concrete-example" data-toc="Concrete example" data-level="basic" data-kind="concrete"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">3.</span> <span class="sec-title">Concrete example</span></span></h2><div class="c-body">
 <p>Step 1 measured each class’s median streak angle (an axial angle in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>°</mi><mo>,</mo><mn>180</mn><mi>°</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0°, 180°)</annotation></semantics></math>).
 Mirror every image left to right and every angle
@@ -128,7 +137,8 @@ class-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semanti
 images do not show.
 </figcaption>
 </figure>
-<h2 id="schematic">4. Schematic</h2>
+</div></section>
+<section class="c-sec" id="schematic" data-toc="Schematic" data-level="basic" data-kind="schematic"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">4.</span> <span class="sec-title">Schematic</span></span></h2><div class="c-body">
 <p>What six transformations do to one example spectrum with a streak at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">140°</annotation></semantics></math>
 through the zero-frequency centre
@@ -175,7 +185,8 @@ changes the meaning of every pixel; only small turns stay within the
 spread of each class.
 </figcaption>
 </figure>
-<h2 id="formal-definition">5. Formal definition</h2>
+</div></section>
+<details class="c-sec c-fold" id="formal-definition" data-toc="Formal definition" data-level="deeper" data-kind="formal" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">5.</span> <span class="sec-title">Formal definition</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <p>A <strong>label-preserving transformation</strong> is a map
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 on images with
@@ -220,7 +231,8 @@ under a turn by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
 (all modulo
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">180°</annotation></semantics></math>).</p>
-<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+</div></details>
+<details class="c-sec c-fold" id="step-by-step-derivation" data-toc="Step-by-step derivation" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li><strong>180° about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>.</strong>
@@ -313,9 +325,8 @@ is symmetrised,
 and clipped back to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>.</p>
 </details>
-<h2
-id="worked-example-project-1-the-step-1-augmentation-safety-table">7.
-Worked example (Project 1, the Step 1 augmentation-safety table)</h2>
+</div></details>
+<details class="c-sec c-fold" id="worked-example-project-1-the-step-1-augmentation-safety-table" data-toc="Worked example" data-level="deeper" data-kind="worked" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">7.</span> <span class="sec-title">Worked example</span> <span class="lvl lvl-deeper">Deeper</span></span><span class="sec-sub">Project 1, the Step 1 augmentation-safety table</span></h2></summary><div class="c-body">
 <p>The table produced in <a href="../step-1.html">Step 1</a> from the
 class medians and the symmetry check, copied exactly:</p>
 <div class="table-wrap"><table>
@@ -426,8 +437,8 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
 and symmetrised mild noise remain as Step 5 candidates; the 180° turn is
 skipped because it is already built into the data.</p>
-<h2 id="try-it-augmentation-safety-dial">8. Try it: Augmentation Safety
-Dial</h2>
+</div></details>
+<section class="c-sec" id="try-it-augmentation-safety-dial" data-toc="Try it: Augmentation Safety Dial" data-level="try" data-kind="widget"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Try it</span></span><span class="sec-sub">Augmentation Safety Dial</span></h2><div class="c-body">
 <div>
 <section class="widget-card" data-widget="nn-augsafe">
   <div class="widget-head">
@@ -468,7 +479,8 @@ Dial</h2>
   <p class="takeaway"><b>Takeaway:</b> A transformation is safe only if it keeps every class where that class lives. On these spectra the 180° turn about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math> is already in the data, flips and 90° turns move the classes into empty or foreign angles, and only turns of a few degrees stay inside each class's spread.</p>
 </section>
 </div>
-<h2 id="runnable-python-code">9. Runnable Python code</h2>
+</div></section>
+<details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -491,7 +503,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 180 deg about (16, 16) changes nothing: True</span></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 180 deg about (15.5, 15.5) changes nothing: False | peak moves to (15, 15)</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># left-right flip: 65.1 to 29.3 | 90-degree turn of e, c: 9.9 12.3</span></span></code></pre></div>
-<h2 id="common-misconceptions">10. Common misconceptions</h2>
+</div></details>
+<section class="c-sec" id="common-misconceptions" data-toc="Misconceptions" data-level="check" data-kind="misc"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">10.</span> <span class="sec-title">Common misconceptions</span></span></h2><div class="c-body">
 <ul>
 <li><strong>“Flips are always safe for images.”</strong> They are for
 most photographs; for spectra whose classes differ by streak angle, a
@@ -512,7 +525,8 @@ Only label-preserving augmentation regularises; label-breaking
 augmentation adds label noise, which Project 1 already has about 10%
 of.</li>
 </ul>
-<h2 id="exercises">11. Exercises</h2>
+</div></section>
+<section class="c-sec" id="exercises" data-toc="Exercises" data-level="check" data-kind="exercises"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">11.</span> <span class="sec-title">Exercises</span></span></h2><div class="c-body">
 <details>
 <summary>Exercise 1: Which pixel holds the same value as pixel
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10, 20)</annotation></semantics></math>
@@ -559,7 +573,8 @@ a value no real image has. Re-normalising divides by the new maximum and
 undoes the scaling exactly, so the image is unchanged; brightness
 changes are either out of distribution or nothing at all.</p>
 </details>
-<h2 id="sources">12. Sources</h2>
+</div></section>
+<section class="c-sec" id="sources" data-toc="Sources" data-level="check" data-kind="sources"><h2 class="sec-head"><span class="sec-main"><span class="sec-num">12.</span> <span class="sec-title">Sources</span></span></h2><div class="c-body">
 <p><a href="../references.html#ref-shorten2019">Shorten &amp;
 Khoshgoftaar (2019)</a> (augmentation must preserve labels) · <a
 href="../references.html#ref-chollet2025">Chollet &amp; Watson
@@ -568,7 +583,7 @@ href="../references.html#ref-gonzalez2018">Gonzalez &amp; Woods
 (2018)</a> (centred spectrum, conjugate symmetry) · Step 1
 augmentation-safety table (<a href="../step-1.html">Step 1</a>); Step 5
 candidates (<a href="../step-5.html">Step 5</a>).</p>
-
+</div></section>
   </article>
 
   <nav class="pager" aria-label="Concept navigation">

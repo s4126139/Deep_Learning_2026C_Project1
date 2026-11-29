@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: How covariance matrices capture paired pixel spread and how eigen-decomposition / SVD extract orthogonal principal directions.
 prereqs: vectors-dot-product-cosine
+plain: A matrix is a table of numbers that transforms vectors: it can turn, stretch or squash them. Covariance records how pixels vary together, and the singular value decomposition (SVD) breaks any matrix into a turn, a stretch along fixed axes, and another turn, which is the engine behind PCA.
 ---
 
 ## 1. Why it matters here

@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Steps 1–2
 one_line: Comparing observed class counts against expected shares to check whether a band looks structured or randomly labelled.
 prereqs: hypothesis-tests-p-values
+plain: The chi-squared test checks whether counts spread over categories, such as images per class, look like what chance alone would give. It adds up how far each observed count is from the count expected by chance, measured relative to that expected count.
 ---
 
 ## 1. Why it matters here

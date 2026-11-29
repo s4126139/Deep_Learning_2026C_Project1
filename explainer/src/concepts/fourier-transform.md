@@ -5,6 +5,7 @@ step_link: step-1.html
 step_label: Step 1
 one_line: Decomposing signals and 32×32 images into spatial frequencies, proving conjugate symmetry, and counting exactly 514 independent pixels.
 prereqs: vectors-dot-product-cosine
+plain: The Fourier transform describes a signal or an image as a sum of waves of different frequencies, much as an equaliser splits music into bass and treble. The project's images are pictures of such frequency content, which is why each one is symmetric about its centre.
 ---
 
 ## 1. Why it matters here

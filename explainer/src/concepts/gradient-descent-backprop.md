@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 3–5
 one_line: How the chain rule turns one loss into a gradient for every weight, why a mini-batch gradient is a noisy but cheap estimate, and the 165 steps of one epoch at batch 128.
 prereqs: softmax-cross-entropy, dense-layers-activations
+plain: Training nudges every weight a little in the direction that lowers the error, like walking downhill in fog by feeling the slope under your feet. Backpropagation is the bookkeeping that finds that slope for every weight at once, and a mini-batch estimates it from a handful of images at a time.
 ---
 
 ## 1. Why it matters here

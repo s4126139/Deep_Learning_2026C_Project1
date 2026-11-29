@@ -5,6 +5,7 @@ step_link: step-3.html
 step_label: Steps 3–5
 one_line: Sliding 3 × 3 filters, padding and max pooling, receptive fields, what global average pooling throws away compared with Flatten, and why coordinate channels matter when position in a centred spectrum means frequency.
 prereqs: dense-layers-activations, fourier-transform, params-flops-latency
+plain: A convolution slides a small learned filter over the image and responds wherever the same local pattern appears, so one filter serves every position. Pooling then summarises the result, and CoordConv adds each pixel's coordinates as extra inputs so the network can still tell where a pattern sits.
 ---
 
 ## 1. Why it matters here
