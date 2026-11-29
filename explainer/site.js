@@ -4713,8 +4713,16 @@
     svg.setAttribute("viewBox", "0 0 " + cfg.W + " " + cfg.H);
     const frames = () => cfg.frames(S);
     function sync() {
-      root.querySelectorAll("[data-nn]").forEach(inp => { if (Number(inp.value) !== Number(S[inp.dataset.nn])) inp.value = S[inp.dataset.nn]; });
-      root.querySelectorAll("[data-nn-out]").forEach(o => { const k = o.dataset.nnOut; o.textContent = cfg.fmt[k] ? cfg.fmt[k](S[k], S) : String(S[k]); });
+      // While a frame is shown, a slider that the frames sweep (cfg.frameShow) shows the frame's value
+      const shown = S.frame !== null && cfg.frameShow ? cfg.frameShow(S) : {};
+      root.querySelectorAll("[data-nn]").forEach(inp => {
+        const k = inp.dataset.nn, v = k in shown ? shown[k] : S[k];
+        if (Number(inp.value) !== Number(v)) inp.value = v;
+      });
+      root.querySelectorAll("[data-nn-out]").forEach(o => {
+        const k = o.dataset.nnOut, v = k in shown ? shown[k] : S[k];
+        o.textContent = cfg.fmt[k] ? cfg.fmt[k](v, S) : String(v);
+      });
       root.querySelectorAll("[data-nn-set]").forEach(b => {
         const kv = b.dataset.nnSet.split(":"), on = String(S[kv[0]]) === kv[1];
         b.classList.toggle("active", on);
@@ -4746,7 +4754,12 @@
       stop();
       const n = frames();
       if (n < 1) return;
-      setFrame(S.frame === null ? (d > 0 ? 0 : n - 1) : S.frame + d);
+      // The resting picture is frame cfg.restFrame(S) (the last frame by default): Prev goes one back,
+      // Next goes one on, and Next from the last frame starts again from the first
+      if (S.frame === null) {
+        const rest = cfg.restFrame ? cfg.restFrame(S) : n - 1;
+        setFrame(d > 0 && rest >= n - 1 ? 0 : rest + d);
+      } else setFrame(S.frame + d);
     }
     function play() {
       if (reduceMQ.matches || frames() < 2) return;

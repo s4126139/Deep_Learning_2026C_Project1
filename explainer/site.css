@@ -1939,7 +1939,7 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
 .lightbox-body figcaption { max-width: 90ch; margin: 10px auto 0; text-align: center; }
 
 /* Widget frame: what it shows, how to use it, one primary control, the visual, a live line */
-.widget-card { margin: 18px 0 28px; }
+.widget-card { margin: 18px 0 28px; scroll-margin-top: calc(var(--nav-h) + 14px); }
 .widget-head .card-level { margin: 0 0 4px; }
 .w-what { color: var(--muted); margin: 0 0 10px; }
 .w-how {
@@ -1960,6 +1960,28 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
 }
 .w-how ol { margin: 0; padding-left: 1.3em; }
 .w-how li { margin: 2px 0; max-width: 80ch; }
+/* "Words used here (N)": closed list of the widget's terms, inside the How-to box, under its steps */
+.w-how details.w-terms { background: none; border: 0; padding: 0; margin: 4px 0 0; }
+.w-how details.w-terms > summary { color: var(--train); font-size: .88rem; font-weight: 600; }
+.w-how details.w-terms[open] > summary { margin-bottom: 4px; }
+.w-terms dl { margin: 0 0 2px; display: grid; grid-template-columns: fit-content(15em) 1fr; gap: 2px 14px; font-size: .9rem; }
+.w-terms dt { font-weight: 600; }
+.w-terms dd { margin: 0; max-width: 78ch; }
+@media (max-width: 600px) {
+  .w-terms dl { grid-template-columns: 1fr; gap: 0; }
+  .w-terms dd { margin: 0 0 5px; }
+}
+/* Plain-word legend under a widget's visual: one swatch per colour or line style */
+.w-legend { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: .84rem; color: var(--muted); margin: 6px 0 0; }
+.w-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.w-legend .sw { flex: none; display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--c, #7a8396); }
+.w-legend .sw.line, .w-legend .sw.dash, .w-legend .sw.dot-line { width: 20px; height: 0; border-radius: 0; background: none; border-top: 3px solid var(--c, #7a8396); }
+.w-legend .sw.dash { border-top-style: dashed; }
+.w-legend .sw.dot-line { border-top-style: dotted; }
+.w-legend .sw.dot { border-radius: 50%; width: 10px; height: 10px; }
+.w-legend .sw.ring { border-radius: 50%; width: 9px; height: 9px; background: none; border: 2px solid var(--c, #7a8396); }
+.w-legend .sw.ring.dotted { border-style: dotted; }
+.w-legend .sw.band { width: 18px; height: 10px; opacity: .35; }
 .w-notice {
   background: var(--train-bg);
   border-left: 4px solid var(--train);
