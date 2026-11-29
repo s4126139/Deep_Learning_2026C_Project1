@@ -125,26 +125,37 @@
       <h3>Lab 1 · Fourier Wave Mixer (1-D Analogy)</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">A signal built from three waves (slow, medium, fast) and its spectrum: the same idea the 32 × 32 images use in two dimensions.</p>
+    <p class="w-what">Left: three waves (slow, medium, fast) added into one signal. Right: its spectrum, a chart of how much of each wave speed (frequency) the signal contains. It answers where each wave shows up in the spectrum; our 32 × 32 images are the same kind of chart in two dimensions.</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
-        <li>Move one wave's slider to change how strong that wave is.</li>
-        <li>Watch which pair of spectrum bars grows, and how far from the centre it sits.</li>
-        <li>Open <i>More controls</i> for ready-made mixes.</li>
+        <li>Drag <b>Fast wave (7×)</b> to the right: the two bars 7 steps either side of the centre grow.</li>
+        <li>Move the other two sliders: each changes only its own pair of bars, 1 or 3 steps from the centre.</li>
+        <li>Open <i>More controls</i> for ready-made mixes. <i>Enlarge panels</i> shows the pictures bigger, with the sliders.</li>
       </ol>
+      <details class="w-terms">
+        <summary>Words used here (6)</summary>
+        <dl>
+          <dt>1×, 3×, 7×</dt><dd>How many full waves fit across the 32 samples: the wave's frequency.</dd>
+          <dt>a, strength</dt><dd>How tall a wave is (its amplitude); each slider sets one wave's strength from 0 to 1.</dd>
+          <dt>32 samples</dt><dd>The signal measured at 32 evenly spaced points (the black dots), like the 32 pixels of one image row.</dd>
+          <dt>Mirrored pair</dt><dd>A real signal shows each frequency twice, once on each side of the centre (±1, ±3, ±7).</dd>
+          <dt>0 (average)</dt><dd>The middle of the spectrum: frequency 0, the average level of the signal.</dd>
+          <dt>Lower squares</dt><dd>Left: the signal drawn as a 32 × 32 picture, every row repeating it (lighter = higher). Right: that picture's spectrum; each wave lights two cells on the middle row (row 16), in the wave's colour, and the outlined cell is the centre (16, 16).</dd>
+        </dl>
+      </details>
     </div>
     <div class="widget-controls">
       <div class="control-group">
-        <label for="f1">Slow wave (1×) <span data-val="1">0.80</span></label>
+        <label for="f1">Slow wave (1×): strength <span data-val="1">0.80</span></label>
         <input id="f1" type="range" min="0" max="1" step="0.05" value="0.80" data-freq="1">
       </div>
       <div class="control-group">
-        <label for="f2">Medium wave (3×) <span data-val="2">0.45</span></label>
+        <label for="f2">Medium wave (3×): strength <span data-val="2">0.45</span></label>
         <input id="f2" type="range" min="0" max="1" step="0.05" value="0.45" data-freq="2">
       </div>
       <div class="control-group">
-        <label for="f3">Fast wave (7×) <span data-val="3">0.25</span></label>
+        <label for="f3">Fast wave (7×): strength <span data-val="3">0.25</span></label>
         <input id="f3" type="range" min="0" max="1" step="0.05" value="0.25" data-freq="3">
       </div>
     </div>
@@ -152,7 +163,7 @@
       <summary>More controls</summary>
       <div class="widget-controls" role="group" aria-label="Presets">
         <button type="button" class="btn" data-preset="1,0,0">Preset: Slow only</button>
-        <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Chord mix</button>
+        <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Starting mix</button>
         <button type="button" class="btn" data-preset="0.2,0.1,1">Preset: Fine ripple</button>
         <button type="button" class="btn" data-preset="0,0,0">Preset: Silence</button>
       </div>
@@ -161,12 +172,14 @@
       <svg class="w3-svg fm-wave" viewBox="0 0 360 236" role="img" aria-label="Left: the 1×, 3× and 7× sine waves with their amplitudes, and their sum sampled at 32 points."></svg>
       <svg class="w3-svg fm-spec" viewBox="0 0 360 316" role="img" aria-label="Right: the centred magnitude spectrum of the sum, with one mirrored pair of bars per wave at plus and minus its frequency; below, the sum repeated as the rows of a 32 by 32 image and that image's spectrum, where each wave lights two cells on row 16 at its frequency's distance from the centre."></svg>
     </div>
+    <p class="w-legend"><span>Each wave and its bars share one colour:</span><span><i class="sw" style="--c:var(--train)"></i>slow (1×)</span><span><i class="sw" style="--c:var(--val-chart)"></i>medium (3×)</span><span><i class="sw" style="--c:var(--done)"></i>fast (7×)</span></p>
     <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
     <details class="w-explain">
       <summary>Explain more</summary>
       <p class="predict-prompt"><b>Predict:</b> Slide only <i>Fast (7×)</i> up to <code>1.00</code>. How many spectrum bars move, and how far from the centre of the 32 × 32 spectrum do its two dots sit?</p>
       <div class="widget-readout"></div>
-      <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present. A real signal puts each frequency at a mirrored pair, and the pair's distance from the centre is the frequency: in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
+      <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present. A real signal puts each frequency at a mirrored pair, and the pair's distance from the centre is the frequency.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> each of our 32 × 32 images is a spectrum like this, so its centre pixels mean slow broad waves and its outer pixels mean fast fine stripes.</p>
     </details>
   </section>
 
@@ -175,13 +188,13 @@
       <h3>Lab 2 · 32 × 32 Point-Symmetry Pixel Picker</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">The 32 × 32 pixel grid of one image. Every pixel has an exact partner with the same value, mirrored through the centre of pixel <code>(16, 16)</code>.</p>
+    <p class="w-what">The 32 × 32 pixel grid of one image; a pixel is named (row, column), counted from 0 at the top left. Every pixel has an exact partner with the same value, on the opposite side of pixel <code>(16, 16)</code>. It answers where that partner is, and why simply turning the image by 180° misses it.</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
-        <li>Click any square, or an example button, to select a pixel.</li>
+        <li>Click any square, or an example button such as <b>(0, 5) wraps</b>: that pixel and its partner light up.</li>
         <li>Compare its exact partner (green) with where a plain 180° turn would land (orange).</li>
-        <li>Press <b>Play</b> beside the grid to count how many pixels are independent.</li>
+        <li>Press <b>Play</b> beside the grid to count how many pixels are not copies of another; the count moves the selected square along with it.</li>
       </ol>
     </div>
     <div class="widget-controls" role="group" aria-label="Example pixels">
@@ -209,9 +222,11 @@
           <span><i class="sp-sw sp-sw-sel"></i>selected</span>
           <span><i class="sp-sw sp-sw-exact"></i>exact partner</span>
           <span><i class="sp-sw sp-sw-wrong"></i>plain 180° turn</span>
-          <span><i class="sp-sw sp-sw-ghost"></i>before wrapping</span>
-          <span><i class="sp-sw sp-sw-pivot"></i>pivot: centre of (16, 16)</span>
-          <span><i class="sp-sw sp-sw-pivot-wrong"></i>(15.5, 15.5)</span>
+          <span><i class="sp-sw sp-sw-ghost"></i>where the partner falls before it wraps round to the opposite edge</span>
+          <span><i class="sp-sw sp-sw-pivot"></i>turning point of the exact mirror: centre of pixel (16, 16)</span>
+          <span><i class="sp-sw sp-sw-pivot-wrong"></i>turning point of a plain 180° turn: (15.5, 15.5), the middle of the grid</span>
+          <span><i class="sp-sw" style="background:#d7e7f8"></i>shaded: the 514 independent pixels (not copies of another)</span>
+          <span><i class="sp-sw" style="background:#cfe8d9"></i><i class="sp-sw" style="background:#dde1e7"></i>during the count: a new value, a copy already counted</span>
         </p>
       </div>
       <div>
@@ -227,10 +242,11 @@
     </div>
     <details class="w-explain">
       <summary>Explain more</summary>
-      <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land, and why is a plain 180° turn wrong? Then press <i>Play</i>: where will the count of independent pixels stop?</p>
+      <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact partner land, and why is a plain 180° turn wrong? Then press <i>Play</i>: where will the count of independent pixels stop?</p>
       <div class="widget-readout"></div>
-      <p class="sp-tip">Tip: click any square, type row/col numbers, or focus the grid and press the arrow keys. During the count, green cells start a new value and grey cells repeat a partner already counted.</p>
-      <p class="takeaway"><b>Takeaway:</b> Exact Fourier reflection wraps modulo 32 around <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 fixed + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
+      <p class="sp-tip">Tip: click any square, type row/col numbers, or focus the grid and press the arrow keys.</p>
+      <p class="takeaway"><b>Takeaway:</b> The exact mirror wraps round the grid's edges (modulo 32) about <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 self-paired + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> almost half of every image is a copy of the other half, so each image carries 514 independent numbers, not 1,024; and turning an image by 180° about its middle does not give the same image, because it turns about the wrong point.</p>
     </details>
   </section>
 
@@ -273,14 +289,25 @@
       <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">The nine classes' typical streak angles on a half-circle, and what a flip or a turn does to one class's streak.</p>
+    <p class="w-what">Each image has a bright streak, a straight line through its centre, and each of the nine classes has a typical streak angle (the letters on the half-circle; 0° and 180° are horizontal, 90° is vertical). It answers: if you flip or turn an image, does its streak still look like its own class?</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
-        <li>Pick a class.</li>
-        <li>Press a flip or rotate button.</li>
-        <li>See where the streak lands: in the empty zone, on another class, or unchanged.</li>
+        <li>Choose a class in the <b>Class</b> list: a blue line marks its typical angle.</li>
+        <li>Press <b>Left–Right Flip</b>, <b>Up–Down Flip</b>, <b>Rotate 90°</b> or <b>180° Reflect</b>: a red line shows where the streak goes.</li>
+        <li>Read the verdict in <i>What to notice</i>: in the sparse zone, on another class's angles, or unchanged.</li>
       </ol>
+      <details class="w-terms">
+        <summary>Words used here (6)</summary>
+        <dl>
+          <dt>Augmentation (title)</dt><dd>Training on flipped or turned copies of the images, each keeping its original label.</dd>
+          <dt>Median angle</dt><dd>The middle value of a class's streak angles; the list shows it for each class.</dd>
+          <dt>Sparse zone 15°–75°</dt><dd>Angles where few streaks of any class point: 1.4–7.0% of each class.</dd>
+          <dt>Near-vertical, intermediate, diagonal</dt><dd>Rough groups of the class angles, from about 100° to about 150°.</dd>
+          <dt>180° Reflect</dt><dd>Turning the image half a turn about its centre pixel (16, 16).</dd>
+          <dt>Directional image</dt><dd>An image with a clear streak (elongation above 0.15); only these count in the percentages.</dd>
+        </dl>
+      </details>
     </div>
     <div class="widget-controls">
       <label for="angle-cls"><b>Class:</b></label>
@@ -310,12 +337,14 @@
       <svg class="w3-svg ad-dial" viewBox="0 0 380 222" role="img" aria-label="Semicircle of streak angles from 0 to 180 degrees with the nine class medians, the sparse 15 to 75 degree zone, the original streak angle and the transformed one."></svg>
       <svg class="w3-svg ad-tile" viewBox="0 0 224 240" role="img" aria-label="The streak drawn on a dark 32 by 32 spectrum tile through the centre pixel, before and after the transform, with the mirror axis of a flip."></svg>
     </div>
+    <p class="w-legend"><span><i class="sw line" style="--c:var(--train)"></i>blue: the class's own angle</span><span><i class="sw line" style="--c:var(--noise)"></i>red: the angle after a flip or turn</span><span><i class="sw dash" style="--c:var(--done)"></i>green dashed: unchanged (180°)</span><span><i class="sw dot-line" style="--c:var(--ink)"></i>dotted arc: how far a flip moves it</span><span><i class="sw" style="--c:rgba(200,16,46,.25)"></i>shaded: the sparse zone</span><span>Dark square: the streak on a spectrum; dashed blue = before, white = after, dashed white = the mirror line.</span></p>
     <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
     <details class="w-explain">
       <summary>Explain more</summary>
       <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>139.0°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the sparse <code>15°–75°</code> sector? Watch the streak on the spectrum tile as it flips.</p>
       <div class="widget-readout"></div>
-      <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push classes into angles that are rare for them or typical of another class—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
+      <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push classes into angles that are rare for them or typical of another class—while 180° reflection about <code>(16, 16)</code> changes nothing (a no-op).</p>
+      <p class="w-why"><b>Why this matters for the project:</b> a flipped or turned training copy keeps its old label, so if its streak now points like another class, or like no class, the copy no longer matches its label; that is why these flips and turns are marked unsafe here.</p>
     </details>
   </section>
 

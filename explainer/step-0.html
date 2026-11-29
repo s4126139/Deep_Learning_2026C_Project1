@@ -376,14 +376,23 @@
       <h3>Interactive Pipeline Explorer</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">The two loops this project runs on: how the report PDF is built, and how each step moves between the agents and the student.</p>
+    <p class="w-what">Two diagrams of how this project is run, answering who does each piece of work and what must be true before it moves on. Left: how the notebook becomes the report PDF. Right: how each step passes between two AI agents (omp, which plans and reviews, and Neon, which builds) and the student.</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
-        <li>Press <b>Play</b> to follow the work, or click any stage in the diagram.</li>
-        <li>Use <b>◀ Prev</b> and <b>Next ▶</b> to move one stage at a time.</li>
-        <li>Read the stage's owner and its gate check in the line under the diagram.</li>
+        <li>Press <b>Play</b>: the highlight walks through all eight boxes, left diagram first, and stops at the last one.</li>
+        <li>Or click any box; <b>◀ Prev</b> and <b>Next ▶</b> move one box at a time.</li>
+        <li>Read <i>What to notice</i> under the diagram: who does the work and its gate check (the test that must pass before the work moves on).</li>
       </ol>
+      <details class="w-terms">
+        <summary>Words used here (4)</summary>
+        <dl>
+          <dt>nbconvert → LaTeX</dt><dd>The build script converts the notebook into LaTeX, the typesetting language the PDF is made from.</dd>
+          <dt>tectonic</dt><dd>The PDF engine run on the student's own computer; its PDF is the official one.</dd>
+          <dt>Overleaf mirror</dt><dd>A read-only copy of the sources and the PDF on Overleaf, an online LaTeX editor, for reading only.</dd>
+          <dt>approval, next step</dt><dd>The student approves the plan before any work starts; after phase 4 the next step starts again at Plan.</dd>
+        </dl>
+      </details>
     </div>
     <div class="widget-controls" role="group" aria-label="Step through the stages">
       <button type="button" class="btn" data-pl-step="-1">◀ Prev</button>
@@ -393,12 +402,14 @@
     <div class="pl-plot" tabindex="0" aria-label="Report build pipeline and two-agent workflow. Click a stage, or use the left and right arrow keys, to inspect it.">
       <svg class="pl-svg" role="img" aria-label="Two loops of four stages. Report build pipeline: report.ipynb, build_overleaf.py, local tectonic, Overleaf mirror. Two-agent workflow: Plan (omp and student, ending in approval), Build (Neon), Review (omp), Report (Neon drafts, omp checks), then the next step starts at Plan."></svg>
     </div>
+    <p class="w-legend"><span><i class="sw" style="--c:#8a94a6"></i>grey outline: a source file or script</span><span><i class="sw" style="--c:var(--done)"></i>green outline: the official PDF, or Neon's phases</span><span><i class="sw" style="--c:var(--train)"></i>blue outline: omp's phases</span><span><i class="sw dash" style="--c:var(--val)"></i>dashed orange: read-only copy</span><span><i class="sw" style="--c:var(--train-bg);outline:1px solid var(--train)"></i>filled box: the selected stage</span></p>
     <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
     <details class="w-explain">
       <summary>Explain more</summary>
       <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage to check, or press <i>Play</i> to follow the work from the notebook through the four phases.</p>
       <div class="widget-readout pipeline-panel"></div>
       <p class="takeaway"><b>Takeaway:</b> Keeping one source notebook, compiling the PDF locally, and reviewing every step with a second agent prevents drift between code, numbers, and prose.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> the code, the numbers and the written report must never disagree, and these two loops are how every step keeps them in line.</p>
     </details>
   </section>
 

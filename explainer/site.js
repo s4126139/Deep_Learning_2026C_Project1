@@ -378,49 +378,57 @@
         title: "1. report/report.ipynb (Notebook source)",
         who: "Drafted by Neon (Antigravity); reviewed by omp",
         detail: "Holds Markdown explanations, APA citations (\\textcite / \\parencite), and compact runnable Python cells that recompute key numbers and figures from the dataset or saved artifacts.",
-        check: "Must execute top-to-bottom on a fresh dl-project1 kernel with zero errors."
+        check: "Must execute top-to-bottom on a fresh dl-project1 kernel with zero errors.",
+        notice: "Report build, stage 1 of 4: the notebook <code>report/report.ipynb</code>, which Neon drafts and omp reviews. Its gate check: it runs from top to bottom in a fresh Python session (the <code>dl-project1</code> kernel) with zero errors."
       },
       "rep-py": {
         title: "2. report/build_overleaf.py (nbconvert + pandoc 3.9)",
         who: "Automated build script in the repository",
         detail: "Converts report/report.ipynb into LaTeX via nbconvert + pandoc, strips noisy TensorFlow stderr logs, injects our RMIT cover, STIX Two fonts, and references.bib, and writes the build bundle.",
-        check: "Matches report/build/COSC3007_Project1_Report/ cleanly with zero manual edits."
+        check: "Matches report/build/COSC3007_Project1_Report/ cleanly with zero manual edits.",
+        notice: "Report build, stage 2 of 4: the script <code>build_overleaf.py</code> turns the notebook into the PDF's source files (LaTeX) by itself. Its gate check: the bundle it writes needs zero edits by hand."
       },
       "rep-pdf": {
         title: "3. Local tectonic 0.17.0 + biber 2.17 (Build of record)",
         who: "Compiled locally inside .tools/ (git-ignored)",
         detail: "Compiles main.tex with XeLaTeX into report/build/COSC3007_Project1_Report.pdf. Already took 8.9 s locally at 11 pages (and 17 pages after Step 2), staying well under the 30-page limit.",
-        check: "Require 0 errors, 0 Missing character warnings, and 0 Overfull boxes in main.log."
+        check: "Require 0 errors, 0 Missing character warnings, and 0 Overfull boxes in main.log.",
+        notice: "Report build, stage 3 of 4: the PDF engine on the student's computer (tectonic) compiles the official PDF. Its gate check: the compile log shows 0 errors, 0 missing characters and 0 overfull boxes (lines running past the margin)."
       },
       "rep-ovl": {
         title: "4. Overleaf mirror (COSC3007_Project1_Report)",
         who: "Read-only mirror uploaded for the student",
         detail: "Overleaf's free plan stops compiles after 10 s (since Sept 2025; paid plans allow 240 s), so our full report times out there. We upload changed sources plus the locally compiled PDF so the student can read it comfortably.",
-        check: "Never edit files directly inside Overleaf — Git is the single source of truth."
+        check: "Never edit files directly inside Overleaf — Git is the single source of truth.",
+        notice: "Report build, stage 4 of 4: the Overleaf mirror, a read-only copy for the student to read online. Its rule: nobody edits files inside Overleaf, because the Git repository holds the one true version."
       },
       "wf-plan": {
         title: "Phase 1 · Plan (omp + student)",
         who: "omp researches; student approves item by item",
         detail: "Before any code runs, omp surveys real practice (papers, docs, book chapters), proposes an overall step plan, and discusses every item with the student until approved.",
-        check: "No build starts until the student signs off."
+        check: "No build starts until the student signs off.",
+        notice: "Workflow phase 1, Plan: omp researches and proposes the plan, and the student approves it item by item. Its gate check: nothing is built until the student signs off."
       },
       "wf-build": {
         title: "Phase 2 · Build (Neon)",
         who: "Neon (Antigravity build agent)",
         detail: "Receives a self-contained brief via Orca mail, writes notebooks/scripts/artifacts, verifies fresh-kernel reproducibility, commits, pushes, and replies with a summary.",
-        check: "Raises any open decision to omp/student instead of silently deciding."
+        check: "Raises any open decision to omp/student instead of silently deciding.",
+        notice: "Workflow phase 2, Build: Neon carries out omp's written brief, commits the work and replies with a summary. Its gate check: Neon raises any open decision with omp or the student instead of deciding it alone."
       },
       "wf-review": {
         title: "Phase 3 · Review (omp)",
         who: "omp independently reproduces & audits",
         detail: "Runs independent checks (like reproducing Step 2's SHA-256 splits with separate code), catches subtle issues (like float32 boundary pixels or leaked table rows), and fixes or returns notes.",
-        check: "Artifacts and hashes must reproduce byte-for-byte."
+        check: "Artifacts and hashes must reproduce byte-for-byte.",
+        notice: "Workflow phase 3, Review: omp repeats Neon's work independently and audits it. Its gate check: the saved files and their fingerprints (hashes) come out byte-for-byte the same."
       },
       "wf-report": {
         title: "Phase 4 · Report & Explainer (Neon → omp → student)",
         who: "Neon drafts; omp checks; student approves",
         detail: "Neon drafts the step's report section and updates the step's explainer page. omp checks numbers, citations, and PDF logs across review rounds until it passes; then the student closes the step.",
-        check: "Report, explainer, and notebooks must agree on every single number."
+        check: "Report, explainer, and notebooks must agree on every single number.",
+        notice: "Workflow phase 4, Report: Neon drafts the step's report section and explainer page, omp checks them, and the student approves. Its gate check: the report, the explainer and the notebooks agree on every number."
       }
     };
 
@@ -529,8 +537,8 @@
         "<p><b>Owner:</b> " + s.who + "</p>" +
         "<p>" + s.detail + "</p>" +
         "<p><b>Gate check:</b> " + s.check + "</p>" +
-        (nx ? "<p><b>Hands on:</b> " + nx.label + " → " + NODE[ORDER[nx.to]][0] + "</p>" : "<p><b>Hands on:</b> nothing; the mirror is the end of the report pipeline.</p>");
-      setNotice(root, "<b>" + s.title + "</b> · " + s.who + ". <b>Gate check:</b> " + s.check);
+        (nx ? "<p><b>Passes on:</b> " + nx.label + ", to " + NODE[ORDER[nx.to]][0] + "</p>" : "<p><b>Passes on:</b> nothing; the mirror is the end of the report pipeline.</p>");
+      setNotice(root, s.notice);
     }
     function sync() {
       playBtn.disabled = reduceMQ.matches;
@@ -732,16 +740,19 @@
       });
       const active = WAVES.map((w, i) => ({ w, i, amp: mags[w.f] / (N / 2) })).filter(o => o.amp > 1e-9);
       if (!active.length) {
-        readout.innerHTML = "<b>All three amplitudes are 0:</b> the signal is a flat line, so every frequency bar is empty and the 32 × 32 spectrum is dark.";
-        setNotice(root, "All three amplitudes are 0, so the signal is flat and the spectrum is dark.");
+        readout.innerHTML = "<b>All three strengths are 0:</b> the signal is a flat line, so every frequency bar is empty and the 32 × 32 spectrum is dark.";
+        setNotice(root, "All three strengths are 0, so the signal is flat and the spectrum is empty: no wave, no bars.");
         return;
       }
-      readout.innerHTML = "<b>The DFT of the 32 samples recovers each amplitude:</b> " +
+      readout.innerHTML = "<b>The Fourier transform (DFT) of the 32 samples recovers each strength:</b> " +
         active.map(o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> <code>" + o.amp.toFixed(2) + "</code> at ±" + o.w.f).join(" · ") +
-        ". In the 32 × 32 spectrum each wave lights one mirrored pair on row 16, " + o2pairs(active) +
-        ": its distance from the centre <code>(16, 16)</code> is its frequency. Each slider moves only its own pair.";
-      setNotice(root, "Each wave adds one mirrored pair of bars, as far from the centre as its frequency: " +
-        active.map(o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> at ±" + o.w.f + " with height <code>" + o.amp.toFixed(2) + "</code>").join(", ") + ".");
+        ". In the 32 × 32 spectrum each wave lights one mirrored pair on row 16 (row, column): " + o2pairs(active) +
+        ". Its distance from the centre <code>(16, 16)</code> is its frequency. Each slider moves only its own pair.";
+      const pairTxt = o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> at ±" + o.w.f + ", strength <code>" + o.amp.toFixed(2) + "</code>";
+      setNotice(root, active.length === 1
+        ? "Only the " + active[0].w.name + " wave (" + active[0].w.f + "×) is on, so the spectrum has a single pair of bars, at ±" + active[0].w.f +
+          ", strength <code>" + active[0].amp.toFixed(2) + "</code>: " + (active[0].w.f === 1 ? "a slow wave sits right next to the centre." : active[0].w.f === 7 ? "a fast wave sits far from the centre." : "a medium wave sits between.")
+        : "Each wave shows up as its own pair of bars, one on each side of the centre, as far out as its frequency (the faster the wave, the further out): " + active.map(pairTxt).join("; ") + ".");
     }
     const o2pairs = active => active.map(o => "<code>(16, " + (16 - o.w.f) + ")</code> &amp; <code>(16, " + (16 + o.w.f) + ")</code>").join(", ");
 
@@ -840,13 +851,27 @@
       const self = pi === i && pj === j;
       readout.innerHTML =
         "<div><span class='tag sp-tag-sel'>Selected</span> <code>(" + i + ", " + j + ")</code>" +
-        (isRep(i, j) ? " · holds its pair's slot in the shaded 514" : " · its partner holds the pair's slot in the shaded 514") + "</div>" +
+        (isRep(i, j) ? " · the member of its pair counted among the shaded 514" : " · its partner is the member of the pair counted among the shaded 514") + "</div>" +
         "<div class='sp-line'><span class='tag sp-tag-exact'>Exact partner</span> <code>((32 − " + i + ") mod 32, (32 − " + j + ") mod 32) = (" + pi + ", " + pj + ")</code>" +
-        (wraps.length ? ": the reflection lands on " + wraps.join(" and ") + ", which wraps to 0" : "") +
-        (self ? ". <b>Its own partner</b>, one of the 4 self-paired pixels." : ". Same value in every image (max difference <code>2.38e-15</code>).") + "</div>" +
-        "<div class='sp-line'><span class='tag sp-tag-wrong'>Plain 180° turn</span> <code>(31 − " + i + ", 31 − " + j + ") = (" + wi + ", " + wj + ")</code>: lands on <code>(" + wi + ", " + wj + ")</code> instead of <code>(" + pi + ", " + pj + ")</code>, because it pivots on <code>(15.5, 15.5)</code>. Over all images it scores median <code>r = 0.7497</code>, not <code>1.0000</code>.</div>";
-      setNotice(root, "The exact partner of <code>(" + i + ", " + j + ")</code> is <code>(" + pi + ", " + pj + ")</code>" +
-        (self ? ": this pixel is its own partner." : (wraps.length ? " (it wraps past the edge)" : "") + "; a plain 180° turn would pick <code>(" + wi + ", " + wj + ")</code> instead."));
+        (wraps.length ? ": the reflection lands on " + wraps.join(" and ") + ", which wraps to 0 (mod 32 keeps every index between 0 and 31)" : "") +
+        (self ? ". <b>Its own partner</b>, one of the 4 self-paired pixels." : ". Same value in every image (largest difference <code>2.38e-15</code>, a rounding error).") + "</div>" +
+        "<div class='sp-line'><span class='tag sp-tag-wrong'>Plain 180° turn</span> <code>(31 − " + i + ", 31 − " + j + ") = (" + wi + ", " + wj + ")</code>: lands on <code>(" + wi + ", " + wj + ")</code> instead of <code>(" + pi + ", " + pj + ")</code>, because it pivots on <code>(15.5, 15.5)</code>. Over all images an image and its turned copy match with median correlation <code>r = 0.7497</code>, not the <code>1.0000</code> of a perfect match.</div>";
+      const at = "<code>(" + i + ", " + j + ")</code>", par = "<code>(" + pi + ", " + pj + ")</code>", turn = "<code>(" + wi + ", " + wj + ")</code>";
+      if (S.counting) {
+        const n = sweepCount();
+        setNotice(root, S.sweep >= TOTAL
+          ? "The count is complete: only <b>514</b> of the 1,024 pixels are independent (4 self-paired + 510 pairs); every other pixel is a copy of its partner."
+          : "Counting row by row: so far <b>" + n + "</b> pixels start a new value and <b>" + (S.sweep - n) + "</b> are copies of a partner already counted.");
+      } else if (self) {
+        setNotice(root, i === 16 && j === 16
+          ? "Pixel " + at + " is its own partner: it is the centre the mirror turns about."
+          : "Pixel " + at + " is its own partner, one of the 4 self-paired pixels: the mirror wraps it back onto itself.");
+      } else if (wraps.length) {
+        setNotice(root, "The exact partner of " + at + " is " + par + ", which always holds the same value: the mirror lands on " + wraps.join(" and ") +
+          ", just past the edge of the grid, which wraps round to 0. A plain 180° turn would pick " + turn + " instead.");
+      } else {
+        setNotice(root, "The exact partner of " + at + " is " + par + ", which always holds the same value. A plain 180° turn would pick " + turn + ", one pixel off.");
+      }
       if (S.sweep < 0) {
         countOut.innerHTML = "Press <b>Play</b> or <b>Next row</b> to visit the pixels in reading order: each pixel either starts a new value or finds its partner already counted.";
         return;
@@ -881,11 +906,11 @@
     }
 
     function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; }
-    function select(r, c) { stopPlay(); S.r = Math.max(0, Math.min(31, r)); S.c = Math.max(0, Math.min(31, c)); render(); }
+    function select(r, c) { stopPlay(); S.counting = false; S.r = Math.max(0, Math.min(31, r)); S.c = Math.max(0, Math.min(31, c)); render(); }
     function startPlay() {
       if (W3_REDUCED.matches) return;
       if (S.sweep < 0 || S.sweep >= TOTAL) S.sweep = 0;
-      S.playing = true;
+      S.playing = true; S.counting = true;
       let acc = S.sweep, last = performance.now();
       const tick = now => {
         if (!S.playing) return;
@@ -900,7 +925,7 @@
       syncControls();
     }
     function stepRow(dir) {
-      stopPlay();
+      stopPlay(); S.counting = true;
       const cur = Math.max(0, S.sweep);
       S.sweep = dir > 0 ? Math.min(TOTAL, (Math.floor(cur / N) + 1) * N) : Math.max(0, (Math.ceil(cur / N) - 1) * N);
       if (S.sweep > 0) { S.r = (S.sweep - 1) >> 5; S.c = (S.sweep - 1) & 31; }
@@ -928,7 +953,7 @@
     W3_REDUCED.addEventListener("change", () => { if (W3_REDUCED.matches) stopPlay(); syncControls(); });
     if (resetBtn) resetBtn.addEventListener("click", () => {
       stopPlay();
-      S.r = BASE.r; S.c = BASE.c; S.sweep = -1;
+      S.r = BASE.r; S.c = BASE.c; S.sweep = -1; S.counting = false;
       toggleHalf.checked = true;
       render();
     });
@@ -1086,10 +1111,16 @@
       readout.innerHTML = msg;
       const from = "class <code>" + cls.cls + "</code> from <b>" + theta.toFixed(1) + "°</b> to <b>" + next.toFixed(1) + "°</b>";
       const sparse = next >= 15 && next <= 75;
-      let notice = "Class <code>" + cls.cls + "</code> streaks sit near <b>" + theta.toFixed(1) + "°</b>. Pick a transform to see where they go.";
-      if (S.tf === "lr" || S.tf === "ud") notice = "The flip moves " + from + ": unsafe, because " + (sparse ? "it lands in the sparse <code>15°–75°</code> zone." : "it leaves the angles real class <code>" + cls.cls + "</code> images have.");
-      else if (S.tf === "rot90") notice = "The 90° turn moves " + from + ": unsafe, because " + (sparse ? "it lands in the sparse <code>15°–75°</code> zone." : "it lands near horizontal, where classes <code>a</code> and <code>d</code> live.");
-      else if (S.tf === "rot180") notice = "The 180° reflection keeps <b>" + theta.toFixed(1) + "°</b>: the copy is identical, so it changes nothing.";
+      const why = sparse ? "few real images of any class point that way (the sparse <code>15°–75°</code> zone)." : "real class <code>" + cls.cls + "</code> streaks do not point that way.";
+      let notice = "Class <code>" + cls.cls + "</code> streaks typically point at <b>" + theta.toFixed(1) + "°</b> (blue line). Press a flip or turn button to see where they go.";
+      if (S.tf === "lr") notice = "A left–right flip moves " + from + ": unsafe, because " + why;
+      else if (S.tf === "ud") notice = "An up–down flip also moves " + from + ", the same as a left–right flip (a streak has no front or back): unsafe, because " + why;
+      else if (S.tf === "rot90") {
+        const a = CLASS_MEDIANS.find(c => c.cls === "a"), dd = CLASS_MEDIANS.find(c => c.cls === "d");
+        notice = "A 90° turn moves " + from + ": unsafe, because " + (sparse ? "few real images of any class point that way (the sparse <code>15°–75°</code> zone)."
+          : "it lands near horizontal, an angle where classes <code>a</code> and <code>d</code> already have " + a.nearHoriz.toFixed(1) + "% and " + dd.nearHoriz.toFixed(1) + "% of their images.");
+      }
+      else if (S.tf === "rot180") notice = "The 180° reflection keeps class <code>" + cls.cls + "</code> at <b>" + theta.toFixed(1) + "°</b>: the copy is identical to the original, so it adds nothing new.";
       setNotice(root, notice);
     }
 
@@ -1324,13 +1355,16 @@
       const pp = (v, d) => (v / M.n * 100).toFixed(d) + " pp";
       const last = list[D - 1];
       readout.innerHTML =
-        "<b>" + M.name + "</b>: hold-out of <b>" + s2Int(M.n) + "</b> images, <b>" + s2Int(D) + "</b> draw" + (D === 1 ? "" : "s") + ".<br>" +
-        "Flagged images: newest draw <b>" + last + "</b> (" + pct(last) + "), range <b>" + lo + "–" + hi + "</b> (" + pct(lo) + " to " + pct(hi) + ").<br>" +
-        "SD of the flagged share: observed <b>" + pp(sd, 2) + "</b>, theory <b>" + pp(M.sd, 3) + "</b>. " +
-        "Class counts fixed: <b>" + M.cls + "</b> · flagged count fixed: <b>" + M.flag + "</b>.";
+        "<b>" + M.name + "</b>: hold-out of <b>" + s2Int(M.n) + "</b> images, <b>" + s2Int(D) + "</b> draw" + (D === 1 ? "" : "s") + "." +
+        (S.mode === "class" ? " (4,500 here, not 4,502: taking 15% of each whole class, rounded per class, adds up to 4,500, while rounding the 18 class × flag groups separately adds up to 4,502.)" : "") + "<br>" +
+        "Flagged images in the newest cut: <b>" + last + "</b> (" + pct(last) + " of the hold-out). Across all cuts: <b>" + lo + "–" + hi + "</b> (" + pct(lo) + " to " + pct(hi) + ").<br>" +
+        "Spread (SD) of the flagged share: <b>" + pp(sd, 2) + "</b> in these cuts, <b>" + pp(M.sd, 3) + "</b> predicted. " +
+        "Same number of each class in every cut: <b>" + M.cls + "</b>. Same number of flagged images in every cut: <b>" + M.flag + "</b>.";
       setNotice(root, M.flag === "yes"
-        ? "<b>" + M.name + "</b>: every hold-out gets exactly <b>" + last + "</b> flagged images, so the flagged share cannot drift (SD <b>" + pp(sd, 2) + "</b>)."
-        : "<b>" + M.name + "</b>: over " + s2Int(D) + " draws the flagged count runs from <b>" + lo + "</b> to <b>" + hi + "</b>, a spread of SD <b>" + pp(sd, 2) + "</b> in the flagged share.");
+        ? "<b>" + M.name + "</b>: every hold-out gets exactly <b>" + last + "</b> flagged images, so the flagged share cannot drift (SD <b>" + pp(sd, 2) + "</b>) and every split measures the same mix of clean and noisy images."
+        : S.mode === "class"
+          ? "<b>" + M.name + "</b>: balancing the classes does not fix the noise. Across " + s2Int(D) + " cuts the flagged count still runs from <b>" + lo + "</b> to <b>" + hi + "</b> (typical swing, SD, <b>" + pp(sd, 2) + "</b>), about as wide as simple random."
+          : "<b>" + M.name + "</b>: the number of flagged images in a hold-out depends on luck. Across " + s2Int(D) + " cuts it runs from <b>" + lo + "</b> to <b>" + hi + "</b> (typical swing, SD, <b>" + pp(sd, 2) + "</b> of the hold-out).");
     }
 
     function sync() {
@@ -1483,14 +1517,17 @@
       const lo = Math.max(0, S.p - hw), hi = Math.min(100, S.p + hw);
       const train = TOTAL - 2 * n, dHw = hw - hwPP(S.p, CHOSEN), dTrain = train - (TOTAL - 2 * CHOSEN);
       readout.innerHTML =
-        "At <b>n = " + s2Int(n) + "</b> and <b>p = " + S.p + "%</b>: SE = <b>" + se.toFixed(2) + " pp</b>, " +
-        "95% CI half-width <b>±" + hw.toFixed(2) + " pp</b> → <code>[" + lo.toFixed(2) + "%, " + hi.toFixed(2) + "%]</code>.<br>" +
+        "With <b>" + s2Int(n) + "</b> images and <b>" + S.p + "%</b> accuracy: standard error <b>" + se.toFixed(2) + " pp</b>, " +
+        "95% interval <b>±" + hw.toFixed(2) + " pp</b>, that is <code>" + lo.toFixed(2) + "%</code> to <code>" + hi.toFixed(2) + "%</code>.<br>" +
         (n === CHOSEN
           ? "This is the chosen 70/15/15 split: <span class='tag tag-train'>Train " + s2Int(train) + "</span> <span class='tag tag-val'>Val " + s2Int(n) + "</span> <span class='tag tag-test'>🔒 Test " + s2Int(n) + "</span>."
-          : "Against the chosen n = 4,500: half-width <b>" + signed(dHw, 2) + " pp</b>, Train <b>" + (dTrain >= 0 ? "+" : "−") + s2Int(Math.abs(dTrain)) + "</b> images.");
-      setNotice(root, "With <b>" + s2Int(n) + "</b> validation images at " + S.p + "% accuracy, the 95% interval around the score is <b>±" + hw.toFixed(2) + " pp</b>" +
-        (n === CHOSEN ? " (our 70/15/15 split)." : ": <b>" + signed(dHw, 2) + " pp</b> against our split, while the training set changes by <b>" + (dTrain >= 0 ? "+" : "−") + s2Int(Math.abs(dTrain)) + "</b> images."));
-      nOut.textContent = s2Int(n);
+          : "Compared with our 4,500: the interval is <b>" + Math.abs(dHw).toFixed(2) + " pp " + (dHw < 0 ? "tighter" : "looser") + "</b>, with <b>" + s2Int(Math.abs(dTrain)) + "</b> " + (dTrain < 0 ? "fewer" : "more") + " training images.");
+      const atP = S.p === BASE.p ? "" : " at the same accuracy";
+      setNotice(root, n === CHOSEN
+        ? "With <b>" + s2Int(n) + "</b> validation images at " + S.p + "% accuracy, the 95% interval around the score is <b>±" + hw.toFixed(2) + " pp</b>: this is our 70/15/15 split, which leaves " + s2Int(train) + " images for training."
+        : "With <b>" + s2Int(n) + "</b> validation images at " + S.p + "% accuracy, the 95% interval around the score is <b>±" + hw.toFixed(2) + " pp</b>. That is <b>" + Math.abs(dHw).toFixed(2) + " pp " +
+          (dHw < 0 ? "tighter" : "looser") + "</b> than our 4,500 images would give" + atP + ", " + (dTrain < 0 ? "and it costs <b>" + s2Int(-dTrain) + "</b> training images." : "in return for <b>" + s2Int(dTrain) + "</b> more training images."));
+      nOut.textContent = s2Int(n) + " images";
       pOut.textContent = S.p + "%";
       nSlider.value = String(n);
       pSlider.value = String(S.p);
@@ -1537,7 +1574,7 @@
         "<b>Step 1 of 4.</b> Eight inputs in index order, each written as the string <code>\"3007:i\"</code>.",
         "<b>Step 2 of 4.</b> Hash each string with SHA-256 and read its first 8 bytes as one unsigned integer: a key between 0 and 2<sup>64</sup>. Neighbouring indices land far apart.",
         "<b>Step 3 of 4.</b> Sort the keys: rank 1 holds the smallest key. Every Python and NumPy version gives this same order.",
-        "<b>Step 4 of 4.</b> Slice the sorted list: the first ⌊(15 × " + m + " + 50)/100⌋ = " + t + " go to 🔒 Test, the next " + t + " to Val, the other " + (m - 2 * t) + " to Train."
+        "<b>Step 4 of 4" + (S.playing ? "" : " (open More controls to replay from step 1)") + ".</b> Slice the sorted list: the first ⌊(15 × " + m + " + 50)/100⌋ = " + t + " (15% of " + m + ", rounded to the nearest whole number) go to 🔒 Test, the next " + t + " to Val, the other " + (m - 2 * t) + " to Train. The real split does the same inside each of its 18 groups of images."
       ][S.stage];
     }
 
@@ -1607,9 +1644,15 @@
           "<td>" + badge + "</td></tr>";
       }).join("");
       if (me) {
-        const sl = sliceOf(me.rank, m);
-        setNotice(root, "Image <code>" + me.i + "</code> gets a key <b>" + (Number(me.key) / TWO64 * 100).toFixed(1) + "%</b> of the way to 2<sup>64</sup>, sorts to rank <b>" + (me.rank + 1) + " of " + m + "</b>, and goes to <b>" +
-          (sl === "test" ? "🔒 Test" : sl === "val" ? "Val" : "Train") + "</b>. Try the next index: its key lands somewhere unrelated.");
+        const sl = sliceOf(me.rank, m), pctUp = (Number(me.key) / TWO64 * 100).toFixed(1);
+        const where = sl === "test" ? "🔒 Test" : sl === "val" ? "Val" : "Train";
+        setNotice(root, [
+          "Step 1: the eight images of this 8-image example wait in index order; image <code>" + me.i + "</code> has no key yet.",
+          "Step 2: image <code>" + me.i + "</code> gets its key, <b>" + pctUp + "%</b> of the way up the range from 0 to 2<sup>64</sup>; neighbouring indices land far apart.",
+          "Step 3: sorted by key, image <code>" + me.i + "</code> is rank <b>" + (me.rank + 1) + " of " + m + "</b>.",
+          "Image <code>" + me.i + "</code> gets a key <b>" + pctUp + "%</b> of the way up the range, so in this 8-image example it sorts to rank <b>" + (me.rank + 1) + " of " + m + "</b> and lands in <b>" + where +
+            "</b>. Now try the next index: its key falls somewhere unrelated, although the two numbers are neighbours."
+        ][S.stage]);
       }
     }
 
@@ -1625,6 +1668,8 @@
       let idx = parseInt(idxInput.value, 10);
       if (isNaN(idx) || idx < 0) idx = 0;
       if (idx > 29999) idx = 29999;
+      const clampOut = root.querySelector(".sha-clamp");
+      if (clampOut) clampOut.textContent = parseInt(idxInput.value, 10) > 29999 ? "The largest index is 29,999, so 29,999 is shown." : "";
       S.idx = idx;
       const my = ++token;
       const list = idx <= 7 ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, idx];
@@ -1724,7 +1769,7 @@
     const shown = E => (S.step === null ? scanLen(E) : Math.min(S.step, scanLen(E)));
 
     function renderSvg() {
-      const H = 346, W = s2Frame(svg, host, 560, H), L = 50, R = W - 14, T = 58, B = 250;
+      const H = S.rule === "trans" ? 362 : 346, W = s2Frame(svg, host, 560, H), L = 50, R = W - 14, T = 58, B = 250;
       const E = evaluate(S.z), k = shown(E), done = k >= scanLen(E);
       const colW = (R - L) / NB, xb = i => L + i * colW, xc = i => L + (i + 0.5) * colW;
       geo.L = L; geo.colW = colW;
@@ -1732,11 +1777,13 @@
       const yTop = Math.min(1, Math.max(0.85, Math.ceil((hiMax + 0.02) * 20) / 20));
       const ys = r => B - r / yTop * (B - T);
       const tb = E.bin.tau, rb = E.bin.trans;
-      const streak0 = tb === null ? NB : tb, trans0 = Math.min(rb === null ? NB : rb, streak0);
+      // The τ scan shows only chance, the bins and τ; the clean anchor and transition_low appear with their own scan
+      const trMode = S.rule === "trans";
+      const streak0 = tb === null ? NB : tb, trans0 = trMode ? Math.min(rb === null ? NB : rb, streak0) : streak0;
       const bandOf = i => (i >= streak0 ? "streak" : i >= trans0 ? "trans" : "clean");
 
       // Bands from the current thresholds; labels laid out right to left so they never overlap
-      const bands = [[0, trans0, "clean", "Clean · bins 0–" + (trans0 - 1)], [trans0, streak0, "trans", "Transition"], [streak0, NB, "streak", "Streak"]]
+      const bands = [[0, trans0, "clean", (trMode ? "Clean" : "Below τ") + " · bins 0–" + (trans0 - 1)], [trans0, streak0, "trans", "Transition"], [streak0, NB, "streak", "Streak"]]
         .filter(b => b[1] > b[0]);
       let rightEdge = R;
       bands.slice().reverse().forEach(([a, b, c, label]) => {
@@ -1756,8 +1803,11 @@
         s2El("text", { x: L - 6, y: ys(v) + 4, "text-anchor": "end" }, svg, pct(v, 0));
       }
       const yAn = ys(D.anchor), yCh = ys(D.chance);
-      s2El("line", { x1: L, x2: R, y1: yAn, y2: yAn, class: "tx-anchor" }, svg);
-      s2El("text", { x: L - 6, y: yAn + 4, "text-anchor": "end", class: "tx-anchor-lab" }, svg, pct(D.anchor));
+      if (trMode) {
+        s2El("line", { x1: L, x2: R, y1: yAn, y2: yAn, class: "tx-anchor" }, svg);
+        s2El("text", { x: L - 6, y: yAn + 4, "text-anchor": "end", class: "tx-anchor-lab" }, svg, pct(D.anchor));
+      }
+      s2El("text", { x: 12, y: (T + B) / 2, "text-anchor": "middle", transform: "rotate(-90 12 " + (T + B) / 2 + ")", class: "s2-title" }, svg, "same-label neighbour rate");
       // Threshold lines run the full plot height: at the scan candidate while scanning, else at the rule's bin
       const passesSoFar = (() => { let p = 0; while (p < k && E.pass[S.rule][NB - 1 - p]) p++; return p; })();
       const scanningRule = r => r === S.rule && !done;
@@ -1770,7 +1820,7 @@
         const top = Math.max(...E.ci.slice(a, a + anSpan).map(c => c.hi));
         if (top < anTop) { anTop = top; anAt = a; }
       }
-      s2El("text", { x: (xb(anAt) + xb(anAt + anSpan)) / 2, y: yAn - 10, "text-anchor": "middle", class: "tx-anchor-lab" }, svg, "clean anchor");
+      if (trMode) s2El("text", { x: (xb(anAt) + xb(anAt + anSpan)) / 2, y: yAn - 10, "text-anchor": "middle", class: "tx-anchor-lab" }, svg, "clean anchor");
       s2El("line", { x1: L, x2: R, y1: yCh, y2: yCh, class: "tx-chance" }, svg);
       s2El("text", { x: L - 6, y: yCh + 4, "text-anchor": "end", class: "tx-chance-lab" }, svg, pct(D.chance));
       s2El("text", { x: L + 4, y: yCh + 15, class: "tx-chance-lab" }, svg, "chance");
@@ -1784,7 +1834,7 @@
       });
 
       // Threshold lines: transition_low on the upper label row, τ on the lower one
-      [["trans", T - 27], ["tau", T - 10]].forEach(([r, yl]) => {
+      [["trans", T - 27], ["tau", T - 10]].filter(([r]) => trMode || r === "tau").forEach(([r, yl]) => {
         const active = r === S.rule, scanning = scanningRule(r);
         const bin = lineBin(r);
         const cls = "tx-thr tx-thr-" + r + (active ? " tx-thr-on" : "") + (scanning ? " tx-thr-cand" : "");
@@ -1812,22 +1862,25 @@
         s2El("circle", { cx: xc(i), cy: B + 16, r: rNum, class: "tx-num" + state + (i === S.sel ? " tx-num-sel" : "") }, svg);
         s2El("text", { x: xc(i), y: B + 20, "text-anchor": "middle", class: "tx-num-text" + state }, svg, String(i));
       });
-      const edges = [0, ANCHOR.length, rb, tb].filter((v, j, a) => v !== null && a.indexOf(v) === j);
+      const edges = (trMode ? [0, ANCHOR.length, rb, tb] : [0, tb]).filter((v, j, a) => v !== null && a.indexOf(v) === j);
       edges.forEach(i => {
         s2El("line", { x1: xb(i), x2: xb(i), y1: B + 29, y2: B + 33, class: "s2-axis" }, svg);
         s2El("text", { x: xb(i), y: B + 44, "text-anchor": i === 0 ? "start" : "middle", class: "s2-code" }, svg, BINS[i].lower.toFixed(2));
       });
-      const a1 = xb(ANCHOR.length);
-      s2El("path", { d: "M" + (xb(0) + 2) + "," + (B + 50) + " v5 H" + (a1 - 2) + " v-5", class: "tx-bracket" }, svg);
-      s2El("text", { x: xb(0), y: B + 68, class: "tx-anchor-lab" }, svg,
-        "anchor bins 0–" + (ANCHOR.length - 1) + " (upper edge ≤ median " + D.train_median.toFixed(4) + "): " + s2Int(ANCHOR_K) + " / " + s2Int(ANCHOR_N) + " = " + pct(ANCHOR_K / ANCHOR_N));
+      if (trMode) {
+        const a1 = xb(ANCHOR.length);
+        s2El("path", { d: "M" + (xb(0) + 2) + "," + (B + 50) + " v5 H" + (a1 - 2) + " v-5", class: "tx-bracket" }, svg);
+        s2El("text", { x: xb(0), y: B + 68, class: "tx-anchor-lab" }, svg,
+          "anchor bins 0–" + (ANCHOR.length - 1) + " (upper edge ≤ median " + D.train_median.toFixed(4) + "): " + s2Int(ANCHOR_K) + " / " + s2Int(ANCHOR_N) + " = " + pct(ANCHOR_K / ANCHOR_N));
+      }
+      s2El("text", { x: xb(0), y: B + (S.rule === "trans" ? 104 : 66), class: "s2-title" }, svg, "numbers under the axis: streak score at the bin edges");
       s2El("text", { x: R, y: B + 88, "text-anchor": "end", class: "s2-title" }, svg, "20 equal-count train bins (≈1,050 images each)");
     }
 
     function scanText(E) {
       const r = S.rule, k = shown(E), len = scanLen(E);
       const name = r === "tau" ? "τ" : "<code>transition_low</code>";
-      const crit = r === "tau" ? "the CI contains chance " + pct(D.chance) : "the CI upper bound is below the clean anchor " + pct(D.anchor);
+      const crit = r === "tau" ? "the interval contains chance " + pct(D.chance) : "the interval's upper end is below the clean anchor " + pct(D.anchor);
       const parts = [];
       for (let j = 0; j < k; j++) {
         const i = NB - 1 - j, c = E.ci[i], ok = E.pass[r][i];
@@ -1842,7 +1895,7 @@
           ? " ⇒ bin 19 already fails, so no bin qualifies and the rule gives no " + name + "."
           : " ⇒ " + name + " = lower edge of bin " + E.bin[r] + " = <b>" + BINS[E.bin[r]].lower.toFixed(4) + "</b>.";
       }
-      return "<b>Scan for " + name + "</b>, keeping bins while " + crit + ", from bin 19 down: " + (parts.length ? parts.join(" → ") : "press Next or Play.") + end;
+      return (k >= len ? "<b>Scan finished.</b> " : "") + "<b>Scan for " + name + "</b>, keeping bins while " + crit + ", from bin 19 down: " + (parts.length ? parts.join(" → ") : "press Next or Play.") + end;
     }
 
     function renderText() {
@@ -1851,17 +1904,28 @@
       const range = (S.sel === 0 ? "[" : "(") + b.lower.toFixed(4) + ", " + b.upper.toFixed(4) + "]";
       const tb = E.bin.tau, rb = E.bin.trans;
       readout.innerHTML =
-        "<b>Bin " + b.bin + "</b>: <code>line_ratio</code> in <code>" + range + "</code>, n = <b>" + s2Int(b.n) + "</b> train images.<br>" +
-        "Within-train 1-NN with the same label: <b>" + b.k + " / " + s2Int(b.n) + " = " + pct(b.k / b.n) + "</b>; Wilson CI at " + confTxt(S.z) + ": <code>[" + pct(c.lo) + ", " + pct(c.hi) + "]</code>; χ² = " + b.chi2.toFixed(1) + " (5% critical value 15.51).<br>" +
-        "Contains chance " + pct(D.chance) + ": " + yes(E.pass.tau[S.sel]) + " · upper bound below the clean anchor " + pct(D.anchor) + ": " + yes(E.pass.trans[S.sel]) + "<br>" +
-        "Result: " + (tb !== null ? "τ = lower edge of bin " + tb + " = <b>" + BINS[tb].lower.toFixed(4) + "</b>" : "<b>no τ</b> (bin 19's CI excludes chance)") +
+        "<b>Bin " + b.bin + "</b>: images with streak score (<code>line_ratio</code>) from " + b.lower.toFixed(4) + " to " + b.upper.toFixed(4) + " (" + s2Int(b.n) + " training images).<br>" +
+        "Most similar training image has the same label: <b>" + b.k + " of " + s2Int(b.n) + " = " + pct(b.k / b.n) + "</b>; " + confTxt(S.z) + " interval " + pct(c.lo) + " to " + pct(c.hi) +
+        "; χ² = " + b.chi2.toFixed(1) + " (a test of whether the bin's class counts look like chance; below the 5% critical value 15.51 they cannot be told apart from it).<br>" +
+        "Test for τ (interval contains chance, " + pct(D.chance) + "): " + yes(E.pass.tau[S.sel]) + ". Test for <code>transition_low</code> (interval entirely below the clean level, " + pct(D.anchor) + "): " + yes(E.pass.trans[S.sel]) + ".<br>" +
+        "Result: " + (tb !== null ? "τ = lower edge of bin " + tb + " = <b>" + BINS[tb].lower.toFixed(4) + "</b>" : "<b>no τ</b> (bin 19's interval excludes chance)") +
         " · " + (rb !== null ? "<code>transition_low</code> = lower edge of bin " + rb + " = <b>" + BINS[rb].lower.toFixed(4) + "</b>" : "<b>no <code>transition_low</code></b>") +
-        (Math.abs(S.z - Z95) < 1e-9 ? " (the values in <code>artifacts/split.json</code>)." : ".");
+        (Math.abs(S.z - Z95) < 1e-9 ? " (the values in <code>artifacts/split.json</code>, the saved split)." : ".");
       scanOut.innerHTML = scanText(E);
-      setNotice(root, "<b>Bin " + b.bin + "</b> scores " + pct(b.k / b.n) + " same-label neighbours, interval <code>[" + pct(c.lo) + ", " + pct(c.hi) + "]</code>: " +
-        (E.pass.tau[S.sel] ? "it <b>includes</b> chance (" + pct(D.chance) + ")" : "it <b>excludes</b> chance (" + pct(D.chance) + ")") + ". Result: " +
-        (tb !== null ? "τ = <b>" + BINS[tb].lower.toFixed(4) + "</b>" : "<b>no τ</b>") + " · " +
-        (rb !== null ? "<code>transition_low</code> = <b>" + BINS[rb].lower.toFixed(4) + "</b>." : "<b>no <code>transition_low</code></b>."));
+      const share = pct(b.k / b.n), lo = pct(c.lo), hi = pct(c.hi);
+      let note;
+      if (S.rule === "tau") {
+        note = E.pass.tau[S.sel]
+          ? "In bin " + b.bin + " only <b>" + share + "</b> of images have a most similar image with the same label. Its interval, " + lo + " to " + hi + ", contains chance (" + pct(D.chance) + "), so these labels are no better than random."
+          : "In bin " + b.bin + " the share is <b>" + share + "</b>, and the whole interval, " + lo + " to " + hi + ", lies " + (c.lo > D.chance ? "above" : "below") + " chance (" + pct(D.chance) + "), so bin " + b.bin + "'s labels are " + (c.lo > D.chance ? "still better than random." : "worse than random.");
+        note += tb !== null ? " τ = <b>" + BINS[tb].lower.toFixed(4) + "</b>, the start of bin " + tb + "." : " With intervals this narrow even bin 19 misses chance, so the rule finds no τ.";
+      } else {
+        note = E.pass.trans[S.sel]
+          ? "Bin " + b.bin + "'s interval tops out at <b>" + hi + "</b>, below the clean anchor (" + pct(D.anchor) + "): this bin is already worse than clean data."
+          : "Bin " + b.bin + "'s interval reaches up to <b>" + hi + "</b>, at or above the clean anchor (" + pct(D.anchor) + "), so bin " + b.bin + " still counts as clean.";
+        note += rb !== null ? " <code>transition_low</code> = <b>" + BINS[rb].lower.toFixed(4) + "</b>, the start of bin " + rb + "." : " No bin range qualifies, so there is no <code>transition_low</code>.";
+      }
+      setNotice(root, note);
     }
 
     function sync() {
@@ -1904,7 +1968,7 @@
       setStep(0);
       timer = setTimeout(tick, STEP_MS);
     });
-    presetBtns.forEach(b => b.addEventListener("click", () => setZ(Number(b.dataset.txZ))));
+    presetBtns.forEach(b => b.addEventListener("click", () => { if (b.dataset.txBin) S.sel = Number(b.dataset.txBin); setZ(Number(b.dataset.txZ)); }));
     zSlider.addEventListener("input", () => setZ(Number(zSlider.value)));
     if (resetBtn) resetBtn.addEventListener("click", () => { stop(); S.rule = BASE.rule; S.z = BASE.z; S.step = null; S.sel = BASE.sel; renderAll(); });
     const binAt = ev => {
@@ -1961,7 +2025,7 @@
         s2El("text", { x: W / 2, y: 110, "text-anchor": "middle" }, svg, "No disagreement carries any evidence, so p = 1.");
         return;
       }
-      s2Script(svg, { x: 12, y: 14, class: "s2-title" }, "If H", "0", "sub", " holds, b ~ Binomial(" + m + ", ½)");
+      s2Script(svg, { x: 12, y: 14, class: "s2-title" }, W < 470 ? "If equally good (H" : "If both models are equally good (H", "0", "sub", W < 470 ? "): chance of each b" : "): how likely each value of b is");
       const sd = Math.sqrt(m) / 2, lo = Math.min(S.b, S.c), hi = Math.max(S.b, S.c);
       const x0 = Math.max(0, Math.min(lo - 3, Math.floor(m / 2 - 4 * sd))), x1 = Math.min(m, Math.max(hi + 3, Math.ceil(m / 2 + 4 * sd)));
       const bw = (R - L) / (x1 - x0 + 1), xs = i => L + (i - x0 + 0.5) * bw;
@@ -1976,8 +2040,8 @@
       const xm = xs(m / 2);
       s2El("line", { x1: xm, x2: xm, y1: T - 4, y2: B, class: "mc-centre" }, svg);
       // Running tail masses: left tail P(X ≤ s) and its mirror P(X ≥ m − s)
-      s2El("text", { x: L, y: 32, class: "mc-tail-lab" }, svg, "P(X ≤ " + st.s + ") = " + st.part.toFixed(4));
-      s2El("text", { x: R, y: 32, "text-anchor": "end", class: "mc-tail-lab" }, svg, "P(X ≥ " + (m - st.s) + ") = " + st.part.toFixed(4));
+      s2El("text", { x: L, y: 32, class: "mc-tail-lab" }, svg, st.s + " or fewer: " + st.part.toFixed(4));
+      s2El("text", { x: R, y: 32, "text-anchor": "end", class: "mc-tail-lab" }, svg, (m - st.s) + " or more: " + st.part.toFixed(4));
       s2El("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
       const step = Math.max(1, Math.round(s2NiceStep(x1 - x0, Math.max(3, Math.floor((R - L) / 46)))));
       for (let i = Math.ceil(x0 / step) * step; i <= x1; i += step) {
@@ -1997,14 +2061,14 @@
 
       // p-value gauge: the running two-sided sum against α = 0.05
       const yG = H - 26, xp = v => L + Math.min(v, P_SCALE) / P_SCALE * (R - L);
-      const gt = s2El("text", { x: 12, y: yG - 24, class: "s2-title" }, svg, "two-sided p = 2 × P(X ≤ " + st.s + ") = ");
-      s2El("tspan", { class: "mc-p-lab" }, gt, st.pPart.toFixed(4));
+      const gt = s2El("text", { x: 12, y: yG - 24, class: "s2-title" }, svg, (W < 470 ? "p-value, both tails: " : "p-value, both red tails: 2 × " + st.part.toFixed(4) + " = "));
+      s2El("tspan", { class: "mc-p-lab" }, gt, st.pPart.toFixed(4) + (2 * st.part > 1 ? " (capped at 1)" : ""));
       s2El("rect", { x: L, y: yG - 13, width: Math.max(1, xp(st.pPart) - L), height: 9, class: st.pPart < ALPHA ? "mc-pbar mc-sig" : "mc-pbar" }, svg);
       if (st.pPart > P_SCALE) s2El("path", { d: "M" + R + "," + (yG - 8.5) + " l-7,-6 v12 z", class: "mc-pbar" }, svg);
       s2El("line", { x1: xp(ALPHA), x2: xp(ALPHA), y1: yG - 18, y2: yG + 4, class: "mc-alpha" }, svg);
       s2El("line", { x1: L, x2: R, y1: yG, y2: yG, class: "s2-axis" }, svg);
       [0, 0.05, 0.1, 0.15, 0.2].forEach(v => {
-        s2El("text", { x: xp(v), y: yG + 15, "text-anchor": v === 0 ? "start" : v === P_SCALE ? "end" : "middle", class: v === ALPHA ? "mc-alpha-lab" : "" }, svg, v === ALPHA ? "α = 0.05" : v === 0 ? "0" : v.toFixed(2));
+        s2El("text", { x: xp(v), y: yG + 15, "text-anchor": v === 0 ? "start" : v === P_SCALE ? "end" : "middle", class: v === ALPHA ? "mc-alpha-lab" : "" }, svg, v === ALPHA ? "0.05 cut-off" : v === 0 ? "0" : v.toFixed(2));
       });
     }
 
@@ -2024,13 +2088,16 @@
         "<b>Disagreements:</b> b = " + S.b + " (only Model 1 right), c = " + S.c + " (only Model 2 right), m = b + c = <b>" + m + "</b>; the " + s2Int(N_VAL - m) + " ties carry no information. " +
         "Net gap on " + s2Int(N_VAL) + " val images: <b>" + (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2) + " pp</b>.<br>" + sumLine +
         " <span class='mc-note'>(Illustrative numbers; close calls under about 1 pp still get 5 seeds.)</span>";
-      const gapTxt = (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2) + " pp";
+      const ahead = S.c > S.b ? "Model 2 is ahead by <b>" + Math.abs(gap).toFixed(2) + " pp</b>" : "Model 1 is ahead by <b>" + Math.abs(gap).toFixed(2) + " pp</b>";
+      const pTxt = st.p < 0.0001 ? "p &lt; 0.0001" : "p = " + st.p.toFixed(4);
       setNotice(root, m === 0
         ? "With no disagreements there is no evidence either way: <b>p = 1</b>."
         : !st.done
-          ? "Only the <b>" + m + "</b> disagreements count. Running two-tail sum so far: <b>" + st.pPart.toFixed(4) + "</b>; press Next or Play to add the rest."
-          : "Only the <b>" + m + "</b> disagreements count: a net gap of <b>" + gapTxt + "</b> gives <b>p = " + st.p.toFixed(4) + "</b>, " +
-            (st.p < ALPHA ? "unlikely if the two models were equally good." : "which could be chance."));
+          ? "Adding the red tail bars one at a time: the running total is <b>" + st.pPart.toFixed(4) + "</b> so far. " + (S.playing ? "Press Pause to stop." : "Press Next term to add one more bar.")
+          : S.b === S.c
+            ? "b = c: neither model is ahead on the <b>" + m + "</b> disagreements, so there is no evidence of a difference (<b>p = 1</b>)."
+            : "Only the <b>" + m + "</b> disagreements count. " + ahead + "; a split this uneven has <b>" + pTxt + "</b>, " +
+              (st.p < ALPHA ? "below 0.05, so it is unlikely if the two models were equally good." : "not below 0.05, so it could be luck."));
     }
 
     function sync() {
@@ -2042,21 +2109,26 @@
     function renderAll() { renderSvg(); renderText(); sync(); }
     function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; S.playing = false; }
     function setBC(b, c) { stop(); S.b = b; S.c = c; S.s = null; renderAll(); }
+    // The first bar drawn: tail terms below it are too small to see, so the sum starts there
+    function firstBar() {
+      const m = S.b + S.c, sd = Math.sqrt(m) / 2;
+      return Math.min(Math.min(S.b, S.c), Math.max(0, Math.min(Math.min(S.b, S.c) - 3, Math.floor(m / 2 - 4 * sd))));
+    }
     function setS(s) {
       const k = Math.min(S.b, S.c);
-      s = Math.max(0, Math.min(k, s));
+      s = Math.max(firstBar(), Math.min(k, s));
       S.s = s >= k ? null : s;
       renderAll();
     }
     function play() {
       if (s2ReduceMQ.matches) return;
-      const k = Math.min(S.b, S.c), t0 = performance.now();
+      const k = Math.min(S.b, S.c), s0 = firstBar(), t0 = performance.now();
       S.playing = true;
-      S.s = 0;
+      S.s = s0;
       const step = t => {
         if (!S.playing) return;
         const u = Math.min(1, Math.max(0, (t - t0) / PLAY_MS));
-        S.s = Math.min(k, Math.floor(u * (k + 1)));
+        S.s = Math.min(k, s0 + Math.floor(u * (k - s0 + 1)));
         if (u >= 1) { S.s = null; S.playing = false; raf = 0; renderAll(); return; }
         renderSvg(); renderText();
         raf = requestAnimationFrame(step);
@@ -2073,7 +2145,9 @@
     }));
     root.querySelectorAll("[data-mc-step]").forEach(btn => btn.addEventListener("click", () => {
       stop();
-      setS((S.s === null ? Math.min(S.b, S.c) : S.s) + Number(btn.dataset.mcStep));
+      // From the finished sum, Next starts again at the first visible bar; Prev takes one bar off
+      const d = Number(btn.dataset.mcStep), k = Math.min(S.b, S.c);
+      setS(S.s === null ? (d > 0 ? firstBar() : k - 1) : S.s + d);
     }));
     playBtn.addEventListener("click", () => { if (S.playing) { stop(); sync(); } else play(); });
     if (resetBtn) resetBtn.addEventListener("click", () => setBC(BASE.b, BASE.c));
@@ -5571,7 +5645,7 @@
       s2El("text", { x: (L + R1) / 2, y: B + 38, "text-anchor": "middle", class: "s2-title" }, svg, "epoch");
       const yc = (T + B) / 2;
       s2El("text", { x: 14, y: yc, "text-anchor": "middle", transform: "rotate(-90 14 " + yc + ")", class: "s2-title" }, svg, "accuracy");
-      s2El("text", { x: xStop, y: T - 14, "text-anchor": "middle", class: "s4p-t-ema" }, svg, "EMA's pick");
+      s2El("text", { x: xStop, y: T - 14, "text-anchor": "middle", class: "s4p-t-ema" }, svg, "red's pick");
 
       // PreciseBN peak: the epoch early stopping keeps when validation measures the current weights
       if (sh.pbn) {
@@ -5665,17 +5739,20 @@
         "<div class='s4-kpi s4-kpi-" + cls + "'><span class='s4-kpi-l'>" + label + "</span><b>" + value + "</b><span class='s4-kpi-n'>" + note + "</span></div>";
       readout.innerHTML =
         "<div class='s4-kpis'>" +
-          kpi("train", "Training accuracy", f2(D.train[i]), "same in both runs") +
-          kpi("ema", "Validation, stale EMA", f2(D.ema[i]), "Keras moving mean and variance") +
-          kpi("pbn", "Validation, PreciseBN", f2(D.pbn[i]), "statistics re-estimated on 80 training batches") +
-          kpi("gap", "EMA measurement error", (D.pbn[i] - D.ema[i]).toFixed(2) + " pp", "PreciseBN minus stale EMA") +
-          kpi("tau", "Random labels memorised", D.tauK[i] + " / 1,050 = " + tau[i].toFixed(1) + "%", "training images above τ, PreciseBN scoring") +
+          kpi("train", "Training accuracy", f2(D.train[i]), "the same for both scores (same weights)") +
+          kpi("ema", "Validation accuracy, stale EMA", f2(D.ema[i]), "scored with Keras's running averages") +
+          kpi("pbn", "Validation accuracy, PreciseBN", f2(D.pbn[i]), "statistics recomputed on 80 training batches") +
+          kpi("gap", "Measuring error of the stale score", (D.pbn[i] - D.ema[i]).toFixed(2) + " pp", "PreciseBN minus stale EMA, in percentage points") +
+          kpi("tau", "Random labels memorised", D.tauK[i] + " / 1,050 = " + tau[i].toFixed(1) + "%", "of the 1,050 random-label training images, how many the model now gets right") +
         "</div>" +
         "<p><b>Epoch " + e + ":</b> " + diagnose(i) + "</p>" +
         "<p><b>If training stopped here,</b> early stopping would restore epoch " + (bP + 1) + " (" + f2(D.pbn[bP]) + ") under PreciseBN but epoch " + (bE + 1) + " (" + f2(D.ema[bE]) + ") under the stale EMA. " +
         "In the real runs (patience 30), PreciseBN stopped at epoch 45 and kept epoch " + PEAK + " (" + f2(D.pbn[PEAK - 1]) + ", " + tau[PEAK - 1].toFixed(1) + "% of random labels memorised). The stale-EMA run missed epoch " + PEAK + " completely (it scored " + f2(D.ema[PEAK - 1]) + " there), ran to epoch " + D.emaStop.of + ", and kept epoch " + D.emaStop.epoch + " (" + f2(D.emaStop.val) + ", " + D.emaStop.tau + "% memorised).</p>";
-      setNotice(root, "<b>Epoch " + e + ":</b> the same weights score <b>" + f2(D.pbn[i]) + "</b> with PreciseBN but " + f2(D.ema[i]) + " with the stale moving averages, an error of <b>" +
-        (D.pbn[i] - D.ema[i]).toFixed(2) + " pp</b>. Random labels memorised at this epoch: " + tau[i].toFixed(1) + "%.");
+      const memo = e < PEAK ? "Only " + tau[i].toFixed(1) + "% of the random-label training images are memorised so far."
+        : e === PEAK ? "Only " + tau[i].toFixed(1) + "% of the random labels are memorised: this is the best epoch of the run."
+        : tau[i].toFixed(1) + "% of the random-label training images are now memorised (" + tau[PEAK - 1].toFixed(1) + "% at epoch " + PEAK + "), while the green score is " + (D.pbn[PEAK - 1] - D.pbn[i]).toFixed(2) + " pp below its peak.";
+      setNotice(root, "<b>Epoch " + e + ":</b> the same weights score <b>" + f2(D.pbn[i]) + "</b> with PreciseBN but " + f2(D.ema[i]) + " with the stale moving averages, so the red score under-reports the model by <b>" +
+        (D.pbn[i] - D.ema[i]).toFixed(2) + " pp</b>. " + memo);
     }
 
     function sync() {
@@ -5845,7 +5922,10 @@
           const x0 = o[2] === "start" ? it.cx + o[0] : o[2] === "end" ? it.cx + o[0] - w : it.cx + o[0] - w / 2;
           const b = { x0, x1: x0 + w, y0: it.cy + o[1] - 10, y1: it.cy + o[1] + 3 };
           const inside = b.x0 >= bounds.x0 && b.x1 <= bounds.x1 && b.y0 >= bounds.y0 && b.y1 <= bounds.y1;
-          const cost = (inside ? 0 : 1e5) + 1000 * hits(b, placed) + 300 * hits(b, boxes) + 200 * hits(b, fixed) + 80 * hits(b, soft) + k;
+          // A label must sit nearer its own marker than any other marker, so it cannot read as another model's
+          const bx = (b.x0 + b.x1) / 2, by = (b.y0 + b.y1) / 2, own = Math.hypot(bx - it.cx, by - it.cy);
+          const nearer = items.some(q => q !== it && Math.hypot(bx - q.cx, by - q.cy) < own) ? 1 : 0;
+          const cost = (inside ? 0 : 1e5) + 1000 * hits(b, placed) + 300 * hits(b, boxes) + 200 * hits(b, fixed) + 80 * hits(b, soft) + 400 * nearer + k;
           if (!best || cost < best.cost) best = { o, b, cost };
         });
         placed.push(best.b);
@@ -5978,16 +6058,28 @@
         "<p class='s4x-sel-head'><b>Inspecting <code>" + sel.id + "</code></b>" + (sel.role ? " (" + sel.role + ")" : "") + ": " + sel.arch + ". " +
           (selIn ? "<span class='tag tag-train'>inside the band</span>" : "<span class='tag tag-test'>" + (CEIL.val - S.tol - sel.val).toFixed(2) + " pp below the band</span>") + "</p>" +
         "<div class='s4-kpis'>" +
-          kpi("5-seed val accuracy", sel.val.toFixed(2) + "% ± " + sel.sd.toFixed(2), "mean ± SD over seeds 0–4") +
-          kpi("Paired gap vs main", gapTxt, sel === MAIN ? "grid_s3_w32_c2" : "mean ± SE of 5 seed-matched differences") +
+          kpi("Validation accuracy (5 seeds)", sel.val.toFixed(2) + "% ± " + sel.sd.toFixed(2), "mean ± SD (typical spread between seeds 0–4)") +
+          kpi("Accuracy gap to the main model", gapTxt, sel === MAIN ? "the main model itself, so no gap" : "this model minus the main model, seed by seed: mean ± SE, in pp") +
           kpi("Trainable parameters", s2Int(sel.params), vsMain(sel, "params", "fewer")) +
-          kpi("FLOPs per image", (sel.flops / 1e6).toFixed(2) + " M", vsMain(sel, "flops", "fewer")) +
-          kpi("CPU, ms per image", sel.cpu.toFixed(4) + " [IQR " + sel.iqr.toFixed(4) + "]", "quartiles " + sel.q1.toFixed(4) + " to " + sel.q3.toFixed(4) + "; " + (sel === MAIN ? "the main model" : sel.cpu < MAIN.cpu ? (MAIN.cpu / sel.cpu).toFixed(1) + "× faster than the main model" : ratio(sel.cpu, MAIN.cpu) + " the main model's time")) +
-          kpi("GPU, ms per image", sel.gpu.toFixed(4), "median of 21 rounds") +
+          kpi("FLOPs per image (M = million)", (sel.flops / 1e6).toFixed(2) + " M", vsMain(sel, "flops", "fewer")) +
+          kpi("CPU time per image (ms)", sel.cpu.toFixed(4) + " [IQR " + sel.iqr.toFixed(4) + "]", "middle half of the 21 timing rounds: " + sel.q1.toFixed(4) + " to " + sel.q3.toFixed(4) + "; " + (sel === MAIN ? "the main model" : sel.cpu < MAIN.cpu ? (MAIN.cpu / sel.cpu).toFixed(1) + "× faster than the main model" : ratio(sel.cpu, MAIN.cpu) + " the main model's time")) +
+          kpi("GPU time per image (ms)", sel.gpu.toFixed(4), "median of 21 rounds") +
         "</div>";
+      const plainName = m => (m.role === "Main" ? "the main model" : m.role === "Compact" ? "the compact model" : m.role === "Ceiling" ? "the most accurate model" : "a " + STEP4_FAMILY[m.family] + " model") + " (<code>" + m.id + "</code>)";
+      const costTxt = (m, k) => k === "params" ? s2Int(m.params) + " trainable parameters" : k === "flops" ? (m.flops / 1e6).toFixed(1) + " M FLOPs per image" : m.cpu.toFixed(4) + " ms per image on the CPU";
       const win = step4Winner(inside, S.axis).model;
-      setNotice(root, "At <b>X = " + S.tol.toFixed(2) + " pp</b>, " + inside.length + " of " + M.length + " models are close enough to the best one; the cheapest of them by " + AX[S.axis].name +
-        " is <b><code>" + win.id + "</code></b>" + (win.role ? " (the " + win.role.toLowerCase() + " model)" : "") + ", at " + AX[S.axis].val(win) + ".");
+      let msg;
+      if (S.clicked) {
+        msg = "You picked " + plainName(sel) + ": " + sel.val.toFixed(2) + "% five-seed accuracy and " + costTxt(sel, S.axis) + ", " +
+          (selIn ? (sel === win ? "inside the band and the cheapest there, so this rule picks it." : "inside the band, but " + plainName(win) + " is cheaper.") : (CEIL.val - S.tol - sel.val).toFixed(2) + " pp below the band, so it does not count as about as accurate as the best.");
+      } else if (inside.length === 1) {
+        msg = "At <b>X = " + S.tol.toFixed(2) + " pp</b> only the most accurate model (<code>" + CEIL.id + "</code>) qualifies, so it wins by default (" + costTxt(CEIL, S.axis) + ").";
+      } else {
+        const others = ["params", "flops", "cpu"].filter(k => k !== S.axis).map(k => [k, step4Winner(inside, k).model]).filter(([, m]) => m !== win);
+        msg = "At <b>X = " + S.tol.toFixed(2) + " pp</b>, " + inside.length + " of " + M.length + " models are within " + S.tol.toFixed(2) + " pp of the best one; the cheapest of them is <b>" + plainName(win) + "</b>, with " + costTxt(win, S.axis) + "." +
+          (others.length ? " By " + AX[others[0][0]].name + " it would be " + plainName(others[0][1]) + " instead: here the cost measures pick different models." : (win.role === "Main" ? " This is why it is the project's main model." : ""));
+      }
+      setNotice(root, msg);
     }
 
     function sync() {
@@ -6020,12 +6112,12 @@
       };
       requestAnimationFrame(frame);
     }
-    function setTol(x) { S.tol = Math.round(Math.min(2.5, Math.max(0, x)) * 100) / 100; render(); }
-    function select(id) { S.sel = id; render(); }
+    function setTol(x) { S.clicked = false; S.tol = Math.round(Math.min(2.5, Math.max(0, x)) * 100) / 100; render(); }
+    function select(id) { S.clicked = true; S.sel = id; render(); }
 
     axisBtns.forEach(b => b.addEventListener("click", () => setAxis(b.dataset.s4xAxis)));
     presetBtns.forEach(b => b.addEventListener("click", () => {
-      S.tol = Number(b.dataset.s4xX);
+      S.tol = Number(b.dataset.s4xX); S.clicked = false;
       S.sel = step4Winner(band(), S.axis).model.id;
       render();
     }));
@@ -6106,9 +6198,11 @@
 
   // Every figure on a step or concept page (image or inline SVG) becomes a button that opens a
   // native <dialog>; the SVG itself is enlarged, never rasterised. Multi-panel SVG rows inside a
-  // widget get an "Enlarge panels" button that moves the live panels into the dialog (they stay
-  // interactive) and puts them back on close. Esc, a click on the backdrop, or the close button
-  // closes the dialog; focus returns to the button that opened it.
+  // widget get an "Enlarge panels" button that moves the live panels, the widget's primary
+  // control row and its "What to notice" line into the dialog (they stay interactive) and puts
+  // them back on close; the dialog sits inside the widget while open, so the widget's own code
+  // still finds them. Esc, a click on the backdrop, or the close button closes the dialog; focus
+  // returns to the button that opened it.
   function initLightbox() {
     const inWidget = n => !!n.closest(".widget-card");
     const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-visual > svg, .concept-article figure"))
@@ -6177,12 +6271,23 @@
       btn.textContent = "⤢ Enlarge panels";
       row.insertAdjacentElement("afterend", btn);
       btn.addEventListener("click", () => {
-        const mark = document.createComment("panels");
-        row.parentNode.insertBefore(mark, row);
+        const card = row.closest(".widget-card");
+        const ctl = Array.from(card.children).find(n => n.classList.contains("widget-controls"));
+        const note = Array.from(card.children).find(n => n.classList.contains("w-notice"));
+        const moved = [ctl, row, note].filter(Boolean).map(n => {
+          const mark = document.createComment("zoom");
+          n.parentNode.insertBefore(mark, n);
+          return [n, mark];
+        });
         body.innerHTML = "";
         row.classList.add("zoom-live");
-        body.appendChild(row);
-        restore = () => { row.classList.remove("zoom-live"); mark.parentNode.insertBefore(row, mark); mark.remove(); };
+        moved.forEach(([n]) => body.appendChild(n));
+        card.appendChild(dlg);
+        restore = () => {
+          row.classList.remove("zoom-live");
+          moved.forEach(([n, mark]) => { mark.parentNode.insertBefore(n, mark); mark.remove(); });
+          document.body.appendChild(dlg);
+        };
         show(btn);
       });
     });
