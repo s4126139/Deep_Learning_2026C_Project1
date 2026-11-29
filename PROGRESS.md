@@ -245,6 +245,15 @@ Added items:
       - the transition band is partly random;
       - the best ensemble of many runs bounds what a single model can recover;
       - where the tuned model stands against these bounds.
+18. [ ] **Inverse-transform input (the student, 30/11: "should we try decoding the images?").**
+    - **What it is.** The inputs are Fourier magnitude spectra without phase, so the original images cannot be recovered (Oppenheim & Lim 1981; Fienup 1982). A fixed inverse transform of the magnitude, computed inside the model, holds the same information but changes what is local to a convolution, and may help the texture pair `f`/`k`.
+    - **When.** It runs right after 5C and before 5E, because a win changes the model that 5E distils and shrinks.
+    - **Screens**, at seed 0 on the tuned main model:
+      1. the zero-phase inverse (real part of `ifft2` of the magnitude) as the only input;
+      2. the autocorrelation (the same of the squared magnitude) as the only input;
+      3. the better one as extra channels beside the spectrum;
+      4. a two-branch model, only if 3 gains more than 0.25 pp.
+    - **Rules.** It adds inference cost, so it is judged by X = 0.5 pp with interleaved timing; five seeds only within 1 pp of the best; the result goes into the lever ledger either way.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
