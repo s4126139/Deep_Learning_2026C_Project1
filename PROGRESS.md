@@ -667,3 +667,18 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
     - Four new numbers pinned.
     - The diagnostics-callback overhead updated to the fix-round value (+11.7%).
   - **Left as is:** Fig. 8's legend is set at 6.4 pt on a 6.2-inch figure (about 6.9 pt at print width), and the z range in Section 3.2 is backed by an assert rather than a pin.
+
+### 2026-11-30
+
+- **Explainer readability pass on step pages 0–4 (Opus 5.5 worker, `explain-visually`; merged by omp as `b287225`).** Requested by the student (Decisions, 30/11).
+  - **Changed:**
+    - an "In plain words" lead on each page, with the old key-numbers list under a disclosure;
+    - an "On this page" outline (colour dots for Basics, Deeper, Try it, Check; the student asked for the calmer rail);
+    - figures at full card width (810–998 px at a 1,440 px viewport, from about 500) with a `<dialog>` lightbox;
+    - idea cards in three layers (takeaway, what to look at in the figure, "Show the numbers");
+    - one frame on all 11 widgets (what it shows, how to use in three steps, one primary control, "More controls", a live "What to notice" line, "Explain more");
+    - each lab moved next to the idea it illustrates;
+    - a "Model names used on this page" key on steps 3 and 4.
+  - **Worker's checks:** 0 console errors and 0 horizontal overflow at 1440, 1280, and 390 px; every widget control driven; quizzes work; SVG text audit clean; `check_concepts.py` 41/41; every numeric token present before is still on each page.
+  - **omp's checks:** pages read at 1,440 and 390 px; lightbox opens, closes, and returns focus on steps 1–4; no overflow; no broken images; the corrected step 4 sentence (three against four stages) is intact.
+  - **Not changed:** the long prose inside "Show the numbers" is moved, not rewritten. The step 5 page follows the same template when its report phase comes.
