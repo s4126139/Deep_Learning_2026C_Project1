@@ -276,7 +276,7 @@ in Step 2 so validation/test never leak), the <strong>1-NN
 index</strong> and <strong>same-label indicator</strong> are
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><munder><mi mathvariant="normal">max</mi><mrow><mi>j</mi><mo>∈</mo><mi mathvariant="script">ℛ</mi></mrow></munder><mspace width="0.1667em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>i</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">𝒙</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn mathvariant="double-struck">𝟙</mn><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mrow><msup><mi>j</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_i = \mathbb{1}\!\left[y_i = y_{j^*(i)}\right].</annotation></semantics></math></div></p>
 </div></details>
-<details class="c-sec c-fold" id="why-pearson-r-is-invariant-to-linear-brightnesscontrast-changes" data-toc="Why Pearson r is invariant to linear brightness/contrast changes" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why Pearson <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is invariant to linear brightness/contrast changes</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<details class="c-sec c-fold" id="why-pearson-r-is-invariant-to-linear-brightnesscontrast-changes" data-toc="Why brightness and contrast do not matter" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Why Pearson <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is invariant to linear brightness/contrast changes</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Replace
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝒚</mi><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math>
@@ -349,6 +349,11 @@ match their training 1-NN’s label.</li>
 </ul>
 </div></details>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the Pearson nearest neighbour of
+each of four toy 4-pixel images and the share whose neighbour has the
+same label.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

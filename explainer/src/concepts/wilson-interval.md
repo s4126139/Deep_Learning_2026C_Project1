@@ -165,16 +165,14 @@ Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$,
     <h3>Interactive Wald vs Wilson Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval? Then press <i>Play</i> to sweep a candidate true rate $p$ across the plot and watch where the error V leaves the arch.</p>
-  <div class="widget-controls">
-    <div class="control-group">
-      <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
-      <input id="ww-n" type="range" min="1" max="1500" step="1" value="1050" data-ww="n">
-    </div>
-    <div class="control-group">
-      <label for="ww-k"><span>Successes <code>k</code>:</span> <span data-ww-out="k">127</span></label>
-      <input id="ww-k" type="range" min="0" max="1050" step="1" value="127" data-ww="k">
-    </div>
+  <p class="w-what">A count of $k$ successes in $n$ trials and the two 95% intervals built from it. The Wilson bounds are the candidate true rates $p$ where the error V meets the arch; Wald uses a flat band instead.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a preset count, such as the project's Bin 19.</li>
+      <li>Compare the Wilson interval with the Wald interval under the plot, especially for the small and boundary presets.</li>
+      <li>Open <i>More controls</i> to set $k$ and $n$ yourself, or sweep a candidate true rate $p$ across the plot.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-ww-preset="127,1050">Project Bin 19 (127 / 1,050)</button>
@@ -184,6 +182,29 @@ Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$,
     <button type="button" class="btn" data-ww-preset="0,25">Boundary (0 / 25)</button>
     <button type="button" class="btn" data-ww-preset="25,25">All hits (25 / 25)</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
+        <input id="ww-n" type="range" min="1" max="1500" step="1" value="1050" data-ww="n">
+      </div>
+      <div class="control-group">
+        <label for="ww-k"><span>Successes <code>k</code>:</span> <span data-ww-out="k">127</span></label>
+        <input id="ww-k" type="range" min="0" max="1050" step="1" value="127" data-ww="k">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Candidate sweep">
+      <button type="button" class="btn" data-ww-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-ww-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-ww-step="1">Next ▶</button>
+      <div class="control-group">
+        <label for="ww-p"><span>Candidate true rate $p$:</span> <span data-ww-out="p"></span></label>
+        <input id="ww-p" type="range" min="0" max="1000" step="1" value="500" data-ww="p">
+      </div>
+    </div>
+    <p class="ww-check" aria-live="polite"></p>
+  </details>
   <div class="ww-plot" tabindex="0" aria-label="Score geometry plot. Drag, or use the left and right arrow keys, to move the candidate true rate p.">
     <svg class="ww-svg" role="img" aria-label="Error V, Wilson arch and flat Wald band over candidate true rates p, with the resulting Wilson and Wald 95 percent intervals"></svg>
   </div>
@@ -194,22 +215,19 @@ Because training chance $\sum p_c^2 = 11.12\%$ sits inside $[10.26\%, 14.21\%]$,
     <span><i class="ww-sw ww-sw-ch"></i>chance <span data-ww-out="chance"></span> (Step 2)</span>
     <span><i class="ww-sw ww-sw-imp"></i>impossible ($p < 0$ or $p > 1$)</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Candidate sweep">
-    <button type="button" class="btn" data-ww-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-ww-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-ww-step="1">Next ▶</button>
-    <div class="control-group">
-      <label for="ww-p"><span>Candidate true rate $p$:</span> <span data-ww-out="p"></span></label>
-      <input id="ww-p" type="range" min="0" max="1000" step="1" value="500" data-ww="p">
-    </div>
-  </div>
-  <p class="ww-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval? Then press <i>Play</i> to sweep a candidate true rate $p$ across the plot and watch where the error V leaves the arch.</p>
+    <div class="widget-readout"></div>
   <p class="ww-note">All 20 training bins with their Wilson intervals, the chance line, and the clean anchor are in the <a href="../step-2.html">Step 2</a> threshold explorer.</p>
   <p class="takeaway"><b>Takeaway:</b> The Wilson bounds are the two values of $p$ where the error V meets the arch $z\sqrt{p(1-p)/n}$. The arch falls to zero at $0\%$ and $100\%$, so the bounds never leave $[0\%, 100\%]$. Wald uses a flat band fixed at $\hat{p}$: at large $n$ and moderate $p$ the two agree closely, but near $0\%$ or $100\%$ Wald spills into impossible rates or collapses to zero width.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the Wilson 95% interval for the project's Bin 19, 127 same-label neighbours out of 1,050 images.</p>
 
 ```python
 import numpy as np

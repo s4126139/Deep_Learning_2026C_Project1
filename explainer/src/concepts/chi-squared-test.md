@@ -122,7 +122,7 @@ Under $H_0$ (for large $E_c \ge 5$), $\chi^2$ follows a chi-squared distribution
 For an $R \times C$ **contingency table** (used in Step 1 for 9 classes $\times$ 2 line-direction groups: whether the brightest line lies within $22.5^\circ$ of horizontal or not), $E_{rc} = (\text{row}_r \cdot \text{col}_c) / n$, $\text{df} = (R - 1)(C - 1) = 8$, and **Cramér's $V$** rescales $\chi^2$ into $[0, 1]$:
 $$V = \sqrt{\frac{\chi^2}{n \cdot \min(R - 1, C - 1)}}.$$
 
-## 6. Why divide by $E_c$, and why $\text{df} = K - 1$?
+## 6. Why divide by $E_c$, and why $\text{df} = K - 1$? {toc="Why divide by the expected count"}
 
 1. Each count $O_c \sim \operatorname{Binomial}(n, p_c)$ has mean $E_c = np_c$ and variance $np_c(1 - p_c) \approx E_c$ (when $p_c$ is modest).
 2. Standardising $O_c$ gives $Z_c \approx (O_c - E_c)/\sqrt{E_c}$, so $(O_c - E_c)^2 / E_c \approx Z_c^2$.
@@ -140,6 +140,8 @@ Using the exact Train Bin 19 counts (`notebooks/02_split.ipynb` Cell 14) and ove
 Across Step 1's float32 bands (`01_eda.ipynb`): `(2.5, 2.6]` gave $\chi^2 = 16.5 > 15.5$ (still rejected the overall class shares, with excess `d` and `g`), whereas `(2.6, 2.8]` dropped to $\chi^2 = 3.2$ and `> 2.8` gave $\chi^2 = 7.4$.
 
 ## 8. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the chi-squared test of Bin 19's class counts against the training class shares.</p>
 
 ```python
 import numpy as np

@@ -154,7 +154,7 @@ $$r(\mathbf{x}, \mathbf{y}) = \frac{\sum_{p=1}^{d} (x_p - \bar{x})(y_p - \bar{y}
 Given a reference set $\mathcal{R}$ (strictly $\mathcal{R} = \text{train} \setminus \{i\}$ in Step 2 so validation/test never leak), the **1-NN index** and **same-label indicator** are
 $$j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_i = \mathbb{1}\!\left[y_i = y_{j^*(i)}\right].$$
 
-## 6. Why Pearson $r$ is invariant to linear brightness/contrast changes
+## 6. Why Pearson $r$ is invariant to linear brightness/contrast changes {toc="Why brightness and contrast do not matter"}
 
 1. Replace $\mathbf{y}$ by $\mathbf{y}' = a\mathbf{y} + b$ with $a > 0$ and any shift $b \in \mathbb{R}$.
 2. Its mean shifts identically: $\bar{y}' = a\bar{y} + b$, so every centred pixel satisfies $y'_p - \bar{y}' = a(y_p - \bar{y})$.
@@ -169,6 +169,8 @@ $$j^*(i) = \arg\max_{j \in \mathcal{R}} r(\mathbf{x}_i, \mathbf{x}_j), \qquad I_
 - **Step 2 within-train 1-NN anchor:** Across bins 0–9 ($n = 10{,}498$ training images at or below median `line_ratio` $1.7897$), $7{,}504 / 10{,}498 = \mathbf{71.48\%}$ match their training 1-NN's label.
 
 ## 8. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the Pearson nearest neighbour of each of four toy 4-pixel images and the share whose neighbour has the same label.</p>
 
 ```python
 import numpy as np

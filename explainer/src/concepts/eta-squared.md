@@ -77,7 +77,7 @@ Suppose $n$ observations $x_i$ fall into $K$ classes $C_1, \dots, C_K$ of sizes 
 - **Eta-squared ($\eta^2$):**
   $$\eta^2 = \frac{SS_B}{SS_T} = 1 - \frac{SS_W}{SS_T} \in [0, 1].$$
 
-## 6. Step-by-step derivation of $SS_T = SS_B + SS_W$
+## 6. Step-by-step derivation of $SS_T = SS_B + SS_W$ {toc="Why the spread splits in two"}
 
 1. Rewrite each deviation by adding and subtracting its class mean $\bar{x}_c$:
    $$x_i - \bar{x} = (x_i - \bar{x}_c) + (\bar{x}_c - \bar{x}).$$
@@ -102,6 +102,8 @@ Suppose $n$ observations $x_i$ fall into $K$ classes $C_1, \dots, C_K$ of sizes 
 Because every $\eta^2 \le 0.116$, no single global summary explains even 12% of the variance.
 
 ## 8. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the total, between-class and within-class sums of squares for six toy values in two classes, and the resulting eta-squared.</p>
 
 ```python
 import numpy as np

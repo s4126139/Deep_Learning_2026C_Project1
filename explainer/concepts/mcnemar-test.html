@@ -286,7 +286,15 @@ is a tie (rule 3).</li>
     <h3>Interactive McNemar Coin Demo</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value stay below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>?</p>
+  <p class="w-what">Two models disagree on some validation images: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> are the images only Model 1 gets right, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> those only Model 2 gets right. The exact test asks how likely so uneven a split would be from a fair coin.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.</li>
+      <li>Watch the red tails: their total is the two-sided <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value, shown on the gauge against 0.05.</li>
+      <li>Open <i>More controls</i> for presets, or to add the tail terms one at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="mc-b-c"><span><code>b</code> (only Model 1 right):</span> <span data-mc-out="b">46</span></label>
@@ -297,27 +305,40 @@ is a tie (rule 3).</li>
       <input id="mc-c-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
     </div>
   </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
-    <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
-    <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
-    <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
-    <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
-  </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
+      <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
+      <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
+      <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
+      <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Tail sum">
+      <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
+      <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
+    </div>
+  </details>
   <div class="s2-plot" tabindex="0" aria-label="Binomial distribution of b under a fair coin with both tails shaded. Left and right arrow keys remove or add one tail term.">
     <svg class="mc-svg" role="img" aria-label="Exact Binomial(b + c, one half) distribution with both tails at least as lopsided as the observed b and c shaded red, and a p-value gauge against alpha 0.05"></svg>
   </div>
-  <div class="widget-controls" role="group" aria-label="Tail sum">
-    <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
-    <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
-  </div>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value stay below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\le \min(b, c)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ge \max(b, c)</annotation></semantics></math>). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the exact two-sided McNemar
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value
+for the two illustrative pairs, 46 against 68 and 46 against 66.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binomtest</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

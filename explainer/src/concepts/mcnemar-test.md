@@ -109,7 +109,15 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
     <h3>Interactive McNemar Coin Demo</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided $p$-value stay below $0.05$?</p>
+  <p class="w-what">Two models disagree on some validation images: $b$ are the images only Model 1 gets right, $c$ those only Model 2 gets right. The exact test asks how likely so uneven a split would be from a fair coin.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag $b$ or $c$.</li>
+      <li>Watch the red tails: their total is the two-sided $p$-value, shown on the gauge against 0.05.</li>
+      <li>Open <i>More controls</i> for presets, or to add the tail terms one at a time.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="mc-b-c"><span><code>b</code> (only Model 1 right):</span> <span data-mc-out="b">46</span></label>
@@ -120,26 +128,36 @@ Let $b$ be the count of validation images classified correctly by Model 1 and wr
       <input id="mc-c-c" type="range" min="0" max="150" step="1" value="68" data-mc="c">
     </div>
   </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
-    <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
-    <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
-    <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
-    <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
-  </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-mc-preset="46,68">46 / 68 (p = 0.0487)</button>
+      <button type="button" class="btn" data-mc-preset="46,66">46 / 66 (p = 0.0721)</button>
+      <button type="button" class="btn" data-mc-preset="1,9">1 / 9 (Exercise 1)</button>
+      <button type="button" class="btn" data-mc-preset="57,57">57 / 57 (b = c)</button>
+      <button type="button" class="btn" data-mc-preset="0,0">0 / 0 (no disagreements)</button>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Tail sum">
+      <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
+      <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
+    </div>
+  </details>
   <div class="s2-plot" tabindex="0" aria-label="Binomial distribution of b under a fair coin with both tails shaded. Left and right arrow keys remove or add one tail term.">
     <svg class="mc-svg" role="img" aria-label="Exact Binomial(b + c, one half) distribution with both tails at least as lopsided as the observed b and c shaded red, and a p-value gauge against alpha 0.05"></svg>
   </div>
-  <div class="widget-controls" role="group" aria-label="Tail sum">
-    <button type="button" class="btn" data-mc-step="-1">◀ Prev term</button>
-    <button type="button" class="btn" data-mc-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-mc-step="1">Next term ▶</button>
-  </div>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Move <code>c</code> from <code>68</code> down to <code>66</code> (keeping <code>b = 46</code>). Does the exact two-sided $p$-value stay below $0.05$?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> McNemar sums BOTH tails ($\le \min(b, c)$ and $\ge \max(b, c)$). It tests two specific checkpoints, not training randomness—so pair it with 5 seeds on close calls.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the exact two-sided McNemar $p$-value for the two illustrative pairs, 46 against 68 and 46 against 66.</p>
 
 ```python
 from scipy.stats import binomtest

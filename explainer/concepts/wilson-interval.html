@@ -370,16 +370,14 @@ Bin 19 defines our conservative threshold
     <h3>Interactive Wald vs Wilson Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval? Then press <i>Play</i> to sweep a candidate true rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> across the plot and watch where the error V leaves the arch.</p>
-  <div class="widget-controls">
-    <div class="control-group">
-      <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
-      <input id="ww-n" type="range" min="1" max="1500" step="1" value="1050" data-ww="n">
-    </div>
-    <div class="control-group">
-      <label for="ww-k"><span>Successes <code>k</code>:</span> <span data-ww-out="k">127</span></label>
-      <input id="ww-k" type="range" min="0" max="1050" step="1" value="127" data-ww="k">
-    </div>
+  <p class="w-what">A count of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> successes in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> trials and the two 95% intervals built from it. The Wilson bounds are the candidate true rates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> where the error V meets the arch; Wald uses a flat band instead.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a preset count, such as the project's Bin 19.</li>
+      <li>Compare the Wilson interval with the Wald interval under the plot, especially for the small and boundary presets.</li>
+      <li>Open <i>More controls</i> to set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> yourself, or sweep a candidate true rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> across the plot.</li>
+    </ol>
   </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-ww-preset="127,1050">Project Bin 19 (127 / 1,050)</button>
@@ -389,6 +387,29 @@ Bin 19 defines our conservative threshold
     <button type="button" class="btn" data-ww-preset="0,25">Boundary (0 / 25)</button>
     <button type="button" class="btn" data-ww-preset="25,25">All hits (25 / 25)</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="ww-n"><span>Trials <code>n</code>:</span> <span data-ww-out="n">1,050</span></label>
+        <input id="ww-n" type="range" min="1" max="1500" step="1" value="1050" data-ww="n">
+      </div>
+      <div class="control-group">
+        <label for="ww-k"><span>Successes <code>k</code>:</span> <span data-ww-out="k">127</span></label>
+        <input id="ww-k" type="range" min="0" max="1050" step="1" value="127" data-ww="k">
+      </div>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Candidate sweep">
+      <button type="button" class="btn" data-ww-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-ww-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-ww-step="1">Next ▶</button>
+      <div class="control-group">
+        <label for="ww-p"><span>Candidate true rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>:</span> <span data-ww-out="p"></span></label>
+        <input id="ww-p" type="range" min="0" max="1000" step="1" value="500" data-ww="p">
+      </div>
+    </div>
+    <p class="ww-check" aria-live="polite"></p>
+  </details>
   <div class="ww-plot" tabindex="0" aria-label="Score geometry plot. Drag, or use the left and right arrow keys, to move the candidate true rate p.">
     <svg class="ww-svg" role="img" aria-label="Error V, Wilson arch and flat Wald band over candidate true rates p, with the resulting Wilson and Wald 95 percent intervals"></svg>
   </div>
@@ -399,23 +420,22 @@ Bin 19 defines our conservative threshold
     <span><i class="ww-sw ww-sw-ch"></i>chance <span data-ww-out="chance"></span> (Step 2)</span>
     <span><i class="ww-sw ww-sw-imp"></i>impossible (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p &lt; 0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p &gt; 1</annotation></semantics></math>)</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Candidate sweep">
-    <button type="button" class="btn" data-ww-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-ww-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-ww-step="1">Next ▶</button>
-    <div class="control-group">
-      <label for="ww-p"><span>Candidate true rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>:</span> <span data-ww-out="p"></span></label>
-      <input id="ww-p" type="range" min="0" max="1000" step="1" value="500" data-ww="p">
-    </div>
-  </div>
-  <p class="ww-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Click the <i>Boundary (0 / 25)</i> preset. What happens to the Wald interval width versus the Wilson interval? Then press <i>Play</i> to sweep a candidate true rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> across the plot and watch where the error V leaves the arch.</p>
+    <div class="widget-readout"></div>
   <p class="ww-note">All 20 training bins with their Wilson intervals, the chance line, and the clean anchor are in the <a href="../step-2.html">Step 2</a> threshold explorer.</p>
   <p class="takeaway"><b>Takeaway:</b> The Wilson bounds are the two values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> where the error V meets the arch <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><msqrt><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow></msqrt></mrow><annotation encoding="application/x-tex">z\sqrt{p(1-p)/n}</annotation></semantics></math>. The arch falls to zero at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math>, so the bounds never leave <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>%</mi><mo>,</mo><mn>100</mn><mi>%</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0\%, 100\%]</annotation></semantics></math>. Wald uses a flat band fixed at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover accent="true"><mi>p</mi><mo stretchy="false">ˆ</mo></mover><annotation encoding="application/x-tex">\hat{p}</annotation></semantics></math>: at large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> and moderate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> the two agree closely, but near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0\%</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">100\%</annotation></semantics></math> Wald spills into impossible rates or collapses to zero width.</p>
+  </details>
 </section>
 </div>
 </div></section>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">9.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the Wilson 95% interval for the
+project’s Bin 19, 127 same-label neighbours out of 1,050 images.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>

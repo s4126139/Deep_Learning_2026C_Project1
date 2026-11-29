@@ -178,7 +178,7 @@ squares:</strong>
 <div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>η</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub></mrow><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub></mrow></mfrac><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\eta^2 = \frac{SS_B}{SS_T} = 1 - \frac{SS_W}{SS_T} \in [0, 1].</annotation></semantics></math></div></li>
 </ul>
 </div></details>
-<details class="c-sec c-fold" id="step-by-step-derivation-of-ss_t-ss_b-ss_w" data-toc="Step-by-step derivation of SST=SSB+SSW" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_T = SS_B + SS_W</annotation></semantics></math></span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<details class="c-sec c-fold" id="step-by-step-derivation-of-ss_t-ss_b-ss_w" data-toc="Why the spread splits in two" data-level="deeper" data-kind="derivation" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">6.</span> <span class="sec-title">Step-by-step derivation of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>T</mi></msub><mo>=</mo><mi>S</mi><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">SS_T = SS_B + SS_W</annotation></semantics></math></span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
 <ol type="1">
 <li>Rewrite each deviation by adding and subtracting its class mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover accent="true"><mi>x</mi><mo stretchy="false">¯</mo></mover><mi>c</mi></msub><annotation encoding="application/x-tex">\bar{x}_c</annotation></semantics></math>:
@@ -264,6 +264,11 @@ centre</th>
 no single global summary explains even 12% of the variance.</p>
 </div></details>
 <details class="c-sec c-fold" id="runnable-python-code" data-toc="Code" data-level="deeper" data-kind="code" open><summary><h2 class="sec-head"><span class="sec-main"><span class="sec-num">8.</span> <span class="sec-title">Runnable Python code</span> <span class="lvl lvl-deeper">Deeper</span></span></h2></summary><div class="c-body">
+<p class="code-what">
+<strong>What this code shows:</strong> the total, between-class and
+within-class sums of squares for six toy values in two classes, and the
+resulting eta-squared.
+</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>

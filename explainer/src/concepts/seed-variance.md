@@ -121,6 +121,8 @@ Suppose Arm B (drop `line_ratio > τ`) vs Arm A (keep all) across 5 paired seeds
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> the mean, standard deviation and 2-SE gate for five illustrative paired seed gains.</p>
+
 ```python
 import numpy as np
 

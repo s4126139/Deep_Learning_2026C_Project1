@@ -128,30 +128,47 @@ Moving from 15% to 20% buys only $1.04 - 0.90 = 0.14\text{ pp}$ at a cost of $3{
 <section class="widget-card" data-widget="sampling-sim">
   <div class="widget-head">
     <h3>Interactive Sampling Simulator</h3>
-    <div>
-      <button type="button" class="btn" data-action="resample">Draw 200 fresh samples</button>
-      <button type="button" class="btn-reset">Reset</button>
-    </div>
+    <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Click <i>n = 1,000</i>, then <i>n = 4,000</i> (4× larger). By roughly what factor does the pile of 200 simulated accuracies narrow? Then press <i>Play</i> and count how many splits' own 95% intervals miss the true $p$.</p>
+  <p class="w-what">Two hundred simulated validation splits of size $n$ from a model whose true accuracy is $p$: how widely their measured accuracies spread, and how often each split's own 95% interval catches $p$.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag the sample size $n$.</li>
+      <li>Watch the pile of simulated accuracies (top) narrow and the half-width curve (bottom) fall as $n$ grows.</li>
+      <li>Open <i>More controls</i> to change $p$, pick a preset, redraw the samples, or play through the splits one by one.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
     <div class="control-group">
       <label for="samp-n"><span>Sample size <code>n</code>:</span> <span data-samp-out="n">4,500</span></label>
       <input id="samp-n" type="range" min="100" max="10000" step="100" value="4500" data-samp="n">
     </div>
-    <div class="control-group">
-      <label for="samp-p"><span>True accuracy <code>p</code>:</span> <span data-samp-out="p">85%</span></label>
-      <input id="samp-p" type="range" min="50" max="95" step="1" value="85" data-samp="p">
+  </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="samp-p"><span>True accuracy <code>p</code>:</span> <span data-samp-out="p">85%</span></label>
+        <input id="samp-p" type="range" min="50" max="95" step="1" value="85" data-samp="p">
+      </div>
+      <button type="button" class="btn" data-action="resample">Draw 200 fresh samples</button>
     </div>
-  </div>
-  <div class="widget-controls" role="group" aria-label="Presets">
-    <button type="button" class="btn" data-samp-preset="4500,85">Step 2 chosen (4,500)</button>
-    <button type="button" class="btn" data-samp-preset="3000,85">80/10/10 (3,000)</button>
-    <button type="button" class="btn" data-samp-preset="6000,85">60/20/20 (6,000)</button>
-    <button type="button" class="btn" data-samp-preset="1000,85">n = 1,000</button>
-    <button type="button" class="btn" data-samp-preset="4000,85">n = 4,000 (4×)</button>
-    <button type="button" class="btn" data-samp-preset="100,50">Tiny split (100, p = 50%)</button>
-  </div>
+    <div class="widget-controls" role="group" aria-label="Presets">
+      <button type="button" class="btn" data-samp-preset="4500,85">Step 2 chosen (4,500)</button>
+      <button type="button" class="btn" data-samp-preset="3000,85">80/10/10 (3,000)</button>
+      <button type="button" class="btn" data-samp-preset="6000,85">60/20/20 (6,000)</button>
+      <button type="button" class="btn" data-samp-preset="1000,85">n = 1,000</button>
+      <button type="button" class="btn" data-samp-preset="4000,85">n = 4,000 (4×)</button>
+      <button type="button" class="btn" data-samp-preset="100,50">Tiny split (100, p = 50%)</button>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Step through the 200 splits">
+      <button type="button" class="btn" data-samp-step="-1">◀ Prev</button>
+      <button type="button" class="btn" data-samp-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-samp-step="1">Next ▶</button>
+    </div>
+    <p class="ss-count" aria-live="polite"></p>
+  </details>
   <div class="ss-plot" tabindex="0" aria-label="Simulated split accuracies and the half-width curve. Use the left and right arrow keys to step through the 200 splits.">
     <svg class="ss-svg" role="img" aria-label="Top: histogram of simulated validation accuracies around the true p with the normal curve, the p plus or minus 1.96 SE band, and the latest split's own 95% interval. Bottom: the 95% half-width falling as 1 over the square root of n."></svg>
   </div>
@@ -164,17 +181,18 @@ Moving from 15% to 20% buys only $1.04 - 0.90 = 0.14\text{ pp}$ at a cost of $3{
     <span><i class="ss-sw ss-sw-cand"></i>Step 2 sizes 3,000 / 4,500 / 6,000</span>
     <span><i class="ss-sw ss-sw-now"></i>current $n$ on the curve; latest split's $\hat{p}$</span>
   </div>
-  <div class="widget-controls" role="group" aria-label="Step through the 200 splits">
-    <button type="button" class="btn" data-samp-step="-1">◀ Prev</button>
-    <button type="button" class="btn" data-samp-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-samp-step="1">Next ▶</button>
-  </div>
-  <p class="ss-count" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Click <i>n = 1,000</i>, then <i>n = 4,000</i> (4× larger). By roughly what factor does the pile of 200 simulated accuracies narrow? Then press <i>Play</i> and count how many splits' own 95% intervals miss the true $p$.</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> Uncertainty shrinks as $1/\sqrt{n}$: 4× more validation images halves the spread, so returns diminish beyond $n = 4{,}500$. About 95% of the splits' own intervals contain $p$; the 95% describes the procedure, not any one interval.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the 95% interval half-width at 85% and 90% accuracy for the three candidate validation sizes 3,000, 4,500 and 6,000.</p>
 
 ```python
 import numpy as np

@@ -2336,6 +2336,8 @@
         "; 95% half-width 1.96 SE = <b>±" + pp(Z95 * st.se) + "</b>.<br>" +
         "<span class='tag tag-train'>Coverage</span> <b>" + st.cover + " of " + st.shown + "</b> splits (" + (st.cover / st.shown * 100).toFixed(1) +
         "%) have a Wald 95% interval that contains " + MI("p") + ".";
+      setNotice(root, "With <b>" + MI("n") + " = " + fmt(S.n) + "</b> the 95% half-width is <b>±" + pp(Z95 * st.se) + "</b>; " +
+        st.cover + " of the " + st.shown + " splits shown have their own interval containing " + MI("p") + ".");
     }
 
     function renderAll() {
@@ -2618,6 +2620,8 @@
         "<span class='tag tag-train'>Wilson 95% CI</span> <code>[" + pct(I.lo) + ", " + pct(I.hi) + "]</code>, width " + pp(I.hi - I.lo) + ", " + has(I.lo, I.hi) + "<br>" +
         "<span class='tag tag-val'>Wald 95% CI</span> <code>[" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]</code>, width " + pp(I.wa.hi - I.wa.lo) + ", " + has(I.wa.lo, I.wa.hi) +
         (collapsed ? " <span class='tag tag-noise'>Collapses to zero width</span>" : spill ? " <span class='tag tag-noise'>Spills outside [0%, 100%]</span>" : "");
+      setNotice(root, "For <b>" + S.k.toLocaleString("en-US") + " / " + S.n.toLocaleString("en-US") + "</b> (" + pct(I.ph) + "), Wilson gives <b>[" + pct(I.lo) + ", " + pct(I.hi) + "]</b> and Wald [" + pct(I.wa.lo) + ", " + pct(I.wa.hi) + "]" +
+        (collapsed ? ": the Wald interval collapses to zero width." : spill ? ": the Wald interval spills outside [0%, 100%]." : "."));
     }
 
     function syncControls() {

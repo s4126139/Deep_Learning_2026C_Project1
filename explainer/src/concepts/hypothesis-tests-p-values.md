@@ -138,6 +138,8 @@ In [Step 1](../step-1.html), we tested $H_0$: "class label is independent of whe
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> an exact two-sided binomial test of 46 successes in 114 fair-coin trials, the illustrative pair used on the McNemar page.</p>
+
 ```python
 from scipy.stats import binomtest
 
