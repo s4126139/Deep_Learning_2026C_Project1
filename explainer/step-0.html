@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
@@ -37,18 +37,22 @@
     </div>
     <h1>Setup: Building a Reproducible Lab</h1>
     <p class="hero-question">How do we set up a locked Python, GPU, report, and agent workspace so every experiment can be trusted and reproduced?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>Before any experiment, we set up the computer so that every result can be trusted and repeated: exact software versions, a working graphics card (GPU), one fixed way to build the report PDF, and a fixed way for the two AI agents and the student to work together.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the key numbers</summary>
       <ul>
         <li>Pinned Python <code>3.12.13</code>, TensorFlow <code>2.21.0</code>, and Keras <code>3.15.1</code> inside <code>.venv</code> via <code>uv.lock</code>.</li>
         <li>Fixed the Linux <code>libcusolver.so.11</code> GPU bug inside the <code>dl-project1</code> kernel config and <code>.env</code>—never inside notebook code.</li>
         <li>Built a local <code>tectonic</code> PDF report pipeline from <code>report/report.ipynb</code> (Overleaf is a read-only mirror because its free plan times out at 10 s).</li>
       </ul>
-    </div>
+    </details>
   </section>
 
   <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
-  <h2 class="section-head">Words You'll Meet</h2>
+  <h2 class="section-head" data-toc="Words you'll meet" data-level="basic">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/params-flops-latency.html">
       <b>GPU vs CPU</b>
@@ -71,7 +75,7 @@
   <!-- 3. IDEA CARDS (VISUAL LEFT, SHORT TEXT RIGHT) -->
   <h2 class="section-head">Key Ideas</h2>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-pinning" data-toc="Lock every software version" data-level="basic">
     <div class="idea-visual">
       <svg viewBox="0 0 360 262" role="img" aria-label="pyproject.toml states version ranges (Python at least 3.12 and below 3.13, TensorFlow 2.21.0 or newer); uv lock resolves them into uv.lock with exact pins (Python 3.12.13, TensorFlow 2.21.0, Keras 3.15.1, NumPy 2.5.5); uv sync installs exactly those into .venv. pyproject.toml and uv.lock are tracked in Git; .venv, .uv-cache, the course data and trained models are git-ignored.">
         <defs><marker id="s0a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
@@ -101,6 +105,10 @@
     </div>
     <div class="idea-body">
       <h3>1. Why pin every package version?</h3>
+      <p class="idea-point">If a library changes version halfway through the project, old and new results can no longer be compared fairly, so <b>every package version is locked</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Follow the arrows down: the version ranges in <code>pyproject.toml</code> become exact versions in <code>uv.lock</code>, which are then installed into <code>.venv</code>. The brackets on the right show which files are kept in Git and which are not.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
       <p>If a library quietly upgrades halfway through the project, your Friday run can no longer be compared fairly with Monday's run. Using <code>uv</code>, every package is pinned in <code>uv.lock</code> and installed locally inside <code>.venv</code>.</p>
       <p>We pinned Python <code>3.12.13</code> (constrained <code>&lt;3.13</code>) because TensorFlow <code>2.21.0</code> ships wheels for Python 3.10–3.13, not the system's newer 3.14.</p>
       <details>
@@ -117,10 +125,11 @@
           </table>
         </div>
       </details>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-gpu" data-toc="Make TensorFlow find the GPU" data-level="basic">
     <div class="idea-visual">
       <svg viewBox="0 0 360 300" role="img" aria-label="Top: a CPU with 32 threads drawn as 32 large cells beside an RTX 4070 GPU with 8 GB drawn as a dense grid of tiny cores. Bottom: TensorFlow must load libcusolver.so.11. Without the fix, the default search path misses it and TensorFlow silently falls back to the CPU. With LD_LIBRARY_PATH pointing at nvidia/cusolver/lib, set in the dl-project1 kernel.json and .env, the library is found and TensorFlow uses GPU:0. Notebook code is unchanged.">
         <defs><marker id="s0b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
@@ -242,12 +251,17 @@
     </div>
     <div class="idea-body">
       <h3>2. What a GPU does — and the <code>LD_LIBRARY_PATH</code> fix</h3>
+      <p class="idea-point">The graphics card (GPU) trains networks much faster than the processor, but TensorFlow could not find one library it needs, so <b>we point it to that library outside the notebook code</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Top: the CPU has a few large cores and the GPU a dense grid of small ones. Bottom: without the fix, TensorFlow silently falls back to the CPU; with the library path set, it finds the library and uses <code>GPU:0</code>.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>Imagine grading 30,000 multiple-choice sheets: a CPU is 32 fast professors checking one sheet at a time, while a GPU is a hall of thousands of helpers stamping boxes simultaneously. Neural network training is mostly parallel grid math, so our NVIDIA RTX 4070 Laptop GPU (8 GB, driver <code>615.78</code>) speeds up experiments dramatically (the machine's Intel UHD iGPU is unused by TensorFlow).</p>
       <p><b>The bug we fixed:</b> TensorFlow <code>2.21.0</code>'s wheel forgets to list <code>nvidia/cusolver/lib</code> in its search path, causing a silent fallback to CPU. Setting <code>LD_LIBRARY_PATH</code> inside the Jupyter kernel config (<code>dl-project1</code>) and <code>.env</code> solves it without touching a single line of notebook code.</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-report" data-toc="Build the report on this computer" data-level="deeper">
     <div class="idea-visual">
       <svg viewBox="0 0 360 292" role="img" aria-label="report/report.ipynb, the single source, goes through build_overleaf.py (nbconvert and pandoc 3.9) to a LaTeX bundle, which local tectonic and biber compile into the report PDF, required to have 0 errors and 0 overfull boxes and at most 30 pages. The sources and the compiled PDF are uploaded to the Overleaf mirror, which only displays them. Timing: the local compile took 8.9 s at 11 pages, close to the 10 s limit of Overleaf's free plan.">
         <defs><marker id="s0c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker><marker id="s0c2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a85400"/></marker></defs>
@@ -290,12 +304,17 @@
     </div>
     <div class="idea-body">
       <h3>3. How the report PDF is built</h3>
+      <p class="idea-point">The report is made from one notebook and <b>compiled into a PDF on this computer</b>, because Overleaf's free plan stops before the compile finishes.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Read from top to bottom: notebook, then LaTeX bundle, then PDF. The dashed arrows copy the sources and the PDF to Overleaf, which only displays them. The bar at the bottom compares the local compile time with Overleaf's time limit.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>The spec asks for a PDF <i>exported from your full experimental notebook</i>. So <code>report/report.ipynb</code> stays our single source: <code>build_overleaf.py</code> exports it to LaTeX via <code>nbconvert</code> + <code>pandoc 3.9</code>, wraps it in our RMIT cover and APA 7 bibliography, and local <code>tectonic</code> compiles the official PDF.</p>
       <p>At 11 pages after Step 1 it already took <b>8.9 seconds</b> locally (14 pages after Step 2). Because Overleaf's free plan kills builds after <b>10 seconds</b>, Overleaf serves only as a mirror for reading.</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-workflow" data-toc="Two agents, four phases" data-level="basic">
     <div class="idea-visual">
       <svg viewBox="0 0 360 230" role="img" aria-label="Swimlanes for the student, omp and Neon across the four phases. 1 Plan: omp researches and agrees each item with the student, who approves before any build. 2 Build: Neon carries out the brief, runs the notebooks and pushes. 3 Review: omp reproduces and fixes. 4 Report: Neon drafts the report section and explainer page, omp checks and returns notes until it passes, and the student closes the step; then the next step starts at Plan.">
         <defs><marker id="s0d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5263"/></marker></defs>
@@ -342,33 +361,50 @@
     </div>
     <div class="idea-body">
       <h3>4. The two-agent, four-phase workflow</h3>
+      <p class="idea-point">Two AI agents split the work so that <b>every step is checked by a second agent</b> and approved by the student.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Each row is one participant and each column one phase: omp plans, reviews and checks; Neon builds and drafts; the student closes each step, and the next step starts again at Plan.</p>
+      <details class="idea-numbers">
+        <summary>Show the details</summary>
       <p>Two AI agents split duties so no error goes unreviewed: <b>omp</b> researches real practice, agrees the plan item by item with the student, and audits results; <b>Neon</b> executes the briefs, runs notebooks, and drafts the report and explainer.</p>
       <p>This separation already caught real bugs—including Step 1 figure caption layout and Step 2's <code>float32</code> boundary rounding—before they reached the student's submission.</p>
+      </details>
     </div>
   </article>
 
-  <!-- 4. TRY IT (WIDGET 1) -->
-  <h2 class="section-head">Try It: Clickable Build &amp; Workflow Pipeline</h2>
-  <section class="widget-card" data-widget="pipeline">
+  <section class="widget-card" data-widget="pipeline" id="lab-pipeline" data-toc="Lab: follow the pipeline" data-level="try">
     <div class="widget-head">
       <h3>Interactive Pipeline Explorer</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage to check, or press <i>Play</i> to follow the work from the notebook through the four phases.</p>
-    <div class="pl-plot" tabindex="0" aria-label="Report build pipeline and two-agent workflow. Click a stage, or use the left and right arrow keys, to inspect it.">
-      <svg class="pl-svg" role="img" aria-label="Two loops of four stages. Report build pipeline: report.ipynb, build_overleaf.py, local tectonic, Overleaf mirror. Two-agent workflow: Plan (omp and student, ending in approval), Build (Neon), Review (omp), Report (Neon drafts, omp checks), then the next step starts at Plan."></svg>
+    <p class="w-what">The two loops this project runs on: how the report PDF is built, and how each step moves between the agents and the student.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Press <b>Play</b> to follow the work, or click any stage in the diagram.</li>
+        <li>Use <b>◀ Prev</b> and <b>Next ▶</b> to move one stage at a time.</li>
+        <li>Read the stage's owner and its gate check in the line under the diagram.</li>
+      </ol>
     </div>
     <div class="widget-controls" role="group" aria-label="Step through the stages">
       <button type="button" class="btn" data-pl-step="-1">◀ Prev</button>
       <button type="button" class="btn" data-pl-play aria-pressed="false">Play</button>
       <button type="button" class="btn" data-pl-step="1">Next ▶</button>
     </div>
-    <div class="widget-readout pipeline-panel" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Keeping one source notebook, compiling the PDF locally, and reviewing every step with a second agent prevents drift between code, numbers, and prose.</p>
+    <div class="pl-plot" tabindex="0" aria-label="Report build pipeline and two-agent workflow. Click a stage, or use the left and right arrow keys, to inspect it.">
+      <svg class="pl-svg" role="img" aria-label="Two loops of four stages. Report build pipeline: report.ipynb, build_overleaf.py, local tectonic, Overleaf mirror. Two-agent workflow: Plan (omp and student, ending in approval), Build (Neon), Review (omp), Report (Neon drafts, omp checks), then the next step starts at Plan."></svg>
+    </div>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> Which stage compiles the official PDF, and who must approve a step before Neon writes code? Click any stage to check, or press <i>Play</i> to follow the work from the notebook through the four phases.</p>
+      <div class="widget-readout pipeline-panel"></div>
+      <p class="takeaway"><b>Takeaway:</b> Keeping one source notebook, compiling the PDF locally, and reviewing every step with a second agent prevents drift between code, numbers, and prose.</p>
+    </details>
   </section>
 
+
   <!-- 5. WHY NOT...? -->
-  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <h2 class="section-head" data-toc="Why not the alternatives?" data-level="deeper">Why Not the Alternatives?</h2>
   <div class="compare-grid">
     <article class="compare-card">
       <h3>Fixing the GPU</h3>
@@ -385,7 +421,7 @@
   </div>
 
   <!-- 6. COMMON MISTAKES -->
-  <section class="mistakes-box">
+  <section class="mistakes-box" id="mistakes" data-toc="Mistakes to avoid" data-level="basic">
     <h3>Common Mistakes to Avoid</h3>
     <ul>
       <li><b>Hardcoding local GPU paths in notebook cells:</b> Breaks portability on the grader's computer.</li>
@@ -395,7 +431,7 @@
   </section>
 
   <!-- 7. QUIZ (WORKED EXAMPLE FIRST) -->
-  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <h2 class="section-head" data-toc="Worked example and quiz" data-level="check">Worked Example &amp; Quick Check</h2>
   <div class="worked-example">
     <h3>Worked Example</h3>
     <p><b>Question:</b> A teammate rebuilds <code>.venv</code> after pulling the repo, opens JupyterLab, and TensorFlow suddenly runs on CPU instead of the RTX 4070. What single step fixes it?</p>

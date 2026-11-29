@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
@@ -37,18 +37,22 @@
     </div>
     <h1>Beat a Baseline</h1>
     <p class="hero-question">Does every added model bias earn its place from the simplest classifier upwards, what actually drives seed spread, and do trained models confirm the above-<code>τ</code> noise ceiling?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>This step built a ladder of models, from one that sees only five summary numbers per image up to a small convolutional network, to check that each added idea really helps. Convolution helped by far the most. We also found that runs looked noisier than they are because training stopped too early, and we confirmed that the noisy images found in Step 1 cannot be learned by any model.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the key numbers</summary>
       <ul>
         <li><b>Five-rung baseline ladder (83 fresh idle-machine runs):</b> climbs from <b>26.14%</b> (5 global statistics, 54 params) → <b>66.47%</b> (linear pixels) → <b>69.28%</b> (Dense 128) → <b>81.65%</b> (Book Listing 8.7 Conv + GAP, 93,833 params — <b>+12.37 pp</b> with <b>29% fewer parameters</b>) → <b>82.63%</b> 5-seed / <b>83.17%</b> at patience 30 (CoordConv <code>(u, v, r)</code>, 94,697 params).</li>
         <li><b>Early-stopping diagnosis:</b> patience 10 gave a wide <b>1.42 pp</b> ten-seed SD because slow seeds stopped on plateaus while underfitting. Raising patience to <b>30</b> lifted the ten-seed mean to <b>83.17%</b> and cut single-run SD nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>), agreeing with our <b>0.5 pp</b> tie band and chosen <b>X = 0.5 pp</b> Pareto tolerance (Step 4 onward uses patience 30, max 200 epochs).</li>
         <li><b>Noise &amp; domain checks:</b> accuracy on the 238 validation images above <code>τ</code> stays pinned at random chance (<b>10.25%–11.93%</b>) while clean accuracy climbs to <b>90.92%</b>. Giving the convnet position adds <b>~1 pp</b> via either CoordConv (+864 params) or Flatten (+17,280 params), and central crops (16×16 / 20×20) cut CPU latency <b>2.4–3×</b> as Step 5 candidates.</li>
       </ul>
-    </div>
+    </details>
   </section>
 
   <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
-  <h2 class="section-head">Words You'll Meet</h2>
+  <h2 class="section-head" data-toc="Words you'll meet" data-level="basic">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/conv-pooling-coordconv.html">
       <b>GAP vs Flatten &amp; CoordConv</b>
@@ -75,11 +79,25 @@
       <span>Ten-seed single-run SD (0.51 pp at patience 30) with exact chi-square 95% confidence interval.</span>
     </a>
   </div>
+  <details class="names-key">
+    <summary>Model names used on this page</summary>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Name</th><th>What it is</th><th class="num">Trainable parameters</th></tr>
+        <tr><td>R1 (rung 1)</td><td>Logistic regression on 5 global statistics of each image</td><td class="num">54</td></tr>
+        <tr><td>R2</td><td>Linear softmax on the raw pixels</td><td class="num">9,225</td></tr>
+        <tr><td>R3</td><td>One hidden Dense layer of 128 ReLU units</td><td class="num">132,361</td></tr>
+        <tr><td>R4</td><td>Book Listing 8.7 convnet: Conv 32-64-128 + global average pooling (GAP)</td><td class="num">93,833</td></tr>
+        <tr><td>R5, <code>anchor_r5</code></td><td>R4 plus three coordinate channels <code>(u, v, r)</code> (CoordConv); the anchor for Step 4</td><td class="num">94,697</td></tr>
+      </table>
+    </div>
+    <p>Short forms: <i>s0</i> is seed 0, <i>5s</i> and <i>10s</i> are five and ten seeds, and <i>p10</i> and <i>p30</i> are early-stopping patience 10 and 30.</p>
+  </details>
 
   <!-- 3. IDEA CARDS -->
   <h2 class="section-head">Key Results &amp; Evidence</h2>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-ladder" data-toc="Convolution earns the most" data-level="basic">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/step3_ladder.png" alt="Five-rung baseline ladder showing validation accuracy rising from 26.1 percent on 5-stat logistic regression to 82.6 percent on CoordConv, alongside accuracy versus CPU inference time with bubble sizes for trainable parameters">
@@ -88,6 +106,10 @@
     </div>
     <div class="idea-body">
       <h3>1. Each inductive bias earns its place — convolution earns by far the most</h3>
+      <p class="idea-point">Each step up the ladder beats the one below it, and <b>convolution gives by far the biggest jump</b>, with fewer parameters than the dense network below it.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Left panel: one bar per rung, with the large step from R3 (Dense) to R4 (Conv). Right panel: accuracy against CPU time per image, where bubble size shows the parameter count: the two convolutional rungs are the most accurate without being the largest.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
       <p>Starting from the simplest trained model upwards (<a href="references.html#ref-goodfellow2016">Goodfellow et al., 2016</a>, ch. 11) against two untrained references on the 4,502 <span class="tag tag-val">Val</span> images (majority class <code>g</code>: <b>11.64%</b>; split-matched pixel 1-NN: <b>64.93%</b>), every rung beats the one below it under the exact same protocol:</p>
       <div class="table-wrap">
         <table>
@@ -100,10 +122,11 @@
         </table>
       </div>
       <p><b>Why this matters:</b> Rung 1 closes Step 1's shortcut caveat (a linear classifier on the five statistics reaches only 26.14% ≪ 64.93% 1-NN). Dense networks stall at 68.3%–69.7% across five width/depth screens, whereas the Book Listing 8.7 convnet (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>) jumps <b>+12.37 pp</b> with <b>29% fewer parameters</b>: filters shared across the spectrum beat per-pixel weights, which fits class evidence lying in local 2-D patterns such as streak orientation and texture. Rung 5 sets the efficiency anchor for Steps 4 and 5 (CPU median <code>0.0275 ms/img</code>, GPU median <code>0.0086 ms/img</code> over its 20 runs). R4 and R5 do not differ in CPU time: the gap in the table is timing noise (see idea 5).</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-patience" data-toc="Early stopping was too early" data-level="deeper">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/step3_seed_variance.png" alt="Ten-seed spread on Rung 5 comparing patience 10 (mean 82.21 percent, SD 1.42 pp) against patience 30 (mean 83.17 percent, SD 0.51 pp), and best epoch versus validation accuracy showing seeds 8, 1, and 6 stopping early on plateaus">
@@ -112,13 +135,18 @@
     </div>
     <div class="idea-body">
       <h3>2. Patience 10 — not training randomness — drove the seed spread</h3>
+      <p class="idea-point">Results differed a lot between random seeds only because training stopped too early; <b>waiting longer before stopping made the runs agree</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Left panel: with patience 10 (blue, dashed) the line dips deeply at several seeds; with patience 30 (green) it is much flatter. Right panel: the lowest blue points (seeds 8, 1 and 6) are the runs that stopped earliest.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>Across ten seeds under patience 10, Rung 5 spread from <b>79.70%</b> to <b>83.85%</b> (mean <b>82.21%</b>, single-run SD <b>1.42 pp</b>, 95% chi-square CI <code>[0.98, 2.60]</code>). Inspecting stopping epochs exposed the cause: the three lowest seeds were the three earliest stops (seed 8 at epoch 19, seed 1 at epoch 23, seed 6 at epoch 28) while training accuracy was still only 80.4%–82.7% (Spearman <code>ρ = 0.88</code>).</p>
       <p>Re-running the exact same ten seeds at <b>patience 30</b> (max 100 epochs, all else unchanged) proved the diagnosis: <b>7 of 10 seeds improved</b> (3 unchanged), seeds 1 and 8 jumped <b>+2.80</b> and <b>+3.78 pp</b>, the mean climbed <b>+0.96 ± 0.41 pp</b> to <b>83.17%</b>, and single-run SD dropped nearly 3× to <b>0.51 pp</b> (95% CI <code>[0.35, 0.94]</code>). Four early-stopped seed-0 screens also gained <b>+3.20 to +5.09 pp</b> at patience 30.</p>
       <p><b>Decisions enacted (28 Nov):</b> Because 6 of 10 patience-30 runs still reached epoch 100 (best epochs 73–94), Steps 4 onward use <b>patience 30 and max 200 epochs</b>. The measured <b>0.51 pp</b> SD agrees with both our <b>0.5 pp tie band</b> (<code>2 × 0.51 / √5 = 0.46 pp</code>) and chosen Pareto tolerance <b>X = 0.5 pp</b> (re-checked on Step 4's model).</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-noise" data-toc="Noisy images cannot be learned" data-level="basic">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/step3_per_band.png" alt="Grouped bar chart of validation accuracy across clean, transition, and above-tau line_ratio bands for Rungs 1 to 5, showing clean accuracy climbing to 90.9 percent while above-tau stays at 11.1 percent chance">
@@ -127,12 +155,17 @@
     </div>
     <div class="idea-body">
       <h3>3. Trained models confirm labels above <code>τ</code> carry no signal</h3>
+      <p class="idea-point">On the noisiest images every model, simple or advanced, <b>scores no better than guessing</b>, so their labels carry nothing a model can learn.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>For each rung, the blue bar (clean images) grows tall and the orange bar (transition zone) grows a little, while the red bar (images above <code>τ</code>) stays on the dashed chance line.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
       <p>On the 238 <span class="tag tag-val">Val</span> images above <code>τ = 2.7595</code>, every single rung scores at random chance — five-seed means <b>10.25% to 11.93%</b> (seed-0 exact binomial <code>p = 0.47–1.00</code> against <code>1/9 = 11.11%</code>; <b>12.31%</b> under patience 30) — while clean-band accuracy (<code>n = 3,799</code>) climbs from <b>26.14%</b> to <b>90.92%</b> and the transition zone (<code>n = 465</code>) reaches <b>51.7%</b>.</p>
       <p>For comparison, Rung 5 trained on permuted labels (<a href="references.html#ref-zhang2017">Zhang et al., 2017</a>) scores <b>11.64%</b> overall. This confirms Step 1's ~91% expected ceiling with trained models, subject to one caveat: Step 4 will re-check the above-<code>τ</code> band as model capacity grows.</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-position" data-toc="Position helps; smaller inputs are faster" data-level="deeper">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/step3_screens.png" alt="Two-panel horizontal bar chart of Step 3 exploratory screens paired against each screen's own base architecture (left: all 26 seed-0 screens with McNemar p-values; right: five-seed paired follow-ups and four patience-30 re-runs)">
@@ -141,12 +174,17 @@
     </div>
     <div class="idea-body">
       <h3>4. Position helps ~1 pp by either route, and cheaper inputs preview Step 5</h3>
+      <p class="idea-point">Telling the network where each pixel sits adds about one point, and <b>smaller, cropped inputs run several times faster</b>; both are carried into Steps 4 and 5.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Each bar is one experiment compared with its own starting model: right of zero is better, left is worse. Left panel: single-seed screens. Right panel: five-seed follow-ups with error bars, then patience-30 re-runs.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p><b>Position awareness:</b> In a centred Fourier spectrum, position encodes spatial frequency; global average pooling throws it away apart from border padding leakage (<a href="references.html#ref-islam2020">Islam et al., 2020</a>; <a href="references.html#ref-kayhan2020">Kayhan &amp; van Gemert, 2020</a>). Over five paired seeds, restoring position adds ~1 pp by either route: <b>CoordConv <code>(u, v, r)</code></b> (<a href="references.html#ref-liu2018">Liu et al., 2018</a>; <a href="references.html#ref-koutini2021">Koutini et al., 2021</a>) gains <b>+0.98 ± 0.41 pp</b> over Rung 4 for <b>864</b> extra weights, and a <b>Flatten head</b> gains <b>+1.14 ± 0.39 pp</b> for <b>17,280</b> extra weights. Combining both adds nothing further (+0.31 ± 0.62 pp over Rung 5; +0.16 ± 0.17 pp over Flatten), so we keep CoordConv on cost.</p>
       <p><b>Step 5 shrinking candidates:</b> Central <b>16×16 cropping</b> averages <b>82.82% ± 0.63</b> over five seeds (+0.19 ± 0.82 pp paired vs Rung 5, though −0.63 pp on the four converged seeds once Rung 5's bad seed 1 is excluded) while cutting FLOPs <b>4.0×</b> and CPU latency to <b>0.0090 ms/img</b> (~3× faster). At patience 30 (seed 0), the softer <b>20×20 crop</b> hits <b>83.85%</b> (−0.09 pp vs Rung 5 p30, <code>p = 0.86</code>, CPU <code>0.0113 ms/img</code>), and the <b>17×32 half-plane</b> hits <b>83.34%</b> (−0.60 pp, <code>p = 0.14</code>, CPU <code>0.0136 ms/img</code>). <code>valid</code> padding halves FLOPs at −0.20 pp (<code>p = 0.61</code>). Removing normalisation loses <b>−4.95 pp</b> (<code>p = 2.5×10⁻²⁸</code>); per-pixel normalisation ties (−0.44 pp, <code>p = 0.24</code>).</p>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-harness" data-toc="Sanity checks and set-up" data-level="deeper">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/step3_learning_curves.png" alt="Seed-0 training and validation accuracy and loss curves across Rungs 2, 3, 4, and 5">
@@ -155,6 +193,10 @@
     </div>
     <div class="idea-body">
       <h3>5. Exact harness, six sanity checks, and what Step 4 inherits</h3>
+      <p class="idea-point">Before trusting any score we ran six sanity checks, and <b>all six passed</b>; this fixed the training and timing set-up that Step 4 inherits.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Seed-0 learning curves for rungs 2 to 5 (solid lines are validation, dashed lines are training): the dense rung overfits quickly, while the two convolutional rungs keep improving for many more epochs.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>All six pre-training sanity checks passed with hard assertions before trusting any score (train-only normalisation match, exact <code>ln 9 = 2.1972</code> initial loss with zeroed head, 100% overfit on 32 clean images, 11.64% on all-zero inputs and permuted labels, and <code>0.00</code> max diff on <code>safe_mode=True</code> <code>.keras</code> reload for both Rungs 4 and 5).</p>
       <p><b>Harness takeaways:</b> Deterministic ops reproduced <b>4,502/4,502</b> predictions identically (and 65/65 runs in an independent re-run) at only <b>1.03×</b> per-epoch GPU cost; compiled batched <code>predict_fn</code> runs <b>2.49× faster on GPU</b> than <code>model.predict</code>; saving an uncompiled clone strips Keras 3.15 Adam state and shrinks <code>.keras</code> files <b>2.84×</b> (401.9 vs 1,143.3 KB); and all timings require an <b>idle machine</b> (in an earlier, discarded execution, background CPU load slowed timings up to 5×). Even on an idle machine timing is noisy: the same Rung 5 architecture, timed in 20 separate runs, ranges from <b>0.0232 to 0.0334 ms/img</b> on CPU (median 0.0275, a 1.4-fold range), so a CPU gap smaller than that between two models is not a real difference.</p>
       <details>
@@ -165,11 +207,12 @@
           <li><b>Input transforms &amp; tweaks (s0 vs R5):</b> <code>sqrt(x)</code> 82.43%, <code>log(1+x)</code> 82.67%, <code>log(1+10x)</code> 80.08% (−1.18 to −3.78 pp); RMSprop −0.31 pp, batch 64 −0.49 pp (<a href="references.html#ref-masters2018">Masters &amp; Luschi, 2018</a>), batch 256 −1.18 pp (<a href="references.html#ref-rolnick2017">Rolnick et al., 2017</a>), <code>val_loss</code> early stopping −0.07 pp; radius-only <code>(r)</code> 79.65%.</li>
         </ul>
       </details>
+      </details>
     </div>
   </article>
 
   <!-- 4. INTERACTIVE LAB LINKS (BATCH 2 CONCEPTS) -->
-  <h2 class="section-head">Try It: Related Interactive Labs</h2>
+  <h2 class="section-head" data-toc="Labs on concept pages" data-level="try">Try It: Related Interactive Labs</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/conv-pooling-coordconv.html">
       <b>Lab · Convolution, GAP &amp; CoordConv</b>
@@ -190,7 +233,7 @@
   </div>
 
   <!-- 5. WHY NOT...? -->
-  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <h2 class="section-head" data-toc="Why not the alternatives?" data-level="deeper">Why Not the Alternatives?</h2>
   <div class="compare-grid">
     <article class="compare-card">
       <h3>Comparing seed-0 screens</h3>
@@ -213,7 +256,7 @@
   </div>
 
   <!-- 6. COMMON MISTAKES -->
-  <section class="mistakes-box">
+  <section class="mistakes-box" id="mistakes" data-toc="Mistakes caught" data-level="basic">
     <h3>Common Mistakes Caught &amp; Avoided in Step 3</h3>
     <ul>
       <li><b>Reading a patience-10 seed SD (1.42 pp) as true training randomness:</b> Checking best epochs revealed premature plateau stops; patience 30 cut SD to <code>0.51 pp</code>.</li>
@@ -223,7 +266,7 @@
   </section>
 
   <!-- 7. WORKED EXAMPLE & QUIZ -->
-  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <h2 class="section-head" data-toc="Worked example and quiz" data-level="check">Worked Example &amp; Quick Check</h2>
   <div class="worked-example">
     <h3>Worked Example</h3>
     <p><b>Question:</b> Under patience 30, ten seeds of Rung 5 have single-run SD <code>s = 0.513 pp</code> (95% chi-square CI <code>[0.353, 0.936]</code>). Why does this agree with both Rule 1's <code>1.0 pp</code> single-run gate and Rule 3's <code>0.5 pp</code> five-seed tie band?</p>

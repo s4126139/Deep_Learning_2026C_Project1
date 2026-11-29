@@ -28,7 +28,7 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
@@ -37,18 +37,22 @@
     </div>
     <h1>Define the Task &amp; Inspect the Data (EDA)</h1>
     <p class="hero-question">What actually are these 30,000 images, are any broken or misleading, and how should we measure success?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>This step looked closely at the 30,000 images before training anything. They turn out to be frequency pictures (Fourier spectra): a bright streak shows the direction of a pattern, and the classes differ mainly in that direction. About one image in ten is a lone streak whose label looks random, so even a perfect model would score only about 91%. We chose plain accuracy to measure success.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the key numbers</summary>
       <ul>
         <li>Every image is exactly point-symmetric about <code>(16, 16)</code> (max pixel difference <code>2.38e-15</code>)—matching centred <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier magnitude spectra</a> with 514 independent pixels (513 varying).</li>
         <li>Classes are nearly balanced (the largest class is <code>1.14</code> times the smallest) and shuffled, with no single-statistic shortcut (η² ≤ 0.116) and zero near-duplicates—but <span class="tag tag-noise">≈10% streak-dominated images</span> are irrelevant open-set noise carrying random-like labels (accuracy bounded above by about <code>91%</code>).</li>
         <li>We chose <b>accuracy</b> as our primary metric, backed by three tiers of performance, efficiency, and reliability measures.</li>
       </ul>
-    </div>
+    </details>
   </section>
 
   <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
-  <h2 class="section-head">Words You'll Meet</h2>
+  <h2 class="section-head" data-toc="Words you'll meet" data-level="basic">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/fourier-transform.html">
       <b>Fourier spectrum</b>
@@ -87,7 +91,7 @@
   <!-- 3. IDEA CARDS (5 SEGMENTED CARDS, VISUAL LEFT / TEXT RIGHT) -->
   <h2 class="section-head">Key Ideas &amp; Evidence</h2>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-spectra" data-toc="The images are frequency pictures" data-level="basic">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_samples.png" alt="Twelve random 32 by 32 greyscale Fourier spectrum images for each of the nine classes a through k">
@@ -96,6 +100,10 @@
     </div>
     <div class="idea-body">
       <h3>1. The images match 2-D Fourier magnitude spectra</h3>
+      <p class="idea-point">Every image is a 2-D frequency picture (a Fourier magnitude spectrum), so <b>each image looks exactly the same after a half turn about its centre pixel</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Twelve random images per class. Each is brightest at the centre pixel, and its streaks and blobs pass through the centre: the lower-left half repeats the upper-right half, turned around the centre. Labs 1 and 2 below show why.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
       <p>Think of a musical chord split by an equaliser into bass and treble bars. A 2-D <a class="term" href="concepts/fourier-transform.html" data-term="concept-fourier">Fourier spectrum</a> does the same for images: centre = broad average brightness, outer ring = fine stripes, and a bright streak points perpendicular to strong stripes.</p>
       <p><b>Exact proof:</b> Every real image's magnitude spectrum obeys <code>|F(u, v)| = |F(−u, −v)|</code> (Gonzalez &amp; Woods, 2018). Testing all 30,000 images about <code>(16, 16)</code>—pairing <code>(i, j)</code> with <code>((32−i) mod 32, (32−j) mod 32)</code>—gave correlation <b>1.0000</b> and max pixel difference <b>2.38 × 10<sup>−15</sup></b>! Only <b>514 of 1,024 pixels</b> are independent.</p>
       <details>
@@ -108,10 +116,125 @@
           </table>
         </div>
       </details>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <section class="widget-card" data-widget="fourier-mixer" id="lab-fourier" data-toc="Lab: mix waves, see the spectrum" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 1 · Fourier Wave Mixer (1-D Analogy)</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">A signal built from three waves (slow, medium, fast) and its spectrum: the same idea the 32 × 32 images use in two dimensions.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Move one wave's slider to change how strong that wave is.</li>
+        <li>Watch which pair of spectrum bars grows, and how far from the centre it sits.</li>
+        <li>Open <i>More controls</i> for ready-made mixes.</li>
+      </ol>
+    </div>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="f1">Slow wave (1×) <span data-val="1">0.80</span></label>
+        <input id="f1" type="range" min="0" max="1" step="0.05" value="0.80" data-freq="1">
+      </div>
+      <div class="control-group">
+        <label for="f2">Medium wave (3×) <span data-val="2">0.45</span></label>
+        <input id="f2" type="range" min="0" max="1" step="0.05" value="0.45" data-freq="2">
+      </div>
+      <div class="control-group">
+        <label for="f3">Fast wave (7×) <span data-val="3">0.25</span></label>
+        <input id="f3" type="range" min="0" max="1" step="0.05" value="0.25" data-freq="3">
+      </div>
+    </div>
+    <details class="w-more">
+      <summary>More controls</summary>
+      <div class="widget-controls" role="group" aria-label="Presets">
+        <button type="button" class="btn" data-preset="1,0,0">Preset: Slow only</button>
+        <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Chord mix</button>
+        <button type="button" class="btn" data-preset="0.2,0.1,1">Preset: Fine ripple</button>
+        <button type="button" class="btn" data-preset="0,0,0">Preset: Silence</button>
+      </div>
+    </details>
+    <div class="fm-panels">
+      <svg class="w3-svg fm-wave" viewBox="0 0 360 236" role="img" aria-label="Left: the 1×, 3× and 7× sine waves with their amplitudes, and their sum sampled at 32 points."></svg>
+      <svg class="w3-svg fm-spec" viewBox="0 0 360 316" role="img" aria-label="Right: the centred magnitude spectrum of the sum, with one mirrored pair of bars per wave at plus and minus its frequency; below, the sum repeated as the rows of a 32 by 32 image and that image's spectrum, where each wave lights two cells on row 16 at its frequency's distance from the centre."></svg>
+    </div>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> Slide only <i>Fast (7×)</i> up to <code>1.00</code>. How many spectrum bars move, and how far from the centre of the 32 × 32 spectrum do its two dots sit?</p>
+      <div class="widget-readout"></div>
+      <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present. A real signal puts each frequency at a mirrored pair, and the pair's distance from the centre is the frequency: in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
+    </details>
+  </section>
+
+  <section class="widget-card" data-widget="symmetry-picker" id="lab-symmetry" data-toc="Lab: find a pixel's partner" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 2 · 32 × 32 Point-Symmetry Pixel Picker</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">The 32 × 32 pixel grid of one image. Every pixel has an exact partner with the same value, mirrored through the centre of pixel <code>(16, 16)</code>.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Click any square, or an example button, to select a pixel.</li>
+        <li>Compare its exact partner (green) with where a plain 180° turn would land (orange).</li>
+        <li>Press <b>Play</b> beside the grid to count how many pixels are independent.</li>
+      </ol>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Example pixels">
+      <span class="s2-row-label">Examples:</span>
+      <button type="button" class="btn" data-sp-pick="6,10">(6, 10) inside</button>
+      <button type="button" class="btn" data-sp-pick="0,5">(0, 5) wraps</button>
+      <button type="button" class="btn" data-sp-pick="0,16">(0, 16) self-paired</button>
+      <button type="button" class="btn" data-sp-pick="16,16">(16, 16) centre</button>
+      <button type="button" class="btn" data-sp-pick="31,31">(31, 31) corner</button>
+    </div>
+    <details class="w-more">
+      <summary>More controls</summary>
+      <div class="widget-controls">
+        <label>Row <code>i</code>: <input type="number" min="0" max="31" value="6" data-coord="row" style="width:68px"></label>
+        <label>Col <code>j</code>: <input type="number" min="0" max="31" value="10" data-coord="col" style="width:68px"></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem">
+          <input type="checkbox" checked data-toggle="half"> Shade 514 independent pixels
+        </label>
+      </div>
+    </details>
+    <div class="sym-wrap">
+      <div class="sp-grid" tabindex="0" aria-label="32 by 32 pixel grid. Click a pixel, or focus the grid and use the arrow keys.">
+        <svg class="w3-svg sp-svg" viewBox="0 0 366 362" role="img" aria-label="32 by 32 grid showing the selected pixel, its exact Fourier partner reached through the centre of pixel (16, 16), any wrap-around past row or column 31, and the wrong partner of a plain 180 degree turn about (15.5, 15.5)."></svg>
+        <p class="sp-legend">
+          <span><i class="sp-sw sp-sw-sel"></i>selected</span>
+          <span><i class="sp-sw sp-sw-exact"></i>exact partner</span>
+          <span><i class="sp-sw sp-sw-wrong"></i>plain 180° turn</span>
+          <span><i class="sp-sw sp-sw-ghost"></i>before wrapping</span>
+          <span><i class="sp-sw sp-sw-pivot"></i>pivot: centre of (16, 16)</span>
+          <span><i class="sp-sw sp-sw-pivot-wrong"></i>(15.5, 15.5)</span>
+        </p>
+      </div>
+      <div>
+        <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+        <p class="w-how-title" style="margin-top:14px">Count the independent pixels</p>
+        <div class="widget-controls" role="group" aria-label="Count the independent pixels">
+          <button type="button" class="btn" data-sp-step="-1">◀ Prev row</button>
+          <button type="button" class="btn" data-sp-play aria-pressed="false">Play</button>
+          <button type="button" class="btn" data-sp-step="1">Next row ▶</button>
+        </div>
+        <p class="sp-count" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land, and why is a plain 180° turn wrong? Then press <i>Play</i>: where will the count of independent pixels stop?</p>
+      <div class="widget-readout"></div>
+      <p class="sp-tip">Tip: click any square, type row/col numbers, or focus the grid and press the arrow keys. During the count, green cells start a new value and grey cells repeat a partner already counted.</p>
+      <p class="takeaway"><b>Takeaway:</b> Exact Fourier reflection wraps modulo 32 around <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 fixed + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
+    </details>
+  </section>
+
+  <article class="idea-card" id="idea-angles" data-toc="Classes differ by streak angle" data-level="basic">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_orientation.png" alt="Polar histograms of dominant streak orientation angles for each of the nine classes ordered from near-vertical to diagonal with a sparse 15 to 75 degree sector">
@@ -120,6 +243,10 @@
     </div>
     <div class="idea-body">
       <h3>2. Angle ordering explains why flips are unsafe</h3>
+      <p class="idea-point">The classes differ mainly in the angle of their streaks, so <b>flipping or rotating an image can turn it into another class</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Each rose shows how often one class's streaks point in each direction (0° is horizontal, 90° vertical). Classes <code>e</code> and <code>c</code> point almost straight up, <code>b</code> and <code>g</code> lean a little, the other five lean diagonally, and almost nothing points between 15° and 75°. Lab 3 below flips them for you.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>Pairwise Pearson correlation across all 36 pairs of class mean images is <b>0.958–0.996</b>. Across the <b>23,542 directional images (78.5%)</b> with elongation above <code>0.15</code> (excluded shares range from <code>11.7%</code> in <code>d</code> to <code>32.9%</code> in <code>h</code>), unwrapping the axial streak angle at <code>45°</code> orders the classes from <code>e, c</code> near vertical (<code>99.9°</code>, <code>102.3°</code>), through <code>b</code> (<code>114.9°</code>) and <code>g</code> (<code>128.2°</code>), to a five-class diagonal cluster between <code>137.3°</code> and <code>150.7°</code> (<code>h, f, k, a, d</code>; consecutive gaps <code>0.6°–13.3°</code>). Repeating at elongation cut-offs <code>0.10</code> (<b>90.0%</b> kept) and <code>0.25</code> (<b>48.2%</b> kept) preserves <code>e, c, b, g</code> followed by the five-class cluster, while the rank order inside that five-class cluster shifts at <code>0.25</code> (its medians sit only a few degrees apart). Within-class spread is far wider—interquartile ranges span <b>23.8°–41.7°</b>—so angle alone cannot identify a class; surrounding texture separates neighbouring classes.</p>
       <p>Because <a class="term" href="concepts/data-augmentation.html" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard flips fail: mirroring sends <code>b, g</code> and the five diagonal medians (<code>115°–151°</code>) into the almost empty <code>29°–65°</code> zone!</p>
       <details>
@@ -137,10 +264,62 @@
           </table>
         </div>
       </details>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <section class="widget-card" data-widget="angle-demo" id="lab-angles" data-toc="Lab: flip a class's streak" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">The nine classes' typical streak angles on a half-circle, and what a flip or a turn does to one class's streak.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Pick a class.</li>
+        <li>Press a flip or rotate button.</li>
+        <li>See where the streak lands: in the empty zone, on another class, or unchanged.</li>
+      </ol>
+    </div>
+    <div class="widget-controls">
+      <label for="angle-cls"><b>Class:</b></label>
+      <select id="angle-cls">
+        <option value="e">e · 99.9° (near-vertical)</option>
+        <option value="c">c · 102.3° (near-vertical)</option>
+        <option value="b">b · 114.9° (intermediate)</option>
+        <option value="g">g · 128.2° (intermediate)</option>
+        <option value="h">h · 137.3° (diagonal)</option>
+        <option value="f" selected>f · 139.0° (diagonal)</option>
+        <option value="k">k · 139.6° (diagonal)</option>
+        <option value="a">a · 146.4° (diagonal)</option>
+        <option value="d">d · 150.7° (diagonal)</option>
+      </select>
+      <button type="button" class="btn" data-transform="lr">Left–Right Flip</button>
+      <button type="button" class="btn" data-transform="ud">Up–Down Flip</button>
+      <button type="button" class="btn" data-transform="rot90">Rotate 90°</button>
+      <button type="button" class="btn" data-transform="rot180">180° Reflect</button>
+    </div>
+    <details class="w-more">
+      <summary>More controls</summary>
+      <div class="widget-controls">
+        <button type="button" class="btn" data-ad-replay>Replay</button>
+      </div>
+    </details>
+    <div class="ad-panels">
+      <svg class="w3-svg ad-dial" viewBox="0 0 380 222" role="img" aria-label="Semicircle of streak angles from 0 to 180 degrees with the nine class medians, the sparse 15 to 75 degree zone, the original streak angle and the transformed one."></svg>
+      <svg class="w3-svg ad-tile" viewBox="0 0 224 240" role="img" aria-label="The streak drawn on a dark 32 by 32 spectrum tile through the centre pixel, before and after the transform, with the mirror axis of a flip."></svg>
+    </div>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>139.0°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the sparse <code>15°–75°</code> sector? Watch the streak on the spectrum tile as it flips.</p>
+      <div class="widget-readout"></div>
+      <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push classes into angles that are rare for them or typical of another class—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
+    </details>
+  </section>
+
+  <article class="idea-card" id="idea-shortcut" data-toc="No shortcut, no duplicates" data-level="deeper">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_class_statistics.png" alt="Box plots of five summary statistics across all nine classes showing heavy overlap and eta-squared at most 0.116">
@@ -149,6 +328,10 @@
     </div>
     <div class="idea-body">
       <h3>3. No trivial shortcut, no near-duplicates</h3>
+      <p class="idea-point">No simple number such as overall brightness separates the classes, and <b>no image is a near-copy of another</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Each panel shows one summary number per class (each box holds the middle half of that class's images). The boxes of all nine classes overlap almost completely, so none of these numbers could act as a shortcut.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>Could a network cheat using overall brightness or a border artefact (Geirhos et al., 2020)? All five summary stats have <a class="term" href="concepts/eta-squared.html" data-term="concept-eta2">η² ≤ 0.116</a> (mean <code>0.037</code>, std <code>0.083</code>, 2-px border <code>0.013</code>, 8×8 centre <code>0.116</code>, outer ring <code>0.022</code>)—no easy shortcut (Step 3 double-checks with logistic regression).</p>
       <p><b>Structure &amp; duplicates:</b> <a class="term" href="concepts/pca.html" data-term="concept-pca-tsne">PCA</a> needs <b>377 of at most 513 components (73%)</b> for 95% variance (giving no reason to try linear PCA compression), while the central <b>16×16</b> (25% of pixels) holds <b>67%</b> (<b>20×20</b>, 39% of pixels, holds <b>80%</b>) of between-class variance. All-pairs Pearson search finds median closest-neighbour correlation <b>0.833</b>, overall 1-NN same-label rate <b>67.0%</b>, and <b>zero near-duplicates</b> (Barz &amp; Denzler, 2020): <code>r<sub>max</sub> = 0.972</code>, <b>0</b> images ≥ 0.98, <b>34</b> ≥ 0.95 (<b>32</b> conflicting labels).</p>
       <details>
@@ -157,10 +340,11 @@
         <figure><img src="../artifacts/figures/eda_structure.png" alt="PCA explained variance curve and spatial variance maps"><figcaption>377 PCA components for 95% variance; class differences concentrate centrally.</figcaption></figure>
         <figure><img src="../artifacts/figures/eda_nn_similarity.png" alt="Histogram of nearest-neighbour Pearson correlations"><figcaption>1-NN similarity histogram: 0 pairs ≥ 0.98; right shoulder 0.89–0.94 is streak noise.</figcaption></figure>
       </details>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-noise" data-toc="One image in ten is noise" data-level="basic">
     <div class="idea-visual">
       <figure>
         <img src="../artifacts/figures/eda_tsne.png" alt="t-SNE map of 5,000 images showing a main overlapping cloud and a detached 10 percent crescent island mixing all nine classes">
@@ -169,6 +353,10 @@
     </div>
     <div class="idea-body">
       <h3>4. Roughly 10% are streak-dominated noise</h3>
+      <p class="idea-point">About one image in ten is a single bright streak whose label looks random, so <b>even a perfect model would score only about 91%</b>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>t-SNE places similar images close together. The detached crescent on the right holds the streak images, and it mixes all nine colours evenly: those labels do not cluster the way real classes do.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
       <p>To detect streak-dominated images <i>without labels</i>, we scan angles <code>φ ∈ {0°, 2°, …, 178°}</code> in ring <code>2 ≤ r ≤ 14</code>:</p>
       <div class="formula">line_ratio = max_φ ( mean_on(d ≤ 1) / mean_off(d ≥ 3) )</div>
       <p>Three model-free tests—class-share <a class="term" href="concepts/chi-squared-test.html" data-term="concept-chi2"><code>χ²</code></a>, label against line direction (near-horizontal within 22.5° or not), and the raw-pixel <a class="term" href="concepts/correlation-nearest-neighbour.html" data-term="concept-corr-nn">1-NN</a> same-label rate with a <a class="term" href="concepts/wilson-interval.html" data-term="concept-wilson">95% Wilson interval</a>—are all consistent with random labels when pooled above <code>2.6</code> (<b>2,124</b> images in float32, <code>7.1%</code>, <code>222–250</code> per class; 1-NN <b>12.1%</b>, 95% interval <code>[10.8%, 13.6%]</code> containing <code>11.1%</code> chance; <code>χ² = 3.8</code>; direction <code>p = 0.42</code>). Taken alone, the <code>(2.6, 2.8]</code> band still sits slightly above chance (<code>13.7%</code>, interval <code>[11.5%, 16.3%]</code>), which is why Step 2's train-only rule lands higher. Treating images above <code>2.2</code> as a mixture estimates <b>about 3,000 (≈10%)</b> noisy images (<code>2,981</code>, <code>9.9%</code>). These are <b>irrelevant images with random labels (open-set noise)</b>, not mislabelled pattern images. The 500-image t-SNE island coincides with high <code>line_ratio</code> (<code>67%</code> above 2.6; <code>336</code> of the sample's <code>341</code> images above 2.6), confirming the pixel-space population rather than the label result independently.</p>
@@ -191,10 +379,11 @@
         </div>
         <p>Borderline <code>(2.3, 2.6]</code> (1,357 images, 4.5%) holds about <b>290</b> more <code>d</code> and <code>g</code> images than their dataset shares predict (<code>d</code>: 238 vs 150 expected; <code>g</code>: 361 vs 158)—genuine class signal inside the transition zone, which is why Step 2's arm C down-weights it and what arm F pays for removing more noise. Other outliers: 122 stat, 0 PCA, 300 lowest-1% fit (87% &gt; 2.6 vs 7.1% overall). Total in <code>artifacts/suspects.csv</code>: <b>3,601 (12.0%)</b> (descriptive only; no image is removed because of it).</p>
       </details>
+      </details>
     </div>
   </article>
 
-  <article class="idea-card">
+  <article class="idea-card" id="idea-metric" data-toc="Measure accuracy, size and speed" data-level="basic">
     <div class="idea-visual">
       <svg class="tier-svg" viewBox="0 0 360 296" role="img" aria-label="Three tiers of measures. Tier 1, ranked by the rubric (80% of marks): accuracy, trainable parameters, inference time (a) and (b). Tier 2, cost indicators: FLOPs per image, total parameters, .keras size, training time. Tier 3, reliability and diagnostics: multi-seed mean and SD, train–val gap, macro-F1, accuracy on images at or below tau.">
         <rect x="2" y="4" width="356" height="94" rx="8" fill="#eef5fc" stroke="#005ab5" stroke-width="1.6"/>
@@ -217,133 +406,19 @@
     </div>
     <div class="idea-body">
       <h3>5. Metric choice &amp; three tiers of measures</h3>
+      <p class="idea-point">We measure success with <b>plain accuracy</b>, and always report model size and speed next to it.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Three tiers of measures. The top tier is what the rubric ranks (accuracy, trainable parameters, inference time); the second tracks other costs; the third checks that results are reliable.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
       <p>The student chose <a class="term" href="concepts/accuracy-macro-f1.html" data-term="concept-acc-f1"><b>accuracy</b></a> (24 Nov): classes are nearly balanced (the largest class is <code>1.14</code> times the smallest), stay balanced after cleaning, Cell 3 reports accuracy anyway, and on label-independent noise expected accuracy stays between <code>10.22%</code> and <code>11.64%</code> regardless of predictions (moving overall accuracy by at most about <code>0.14 pp</code>).</p>
       <p>Because the grader's timing script is unpublished, we time inference two ways after a warm-up (hardware, batch size, TF version stated): <b>(a)</b> whole-split <code>predict_fn</code> in ms/image on CPU &amp; GPU (primary); <b>(b)</b> batch-1 median &amp; p90 latency over ≥ 1,000 calls (Reddi et al., 2020).</p>
       <div class="open-note"><b>Open proposal:</b> Pick the smallest, fastest model on the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto front</a> within <b><i>X</i> pp</b> of the best validation accuracy. Margin <i>X</i> is set after Step 3's baseline.</div>
+      </details>
     </div>
   </article>
 
-  <!-- 4. TRY IT: 3 INTERACTIVE WIDGETS -->
-  <h2 class="section-head">Try It: Three Interactive Labs</h2>
-
-  <!-- Widget 2: Fourier Wave Mixer -->
-  <section class="widget-card" data-widget="fourier-mixer">
-    <div class="widget-head">
-      <h3>Lab 1 · Fourier Wave Mixer (1-D Analogy)</h3>
-      <button type="button" class="btn-reset">Reset</button>
-    </div>
-    <p class="predict-prompt"><b>Predict:</b> Slide only <i>Fast (7×)</i> up to <code>1.00</code>. How many spectrum bars move, and how far from the centre of the 32 × 32 spectrum do its two dots sit?</p>
-    <div class="widget-controls">
-      <div class="control-group">
-        <label for="f1">Slow wave (1×) <span data-val="1">0.80</span></label>
-        <input id="f1" type="range" min="0" max="1" step="0.05" value="0.80" data-freq="1">
-      </div>
-      <div class="control-group">
-        <label for="f2">Medium wave (3×) <span data-val="2">0.45</span></label>
-        <input id="f2" type="range" min="0" max="1" step="0.05" value="0.45" data-freq="2">
-      </div>
-      <div class="control-group">
-        <label for="f3">Fast wave (7×) <span data-val="3">0.25</span></label>
-        <input id="f3" type="range" min="0" max="1" step="0.05" value="0.25" data-freq="3">
-      </div>
-    </div>
-    <div class="widget-controls" role="group" aria-label="Presets">
-      <button type="button" class="btn" data-preset="1,0,0">Preset: Slow only</button>
-      <button type="button" class="btn" data-preset="0.8,0.45,0.25">Preset: Chord mix</button>
-      <button type="button" class="btn" data-preset="0.2,0.1,1">Preset: Fine ripple</button>
-      <button type="button" class="btn" data-preset="0,0,0">Preset: Silence</button>
-    </div>
-    <div class="fm-panels">
-      <svg class="w3-svg fm-wave" viewBox="0 0 360 236" role="img" aria-label="Left: the 1×, 3× and 7× sine waves with their amplitudes, and their sum sampled at 32 points."></svg>
-      <svg class="w3-svg fm-spec" viewBox="0 0 360 316" role="img" aria-label="Right: the centred magnitude spectrum of the sum, with one mirrored pair of bars per wave at plus and minus its frequency; below, the sum repeated as the rows of a 32 by 32 image and that image's spectrum, where each wave lights two cells on row 16 at its frequency's distance from the centre."></svg>
-    </div>
-    <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> A spectrum simply lists how much of each frequency is present. A real signal puts each frequency at a mirrored pair, and the pair's distance from the centre is the frequency: in our 2-D 32 × 32 images, centre pixels are slow broad waves and outer pixels are fast fine stripes.</p>
-  </section>
-
-  <!-- Widget 3: Symmetry Pixel Picker -->
-  <section class="widget-card" data-widget="symmetry-picker">
-    <div class="widget-head">
-      <h3>Lab 2 · 32 × 32 Point-Symmetry Pixel Picker</h3>
-      <button type="button" class="btn-reset">Reset</button>
-    </div>
-    <p class="predict-prompt"><b>Predict:</b> If you click pixel <code>(0, 5)</code> on the top row, where does its exact Fourier partner land, and why is a plain 180° turn wrong? Then press <i>Play</i>: where will the count of independent pixels stop?</p>
-    <div class="widget-controls">
-      <label>Row <code>i</code>: <input type="number" min="0" max="31" value="6" data-coord="row" style="width:68px"></label>
-      <label>Col <code>j</code>: <input type="number" min="0" max="31" value="10" data-coord="col" style="width:68px"></label>
-      <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem">
-        <input type="checkbox" checked data-toggle="half"> Shade 514 independent pixels
-      </label>
-    </div>
-    <div class="widget-controls" role="group" aria-label="Example pixels">
-      <button type="button" class="btn" data-sp-pick="6,10">(6, 10) inside</button>
-      <button type="button" class="btn" data-sp-pick="0,5">(0, 5) wraps</button>
-      <button type="button" class="btn" data-sp-pick="0,16">(0, 16) self-paired</button>
-      <button type="button" class="btn" data-sp-pick="16,16">(16, 16) centre</button>
-      <button type="button" class="btn" data-sp-pick="31,31">(31, 31) corner</button>
-    </div>
-    <div class="sym-wrap">
-      <div class="sp-grid" tabindex="0" aria-label="32 by 32 pixel grid. Click a pixel, or focus the grid and use the arrow keys.">
-        <svg class="w3-svg sp-svg" viewBox="0 0 366 362" role="img" aria-label="32 by 32 grid showing the selected pixel, its exact Fourier partner reached through the centre of pixel (16, 16), any wrap-around past row or column 31, and the wrong partner of a plain 180 degree turn about (15.5, 15.5)."></svg>
-        <p class="sp-legend">
-          <span><i class="sp-sw sp-sw-sel"></i>selected</span>
-          <span><i class="sp-sw sp-sw-exact"></i>exact partner</span>
-          <span><i class="sp-sw sp-sw-wrong"></i>plain 180° turn</span>
-          <span><i class="sp-sw sp-sw-ghost"></i>before wrapping</span>
-          <span><i class="sp-sw sp-sw-pivot"></i>pivot: centre of (16, 16)</span>
-          <span><i class="sp-sw sp-sw-pivot-wrong"></i>(15.5, 15.5)</span>
-        </p>
-      </div>
-      <div>
-        <div class="widget-readout" aria-live="polite"></div>
-        <div class="widget-controls" role="group" aria-label="Count the independent pixels">
-          <button type="button" class="btn" data-sp-step="-1">◀ Prev row</button>
-          <button type="button" class="btn" data-sp-play aria-pressed="false">Play</button>
-          <button type="button" class="btn" data-sp-step="1">Next row ▶</button>
-        </div>
-        <p class="sp-count" aria-live="polite"></p>
-        <p class="sp-tip">Tip: click any square, type row/col numbers, or focus the grid and press the arrow keys. During the count, green cells start a new value and grey cells repeat a partner already counted.</p>
-      </div>
-    </div>
-    <p class="takeaway"><b>Takeaway:</b> Exact Fourier reflection wraps modulo 32 around <code>(16, 16)</code>, leaving only <b>514</b> independent pixels (4 fixed + 510 mirrored pairs). Plain 180° rotation pivots around <code>(15.5, 15.5)</code> and misses by 1 pixel.</p>
-  </section>
-
-  <!-- Widget 4: Flip / Rotate Angle Demo -->
-  <section class="widget-card" data-widget="angle-demo">
-    <div class="widget-head">
-      <h3>Lab 3 · Flip &amp; Rotate Augmentation Safety Demo</h3>
-      <button type="button" class="btn-reset">Reset</button>
-    </div>
-    <p class="predict-prompt"><b>Predict:</b> Pick diagonal class <code>f</code> (<code>139.0°</code>) and apply a Left–Right Flip. Does the new streak land on another class or inside the sparse <code>15°–75°</code> sector? Watch the streak on the spectrum tile as it flips.</p>
-    <div class="widget-controls">
-      <label for="angle-cls"><b>Class:</b></label>
-      <select id="angle-cls">
-        <option value="e">e · 99.9° (near-vertical)</option>
-        <option value="c">c · 102.3° (near-vertical)</option>
-        <option value="b">b · 114.9° (intermediate)</option>
-        <option value="g">g · 128.2° (intermediate)</option>
-        <option value="h">h · 137.3° (diagonal)</option>
-        <option value="f" selected>f · 139.0° (diagonal)</option>
-        <option value="k">k · 139.6° (diagonal)</option>
-        <option value="a">a · 146.4° (diagonal)</option>
-        <option value="d">d · 150.7° (diagonal)</option>
-      </select>
-      <button type="button" class="btn" data-transform="lr">Left–Right Flip</button>
-      <button type="button" class="btn" data-transform="ud">Up–Down Flip</button>
-      <button type="button" class="btn" data-transform="rot90">Rotate 90°</button>
-      <button type="button" class="btn" data-transform="rot180">180° Reflect</button>
-      <button type="button" class="btn" data-ad-replay>Replay</button>
-    </div>
-    <div class="ad-panels">
-      <svg class="w3-svg ad-dial" viewBox="0 0 380 222" role="img" aria-label="Semicircle of streak angles from 0 to 180 degrees with the nine class medians, the sparse 15 to 75 degree zone, the original streak angle and the transformed one."></svg>
-      <svg class="w3-svg ad-tile" viewBox="0 0 224 240" role="img" aria-label="The streak drawn on a dark 32 by 32 spectrum tile through the centre pixel, before and after the transform, with the mirror axis of a flip."></svg>
-    </div>
-    <div class="widget-readout" aria-live="polite"></div>
-    <p class="takeaway"><b>Takeaway:</b> Left–right flips, up–down flips, and 90° rotations push classes into angles that are rare for them or typical of another class—while 180° reflection about <code>(16, 16)</code> is a complete no-op.</p>
-  </section>
-
   <!-- 5. WHY NOT...? -->
-  <h2 class="section-head">Why Not the Alternatives?</h2>
+  <h2 class="section-head" data-toc="Why not the alternatives?" data-level="deeper">Why Not the Alternatives?</h2>
   <div class="compare-grid">
     <article class="compare-card">
       <h3>Primary grading metric</h3>
@@ -360,7 +435,7 @@
   </div>
 
   <!-- 6. COMMON MISTAKES -->
-  <section class="mistakes-box">
+  <section class="mistakes-box" id="mistakes" data-toc="Mistakes to avoid" data-level="basic">
     <h3>Common Mistakes to Avoid</h3>
     <ul>
       <li><b>Treating spectra like camera photos:</b> Random flips and shifts corrupt the physics of the data.</li>
@@ -370,7 +445,7 @@
   </section>
 
   <!-- 7. QUIZ (WORKED EXAMPLE FIRST) -->
-  <h2 class="section-head">Worked Example &amp; Quick Check</h2>
+  <h2 class="section-head" data-toc="Worked example and quiz" data-level="check">Worked Example &amp; Quick Check</h2>
   <div class="worked-example">
     <h3>Worked Example</h3>
     <p><b>Question:</b> If a classifier achieves 100% accuracy on the 90% clean images and guesses uniformly across nine balanced classes on the 10% truly random-label streak-dominated images, what overall accuracy does it get?</p>

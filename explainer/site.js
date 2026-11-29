@@ -530,6 +530,7 @@
         "<p>" + s.detail + "</p>" +
         "<p><b>Gate check:</b> " + s.check + "</p>" +
         (nx ? "<p><b>Hands on:</b> " + nx.label + " → " + NODE[ORDER[nx.to]][0] + "</p>" : "<p><b>Hands on:</b> nothing; the mirror is the end of the report pipeline.</p>");
+      setNotice(root, "<b>" + s.title + "</b> · " + s.who + ". <b>Gate check:</b> " + s.check);
     }
     function sync() {
       playBtn.disabled = reduceMQ.matches;
@@ -732,12 +733,15 @@
       const active = WAVES.map((w, i) => ({ w, i, amp: mags[w.f] / (N / 2) })).filter(o => o.amp > 1e-9);
       if (!active.length) {
         readout.innerHTML = "<b>All three amplitudes are 0:</b> the signal is a flat line, so every frequency bar is empty and the 32 × 32 spectrum is dark.";
+        setNotice(root, "All three amplitudes are 0, so the signal is flat and the spectrum is dark.");
         return;
       }
       readout.innerHTML = "<b>The DFT of the 32 samples recovers each amplitude:</b> " +
         active.map(o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> <code>" + o.amp.toFixed(2) + "</code> at ±" + o.w.f).join(" · ") +
         ". In the 32 × 32 spectrum each wave lights one mirrored pair on row 16, " + o2pairs(active) +
         ": its distance from the centre <code>(16, 16)</code> is its frequency. Each slider moves only its own pair.";
+      setNotice(root, "Each wave adds one mirrored pair of bars, as far from the centre as its frequency: " +
+        active.map(o => "<span class='fm-key fm-t" + (o.i + 1) + "'>" + o.w.f + "×</span> at ±" + o.w.f + " with height <code>" + o.amp.toFixed(2) + "</code>").join(", ") + ".");
     }
     const o2pairs = active => active.map(o => "<code>(16, " + (16 - o.w.f) + ")</code> &amp; <code>(16, " + (16 + o.w.f) + ")</code>").join(", ");
 
@@ -841,6 +845,8 @@
         (wraps.length ? ": the reflection lands on " + wraps.join(" and ") + ", which wraps to 0" : "") +
         (self ? ". <b>Its own partner</b>, one of the 4 self-paired pixels." : ". Same value in every image (max difference <code>2.38e-15</code>).") + "</div>" +
         "<div class='sp-line'><span class='tag sp-tag-wrong'>Plain 180° turn</span> <code>(31 − " + i + ", 31 − " + j + ") = (" + wi + ", " + wj + ")</code>: lands on <code>(" + wi + ", " + wj + ")</code> instead of <code>(" + pi + ", " + pj + ")</code>, because it pivots on <code>(15.5, 15.5)</code>. Over all images it scores median <code>r = 0.7497</code>, not <code>1.0000</code>.</div>";
+      setNotice(root, "The exact partner of <code>(" + i + ", " + j + ")</code> is <code>(" + pi + ", " + pj + ")</code>" +
+        (self ? ": this pixel is its own partner." : (wraps.length ? " (it wraps past the edge)" : "") + "; a plain 180° turn would pick <code>(" + wi + ", " + wj + ")</code> instead."));
       if (S.sweep < 0) {
         countOut.innerHTML = "Press <b>Play</b> or <b>Next row</b> to visit the pixels in reading order: each pixel either starts a new value or finds its partner already counted.";
         return;
@@ -1078,6 +1084,13 @@
           "<span class='tag tag-test'>NO-OP (skip)</span> A line through the centre maps onto itself, and every spectrum is already point-symmetric, so the copy is identical pixel for pixel.";
       }
       readout.innerHTML = msg;
+      const from = "class <code>" + cls.cls + "</code> from <b>" + theta.toFixed(1) + "°</b> to <b>" + next.toFixed(1) + "°</b>";
+      const sparse = next >= 15 && next <= 75;
+      let notice = "Class <code>" + cls.cls + "</code> streaks sit near <b>" + theta.toFixed(1) + "°</b>. Pick a transform to see where they go.";
+      if (S.tf === "lr" || S.tf === "ud") notice = "The flip moves " + from + ": unsafe, because " + (sparse ? "it lands in the sparse <code>15°–75°</code> zone." : "it leaves the angles real class <code>" + cls.cls + "</code> images have.");
+      else if (S.tf === "rot90") notice = "The 90° turn moves " + from + ": unsafe, because " + (sparse ? "it lands in the sparse <code>15°–75°</code> zone." : "it lands near horizontal, where classes <code>a</code> and <code>d</code> live.");
+      else if (S.tf === "rot180") notice = "The 180° reflection keeps <b>" + theta.toFixed(1) + "°</b>: the copy is identical, so it changes nothing.";
+      setNotice(root, notice);
     }
 
     function animate() {
@@ -1315,6 +1328,9 @@
         "Flagged images: newest draw <b>" + last + "</b> (" + pct(last) + "), range <b>" + lo + "–" + hi + "</b> (" + pct(lo) + " to " + pct(hi) + ").<br>" +
         "SD of the flagged share: observed <b>" + pp(sd, 2) + "</b>, theory <b>" + pp(M.sd, 3) + "</b>. " +
         "Class counts fixed: <b>" + M.cls + "</b> · flagged count fixed: <b>" + M.flag + "</b>.";
+      setNotice(root, M.flag === "yes"
+        ? "<b>" + M.name + "</b>: every hold-out gets exactly <b>" + last + "</b> flagged images, so the flagged share cannot drift (SD <b>" + pp(sd, 2) + "</b>)."
+        : "<b>" + M.name + "</b>: over " + s2Int(D) + " draws the flagged count runs from <b>" + lo + "</b> to <b>" + hi + "</b>, a spread of SD <b>" + pp(sd, 2) + "</b> in the flagged share.");
     }
 
     function sync() {
@@ -1472,6 +1488,8 @@
         (n === CHOSEN
           ? "This is the chosen 70/15/15 split: <span class='tag tag-train'>Train " + s2Int(train) + "</span> <span class='tag tag-val'>Val " + s2Int(n) + "</span> <span class='tag tag-test'>🔒 Test " + s2Int(n) + "</span>."
           : "Against the chosen n = 4,500: half-width <b>" + signed(dHw, 2) + " pp</b>, Train <b>" + (dTrain >= 0 ? "+" : "−") + s2Int(Math.abs(dTrain)) + "</b> images.");
+      setNotice(root, "With <b>" + s2Int(n) + "</b> validation images at " + S.p + "% accuracy, the 95% interval around the score is <b>±" + hw.toFixed(2) + " pp</b>" +
+        (n === CHOSEN ? " (our 70/15/15 split)." : ": <b>" + signed(dHw, 2) + " pp</b> against our split, while the training set changes by <b>" + (dTrain >= 0 ? "+" : "−") + s2Int(Math.abs(dTrain)) + "</b> images."));
       nOut.textContent = s2Int(n);
       pOut.textContent = S.p + "%";
       nSlider.value = String(n);
@@ -1588,6 +1606,11 @@
           "<td class='num'><code>" + r.key.toString() + "</code></td>" +
           "<td>" + badge + "</td></tr>";
       }).join("");
+      if (me) {
+        const sl = sliceOf(me.rank, m);
+        setNotice(root, "Image <code>" + me.i + "</code> gets a key <b>" + (Number(me.key) / TWO64 * 100).toFixed(1) + "%</b> of the way to 2<sup>64</sup>, sorts to rank <b>" + (me.rank + 1) + " of " + m + "</b>, and goes to <b>" +
+          (sl === "test" ? "🔒 Test" : sl === "val" ? "Val" : "Train") + "</b>. Try the next index: its key lands somewhere unrelated.");
+      }
     }
 
     function sync() {
@@ -1835,6 +1858,10 @@
         " · " + (rb !== null ? "<code>transition_low</code> = lower edge of bin " + rb + " = <b>" + BINS[rb].lower.toFixed(4) + "</b>" : "<b>no <code>transition_low</code></b>") +
         (Math.abs(S.z - Z95) < 1e-9 ? " (the values in <code>artifacts/split.json</code>)." : ".");
       scanOut.innerHTML = scanText(E);
+      setNotice(root, "<b>Bin " + b.bin + "</b> scores " + pct(b.k / b.n) + " same-label neighbours, interval <code>[" + pct(c.lo) + ", " + pct(c.hi) + "]</code>: " +
+        (E.pass.tau[S.sel] ? "it <b>includes</b> chance (" + pct(D.chance) + ")" : "it <b>excludes</b> chance (" + pct(D.chance) + ")") + ". Result: " +
+        (tb !== null ? "τ = <b>" + BINS[tb].lower.toFixed(4) + "</b>" : "<b>no τ</b>") + " · " +
+        (rb !== null ? "<code>transition_low</code> = <b>" + BINS[rb].lower.toFixed(4) + "</b>." : "<b>no <code>transition_low</code></b>."));
     }
 
     function sync() {
@@ -1997,6 +2024,13 @@
         "<b>Disagreements:</b> b = " + S.b + " (only Model 1 right), c = " + S.c + " (only Model 2 right), m = b + c = <b>" + m + "</b>; the " + s2Int(N_VAL - m) + " ties carry no information. " +
         "Net gap on " + s2Int(N_VAL) + " val images: <b>" + (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2) + " pp</b>.<br>" + sumLine +
         " <span class='mc-note'>(Illustrative numbers; close calls under about 1 pp still get 5 seeds.)</span>";
+      const gapTxt = (gap >= 0 ? "+" : "−") + Math.abs(gap).toFixed(2) + " pp";
+      setNotice(root, m === 0
+        ? "With no disagreements there is no evidence either way: <b>p = 1</b>."
+        : !st.done
+          ? "Only the <b>" + m + "</b> disagreements count. Running two-tail sum so far: <b>" + st.pPart.toFixed(4) + "</b>; press Next or Play to add the rest."
+          : "Only the <b>" + m + "</b> disagreements count: a net gap of <b>" + gapTxt + "</b> gives <b>p = " + st.p.toFixed(4) + "</b>, " +
+            (st.p < ALPHA ? "unlikely if the two models were equally good." : "which could be chance."));
     }
 
     function sync() {
@@ -5607,6 +5641,8 @@
         "<p><b>Epoch " + e + ":</b> " + diagnose(i) + "</p>" +
         "<p><b>If training stopped here,</b> early stopping would restore epoch " + (bP + 1) + " (" + f2(D.pbn[bP]) + ") under PreciseBN but epoch " + (bE + 1) + " (" + f2(D.ema[bE]) + ") under the stale EMA. " +
         "In the real runs (patience 30), PreciseBN stopped at epoch 45 and kept epoch " + PEAK + " (" + f2(D.pbn[PEAK - 1]) + ", " + tau[PEAK - 1].toFixed(1) + "% of random labels memorised). The stale-EMA run missed epoch " + PEAK + " completely (it scored " + f2(D.ema[PEAK - 1]) + " there), ran to epoch " + D.emaStop.of + ", and kept epoch " + D.emaStop.epoch + " (" + f2(D.emaStop.val) + ", " + D.emaStop.tau + "% memorised).</p>";
+      setNotice(root, "<b>Epoch " + e + ":</b> the same weights score <b>" + f2(D.pbn[i]) + "</b> with PreciseBN but " + f2(D.ema[i]) + " with the stale moving averages, an error of <b>" +
+        (D.pbn[i] - D.ema[i]).toFixed(2) + " pp</b>. Random labels memorised at this epoch: " + tau[i].toFixed(1) + "%.");
     }
 
     function sync() {
@@ -5916,6 +5952,9 @@
           kpi("CPU, ms per image", sel.cpu.toFixed(4) + " [IQR " + sel.iqr.toFixed(4) + "]", "quartiles " + sel.q1.toFixed(4) + " to " + sel.q3.toFixed(4) + "; " + (sel === MAIN ? "the main model" : sel.cpu < MAIN.cpu ? (MAIN.cpu / sel.cpu).toFixed(1) + "× faster than the main model" : ratio(sel.cpu, MAIN.cpu) + " the main model's time")) +
           kpi("GPU, ms per image", sel.gpu.toFixed(4), "median of 21 rounds") +
         "</div>";
+      const win = step4Winner(inside, S.axis).model;
+      setNotice(root, "At <b>X = " + S.tol.toFixed(2) + " pp</b>, " + inside.length + " of " + M.length + " models are close enough to the best one; the cheapest of them by " + AX[S.axis].name +
+        " is <b><code>" + win.id + "</code></b>" + (win.role ? " (the " + win.role.toLowerCase() + " model)" : "") + ", at " + AX[S.axis].val(win) + ".");
     }
 
     function sync() {
@@ -5970,6 +6009,133 @@
   }
 
   /* =====================================================================
+     16b. STEP-PAGE READABILITY: PAGE OUTLINE, LEVEL TAGS, FIGURE LIGHTBOX, LIVE "WHAT TO NOTICE"
+     ===================================================================== */
+  const LEVELS = { basic: "Basics", deeper: "Deeper", "try": "Try it", check: "Check" };
+  const levelTag = lvl => '<span class="lvl lvl-' + lvl + '">' + LEVELS[lvl] + "</span>";
+
+  // Each widget writes one live sentence into its "What to notice" line (no-op on concept pages).
+  function setNotice(root, html) {
+    const out = root.querySelector(".w-notice-text");
+    if (out) out.innerHTML = html;
+  }
+
+  // Builds "On this page" from every [data-toc] element in reading order, wraps the page content
+  // so the outline can sit in a sticky side column on wide screens, and tags cards and labs.
+  function initOutline() {
+    const main = document.querySelector("main[data-outline]");
+    if (!main) return;
+    const items = Array.from(main.querySelectorAll("[data-toc]"));
+    items.forEach((el, i) => { if (!el.id) el.id = "sec-" + (i + 1); });
+    main.querySelectorAll(".idea-card[data-level] h3, .widget-card[data-level] .widget-head h3").forEach(h => {
+      const lvl = h.closest("[data-level]").dataset.level;
+      h.insertAdjacentHTML("afterbegin", levelTag(lvl) + " ");
+    });
+
+    const body = document.createElement("div");
+    body.className = "page-body";
+    while (main.firstChild) body.appendChild(main.firstChild);
+    const nav = document.createElement("nav");
+    nav.className = "page-outline";
+    nav.setAttribute("aria-label", "On this page");
+    nav.innerHTML =
+      "<details><summary>On this page</summary>" +
+      '<p class="toc-key" aria-hidden="true">' + ["basic", "deeper", "try", "check"].map(l => '<span class="toc-' + l + '"><i class="toc-dot"></i>' + LEVELS[l] + "</span>").join("") + "</p><ol>" +
+      items.map(el => {
+        const lvl = el.dataset.level || "basic";
+        return '<li class="toc-' + lvl + '"><a href="#' + el.id + '"><i class="toc-dot" aria-hidden="true"></i><span>' + el.dataset.toc +
+          '<span class="sr-only"> (' + LEVELS[lvl] + ")</span></span></a></li>";
+      }).join("") +
+      "</ol></details>";
+    main.append(nav, body);
+    main.classList.add("has-outline");
+
+    // Open as a side column on wide screens; folded at the top on narrow ones.
+    const det = nav.querySelector("details");
+    const wide = window.matchMedia("(min-width: 1200px)");
+    const syncOpen = () => { det.open = wide.matches; };
+    wide.addEventListener("change", syncOpen);
+    syncOpen();
+    nav.addEventListener("click", ev => { if (ev.target.closest("a") && !wide.matches) det.open = false; });
+
+    // Mark the section being read: the last one whose top has passed 30% of the viewport.
+    const links = Array.from(nav.querySelectorAll("a"));
+    let ticking = false;
+    const mark = () => {
+      ticking = false;
+      let cur = 0;
+      items.forEach((el, i) => { if (el.getBoundingClientRect().top < window.innerHeight * 0.3) cur = i; });
+      links.forEach((a, i) => { if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  }
+
+  // Every idea-card figure (image or inline SVG) becomes a button that opens a native <dialog>.
+  // Esc, a click on the backdrop, or the close button closes it; focus returns to the figure.
+  function initLightbox() {
+    const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-visual > svg"));
+    if (!media.length || typeof HTMLDialogElement === "undefined") return;
+    const dlg = document.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "Enlarged figure");
+    dlg.innerHTML = '<div class="lightbox-inner"><button type="button" class="btn lightbox-close">Close ✕</button><div class="lightbox-body"></div></div>';
+    document.body.appendChild(dlg);
+    const body = dlg.querySelector(".lightbox-body");
+    let opener = null;
+    dlg.addEventListener("close", () => { body.innerHTML = ""; if (opener) opener.focus(); });
+    dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
+    dlg.querySelector(".lightbox-close").addEventListener("click", () => dlg.close());
+
+    media.forEach(m => {
+      const fig = m.closest("figure");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zoom-btn";
+      btn.setAttribute("aria-haspopup", "dialog");
+      const name = m.getAttribute("alt") || m.getAttribute("aria-label") || "figure";
+      btn.setAttribute("aria-label", "Enlarge figure: " + name);
+      m.parentNode.insertBefore(btn, m);
+      btn.appendChild(m);
+      const cap = fig && fig.querySelector("figcaption");
+      if (cap) cap.insertAdjacentHTML("beforeend", ' <span class="zoom-cue" aria-hidden="true">⤢ Click to enlarge</span>');
+      else btn.insertAdjacentHTML("afterend", '<p class="zoom-cue" aria-hidden="true">⤢ Click to enlarge</p>');
+      btn.addEventListener("click", () => {
+        opener = btn;
+        const clone = m.cloneNode(true);
+        clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        body.innerHTML = "";
+        body.appendChild(clone);
+        // Scale the image up to the largest size that fits the viewport (the CSS caps stay as a guard).
+        if (clone.tagName === "IMG") {
+          const fit = () => {
+            const k = Math.min((window.innerWidth * 0.96 - 36) / clone.naturalWidth, (window.innerHeight * 0.94 - 140) / clone.naturalHeight);
+            if (k > 0 && isFinite(k)) clone.style.width = Math.round(clone.naturalWidth * k) + "px";
+          };
+          if (clone.complete && clone.naturalWidth) fit(); else clone.addEventListener("load", fit, { once: true });
+        }
+        if (cap) {
+          const c = cap.cloneNode(true);
+          c.querySelectorAll(".zoom-cue").forEach(n => n.remove());
+          body.appendChild(c);
+        }
+        dlg.showModal();
+        dlg.querySelector(".lightbox-close").focus();
+      });
+    });
+  }
+
+  // Inside "Show the numbers", keep bold only for paragraph labels (a <b> that opens its
+  // paragraph or list item); mid-sentence bold is set to normal weight so the eye is not pulled.
+  function softenBold() {
+    document.querySelectorAll(".idea-numbers p > b, .idea-numbers li > b").forEach(b => {
+      let prev = b.previousSibling;
+      while (prev && prev.nodeType === 3 && !prev.textContent.trim()) prev = prev.previousSibling;
+      if (prev) b.classList.add("b-soft");
+    });
+  }
+
+  /* =====================================================================
      17. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
      ===================================================================== */
   window.Project1Explainer = {
@@ -5996,6 +6162,9 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
+    initOutline();
+    initLightbox();
+    softenBold();
     initGlossaryTooltips();
     initQuizzes();
     initConceptSearch();
