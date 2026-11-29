@@ -311,9 +311,9 @@ col
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Press <b>Imbalanced collapse</b>, or type new counts into the table: both bars and both scores redraw.</li>
-      <li>Compare the two bars: the filled area is the score, and a badly handled class takes more area away from the macro-F1 bar when it has few images.</li>
-      <li>Click a class column in either bar to trace that class; open <i>More controls</i> and press <b>Play</b> to add the classes to both sums one at a time.</li>
+      <li>Press <b>Imbalanced collapse</b>, or type new counts into the table: both bars redraw.</li>
+      <li>Compare the bars: the filled area is the score; a small, badly handled class costs the macro-F1 bar more.</li>
+      <li>Click a class in either bar to trace it; in <i>More controls</i>, <b>Play</b> adds the classes one at a time.</li>
     </ol>
     <details class="w-terms">
       <summary>Words used here (6)</summary>
@@ -355,7 +355,7 @@ col
       <svg class="cm-svg" role="img" aria-label="Accuracy strip with class columns as wide as their share of images and filled to their recall, above a macro-F1 strip with equal-width class columns filled to their F1"></svg>
     </div>
   </div>
-  <p class="w-legend"><span><i class="sw" style="--c:var(--train-bd)"></i>blue cells: correct answers (true class = predicted class)</span><span><i class="sw" style="--c:#cfe6d7"></i>green cells: the traced class's row</span><span><i class="sw" style="--c:var(--test-bd)"></i>grey cells: its column</span><span><i class="sw box" style="--c:var(--ink)"></i>black box: the traced class in each bar</span><span><i class="sw dash" style="--c:var(--ink)"></i>dashed line: the bar's average height, the score</span><span><i class="sw box dotted" style="--c:#8a94a6"></i>dotted outline: a class not yet added</span></p>
+  <p class="w-legend"><span><i class="sw" style="--c:var(--train-bd)"></i>blue cells: correct answers</span><span><i class="sw" style="--c:#cfe6d7"></i>green cells: the traced class's row</span><span><i class="sw" style="--c:var(--test-bd)"></i>grey cells: its column</span><span><i class="sw box" style="--c:var(--ink)"></i>black box: the traced class</span><span><i class="sw dash" style="--c:var(--ink)"></i>dashed line: the score</span><span><i class="sw box dotted" style="--c:#8a94a6"></i>dotted: not yet added</span></p>
   <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
   <details class="w-explain">
     <summary>Explain more</summary>

@@ -146,9 +146,9 @@ So only small turns about $(16, 16)$ and symmetrised mild noise remain as Step 5
   <div class="w-how">
     <p class="w-how-title">How to use</p>
     <ol>
-      <li>Press a transformation button, for example <b>90° turn</b>: the red ticks inside move to the angles the classes have after it. The widget opens on <b>Left–right flip</b>.</li>
-      <li>Watch where each red tick lands: on its own blue tick, in the shaded sector the real data barely uses, or on another class's angle.</li>
-      <li>Open <i>More controls</i> to set the small-turn angle (moving that slider switches to Small turn) or <b>Play</b> the transformation step by step.</li>
+      <li>Press <b>90° turn</b> (the widget opens on <b>Left–right flip</b>): the red ticks move to the classes' new angles.</li>
+      <li>Watch where each red tick lands: on its own blue tick, in the shaded sector, or on another class's angle.</li>
+      <li>Open <i>More controls</i> to set the small-turn angle (this switches to Small turn) or <b>Play</b> the move.</li>
     </ol>
     <details class="w-terms">
       <summary>Words used here (4)</summary>

@@ -323,7 +323,7 @@
       <h3>Lab 3 · SHA-256 Deterministic Ordering</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">How the images are put in a fixed shuffled order, shown for a small example of 8 images. Each image number is turned into a huge scrambled number (its SHA-256 key), the images are sorted by key, and the sorted list is cut into Test, Val and Train. It answers how the split can look random yet come out the same every time.</p>
+    <p class="w-what">A small example of 8 images: each image number becomes a huge scrambled number (its SHA-256 key), the images are sorted by key, and the sorted list is cut into Test, Val and Train. It answers how the split can look random yet come out the same every time.</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
@@ -418,13 +418,13 @@
       <h3>Lab 4 · Where Noise Starts: the Cut-off <code>τ</code> (Training Images Only)</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">The training images sorted by streak score (how much brighter the brightest line through the centre is than the rest of the image) and cut into 20 equal groups, bins 0–19, most streak-like on the right. Each dot is the share of a bin's images whose most similar training image has the same label, with its 95% interval. It answers where noise starts: the cut-off τ is set where that share is no better than chance (11.12%, how often two images picked at random share a label).</p>
+    <p class="w-what">Training images sorted by streak score (how much the brightest line through the centre stands out) into 20 equal bins; each dot is the share of a bin's images whose most similar training image has the same label, with its 95% interval. It answers where noise starts: τ is where that share falls to chance (11.12%, two random images sharing a label).</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
-        <li>Press <b>Play</b>: the rule tests bin 19, then bin 18, and stops at the first bin that is clearly better than chance; the line under the chart says when the scan is finished.</li>
+        <li>Press <b>Play</b>: the rule tests bin 19, then 18, and stops at the first bin clearly better than chance.</li>
         <li>Point at or tap any bin: its numbers appear in <i>What to notice</i>.</li>
-        <li>Press <b>transition_low</b> to run the second rule, against the clean level; open <i>More controls</i> to make every interval wider or narrower.</li>
+        <li>Press <b>transition_low</b> for the second rule (against the clean level); <i>More controls</i> widens or narrows the intervals.</li>
       </ol>
       <details class="w-terms">
         <summary>Words used here (8)</summary>

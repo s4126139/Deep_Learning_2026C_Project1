@@ -1598,6 +1598,8 @@ math[display="block"] {
   .concept-article p,
   .concept-article li,
   .concept-article summary { overflow-x: auto; max-width: 100%; }
+  /* A scroll box would clip the step numbers, which sit outside the list item */
+  .concept-article .w-how li { overflow-x: visible; }
 }
 /* Neural-network concept widgets (concepts/*: data-widget="nn-*"): one shared plot style.
    Plots keep a fixed 600-unit viewBox; on phones they scroll sideways instead of shrinking labels. */
@@ -1943,8 +1945,9 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
 /* Widget frame: what it shows, how to use it, one primary control, the visual, a live line */
 .widget-card { margin: 18px 0 28px; scroll-margin-top: calc(var(--nav-h) + 14px); }
 .widget-head .card-level { margin: 0 0 4px; }
-.w-what { color: var(--muted); margin: 0 0 10px; }
+.w-what { color: var(--muted); margin: 0 0 10px; font-size: .95rem; }
 .w-how {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1962,10 +1965,11 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
 }
 .w-how ol { margin: 0; padding-left: 1.3em; }
 .w-how li { margin: 2px 0; max-width: 80ch; }
-/* "Words used here (N)": closed list of the widget's terms, inside the How-to box, under its steps */
-.w-how details.w-terms { background: none; border: 0; padding: 0; margin: 4px 0 0; }
-.w-how details.w-terms > summary { color: var(--train); font-size: .88rem; font-weight: 600; }
-.w-how details.w-terms[open] > summary { margin-bottom: 4px; }
+/* "Words used here (N)": the widget's terms. Its summary sits on the How-to title line, so the
+   closed list adds no row; open, the list flows under the steps. */
+.w-how details.w-terms { background: none; border: 0; padding: 0; margin: 0; }
+.w-how details.w-terms > summary { position: absolute; top: 5px; right: 14px; color: var(--train); font-size: .88rem; font-weight: 600; }
+.w-how details.w-terms[open] > dl { margin-top: 6px; }
 .w-terms dl { margin: 0 0 2px; display: grid; grid-template-columns: fit-content(15em) 1fr; gap: 2px 14px; font-size: .9rem; }
 .w-terms dt { font-weight: 600; }
 .w-terms dd { margin: 0; max-width: 78ch; }
@@ -1974,9 +1978,10 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
   .w-terms dd { margin: 0 0 5px; }
 }
 /* Plain-word legend under a widget's visual: one swatch per colour or line style */
-.w-legend { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: .84rem; color: var(--muted); margin: 6px 0 0; }
-.w-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.w-legend .sw { flex: none; display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--c, #7a8396); }
+.w-legend { font-size: .82rem; line-height: 1.45; color: var(--muted); margin: 6px 0 0; }
+.w-legend > span { display: inline; margin-right: 14px; white-space: normal; }
+.w-legend > span:last-child { margin-right: 0; }
+.w-legend .sw { display: inline-block; vertical-align: middle; margin: -2px 5px 0 0; width: 12px; height: 12px; border-radius: 2px; background: var(--c, #7a8396); }
 .w-legend .sw.line, .w-legend .sw.dash, .w-legend .sw.dot-line { width: 20px; height: 0; border-radius: 0; background: none; border-top: 3px solid var(--c, #7a8396); }
 .w-legend .sw.dash { border-top-style: dashed; }
 .w-legend .sw.dot-line { border-top-style: dotted; }
@@ -1993,7 +1998,9 @@ dialog.lightbox::backdrop { background: rgba(15, 20, 30, .72); }
   margin: 12px 0 0;
   font-size: .95rem;
 }
-.widget-card p.w-notice { max-width: none; }
+.widget-card p.w-notice, .widget-card p.w-legend { max-width: none; }
+/* The description and the steps may run wider than body prose: they sit in a full-width card */
+.widget-card p.w-what, .w-how li { max-width: 100ch; }
 .w-notice-label { font-weight: 700; color: var(--train); margin-right: 4px; }
 details.w-more, details.w-explain { background: none; padding: 6px 12px; }
 details.w-more { margin: 0 0 10px; }

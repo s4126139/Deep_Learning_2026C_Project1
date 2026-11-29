@@ -1574,7 +1574,7 @@
         "<b>Step 1 of 4.</b> Eight inputs in index order, each written as the string <code>\"3007:i\"</code>.",
         "<b>Step 2 of 4.</b> Hash each string with SHA-256 and read its first 8 bytes as one unsigned integer: a key between 0 and 2<sup>64</sup>. Neighbouring indices land far apart.",
         "<b>Step 3 of 4.</b> Sort the keys: rank 1 holds the smallest key. Every Python and NumPy version gives this same order.",
-        "<b>Step 4 of 4" + (S.playing ? "" : " (open More controls to replay from step 1)") + ".</b> Slice the sorted list: the first ⌊(15 × " + m + " + 50)/100⌋ = " + t + " (15% of " + m + ", rounded to the nearest whole number) go to 🔒 Test, the next " + t + " to Val, the other " + (m - 2 * t) + " to Train. The real split does the same inside each of its 18 groups of images."
+        "<b>Step 4 of 4.</b> Slice the sorted list: the first ⌊(15 × " + m + " + 50)/100⌋ = " + t + " (15% of " + m + ", rounded) go to 🔒 Test, the next " + t + " to Val, the other " + (m - 2 * t) + " to Train, as the real split does inside each of its 18 groups."
       ][S.stage];
     }
 

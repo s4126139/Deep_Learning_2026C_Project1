@@ -140,8 +140,8 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
     <p class="w-how-title">How to use</p>
     <ol>
       <li>Press <b>Untrained (all logits 0)</b>, then <b>Confident and wrong</b>: the bars and the black dot on the loss curve move.</li>
-      <li>The blue bar is the probability of the true class; the black dot on the right is the loss. Both numbers are repeated in "What to notice".</li>
-      <li>Press <b>Shift every logit by +40</b> to add 40 to every logit and change nothing else; open <i>More controls</i> to choose the classes, set the logit gap or temperature, or <b>Play</b> the gap from 0 to 12.</li>
+      <li>The blue bar is the true class's probability; the black dot on the right is the loss.</li>
+      <li>Press <b>Shift every logit by +40</b>: it adds 40 to every logit and changes nothing else. Open <i>More controls</i> for the classes, the gap, the temperature, or <b>Play</b>.</li>
     </ol>
     <details class="w-terms">
       <summary>Words used here (5)</summary>
@@ -159,7 +159,7 @@ Cross-entropy is unbounded above: if the true class gets logit gap $-\Delta$ bel
     <button type="button" class="btn" data-nn-preset="right">Confident and right</button>
     <button type="button" class="btn" data-nn-preset="wrong">Confident and wrong</button>
     <button type="button" class="btn" data-nn-set="s:40">Shift every logit by +40</button>
-    <button type="button" class="btn" data-nn-preset="hot">Confident and right, temperature 4</button>
+    <button type="button" class="btn" data-nn-preset="hot">Right, temperature 4</button>
   </div>
   <details class="w-more">
     <summary>More controls</summary>
