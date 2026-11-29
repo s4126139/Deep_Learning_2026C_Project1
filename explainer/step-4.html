@@ -100,7 +100,7 @@
           <tr><td><b>Ceiling:</b> <code>pbn_xcep_l</code></td><td class="num">84.78% ± 0.23</td><td class="num">+0.30 ± 0.09</td><td class="num">2,147,385</td><td class="num">0.8901 [0.0624]</td></tr>
         </table>
       </div>
-      <p><b>Decision (29 Nov):</b> Keeping three stages (an <code>8 × 8</code> map before global average pooling) beat four stages (<code>4 × 4</code>, seed-0 83.19%–84.23%) at every matched width, because finer spatial resolution preserves frequency location. <b><code>grid_s3_w32_c2</code></b> sits inside <code>X = 0.5 pp</code> of <code>pbn_xcep_l</code> at <b>7.4× fewer parameters</b> and <b>10.9× faster CPU inference</b>, so it becomes our <b>main model</b> while <code>pbn_xcep_l</code> stays as the accuracy ceiling and a candidate distillation teacher.</p>
+      <p><b>Decision (29 Nov):</b> Three stages (an <code>8 × 8</code> map before global average pooling) beat four stages (<code>4 × 4</code>) only with two convolutions per stage, at widths 32 and 64 (seed 0: 84.50% vs 84.18%, 84.90% vs 84.23%); with one convolution per stage the pairs lie within noise, and at width 16 four stages lead (82.77% vs 82.25% over five seeds). <b><code>grid_s3_w32_c2</code></b> sits inside <code>X = 0.5 pp</code> of <code>pbn_xcep_l</code> at <b>7.4× fewer parameters</b> and <b>10.9× faster CPU inference</b>, so it becomes our <b>main model</b> while <code>pbn_xcep_l</code> stays as the accuracy ceiling and a candidate distillation teacher.</p>
     </div>
   </article>
 

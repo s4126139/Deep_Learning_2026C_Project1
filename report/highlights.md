@@ -448,13 +448,15 @@ regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
     over five seeds (84.44 ± 0.26% over ten), +1.12 ± 0.17 pp over the step 3 model under the
     same protocol.
   - Four times the width (1,148,297 parameters) adds nothing (−0.03 ± 0.18 pp).
-  - At matched width, a fourth stage (4 × 4 final map) is worse than three (8 × 8).
+  - A fourth stage (4 × 4 final map) is worse than three (8 × 8) only with two convolutions
+    per stage, at widths 32 and 64 (seed 0: 84.50% against 84.18%, 84.90% against 84.23%);
+    with one convolution per stage the pairs are within noise, and at width 16 four stages lead
+    (five seeds: 82.77% against 82.25%). Corrected 29/11 at omp's review of the report draft.
   - The most accurate model of any family, a mini-Xception with 2,147,385 parameters, is
     +0.30 ± 0.09 pp better: a real gap but under X = 0.5 pp, at 7.4 times the parameters and
     10.9 times the CPU time.
 - *Interpretation.* Beyond about 0.3 M parameters, extra capacity buys memorisation, not
-  accuracy (insight 3). Keeping an 8 × 8 map before pooling keeps where in the spectrum a
-  pattern sits, which step 3 showed matters.
+  accuracy (insight 3), which points to label noise rather than capacity as the limit.
 - *Decision (the student, 29/11).* The main model for step 5 is the 288,457-parameter convnet;
   the mini-Xception stays as the accuracy ceiling and a possible distillation teacher.
 
@@ -568,7 +570,8 @@ regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
   times from its minimum while validation accuracy stays within 0.7 pp of its best.
 - **Conditional learning-rate check:** its rule did not fire (large models were not worse, and
   no oscillation above 2 pp), so no extra runs.
-- **Callback overheads:** overfitting diagnostics +7.2% per epoch; PreciseBN validation +4.0%.
+- **Callback overheads:** overfitting diagnostics +11.7% per epoch (re-measured in the fix-round
+  execution; +7.2% in the build); PreciseBN validation +4.0%.
 
 ## Steps 5 to 7
 
