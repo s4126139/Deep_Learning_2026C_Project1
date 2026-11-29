@@ -12,7 +12,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 - **Next:**
   - Step 4 report phase (item 13) passed omp's review (29/11, `4023c33`; omp fixed the wording directly; PDF of record 20 pages, 317 pins, 0 errors, 0 missing characters, 0 overfull). Next: the student looks at Sections 4 and 6.2 and the step 4 explainer chapter; then step 4 is closed and its chips turn "done"; the Overleaf mirror is refreshed when Neon has a gap between GPU blocks.
   - Step 5 build (`notebooks/05_tune.ipynb`, items 1–8, 10–18): stages 5A–5D and item 18 are done and verified by omp (main model 86.23% ± 0.21 with the spectrum input, 86.49% ± 0.17 with the in-model autocorrelation input; compact model 85.20% ± 0.18). Neon is on 5E (distillation, then shrinking); 5F and 5G follow.
-  - Explainer readability (Decisions, 30/11): step pages 0–4 merged (`b287225`); the concept pages (33 pages and the map) are with the Opus worker. **After it reports (the student, 30/11): a widget clarity review of all 32 widgets** (11 on step pages, 21 on 20 concept pages). Independent readers who did not write the text read each widget as a beginner against a fixed test: what it shows; every term, symbol, colour, and axis defined inside the widget; which control to touch first; what the current state means; why it matters for the project. omp checks each widget too; the fixes go back to the worker; omp merges.
+  - Explainer readability (Decisions, 30/11): step pages 0–4 merged (`b287225`) and the Concepts Library merged (`c820563`..`86d0512`). **In progress (the student, 30/11): a widget clarity review of all 32 widgets** (11 on step pages, 21 on 20 concept pages). Four independent readers, who did not write the text, read each widget as a beginner against a fixed eight-point test (`/tmp/widget-review/CONTEXT.md`): what it shows; every term, symbol, colour, and axis defined inside the widget; which control to touch first; what the current state means; why it matters for the project; readouts; self-contained; use. omp checks the findings against each widget, sends the fixes to the worker, and merges.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
   - Done 29/11: step 4 fix round (items 14–17: deterministic 12-epoch BN probe, 6 PreciseBN seed-0 + 4 five-seed BN models, 3 compact five-seed models, 11-model 21-round interleaved timing with 231 raw rounds saved, updated figures).
   - Done 28/11: step 4 build (`notebooks/04_capacity.ipynb`, 60 runs including 13 free-exploration runs and 21-round interleaved timing, items 1–12).
@@ -684,3 +684,20 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
   - **Worker's checks:** 0 console errors and 0 horizontal overflow at 1440, 1280, and 390 px; every widget control driven; quizzes work; SVG text audit clean; `check_concepts.py` 41/41; every numeric token present before is still on each page.
   - **omp's checks:** pages read at 1,440 and 390 px; lightbox opens, closes, and returns focus on steps 1–4; no overflow; no broken images; the corrected step 4 sentence (three against four stages) is intact.
   - **Not changed:** the long prose inside "Show the numbers" is moved, not rewritten. The step 5 page follows the same template when its report phase comes.
+- **Readability pass on the Concepts Library: 33 concept pages and the concept map (same worker; merged by omp as `c820563`..`86d0512`).** Requested by the student (Decisions, 30/11).
+  - **Changed:**
+    - a required `plain:` lead in every source, shown as "In plain words";
+    - a "Read first" row for the prerequisites;
+    - the outline with levels derived from the section type;
+    - a "Basics first" or "Everything" reading mode (Deeper sections are `<details open>`, so printing and no-JS show everything; the choice is stored in `localStorage`);
+    - the lightbox on every figure and inline SVG, and "Enlarge panels" on multi-panel widget rows;
+    - the widget frame with a live notice line on all 21 concept widgets;
+    - a one-line "What this code shows" above each code block;
+    - a six-stage beginner path on the map page, each stage with an "After this you can" line.
+  - **Worker's checks:** build without warnings; `check_concepts.py` 41/41; every numeric token, `<math>` element, and citation link kept on 34 of 34 pages; 0 console errors and 0 overflow at 1440, 1280, and 390 px; every widget control driven; SVG text audit clean.
+  - **omp's checks:**
+    - the build reproduces the committed pages exactly (no diff);
+    - all 33 pages and the map at 1,440 and 390 px have 0 errors, 0 overflow, a plain-words lead, an outline, and no raw TeX, and the reading mode closes every Deeper section;
+    - the 33 new leads were read for accuracy.
+  - **Not changed:** prose, formulas, and numbers inside the sections; the section numbers (the "Read first" row keeps "2.", because the prose and the checker refer to sections by number).
+  - **Not done by the worker:** the widget-text clarity test omp sent as an addition during the run. The independent review above covers it.
