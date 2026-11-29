@@ -125,42 +125,61 @@ Maximising captured variance is mathematically identical to minimising mean squa
     <h3>Interactive 2-D PCA &amp; Projection Explorer</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Drag the line $\mathbf{w}$ around the cloud (or press <i>Play</i>) and watch the spread curve on the right. At which angle is the spread largest, and what happens to the curve on the <i>Round cloud</i> preset?</p>
+  <p class="w-what">A cloud of points, a line $\mathbf{w}$ through its middle, and the spread of the points projected onto that line as it turns; PC1 is the line with the largest spread.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Drag the angle of the line $\mathbf{w}$, or drag in the left panel to turn it.</li>
+      <li>Watch the spread curve on the right: its peak is PC1 and its dip is PC2.</li>
+      <li>Open <i>More controls</i> to reshape the cloud, pick a preset, or step between landmarks.</li>
+    </ol>
+  </div>
   <div class="widget-controls">
-    <div class="control-group">
-      <label for="pca-ang"><span>Cloud tilt angle:</span> <span data-pca-out="angle">35°</span></label>
-      <input id="pca-ang" type="range" min="0" max="180" step="5" value="35" data-pca="angle">
-    </div>
-    <div class="control-group">
-      <label for="pca-sp"><span>Stretch ratio (axis 1 / axis 2):</span> <span data-pca-out="spread">3.5×</span></label>
-      <input id="pca-sp" type="range" min="1" max="6" step="0.5" value="3.5" data-pca="spread">
-    </div>
     <div class="control-group">
       <label for="pca-w"><span>Angle of the line $\mathbf{w}$:</span> <span data-pca-out="cand">0°</span></label>
       <input id="pca-w" type="range" min="0" max="180" step="1" value="0" data-pca="cand">
     </div>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="pca-ang"><span>Cloud tilt angle:</span> <span data-pca-out="angle">35°</span></label>
+        <input id="pca-ang" type="range" min="0" max="180" step="5" value="35" data-pca="angle">
+      </div>
+      <div class="control-group">
+        <label for="pca-sp"><span>Stretch ratio (axis 1 / axis 2):</span> <span data-pca-out="spread">3.5×</span></label>
+        <input id="pca-sp" type="range" min="1" max="6" step="0.5" value="3.5" data-pca="spread">
+      </div>
+    </div>
   <div class="widget-controls" role="group" aria-label="Presets">
     <button type="button" class="btn" data-pca-preset="base">Baseline (35°, 3.5×)</button>
     <button type="button" class="btn" data-pca-preset="round">Round cloud (1.0×)</button>
     <button type="button" class="btn" data-pca-preset="cigar">Thin cigar (6.0×)</button>
     <button type="button" class="btn" data-pca-preset="hand">Section 7 points</button>
   </div>
+    <div class="widget-controls" role="group" aria-label="Turn the line w">
+      <button type="button" class="btn" data-pca-step="-1">◀ Prev landmark</button>
+      <button type="button" class="btn" data-pca-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-pca-step="1">Next landmark ▶</button>
+    </div>
+  </details>
   <div class="pca-panels">
     <svg class="w3-svg pca-scatter" viewBox="0 0 340 300" role="img" aria-label="Point cloud with the candidate line w through its mean, each point's projection onto w, and the eigenvector axes ±v1 and ±v2. Drag anywhere to turn w."></svg>
     <svg class="w3-svg pca-curve" viewBox="0 0 340 300" role="img" aria-label="Spread of the projected points as the line w turns from 0 to 180 degrees: the curve peaks at lambda 1 along PC1 and dips to lambda 2 along PC2."></svg>
   </div>
-  <div class="widget-controls" role="group" aria-label="Turn the line w">
-    <button type="button" class="btn" data-pca-step="-1">◀ Prev landmark</button>
-    <button type="button" class="btn" data-pca-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-pca-step="1">Next landmark ▶</button>
-  </div>
-  <p class="pca-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text pca-check" aria-live="polite"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Drag the line $\mathbf{w}$ around the cloud (or press <i>Play</i>) and watch the spread curve on the right. At which angle is the spread largest, and what happens to the curve on the <i>Round cloud</i> preset?</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> PC1 is the line along which the projections spread the most, so it always aligns with the longest direction of spread, and PC2 sits strictly perpendicular ($\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$). $\mathbf{w}$ and $-\mathbf{w}$ are the same line, so an eigenvector's sign never matters. When spread is roughly equal in many directions (like our 32×32 spectra), many components are needed.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> the first principal direction of the four hand-check points and the share of variance each component explains.</p>
 
 ```python
 import numpy as np

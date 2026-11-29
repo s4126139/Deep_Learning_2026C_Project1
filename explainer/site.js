@@ -2909,6 +2909,8 @@
         [1, 2, 3].map(q => mX(q, true) + " = <code>" + mags[q].toFixed(2) + "</code> and " + mX(N - q, true) + " = <code>" + mags[N - q].toFixed(2) + "</code>").join(" · ") +
         ". <b>Self-paired:</b> " + mX(0) + " = <code>" + w3Num(X0, 2) + "</code> (sum of the samples) and " + mX(4) + " = <code>" + w3Num(X4, 2) + "</code> (alternating sum), both real. " +
         "Only " + w3Math("<mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>4</mn>") + " (5 of 8 bins) are free; on a 32 × 32 spectrum the same rule leaves <b>514 of 1,024</b> pixels.";
+      setNotice(root, "The bars joined by an arc always match: " +
+        [1, 2, 3].map(q => mX(q, true) + " = " + mX(N - q, true) + " = <code>" + mags[q].toFixed(2) + "</code>").join(", ") + ", whatever the samples.");
     }
 
     function syncControls() {
@@ -3149,6 +3151,7 @@
       checkOut.innerHTML = "Line at " + w3Math("<mi>φ</mi>") + " = <code>" + S.phi.toFixed(Number.isInteger(S.phi) ? 0 : 1) + "°</code>: " + w3Math("<mi mathvariant='bold'>w</mi>") +
         " = <code>(" + w3Num(w[0], 3) + ", " + w3Num(w[1], 3) + ")</code>, spread " + wSw + " = <code>" + v.toFixed(4) + "</code>, which is <code>" + (100 * v / total).toFixed(2) +
         "%</code> of the total. The largest spread, " + w3Math("<msub><mi>λ</mi><mn>1</mn></msub>") + " = <code>" + st.l1.toFixed(4) + "</code>, is at <code>" + phi1.toFixed(1) + "°</code>.";
+      setNotice(root, checkOut.innerHTML);   // the line-angle check is the widget's "What to notice" line
       const ratio = st.l2 > 0 ? st.l1 / st.l2 : Infinity;
       readout.innerHTML = "<b>Sample covariance</b> " + w3Math("<mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd>" + mn(st.sxx) + "</mtd><mtd>" + mn(st.sxy) + "</mtd></mtr><mtr><mtd>" + mn(st.sxy) + "</mtd><mtd>" + mn(st.syy) + "</mtd></mtr></mtable><mo>]</mo></mrow>") +
         " from " + (S.mode === "hand" ? "the 4 points of the Section 7 hand check" : "60 points") + ". " +

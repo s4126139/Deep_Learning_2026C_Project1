@@ -111,6 +111,8 @@ In `notebooks/01_eda.ipynb` Cell 30 (5,000-image subsample, PCA-50 pre-reduction
 
 ## 8. Runnable Python code
 
+<p class="code-what"><strong>What this code shows:</strong> t-SNE embedding two well-separated toy clusters from 10 dimensions into 2 and measuring the gap between their centres.</p>
+
 ```python
 import numpy as np
 from sklearn.manifold import TSNE

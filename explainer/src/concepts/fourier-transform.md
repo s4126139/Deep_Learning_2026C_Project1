@@ -124,7 +124,15 @@ On all $30{,}000$ images in `notebooks/01_eda.ipynb` Cell 16:
     <h3>Interactive 1-D DFT Symmetry Explorer (N = 8)</h3>
     <button type="button" class="btn-reset">Reset</button>
   </div>
-  <p class="predict-prompt"><b>Predict:</b> Drag <em>any</em> of the 8 samples into an ugly random shape (or press <i>Random</i>). Can you EVER make bar $k = 1$ differ from bar $k = 7$? Then press <i>Play</i> and watch both sums being built term by term.</p>
+  <p class="w-what">Eight real samples, their eight DFT magnitudes as bars, and the complex sums behind two mirror bars $k$ and $8 - k$.</p>
+  <div class="w-how">
+    <p class="w-how-title">How to use</p>
+    <ol>
+      <li>Pick a signal, or drag any of the 8 sample dots in the left panel.</li>
+      <li>Compare the bars joined by an arc, such as $k = 1$ and $k = 7$: they always have the same height.</li>
+      <li>Open <i>More controls</i> to build one sum term by term and watch it mirror its partner.</li>
+    </ol>
+  </div>
   <div class="widget-controls" role="group" aria-label="Signal presets">
     <button type="button" class="btn" data-dft-preset="cos1">Cosine k = 1</button>
     <button type="button" class="btn" data-dft-preset="dc">Constant (DC only)</button>
@@ -133,31 +141,41 @@ On all $30{,}000$ images in `notebooks/01_eda.ipynb` Cell 16:
     <button type="button" class="btn" data-dft-preset="nyquist">Alternating (k = 4)</button>
     <button type="button" class="btn" data-dft-preset="random">Random</button>
   </div>
+  <details class="w-more">
+    <summary>More controls</summary>
+    <div class="widget-controls" role="group" aria-label="Build X[k] term by term">
+      <span class="dft-klab">Build <i>k</i> =</span>
+      <button type="button" class="btn" data-dft-k="0">0</button>
+      <button type="button" class="btn" data-dft-k="1">1</button>
+      <button type="button" class="btn" data-dft-k="2">2</button>
+      <button type="button" class="btn" data-dft-k="3">3</button>
+      <button type="button" class="btn" data-dft-k="4">4</button>
+      <button type="button" class="btn" data-dft-k="5">5</button>
+      <button type="button" class="btn" data-dft-k="6">6</button>
+      <button type="button" class="btn" data-dft-k="7">7</button>
+      <button type="button" class="btn" data-dft-step="-1">◀ Prev term</button>
+      <button type="button" class="btn" data-dft-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-dft-step="1">Next term ▶</button>
+    </div>
+    <p class="dft-check" aria-live="polite"></p>
+  </details>
   <div class="dft-panels">
     <svg class="w3-svg dft-sig" viewBox="0 0 340 216" role="img" aria-label="The 8 real samples x[0] to x[7] as stems between −1 and 1. Drag a dot, or focus it and use the arrow keys."></svg>
     <svg class="w3-svg dft-mag" viewBox="0 0 340 216" role="img" aria-label="The 8 DFT magnitudes |X[k]| as bars; arcs join the mirror pairs 1 and 7, 2 and 6, 3 and 5, while 0 and 4 are their own partners. Click a bar to choose k."></svg>
     <svg class="w3-svg dft-plane" viewBox="0 0 340 252" role="img" aria-label="Complex plane: the running sum for X[k] drawn term by term as solid arrows, and the sum for X[8 − k] as dashed arrows, its mirror image across the real axis."></svg>
   </div>
-  <div class="widget-controls" role="group" aria-label="Build X[k] term by term">
-    <span class="dft-klab">Build <i>k</i> =</span>
-    <button type="button" class="btn" data-dft-k="0">0</button>
-    <button type="button" class="btn" data-dft-k="1">1</button>
-    <button type="button" class="btn" data-dft-k="2">2</button>
-    <button type="button" class="btn" data-dft-k="3">3</button>
-    <button type="button" class="btn" data-dft-k="4">4</button>
-    <button type="button" class="btn" data-dft-k="5">5</button>
-    <button type="button" class="btn" data-dft-k="6">6</button>
-    <button type="button" class="btn" data-dft-k="7">7</button>
-    <button type="button" class="btn" data-dft-step="-1">◀ Prev term</button>
-    <button type="button" class="btn" data-dft-play aria-pressed="false">Play</button>
-    <button type="button" class="btn" data-dft-step="1">Next term ▶</button>
-  </div>
-  <p class="dft-check" aria-live="polite"></p>
-  <div class="widget-readout" aria-live="polite"></div>
+  <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+  <details class="w-explain">
+    <summary>Explain more</summary>
+    <p class="predict-prompt"><b>Predict:</b> Drag <em>any</em> of the 8 samples into an ugly random shape (or press <i>Random</i>). Can you EVER make bar $k = 1$ differ from bar $k = 7$? Then press <i>Play</i> and watch both sums being built term by term.</p>
+    <div class="widget-readout"></div>
   <p class="takeaway"><b>Takeaway:</b> For every real signal, $|X[k]| = |X[N - k]|$ holds identically as a mathematical theorem — in 2-D on $32 \times 32$, that cuts 1,024 pixels to 514 independent values.</p>
+  </details>
 </section>
 
 ## 9. Runnable Python code
+
+<p class="code-what"><strong>What this code shows:</strong> on a random 32 × 32 image, the magnitude spectrum matches its mirror through the centre to rounding error, and counting mirror pairs gives 514 independent pixels.</p>
 
 ```python
 import numpy as np
