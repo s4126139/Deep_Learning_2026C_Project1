@@ -346,6 +346,13 @@ Added items:
     - **Activation:** GELU and SiLU, judged by X with CPU timing.
     - **Distillation into the small models** (the better Mini-Xception BN variant, the best narrow width) from the Champion A (simple) seeds.
     - **Inference tuning in 5G part 2:** `predict_fn` batch size and XLA (`jit_compile`). First-call time is reported separately, and predictions must be identical.
+    - **Progress (30/11, from the working-tree log; verified by omp):** C-simple scores 86.70 ± 0.12% and A-simple (Champion A without Forward-T and the inner disk, with distillation) 86.96% over ten seeds. Paired, A-simple beats C-simple by +0.26 ± 0.04 pp and Champion A by +0.14 ± 0.03 pp. A-simple is the teacher for 5K item 4.
+    - **Precision finding (Neon, 30/11):** TF32 is on by default for convolutions and matrix products on the RTX 4070. It explained the 1.8e-3 gap after folding BN: in true FP32 on CPU the folded and unfolded models differ by at most 1.25e-6.
+      - Every logged accuracy comes from the deployed, folded model.
+      - TF32 stays on for training, for comparability with all logged runs.
+      - 5G part 2 recomputes every finalist's validation predictions on CPU in FP32 and reports the flips.
+      - Step 6 reports test accuracy on CPU in FP32.
+      - The report's reproducibility section states the TF32 default.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
