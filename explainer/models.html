@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models · Every Architecture Built · COSC3007 Project 1</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="step-0.html">0</a></li>
+      <li><a href="step-1.html">1</a></li>
+      <li><a href="step-2.html">2</a></li>
+      <li><a href="step-3.html">3</a></li>
+      <li><a href="step-4.html">4</a></li>
+      <li><a href="step-5.html">5</a></li>
+      <li><a href="step-6.html">6</a></li>
+      <li><a href="step-7.html">7</a></li>
+      <li><a href="models.html" aria-current="page">Models</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
+      <li><a href="references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main" data-outline>
+  <!-- 1. HERO -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <span id="models-kicker">Architectures · Steps 3 to 5 · 96 distinct networks across 556 logged runs</span>
+      <span class="chip doing" id="models-5h-chip">5H in progress</span>
+    </div>
+    <h1>Models: Every Architecture We Built</h1>
+    <p class="hero-question">How did the network evolve from a five-number linear model to compact Fourier-aware convolutional networks, and how do the Stage 5G finalists compare at one shared scale?</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>A network architecture is the chain of layers that transforms a 32 × 32 Fourier magnitude image into nine class probabilities. This page shows every distinct network we built across Steps 3, 4, and 5 in the exact order we ran the experiments, grouped by what each design was built to test. Runs that kept the exact same layers and changed only how the model was trained are listed under that network rather than redrawn.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: how the 96 architectures tell the project story</summary>
+      <ul id="models-tldr-list">
+        <li><b>Step 3 (27 architectures):</b> a five-rung ladder climbs from five summary statistics to a 94,697-parameter CoordConv network (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>; <a href="references.html#ref-liu2018">Liu et al., 2018</a>), followed by 22 exploratory screens on dense depth, heads, input transforms, crops, and normalisation.</li>
+        <li><b>Step 4 (32 new architectures):</b> a 12-model plain CoordConv grid, a 2 × 2 test of BatchNorm (<a href="references.html#ref-ioffe2015">Ioffe &amp; Szegedy, 2015</a>) and residual shortcuts (<a href="references.html#ref-he2016a">He et al., 2016a</a>), CIFAR ResNet-20, mini-Xception (<a href="references.html#ref-chollet2017">Chollet, 2017</a>), and 13 free-exploration networks show capacity saturating near 288,457 parameters and select the main and compact models.</li>
+        <li><b>Step 5 (37 new architectures so far):</b> Stages 5A to 5C tune the same two networks without changing their layers; Item 18 adds an in-model squared-input inverse Fourier transform; Stage 5D tests pretrained MobileNetV3Small; Stages 5E and 5F test distillation, shrinking, dual branches, packaged ensembles, and polar or centre-zoom inputs; Stage 5G confirms eleven ten-seed finalists while Stage 5H runs a longer augmentation sweep.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 2. HOW TO READ A DIAGRAM (STATIC LEGEND + LIGHTBOX) -->
+  <h2 class="section-head" id="sec-legend" data-toc="How to read a diagram" data-level="basic">How to Read a Diagram</h2>
+  <article class="idea-card" id="idea-legend" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <svg class="m-legend-svg" viewBox="0 0 880 264" width="880" height="264" role="img" aria-label="Visual legend showing how blocks represent layers, oblique 3D slabs represent tensor height, width, and channel depth, colours encode layer kinds, and dashed amber halos mark what changed from the previous model">
+          <title>Visual language used in every architecture diagram on this page</title>
+          <!-- Section A: Oblique 3D tensor slab geometry -->
+          <text x="16" y="22" class="ml-head">1. Tensor shapes as 3D slabs (face size = H × W, thickness = channels C)</text>
+          <!-- Slab 1: 32x32x1 -->
+          <g class="ml-slab ml-k-input">
+            <polygon points="24,62 56,42 63,42 31,62" class="ms-top"/>
+            <polygon points="24,62 31,62 31,116 24,116" class="ms-side"/>
+            <polygon points="31,62 63,42 63,96 31,116" class="ms-front"/>
+          </g>
+          <text x="45" y="134" text-anchor="middle" class="ml-lbl">Input</text>
+          <text x="45" y="150" text-anchor="middle" class="ml-dim">32×32×1</text>
+          <path d="M74,80 L104,80" class="ml-arr"/>
+          <polygon points="104,76 112,80 104,84" class="ml-arr-h"/>
+
+          <!-- Slab 2: 32x32x4 CHANGED highlight -->
+          <rect x="116" y="34" width="66" height="90" rx="8" class="ml-diff-box"/>
+          <rect x="122" y="24" width="54" height="16" rx="8" class="ml-diff-pill"/>
+          <text x="149" y="36" text-anchor="middle" class="ml-diff-txt">NEW</text>
+          <g class="ml-slab ml-k-transform">
+            <polygon points="124,62 156,42 169,42 137,62" class="ms-top"/>
+            <polygon points="124,62 137,62 137,116 124,116" class="ms-side"/>
+            <polygon points="137,62 169,42 169,96 137,116" class="ms-front"/>
+          </g>
+          <text x="149" y="134" text-anchor="middle" class="ml-lbl">Coords</text>
+          <text x="149" y="150" text-anchor="middle" class="ml-dim">32×32×4</text>
+          <path d="M188,80 L218,80" class="ml-arr"/>
+          <polygon points="218,76 226,80 218,84" class="ml-arr-h"/>
+
+          <!-- Slab 3: 16x16x64 thicker, smaller face -->
+          <g class="ml-slab ml-k-conv">
+            <polygon points="236,72 260,57 288,57 264,72" class="ms-top"/>
+            <polygon points="236,72 264,72 264,110 236,110" class="ms-side"/>
+            <polygon points="264,72 288,57 288,95 264,110" class="ms-front"/>
+          </g>
+          <!-- Residual skip arc example -->
+          <path d="M228,74 Q262,32 296,74" class="ml-skip"/>
+          <circle cx="298" cy="76" r="8" class="ml-plus-bg"/>
+          <text x="298" y="80" text-anchor="middle" class="ml-plus-txt">+</text>
+          <text x="264" y="134" text-anchor="middle" class="ml-lbl">Conv / Res</text>
+          <text x="264" y="150" text-anchor="middle" class="ml-dim">16×16×64</text>
+          <path d="M312,80 L342,80" class="ml-arr"/>
+          <polygon points="342,76 350,80 342,84" class="ml-arr-h"/>
+
+          <!-- Slab 4: 8x8x128 small face, deep channels -->
+          <g class="ml-slab ml-k-conv">
+            <polygon points="360,80 376,70 412,70 396,80" class="ms-top"/>
+            <polygon points="360,80 396,80 396,106 360,106" class="ms-side"/>
+            <polygon points="396,80 412,70 412,96 396,106" class="ms-front"/>
+          </g>
+          <text x="386" y="134" text-anchor="middle" class="ml-lbl">Deep stage</text>
+          <text x="386" y="150" text-anchor="middle" class="ml-dim">8×8×128</text>
+          <path d="M422,80 L452,80" class="ml-arr"/>
+          <polygon points="452,76 460,80 452,84" class="ml-arr-h"/>
+
+          <!-- Slab 5: 1D vector & Softmax 9 bars -->
+          <g class="ml-k-dense">
+            <rect x="470" y="54" width="16" height="62" rx="3" class="ms-front"/>
+            <rect x="494" y="92" width="6" height="24" rx="1" class="ms-bar"/>
+            <rect x="502" y="82" width="6" height="34" rx="1" class="ms-bar"/>
+            <rect x="510" y="64" width="6" height="52" rx="1" class="ms-bar-hi"/>
+            <rect x="518" y="96" width="6" height="20" rx="1" class="ms-bar"/>
+            <rect x="526" y="88" width="6" height="28" rx="1" class="ms-bar"/>
+          </g>
+          <text x="502" y="134" text-anchor="middle" class="ml-lbl">Head</text>
+          <text x="502" y="150" text-anchor="middle" class="ml-dim">9 classes</text>
+
+          <!-- Callout box on right explaining the highlight -->
+          <rect x="568" y="38" width="296" height="114" rx="8" class="ml-note-box"/>
+          <text x="582" y="59" class="ml-head">How to read changes &amp; skips</text>
+          <text x="582" y="80" class="ml-body">Dashed amber box (NEW / CHANGED):</text>
+          <text x="582" y="96" class="ml-body">marks what changed from the previous model.</text>
+          <text x="582" y="118" class="ml-body">Green arch with + circle: residual skip</text>
+          <text x="582" y="134" class="ml-body">shortcut adding block input to block output.</text>
+
+          <!-- Divider -->
+          <line x1="16" y1="170" x2="864" y2="170" class="ml-div"/>
+
+          <!-- Section B: Colour by layer kind (2 clean rows of 4) -->
+          <text x="16" y="191" class="ml-head">2. Colour by layer kind (paired with text labels everywhere)</text>
+          <!-- Row 1 -->
+          <rect x="16" y="203" width="16" height="14" rx="3" class="ml-sw-input"/>
+          <text x="39" y="214" class="ml-key">Input tensor (32×32×1 or 5 stats)</text>
+          <rect x="242" y="203" width="16" height="14" rx="3" class="ml-sw-transform"/>
+          <text x="265" y="214" class="ml-key">In-model transform (Norm, Coords, FFT, Crop)</text>
+          <rect x="530" y="203" width="16" height="14" rx="3" class="ml-sw-conv"/>
+          <text x="553" y="214" class="ml-key">Convolution / residual / separable block</text>
+          <!-- Row 2 -->
+          <rect x="16" y="232" width="16" height="14" rx="3" class="ml-sw-pool"/>
+          <text x="39" y="243" class="ml-key">Pooling / downsampling</text>
+          <rect x="242" y="232" width="16" height="14" rx="3" class="ml-sw-merge"/>
+          <text x="265" y="243" class="ml-key">Skip add, branch concat, ensemble average</text>
+          <rect x="530" y="232" width="16" height="14" rx="3" class="ml-sw-dense"/>
+          <text x="553" y="243" class="ml-key">Global pool, Flatten, Dense / Softmax 9</text>
+          <rect x="766" y="232" width="16" height="14" rx="3" class="ml-sw-pretrained"/>
+          <text x="789" y="243" class="ml-key">Pretrained</text>
+        </svg>
+        <figcaption>Visual legend for every architecture diagram: face area shrinks as height and width halve, slab thickness grows as channels multiply, colours identify layer kinds, and dashed amber borders highlight what changed from the previous model.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <p class="idea-point">Every diagram uses the same geometric language: <b>tall thin slabs</b> are full-resolution spectra with few channels, while <b>short thick blocks</b> are downsampled feature maps with many learned channels.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the legend</span>Follow the slabs from left to right. Adding coordinates thickens the 32 × 32 slab from 1 channel to 4 channels; each pooling step shrinks the front face to half its height and width while convolutions double the channel thickness; global pooling flattens the last block into one vector for the nine class probabilities.</p>
+    </div>
+  </article>
+
+  <!-- 3. REUSABLE DATA-FLOW PLAYER & CONSECUTIVE MODEL MORPH -->
+  <h2 class="section-head" id="sec-player" data-toc="Lab: data flow and morphs" data-level="try">Interactive Data-Flow Player and Model Morphs</h2>
+  <section class="widget-card" data-widget="models-player" id="lab-player" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 1 · Data-Flow Player and Consecutive Model Morph</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">One reusable player that traces a 32 × 32 × 1 image through any of the 96 distinct architectures built in Steps 3 to 5, updating the tensor shape and cumulative parameter count at every layer and animating structural changes between consecutive models.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Drag the <b>Layer step</b> slider, or press <b>Play</b>, <b>Prev</b>, or <b>Next</b>, to move the sample tensor slab through the network and watch parameters accumulate.</li>
+        <li>Press <b>Next model</b> (or pick any network from <b>Architecture</b>) to morph into another model and highlight what changed.</li>
+        <li>Open <i>More controls</i> to run the five key architectural morph stories, or click any card in the timeline below to load it here.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (8)</summary>
+        <dl>
+          <dt>Tensor shape (H × W × C)</dt><dd>Height, width, and number of channels leaving a layer. A raw spectrum starts at 32 × 32 × 1 and ends as a 9-number probability vector.</dd>
+          <dt>Trainable vs total parameters</dt><dd>Trainable parameters are weights updated by gradient descent; total parameters also include fixed layer statistics such as train-adapted <code>Normalization</code> or BatchNorm running statistics.</dd>
+          <dt>FLOPs per image</dt><dd>Floating-point arithmetic operations needed to score one 32 × 32 image during inference.</dd>
+          <dt>Logged CPU ms/img</dt><dd>Whole-split CPU inference time per image recorded in <code>artifacts/experiments.csv</code> (median across the run's seeds). Close speed decisions in Step 4 used 21-round interleaved CPU timing.</dd>
+          <dt>CoordConv (<code>AddCoords2D</code>)</dt><dd>Appends three fixed channels (horizontal frequency <code>u</code>, vertical frequency <code>v</code>, and radius <code>r</code>) centred on the Fourier origin (16, 16) at zero parameter cost (<a href="references.html#ref-liu2018">Liu et al., 2018</a>).</dd>
+          <dt>Residual skip (<code>+</code>)</dt><dd>A green curved path that adds a block's input to its output, helping gradients pass through deeper stacks (<a href="references.html#ref-he2016a">He et al., 2016a</a>).</dd>
+          <dt>Sq-inv (<code>InverseSpectrum2D</code>)</dt><dd>A fixed in-model 2-D inverse Fourier transform of the squared input (the autocorrelation if the stored pixels are raw magnitudes), adding zero trainable weights.</dd>
+          <dt>Morph highlight</dt><dd>A dashed amber outline with a <code>NEW</code> or <code>CHANGED</code> tag marking layers, channels, or skip arcs added relative to the previous model.</dd>
+        </dl>
+      </details>
+    </div>
+
+    <div class="widget-controls mp-model-bar">
+      <div class="control-group mp-select-wrap">
+        <label for="mp-arch-select"><span>Architecture (<span data-mp-out="order">5 / 96</span>):</span> <span data-mp-out="stage">Step 3 · Baseline Ladder</span></label>
+        <select id="mp-arch-select" data-mp="select" aria-label="Select model architecture"></select>
+      </div>
+      <div class="mp-nav-btns" role="group" aria-label="Step between consecutive models">
+        <button type="button" class="btn" data-mp-model-prev>← Prev model</button>
+        <button type="button" class="btn" data-mp-model-next>Next model →</button>
+      </div>
+    </div>
+
+    <div class="widget-controls mp-step-bar">
+      <div class="control-group">
+        <label for="mp-step-slider"><span>Layer step: <b data-mp-out="step-label">Input</b></span> <span data-mp-out="step-pos">1 / 10</span></label>
+        <input id="mp-step-slider" type="range" min="0" max="9" step="1" value="0" data-mp="step">
+      </div>
+      <div class="mp-play-btns" role="group" aria-label="Data-flow playback">
+        <button type="button" class="btn" data-mp-prev>Prev</button>
+        <button type="button" class="btn active" data-mp-play aria-pressed="false">Play</button>
+        <button type="button" class="btn" data-mp-next>Next</button>
+      </div>
+    </div>
+
+    <details class="w-more">
+      <summary>More controls: key architectural morph stories</summary>
+      <div class="widget-controls" role="group" aria-label="Morph story presets">
+        <span class="s2-row-label">Animate morph:</span>
+        <button type="button" class="btn" data-mp-morph="r4-r5">Rung 4 → Rung 5 (+Coords)</button>
+        <button type="button" class="btn" data-mp-morph="s3-s4">3 stages → 4 stages</button>
+        <button type="button" class="btn" data-mp-morph="w16-w32">Width 16 → 32 (thicker slabs)</button>
+        <button type="button" class="btn" data-mp-morph="w32-w64">Width 32 → 64 (saturation)</button>
+        <button type="button" class="btn" data-mp-morph="plain-res">Plain → Residual skip</button>
+        <button type="button" class="btn" data-mp-morph="spec-inv">Spectrum → Sq-inv FFT</button>
+      </div>
+    </details>
+
+    <div class="mp-meta-strip" data-mp-meta></div>
+
+    <div class="s2-plot" tabindex="0" aria-label="Animated 3D tensor slab diagram of the selected architecture. Use left and right arrow keys to step across layers, or click any layer slab.">
+      <svg class="mp-svg" role="img" aria-label="Layer-by-layer 3D slab diagram with animated data-flow tensor and cumulative parameter counter"></svg>
+    </div>
+
+    <p class="w-legend">
+      <span><i class="sw" style="--c:#4a5568"></i>input</span>
+      <span><i class="sw" style="--c:#0f766e"></i>in-model transform</span>
+      <span><i class="sw" style="--c:#005ab5"></i>convolution / stage</span>
+      <span><i class="sw" style="--c:#b45309"></i>pooling</span>
+      <span><i class="sw" style="--c:#1e6b43"></i>skip / concat / average</span>
+      <span><i class="sw" style="--c:#c8102e"></i>global pool / softmax head</span>
+      <span><i class="sw" style="--c:#3730a3"></i>pretrained backbone</span>
+      <span><i class="sw box dotted" style="--c:#d97706"></i>changed from previous model</span>
+    </p>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more: full Keras layer table and training runs on this network</summary>
+      <p class="w-why"><b>Why this matters for the project:</b> tracing each layer's real output shape and parameter cost reveals where computation lives. Early full-resolution convolutions govern CPU latency, late high-channel convolutions hold most parameters, and fixed domain layers such as <code>AddCoords2D</code> and <code>InverseSpectrum2D</code> add accuracy with almost zero weights.</p>
+      <div class="mp-explain-body" data-mp-explain></div>
+    </details>
+  </section>
+
+  <!-- 4. TIMELINE: STEP 3 -->
+  <h2 class="section-head" id="step-3" data-toc="Step 3: beat a baseline" data-level="basic">Step 3 · Beat a Baseline (Rungs 1 to 5 and Screens)</h2>
+  <p class="prose">Step 3 tested one inductive bias at a time under one common training protocol (<a href="references.html#ref-goodfellow2016">Goodfellow et al., 2016</a>, ch. 11), starting from five global statistics and climbing to a small convolutional network with frequency coordinates. Each rung card below links directly into Lab 1 so you can step through its layers or animate its morph from the rung before it. Full Step 3 findings live on the <a href="step-3.html">Step 3 page</a>.</p>
+
+  <div class="m-timeline" data-models-timeline="step3-ladder"></div>
+
+  <h3 class="m-subhead" id="step-3-screens" data-toc="Step 3: 22 exploratory screens" data-level="deeper">Step 3 Exploratory Screens (22 Architectures by Purpose)</h3>
+  <p class="prose">Once the five-rung ladder established convolution and coordinate channels, Step 3 ran 22 architectural screens on dense width and depth, position heads, convnet sizing, in-model input transforms, spatial crops, and normalisation. Click any model to animate its exact layers in Lab 1.</p>
+  <div class="m-timeline" data-models-timeline="step3-screens"></div>
+
+  <!-- 5. TIMELINE: STEP 4 -->
+  <h2 class="section-head" id="step-4" data-toc="Step 4: scale up until it overfits" data-level="basic">Step 4 · Scale Up Until It Overfits</h2>
+  <p class="prose">Step 4 raised early-stopping patience to 30 and max epochs to 200, then swept capacity from 24,313 to 4,690,569 parameters across plain CoordConv networks, a 2 × 2 factorial of BatchNorm and residual shortcuts, CIFAR ResNet-20, mini-Xception, and 13 free-exploration designs. Full Step 4 evidence and learning curves live on the <a href="step-4.html">Step 4 page</a>.</p>
+
+  <!-- STEP 4 GRID EXPLORER WIDGET -->
+  <section class="widget-card" data-widget="models-grid4" id="lab-grid4" data-toc="Lab: Step 4 12-model grid" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 2 · Step 4 Plain CoordConv Grid Explorer (12 Architectures)</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">One interactive diagram covering all twelve plain CoordConv architectures from Step 4 (stages 3 or 4, base width 16, 32, or 64, and 1 or 2 convolutions per stage), displaying each configuration's real parameters, FLOPs, logged CPU time, and validation accuracy.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Toggle <b>Stages</b> (3 or 4), <b>Base width</b> (16, 32, or 64), and <b>Convs per stage</b> (1 or 2): the 3D slabs reshape and highlight what changed.</li>
+        <li>Compare the live accuracy, trainable parameters, and logged CPU time against the main model (3 stages, width 32, 2 convs).</li>
+        <li>Press <b>Open in Data-Flow Player</b> to step through the chosen grid model layer by layer in Lab 1.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (5)</summary>
+        <dl>
+          <dt>Stages (3 or 4)</dt><dd>How many spatial resolution scales the network processes before global pooling: 3 stages end at an 8 × 8 feature map; 4 stages add one more pooling step down to 4 × 4.</dd>
+          <dt>Base width (16, 32, 64)</dt><dd>Number of filters in Stage 1; each later stage doubles width (for example width 32 gives 32, 64, 128 across 3 stages).</dd>
+          <dt>Convs per stage (1 or 2)</dt><dd>How many 3 × 3 convolutions run at each spatial scale before pooling. Two stacked 3 × 3 convolutions give a wider receptive field and deeper non-linearity.</dd>
+          <dt>Anchor (<code>anchor_r5</code>)</dt><dd>The 3-stage, width-32, 1-conv model from Step 3 (94,697 parameters), re-run under the Step 4 patience-30 protocol as the grid's paired reference.</dd>
+          <dt>Capacity saturation</dt><dd>The point where adding more parameters memorises noisy training labels rather than improving validation accuracy (<a href="references.html#ref-arpit2017">Arpit et al., 2017</a>; <a href="references.html#ref-nakkiran2020">Nakkiran et al., 2020</a>).</dd>
+        </dl>
+      </details>
+    </div>
+
+    <div class="widget-controls g4-controls">
+      <div class="g4-selector" role="group" aria-label="Number of stages">
+        <span class="s2-row-label">Stages:</span>
+        <button type="button" class="btn" data-g4-stages="3">3 stages (8×8)</button>
+        <button type="button" class="btn" data-g4-stages="4">4 stages (4×4)</button>
+      </div>
+      <div class="g4-selector" role="group" aria-label="Base channel width">
+        <span class="s2-row-label">Width:</span>
+        <button type="button" class="btn" data-g4-width="16">16</button>
+        <button type="button" class="btn" data-g4-width="32">32</button>
+        <button type="button" class="btn" data-g4-width="64">64</button>
+      </div>
+      <div class="g4-selector" role="group" aria-label="Convolutions per stage">
+        <span class="s2-row-label">Convs / stage:</span>
+        <button type="button" class="btn" data-g4-convs="1">1 conv</button>
+        <button type="button" class="btn" data-g4-convs="2">2 convs</button>
+      </div>
+      <button type="button" class="btn" data-g4-open-player>Open in Data-Flow Player ↑</button>
+    </div>
+
+    <div class="g4-kpi-strip" data-g4-kpis></div>
+
+    <div class="s2-plot" tabindex="0" aria-label="Interactive 3D slab diagram of the selected Step 4 plain CoordConv grid model">
+      <svg class="g4-svg" role="img" aria-label="Step 4 plain CoordConv grid model architecture diagram resizing with stages, width, and convolutions per stage"></svg>
+    </div>
+
+    <p class="w-legend">
+      <span><i class="sw" style="--c:#4a5568"></i>input (32×32×1)</span>
+      <span><i class="sw" style="--c:#0f766e"></i>Norm + CoordConv (u,v,r)</span>
+      <span><i class="sw" style="--c:#005ab5"></i>3×3 Conv2D (thickness follows width)</span>
+      <span><i class="sw" style="--c:#b45309"></i>2×2 MaxPool</span>
+      <span><i class="sw" style="--c:#c8102e"></i>GAP + 9-class Softmax</span>
+      <span><i class="sw box dotted" style="--c:#d97706"></i>part changed by your last click</span>
+    </p>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more: all 12 grid models side by side</summary>
+      <p class="w-why"><b>Why this matters for the project:</b> sweeping all twelve combinations showed that going from 1 to 2 convolutions at width 32 gained +1.12 pp over the anchor, whereas quadrupling width to 64 (1.15 million parameters) or adding a fourth stage (up to 4.69 million parameters) added zero validation accuracy. That saturation selected <code>grid_s3_w32_c2</code> (288,457 parameters) as the main model for Step 5.</p>
+      <div class="g4-table-host" data-g4-table></div>
+    </details>
+  </section>
+
+  <h3 class="m-subhead" id="step-4-families" data-toc="Step 4: 2x2, ResNet, Xception, exploration" data-level="deeper">Step 4 Families, Full-Length Runs, PreciseBN Re-Runs, and Free Exploration</h3>
+  <p class="prose">Beyond the plain grid, Step 4 tested BatchNorm (<a href="references.html#ref-ioffe2015">Ioffe &amp; Szegedy, 2015</a>; <a href="references.html#ref-wu2021">Wu &amp; Johnson, 2021</a>), residual skip connections (<a href="references.html#ref-he2016a">He et al., 2016a</a>), CIFAR ResNet-20 (<a href="references.html#ref-zagoruyko2016">Zagoruyko &amp; Komodakis, 2016</a>), depthwise-separable mini-Xception (<a href="references.html#ref-chollet2017">Chollet, 2017</a>), and 13 free-exploration designs including GroupNorm (<a href="references.html#ref-wu2018">Wu &amp; He, 2018</a>), Squeeze-and-Excitation (<a href="references.html#ref-hu2018">Hu et al., 2018</a>), ConvNeXt (<a href="references.html#ref-liu2022">Liu et al., 2022</a>), and pre-activation ResNet-20 (<a href="references.html#ref-he2016b">He et al., 2016b</a>).</p>
+  <div class="m-timeline" data-models-timeline="step4-families"></div>
+
+  <!-- 6. TIMELINE: STEP 5 -->
+  <h2 class="section-head" id="step-5" data-toc="Step 5: regularise, tune, shrink" data-level="basic">Step 5 · Regularise, Tune, Distil, and Shrink</h2>
+  <p class="prose">Step 5 carried two architectures forward from Step 4: the main model (<code>grid_s3_w32_c2</code>, 288,457 parameters) and the compact model (<code>explore_res_s3_w16</code>, 75,545 parameters), keeping mini-Xception L (<code>pbn_xcep_l</code>) untuned as a teacher. Notice how the first three stages (5A to 5C) gain nearly two percentage points without changing a single inference layer, before Item 18 and Stages 5D to 5F explore new inputs, pretrained weights, shrinking, dual branches, and packaged ensembles. See the <a href="step-5.html">Step 5 page</a> for the full stage overview.</p>
+
+  <div class="m-timeline" data-models-timeline="step5-early"></div>
+
+  <!-- TRAINING-ONLY & PACKAGING MECHANISMS WIDGET -->
+  <section class="widget-card" data-widget="models-training" id="lab-training" data-toc="Lab: distillation, soups, and ensembles" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 3 · Training-Time Methods and Packaged Ensembles</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">Animated diagrams comparing three Step 5 accuracy levers that reuse our existing building blocks: teacher-to-student knowledge distillation (including Born-Again generations), checkpoint weight averaging (model soups), and packaged multi-member ensembles inside one saved <code>.keras</code> file.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Choose a mechanism: <b>Distillation &amp; Born-Again</b>, <b>Model Soups</b>, or <b>Packaged Ensembles</b>.</li>
+        <li>Press <b>Play</b> or <b>Prev / Next phase</b> to watch probabilities or weights flow during training and see what stays inside the saved <code>.keras</code> file at inference.</li>
+        <li>Read <i>What to notice</i> to compare validation accuracy against inference size and Cell 1 training cost.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (6)</summary>
+        <dl>
+          <dt>Knowledge distillation (KD)</dt><dd>Training a student network to match both the ground-truth labels and the softened class probabilities of an already-trained teacher ensemble. The teachers are discarded before saving the student.</dd>
+          <dt>Born-Again generations</dt><dd>Repeating distillation where generation 1 students become the teacher ensemble for generation 2 students of the exact same architecture.</dd>
+          <dt>Model soup</dt><dd>Averaging the weight tensors of several fine-tuned checkpoints that share one starting point into a single network with zero extra inference cost.</dd>
+          <dt>Packaged ensemble</dt><dd>Placing two or three independently trained smaller networks side by side inside one Keras model and averaging their output probabilities with a built-in <code>Average</code> layer.</dd>
+          <dt>Temperature (<code>T</code>) and blend (<code>α</code>)</dt><dd><code>T = 2</code> softens teacher probabilities so secondary class affinities show through; <code>α = 0.5</code> weights the teacher loss equally with the true-label loss.</dd>
+          <dt>Cell 1 model count</dt><dd>Because Cell 1 of the submitted notebook may read only <code>student_dataset.npz</code>, a distilled model must train its teacher runs inside Cell 1 (11 models for 1-gen KD, 16 for Born-Again Gen 2, 2 for a 2-member ensemble, and 1 for a standalone model).</dd>
+        </dl>
+      </details>
+    </div>
+
+    <div class="widget-controls">
+      <div class="mt-mode-btns" role="group" aria-label="Mechanism mode">
+        <span class="s2-row-label">Mechanism:</span>
+        <button type="button" class="btn active" data-mt-mode="distillation">Distillation &amp; Born-Again</button>
+        <button type="button" class="btn" data-mt-mode="soups">Model Soups (Weight Avg)</button>
+        <button type="button" class="btn" data-mt-mode="ensembles">Packaged Ensembles (.keras)</button>
+      </div>
+      <div class="mp-play-btns" role="group" aria-label="Phase playback">
+        <button type="button" class="btn" data-mt-prev>Prev phase</button>
+        <button type="button" class="btn" data-mt-play aria-pressed="false">Play</button>
+        <button type="button" class="btn" data-mt-next>Next phase</button>
+      </div>
+    </div>
+
+    <div class="s2-plot" tabindex="0" aria-label="Animated training and inference flow diagram for knowledge distillation, model soups, and packaged ensembles">
+      <svg class="mt-svg" role="img" aria-label="Diagram comparing teacher-to-student distillation, weight averaging in model soups, and parallel probability averaging in packaged ensembles"></svg>
+    </div>
+
+    <p class="w-legend">
+      <span><i class="sw box dotted" style="--c:#b45309"></i>dashed box: training-only (dropped before saving <code>.keras</code>)</span>
+      <span><i class="sw" style="--c:#005ab5"></i>saved inference network</span>
+      <span><i class="sw" style="--c:#1e6b43"></i>probability / weight averaging</span>
+      <span><i class="sw line" style="--c:#d97706"></i>animated flow during active phase</span>
+    </p>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more: measured trade-off between inference cost and Cell 1 training cost</summary>
+      <p class="w-why"><b>Why this matters for the project:</b> distillation lifted the 288,457-parameter autocorrelation model to the highest ten-seed validation score (86.64%) with zero extra inference time, but requires Cell 1 to train 11 models (10 teachers plus 1 student). Standalone narrow autocorrelation models and the 2-member packaged ensemble avoid teacher overhead completely while staying inside the X = 0.50 pp band.</p>
+      <div data-mt-details></div>
+    </details>
+  </section>
+
+  <div class="m-timeline" data-models-timeline="step5-late"></div>
+
+  <!-- 7. FINALISTS SIDE BY SIDE AT ONE SHARED SCALE -->
+  <h2 class="section-head" id="finalists" data-toc="Finalists side by side" data-level="basic">The Stage 5G Finalists Side by Side</h2>
+  <p class="prose">All eleven Stage 5G contenders were confirmed across ten paired seeds (0 to 9). Below, every finalist is drawn to one shared geometric scale: identical spatial height scaling and identical channel thickness scaling, so you can compare the 288k main model, the 227k two-member packaged ensemble, the 163k and 113k narrow standalone models, and the 75.5k compact models at a glance. Interleaved CPU timing (Stage 5G Part 2) waits for Stage 5H to finish on an idle machine, so CPU figures here are the logged per-run medians from <code>artifacts/experiments.csv</code> (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>; <a href="references.html#ref-reddi2020">Reddi et al., 2020</a>).</p>
+
+  <section class="widget-card" data-widget="models-finalists" id="lab-finalists" data-toc="Lab: finalists at one scale" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 4 · Eleven Stage 5G Finalists at One Common Geometric Scale</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">All eleven ten-seed Stage 5G finalists drawn with the exact same spatial and channel slab scale beside their accuracy, trainable parameters, FLOPs, logged CPU time, and Cell 1 model count.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Use the <b>Filter / sort</b> buttons to show all eleven finalists, only those within <code>X = 0.50 pp</code> of the best, or only 1-model standalone contenders.</li>
+        <li>Click any finalist row to inspect its exact 10-seed accuracy, parameters, FLOPs, and Cell 1 cost in <i>What to notice</i>.</li>
+        <li>Press <b>Inspect selected in Data-Flow Player</b> to step through that finalist's exact layers in Lab 1.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (5)</summary>
+        <dl>
+          <dt>Common geometric scale</dt><dd>Every finalist uses the same pixels-per-spatial-unit and pixels-per-channel formula, so a 24 × 24 crop looks visibly shorter than 32 × 32 and width 20 looks visibly slimmer than width 32.</dd>
+          <dt>Within <code>X = 0.50 pp</code></dt><dd>The project's architectural Pareto rule: models within 0.50 percentage points of the most accurate 10-seed finalist (<code>kd_autocorr</code>) qualify as equally accurate, and the smallest and fastest wins.</dd>
+          <dt>Sq-inv (autocorr)</dt><dd>In-model 2-D inverse Fourier transform of squared input magnitudes (<code>InverseSpectrum2D</code>).</dd>
+          <dt>Cell 1 models</dt><dd>How many full training runs Cell 1 must execute from <code>student_dataset.npz</code> alone to reproduce the saved model (1 for standalone, 2 for a packaged 2-member ensemble, 11 for 1-gen KD, 16 for Born-Again Gen 2).</dd>
+          <dt>Logged CPU ms/img</dt><dd>Median of logged per-run CPU inference times across the ten seeds; formal 21-round interleaved CPU timing runs in Stage 5G Part 2 once the machine is idle.</dd>
+        </dl>
+      </details>
+    </div>
+
+    <div class="widget-controls">
+      <div class="mf-filter-btns" role="group" aria-label="Sort and filter finalists">
+        <span class="s2-row-label">View:</span>
+        <button type="button" class="btn active" data-mf-view="all-acc">All 11 (by accuracy)</button>
+        <button type="button" class="btn" data-mf-view="all-params">All 11 (smallest first)</button>
+        <button type="button" class="btn" data-mf-view="within-x">Within X = 0.50 pp (7)</button>
+        <button type="button" class="btn" data-mf-view="single-cell1">1-model Cell 1 only (7)</button>
+      </div>
+      <button type="button" class="btn" data-mf-open-player>Inspect selected in Data-Flow Player ↑</button>
+    </div>
+
+    <div class="s2-plot" tabindex="0" aria-label="Side-by-side scale comparison of the eleven Stage 5G finalists. Click or press Enter on any finalist to inspect it.">
+      <svg class="mf-svg" role="img" aria-label="Eleven Stage 5G finalist architectures drawn to one common 3D slab scale beside accuracy and parameter bars"></svg>
+    </div>
+
+    <p class="w-legend">
+      <span><i class="sw" style="--c:#0f766e"></i>Sq-inv / Crop transform</span>
+      <span><i class="sw" style="--c:#005ab5"></i>Conv / Res stage (width = channel thickness)</span>
+      <span><i class="sw" style="--c:#1e6b43"></i>Residual skip / Ensemble Average</span>
+      <span><i class="sw" style="--c:#c8102e"></i>Softmax 9 head</span>
+      <span><i class="sw box" style="--c:#1e6b43"></i>green badge: within X = 0.50 pp</span>
+      <span><i class="sw box" style="--c:#005ab5"></i>blue highlight: selected finalist</span>
+    </p>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more: full ten-seed Stage 5G comparison table</summary>
+      <p class="w-why"><b>Why this matters for the project:</b> drawing every finalist to the same physical scale makes the accuracy-efficiency trade immediately visible. Narrowing from width 32 (288,457 parameters) to width 20 with the squared-input inverse transform (113,329 parameters) keeps ten-seed accuracy within 0.41 pp of the distilled top model while cutting parameters 2.5× and cutting Cell 1 from 11 models down to 1.</p>
+      <div data-mf-table></div>
+    </details>
+  </section>
+
+  <!-- 8. WHERE IN THE REPO + PAGER -->
+  <div class="repo-strip">
+    <b>Where this page's data comes from:</b> <code>explainer/tools/build_models_data.py</code> reads <code>artifacts/experiments.csv</code>, saved <code>.keras</code> archives, and <code>artifacts/step5_finalists_10seed.json</code> to generate <code>explainer/models-data.js</code>. Model builders live in <code>notebooks/03_baseline.ipynb</code>, <code>notebooks/04_capacity.ipynb</code>, and <code>notebooks/05_tune.ipynb</code>.
+  </div>
+
+  <nav class="pager" aria-label="Chapter pagination">
+    <a href="step-5.html">← Step 5 · Regularise, Tune &amp; Shrink</a>
+    <a href="concepts.html">Concepts Library →</a>
+  </nav>
+</main>
+
+<script src="models-data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

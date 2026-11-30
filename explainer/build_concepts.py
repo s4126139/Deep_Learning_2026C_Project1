@@ -105,6 +105,7 @@ def nav_html(prefix: str, active: str) -> str:
         ("step-5.html", "5", False),
         ("step-6.html", "6", False),
         ("step-7.html", "7", False),
+        ("models.html", "Models", active == "models"),
         ("concepts.html", "Concepts", active == "concepts"),
         ("references.html", "References", active == "references"),
     ]

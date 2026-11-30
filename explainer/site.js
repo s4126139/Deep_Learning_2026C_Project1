@@ -6357,7 +6357,7 @@
   // returns to the button that opened it.
   function initLightbox() {
     const inWidget = n => !!n.closest(".widget-card");
-    const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-visual > svg, .concept-article figure"))
+    const media = Array.from(document.querySelectorAll(".idea-card figure > img, .idea-card figure > svg, .idea-visual > svg, .concept-article figure"))
       .map(n => (n.tagName === "FIGURE" ? n.querySelector("img, svg") : n))
       .filter(n => n && !inWidget(n));
     const rows = Array.from(document.querySelectorAll(".widget-card *"))
@@ -6509,6 +6509,1683 @@
   }
 
   /* =====================================================================
+     16c. MODELS PAGE VISUALISATIONS (DATA-FLOW PLAYER, MORPHS, STEP 4 GRID,
+          TRAINING MECHANISMS, EXPERIMENT TIMELINE, AND SHARED-SCALE FINALISTS)
+     ===================================================================== */
+  const M_SVG_NS = "http://www.w3.org/2000/svg";
+  const mReduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function mSvgEl(tag, attrs, parent) {
+    const el = document.createElementNS(M_SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    }
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  function mEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function mFmtInt(n) {
+    return Math.round(Number(n)).toLocaleString("en-US");
+  }
+
+  function mFmtAcc(stat) {
+    if (!stat) return "n/a";
+    const m = stat.meanPct.toFixed(2) + "%";
+    if (stat.nSeeds >= 2 && stat.sdPct != null) {
+      return m + " ± " + stat.sdPct.toFixed(2) + " (" + stat.nSeeds + "s)";
+    }
+    return m + " (1s)";
+  }
+
+  function mFmtCpu(ms) {
+    if (ms == null || !isFinite(ms)) return "n/a";
+    return Number(ms).toPrecision(3) + " ms/img";
+  }
+
+  function mFmtFlops(f) {
+    if (f >= 1e9) return (f / 1e9).toFixed(2) + "G";
+    if (f >= 1e6) return (f / 1e6).toFixed(1) + "M";
+    if (f >= 1e3) return (f / 1e3).toFixed(1) + "k";
+    return String(f);
+  }
+
+  function mFmtShape(sh) {
+    if (!Array.isArray(sh)) return "";
+    if (sh.length === 1) return sh[0] === 9 ? "9 classes" : mFmtInt(sh[0]) + "-vec";
+    return sh.join("×");
+  }
+
+  // Proportional oblique 3D tensor slab geometry from [H, W, C] or [D].
+  function mSlabDims(shape, scale, opts) {
+    const sc = scale || 1;
+    const o = opts || {};
+    if (!Array.isArray(shape) || shape.length === 1) {
+      const d = Array.isArray(shape) ? shape[0] : 9;
+      return {
+        is1D: true,
+        isSoftmax: d === 9,
+        w: Math.round((d === 9 ? 42 : 16) * sc),
+        h: Math.round(Math.min(58, Math.max(22, 16 + Math.log2(d + 1) * 4.5)) * sc),
+        thick: 0
+      };
+    }
+    const H = shape[0], W = shape[1], C = shape[2] || 1;
+    const hMap = d => {
+      if (d >= 96) return 60;
+      if (d >= 48) return 54;
+      if (d >= 32) return 48;
+      if (d >= 24) return 40;
+      if (d >= 20) return 35;
+      if (d >= 16) return 31;
+      if (d >= 12) return 26;
+      if (d >= 8)  return 22;
+      if (d >= 6)  return 18;
+      return 15;
+    };
+    const faceH = Math.round(hMap(H) * sc);
+    const ratio = W / Math.max(1, H);
+    const faceW = Math.round(Math.min(46, Math.max(11, faceH * 0.62 * Math.min(1.65, Math.max(0.65, ratio)))) * sc);
+    const skewY = -Math.round(faceW * 0.48);
+    const thick = o.linearThick
+      ? Math.round(Math.min(34, Math.max(4, (C * 0.21) * sc)))
+      : Math.round(Math.min(36, Math.max(6, 4.5 + Math.log2(C + 1) * 3.4)) * sc);
+    return { is1D: false, faceW, faceH, skewY, thick };
+  }
+
+  // Draw one oblique 3D tensor slab or 1D vector bar centered horizontally at cx, vertically at cy.
+  function mDrawSlab3D(parent, cx, cy, shape, kind, opts) {
+    const o = opts || {};
+    const dims = mSlabDims(shape, o.scale || 1, o);
+    const g = mSvgEl("g", { class: "ms-slab ms-k-" + (kind || "conv") + (o.frozen ? " is-frozen" : "") }, parent);
+    if (dims.is1D) {
+      if (dims.isSoftmax) {
+        const bars = [0.22, 0.34, 0.18, 0.86, 0.25, 0.42, 0.16, 0.31, 0.19];
+        const bw = Math.max(3, Math.round(4 * (o.scale || 1)));
+        const gap = Math.max(1, Math.round(1.5 * (o.scale || 1)));
+        const totW = bars.length * (bw + gap) - gap;
+        const x0 = cx - totW / 2;
+        const baseY = cy + dims.h / 2;
+        bars.forEach((v, bi) => {
+          const bh = Math.max(4, Math.round(v * dims.h));
+          mSvgEl("rect", {
+            x: (x0 + bi * (bw + gap)).toFixed(1),
+            y: (baseY - bh).toFixed(1),
+            width: bw,
+            height: bh,
+            rx: 1,
+            class: bi === 3 ? "ms-bar-hi" : "ms-bar"
+          }, g);
+        });
+        return { g, left: x0 - 2, right: x0 + totW + 2, top: cy - dims.h / 2, bot: baseY };
+      }
+      const x0 = cx - dims.w / 2;
+      const y0 = cy - dims.h / 2;
+      mSvgEl("rect", { x: x0.toFixed(1), y: y0.toFixed(1), width: dims.w, height: dims.h, rx: 3, class: "ms-front" }, g);
+      return { g, left: x0, right: x0 + dims.w, top: y0, bot: y0 + dims.h };
+    }
+    const thickScale = o.thickScale != null ? o.thickScale : 1;
+    const t = Math.max(5, Math.round(dims.thick * thickScale));
+    const totalW = t + dims.faceW;
+    const x = cx - totalW / 2;
+    const y = cy - (dims.faceH + dims.skewY) / 2;
+    const p0 = [x, y], p1 = [x + dims.faceW, y + dims.skewY], p2 = [x + dims.faceW, y + dims.skewY + dims.faceH], p3 = [x, y + dims.faceH];
+    const q0 = [x + t, y], q1 = [p1[0] + t, p1[1]], q2 = [p2[0] + t, p2[1]], q3 = [p3[0] + t, p3[1]];
+    const poly = (pts, cls) => mSvgEl("polygon", {
+      points: pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "),
+      class: cls,
+      "stroke-linejoin": "round"
+    }, g);
+    poly([p0, p1, q1, q0], "ms-top");
+    poly([p0, q0, q3, p3], "ms-side");
+    poly([q0, q1, q2, q3], "ms-front");
+    return { g, left: x, right: x + totalW, top: p1[1], bot: p3[1] };
+  }
+
+  function mDrawArrow(parent, x1, y1, x2, y2, done) {
+    const cls = done ? "m-arr-done" : "m-arr";
+    const hcls = done ? "m-arr-h-done" : "m-arr-h";
+    if (Math.abs(y1 - y2) < 1) {
+      mSvgEl("line", { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: (x2 - 6).toFixed(1), y2: y2.toFixed(1), class: cls }, parent);
+    } else {
+      const mx = (x1 + x2) / 2;
+      mSvgEl("path", {
+        d: `M${x1.toFixed(1)},${y1.toFixed(1)} C${mx.toFixed(1)},${y1.toFixed(1)} ${mx.toFixed(1)},${y2.toFixed(1)} ${(x2 - 6).toFixed(1)},${y2.toFixed(1)}`,
+        class: cls
+      }, parent);
+    }
+    mSvgEl("polygon", {
+      points: `${(x2 - 7).toFixed(1)},${(y2 - 3.5).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${(x2 - 7).toFixed(1)},${(y2 + 3.5).toFixed(1)}`,
+      class: hcls
+    }, parent);
+  }
+
+  // Compute indices of visualSteps in archB that are new or changed relative to archA.
+  function mComputeDiffIndices(archA, archB) {
+    const set = new Set();
+    if (!archA || !archB || archA.id === archB.id) return set;
+    const sa = archA.visualSteps || [];
+    const sb = archB.visualSteps || [];
+    const aKeys = new Set(sa.map(s => s.cls + "|" + JSON.stringify(s.outShape) + "|" + (!!s.hasSkip) + "|" + (!!s.hasBN) + "|" + (!!s.hasSE) + "|" + (!!s.frozen)));
+    sb.forEach((s, idx) => {
+      const k = s.cls + "|" + JSON.stringify(s.outShape) + "|" + (!!s.hasSkip) + "|" + (!!s.hasBN) + "|" + (!!s.hasSE) + "|" + (!!s.frozen);
+      if (!aKeys.has(k)) set.add(idx);
+    });
+    if (set.size === 0 && sb.length !== sa.length) {
+      for (let i = Math.min(sa.length, sb.length); i < sb.length; i++) set.add(i);
+    }
+    return set;
+  }
+
+  // Compute layout coordinates for any architecture's visualSteps (single-track, dual-track, or triple-track).
+  function mLayoutSteps(arch, compact) {
+    const steps = arch.visualSteps || [];
+    const DX = compact ? 98 : 114;
+    const PAD_X = compact ? 54 : 64;
+    const hasTop = steps.some(s => s.branch === "top");
+    const hasMid = steps.some(s => s.branch === "mid");
+    const hasBot = steps.some(s => s.branch === "bottom");
+    const multi = hasTop && hasBot;
+
+    const nodes = [];
+    const edges = [];
+
+    if (!multi) {
+      const cy = compact ? 54 : 108;
+      steps.forEach((s, i) => {
+        const cx = PAD_X + i * DX;
+        nodes.push({ step: s, idx: i, cx, cy });
+        if (i > 0) edges.push([i - 1, i]);
+      });
+      const W = Math.max(compact ? 380 : 620, PAD_X * 2 + Math.max(0, steps.length - 1) * DX);
+      const H = compact ? 128 : 254;
+      return { nodes, edges, W, H, multi: false, trackYs: [cy] };
+    }
+
+    // Parallel branches: shared left -> top / (mid) / bottom tracks -> merge right
+    const shared = [], top = [], mid = [], bot = [], merge = [];
+    steps.forEach((s, i) => {
+      const item = { step: s, idx: i };
+      if (s.branch === "shared") shared.push(item);
+      else if (s.branch === "top") top.push(item);
+      else if (s.branch === "mid") mid.push(item);
+      else if (s.branch === "bottom") bot.push(item);
+      else merge.push(item);
+    });
+    const maxBranchLen = Math.max(top.length, mid.length, bot.length);
+    const tracks = hasMid ? 3 : 2;
+    const ys = hasMid
+      ? (compact ? [58, 184, 310] : [92, 266, 440])
+      : (compact ? [58, 184] : [92, 266]);
+    const cyMid = (ys[0] + ys[ys.length - 1]) / 2;
+
+    const byIdx = {};
+    shared.forEach((it, j) => {
+      const n = { ...it, cx: PAD_X + j * DX, cy: cyMid };
+      nodes.push(n); byIdx[it.idx] = n;
+      if (j > 0) edges.push([shared[j - 1].idx, it.idx]);
+    });
+    const branchStartCol = shared.length;
+    const placeTrack = (arr, ty) => {
+      arr.forEach((it, j) => {
+        const n = { ...it, cx: PAD_X + (branchStartCol + j) * DX, cy: ty };
+        nodes.push(n); byIdx[it.idx] = n;
+        if (j === 0 && shared.length) edges.push([shared[shared.length - 1].idx, it.idx]);
+        if (j > 0) edges.push([arr[j - 1].idx, it.idx]);
+      });
+    };
+    placeTrack(top, ys[0]);
+    if (hasMid) placeTrack(mid, ys[1]);
+    placeTrack(bot, ys[ys.length - 1]);
+
+    const mergeStartCol = branchStartCol + maxBranchLen;
+    merge.forEach((it, j) => {
+      const n = { ...it, cx: PAD_X + (mergeStartCol + j) * DX, cy: cyMid };
+      nodes.push(n); byIdx[it.idx] = n;
+      if (j === 0) {
+        if (top.length) edges.push([top[top.length - 1].idx, it.idx]);
+        if (mid.length) edges.push([mid[mid.length - 1].idx, it.idx]);
+        if (bot.length) edges.push([bot[bot.length - 1].idx, it.idx]);
+      } else {
+        edges.push([merge[j - 1].idx, it.idx]);
+      }
+    });
+    nodes.sort((a, b) => a.idx - b.idx);
+    const totalCols = mergeStartCol + merge.length;
+    const W = Math.max(compact ? 480 : 680, PAD_X * 2 + Math.max(0, totalCols - 1) * DX);
+    const H = compact ? (ys[ys.length - 1] + 74) : (ys[ys.length - 1] + 144);
+    return { nodes, edges, W, H, multi: true, trackYs: ys, tracks };
+  }
+
+  // Draw an architecture SVG (used in Lab 1 Data-Flow Player, Lab 2 Grid Explorer, and mini cards).
+  function mRenderArchSvg(svg, arch, opts) {
+    const o = opts || {};
+    const compact = !!o.compact;
+    const activeIdx = o.activeIdx != null ? o.activeIdx : -1;
+    const diffSet = o.diffSet || new Set();
+    const morphP = o.morphP != null ? o.morphP : 1;
+    const flowEdge = o.flowEdge || null; // { fromIdx, toIdx, t }
+    const odoParams = o.odoParams;
+
+    const lay = mLayoutSteps(arch, compact);
+    svg.setAttribute("viewBox", `0 0 ${lay.W} ${lay.H}`);
+    svg.setAttribute("width", String(lay.W));
+    svg.setAttribute("height", String(lay.H));
+    svg.innerHTML = "";
+
+    const titleEl = mSvgEl("title", {}, svg);
+    titleEl.textContent = arch.plainName + " (" + arch.id + "): " + arch.visualSteps.length + " stages, " + mFmtInt(arch.totalParams) + " total parameters";
+
+    const layerBg = mSvgEl("g", {}, svg);
+    const layerSlabs = mSvgEl("g", {}, svg);
+    const layerFore = mSvgEl("g", {}, svg);
+
+    const boxes = {};
+    lay.nodes.forEach(n => {
+      const s = n.step;
+      const isDiff = diffSet.has(n.idx);
+      const isActive = n.idx === activeIdx;
+      const isFuture = activeIdx >= 0 && n.idx > activeIdx && !compact;
+      const gStep = mSvgEl("g", {
+        class: "m-step" + (isFuture ? " m-dimmed" : ""),
+        "data-step-idx": n.idx,
+        tabindex: compact ? "-1" : "0",
+        role: compact ? "presentation" : "button",
+        "aria-label": `${s.label}, output ${mFmtShape(s.outShape)}, ${mFmtInt(s.params)} parameters`
+      }, layerSlabs);
+
+      // Highlight halo behind active or changed step
+      const haloW = compact ? 76 : 92;
+      const haloH = compact ? 64 : 84;
+      if (isDiff) {
+        mSvgEl("rect", {
+          x: (n.cx - haloW / 2).toFixed(1),
+          y: (n.cy - haloH / 2 - 4).toFixed(1),
+          width: haloW,
+          height: haloH,
+          rx: 8,
+          class: "m-diff-halo",
+          opacity: (0.4 + 0.6 * morphP).toFixed(2)
+        }, layerBg);
+        const badgeY = compact ? (n.cy - haloH / 2 - 14) : (n.cy - haloH / 2 - 17);
+        const bw = 66;
+        mSvgEl("rect", { x: (n.cx - bw / 2).toFixed(1), y: badgeY.toFixed(1), width: bw, height: 15, rx: 7, class: "m-diff-badge" }, layerFore);
+        mSvgEl("text", { x: n.cx.toFixed(1), y: (badgeY + 11.5).toFixed(1), "text-anchor": "middle", class: "m-diff-badge-txt" }, layerFore).textContent = "CHANGED";
+      } else if (isActive) {
+        mSvgEl("rect", {
+          x: (n.cx - haloW / 2).toFixed(1),
+          y: (n.cy - haloH / 2 - 4).toFixed(1),
+          width: haloW,
+          height: haloH,
+          rx: 8,
+          class: "m-active-halo"
+        }, layerBg);
+      }
+
+      // Transparent focus/click hit rect
+      if (!compact) {
+        mSvgEl("rect", {
+          x: (n.cx - 48).toFixed(1),
+          y: (n.cy - 44).toFixed(1),
+          width: 96,
+          height: 112,
+          rx: 6,
+          fill: "transparent",
+          class: "m-hit"
+        }, gStep);
+      }
+
+      const tScale = isDiff ? (0.62 + 0.38 * morphP) : 1;
+      const b = mDrawSlab3D(gStep, n.cx, n.cy, s.outShape, s.kind, {
+        scale: compact ? 0.78 : 1,
+        thickScale: tScale,
+        frozen: !!s.frozen
+      });
+      boxes[n.idx] = { ...b, cx: n.cx, cy: n.cy };
+
+      // Optional micro-tag (BN, SE, Frozen) when not covered by CHANGED pill
+      if (!isDiff && (s.hasBN || s.hasSE || s.frozen)) {
+        const tag = s.frozen ? "FROZEN" : (s.hasBN && s.hasSE ? "BN+SE" : (s.hasBN ? "BN" : "SE"));
+        const tw = tag.length * 7 + 10;
+        const ty = b.top - (s.hasSkip ? 34 : 20);
+        if (ty >= 4) {
+          mSvgEl("rect", { x: (n.cx - tw / 2).toFixed(1), y: ty.toFixed(1), width: tw, height: 15, rx: 7, class: "m-badge-bg" }, layerFore);
+          mSvgEl("text", { x: n.cx.toFixed(1), y: (ty + 11.5).toFixed(1), "text-anchor": "middle", class: "m-badge-txt" }, layerFore).textContent = tag;
+        }
+      }
+
+      // Residual skip arc drawn in foreground painter's order
+      if (s.hasSkip) {
+        const ax1 = b.left - 8;
+        const ax2 = b.right + 8;
+        const ay = n.cy - 4;
+        const peakY = Math.max(18, b.top - 22);
+        const pathD = `M${ax1.toFixed(1)},${ay.toFixed(1)} Q${n.cx.toFixed(1)},${peakY.toFixed(1)} ${ax2.toFixed(1)},${ay.toFixed(1)}`;
+        const pEl = mSvgEl("path", { d: pathD, class: "m-skip" }, layerFore);
+        if (isDiff && morphP < 1) {
+          const approxLen = (ax2 - ax1) * 1.45;
+          pEl.setAttribute("stroke-dasharray", String(approxLen));
+          pEl.setAttribute("stroke-dashoffset", String((approxLen * (1 - morphP)).toFixed(1)));
+        }
+        mSvgEl("circle", { cx: ax2.toFixed(1), cy: ay.toFixed(1), r: 7.5, class: "m-plus-bg" }, layerFore);
+        mSvgEl("text", { x: ax2.toFixed(1), y: (ay + 3.8).toFixed(1), "text-anchor": "middle", class: "m-plus-txt" }, layerFore).textContent = "+";
+      }
+
+      // Text labels cleanly below slab (fixed rows, never overlapping)
+      const shortTxt = s.short.length > 15 ? s.short.slice(0, 14) + "…" : s.short;
+      const lblY = compact ? (n.cy + 44) : (n.cy + 56);
+      mSvgEl("text", { x: n.cx.toFixed(1), y: lblY.toFixed(1), "text-anchor": "middle", class: "m-lbl" }, gStep).textContent = shortTxt;
+      mSvgEl("text", { x: n.cx.toFixed(1), y: (lblY + 15).toFixed(1), "text-anchor": "middle", class: "m-dim" }, gStep).textContent = mFmtShape(s.outShape);
+      if (!compact) {
+        const pTxt = s.params > 0 ? ("+" + mFmtInt(s.params) + " p") : "0 p";
+        mSvgEl("text", { x: n.cx.toFixed(1), y: (lblY + 30).toFixed(1), "text-anchor": "middle", class: "m-par" }, gStep).textContent = pTxt;
+      }
+    });
+
+    // Foreground connecting arrows (painter's order: after slabs)
+    lay.edges.forEach(([u, v]) => {
+      const bu = boxes[u], bv = boxes[v];
+      if (!bu || !bv) return;
+      const x1 = bu.right + 4;
+      const x2 = bv.left - 4;
+      if (x2 > x1 + 4) {
+        const done = activeIdx >= 0 && v <= activeIdx;
+        mDrawArrow(layerFore, x1, bu.cy, x2, bv.cy, done);
+      }
+    });
+
+    // Animated traveling signal pulse during data-flow transition
+    if (flowEdge && boxes[flowEdge.fromIdx] && boxes[flowEdge.toIdx]) {
+      const bu = boxes[flowEdge.fromIdx], bv = boxes[flowEdge.toIdx];
+      const t = flowEdge.t;
+      const px = bu.right + (bv.left - bu.right) * t;
+      const py = bu.cy + (bv.cy - bu.cy) * t;
+      mSvgEl("circle", { cx: px.toFixed(1), cy: py.toFixed(1), r: 6.5, class: "m-pulse" }, layerFore);
+    }
+
+    // Live cumulative parameter odometer bar at bottom of Lab 1 SVG
+    if (!compact && activeIdx >= 0) {
+      const odoY = lay.H - 34;
+      const barX = 16;
+      const barW = lay.W - 32;
+      const curP = odoParams != null ? odoParams : arch.visualSteps.slice(0, activeIdx + 1).reduce((a, s) => a + s.params, 0);
+      const totP = Math.max(1, arch.totalParams);
+      const frac = Math.min(1, curP / totP);
+      mSvgEl("rect", { x: barX, y: odoY, width: barW, height: 22, rx: 6, class: "m-odo-bg" }, layerFore);
+      if (frac > 0) {
+        mSvgEl("rect", { x: barX + 1, y: odoY + 1, width: Math.max(4, (barW - 2) * frac).toFixed(1), height: 20, rx: 5, class: "m-odo-fill", opacity: "0.2" }, layerFore);
+      }
+      const pctStr = arch.totalParams > 0 ? ((curP / arch.totalParams) * 100).toFixed(1) + "%" : "100%";
+      mSvgEl("text", { x: barX + 10, y: odoY + 15, class: "m-odo-txt" }, layerFore).textContent =
+        `Cumulative parameters through step ${activeIdx + 1}: ${mFmtInt(curP)} / ${mFmtInt(arch.totalParams)} (${pctStr})`;
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     WIDGET 1: REUSABLE DATA-FLOW PLAYER & CONSECUTIVE MODEL MORPH
+     --------------------------------------------------------------------- */
+  function initModelsPlayer(root) {
+    const D = window.MODELS_DATA;
+    if (!D || !D.architectures) return;
+    const archs = D.architectures;
+    const byId = {};
+    archs.forEach((a, i) => { byId[a.id] = { arch: a, idx: i }; });
+
+    const sel = root.querySelector('[data-mp="select"]');
+    const slider = root.querySelector('[data-mp="step"]');
+    const svg = root.querySelector(".mp-svg");
+    const metaStrip = root.querySelector("[data-mp-meta]");
+    const explainBody = root.querySelector("[data-mp-explain]");
+    const outOrder = root.querySelector('[data-mp-out="order"]');
+    const outStage = root.querySelector('[data-mp-out="stage"]');
+    const outStepLabel = root.querySelector('[data-mp-out="step-label"]');
+    const outStepPos = root.querySelector('[data-mp-out="step-pos"]');
+    const btnPlay = root.querySelector("[data-mp-play]");
+    const btnPrev = root.querySelector("[data-mp-prev]");
+    const btnNext = root.querySelector("[data-mp-next]");
+    const btnMPrev = root.querySelector("[data-mp-model-prev]");
+    const btnMNext = root.querySelector("[data-mp-model-next]");
+    const resetBtn = root.querySelector(".btn-reset");
+    const plotBox = root.querySelector(".s2-plot");
+
+    // Populate grouped <select> in exact experiment order
+    const stages = [];
+    const stageMap = {};
+    archs.forEach(a => {
+      if (!stageMap[a.stageLabel]) {
+        stageMap[a.stageLabel] = [];
+        stages.push(a.stageLabel);
+      }
+      stageMap[a.stageLabel].push(a);
+    });
+    sel.innerHTML = "";
+    stages.forEach(lbl => {
+      const og = document.createElement("optgroup");
+      og.label = lbl;
+      stageMap[lbl].forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `#${a.order} · ${a.plainName} (${a.id}, ${mFmtInt(a.trainableParams)}p)`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
+    const MORPHS = {
+      "r4-r5":    { from: "rung4", to: "rung5", story: "Adding AddCoords2D (u, v, r) thickens the 32×32 input slab from 1 to 4 channels for +864 weights and lifts 5-seed accuracy from 81.65% to 82.63% (83.17% at patience 30)." },
+      "s3-s4":    { from: "grid_s3_w32_c2", to: "grid_s4_w32_c2", story: "Adding a fourth pooling and convolution stage (4×4×256) multiplies parameters 4.1× (288,457 to 1,174,857) yet drops seed-0 validation accuracy (84.18% vs 84.48% main 5-seed mean)." },
+      "w16-w32":  { from: "grid_s3_w16_c2", to: "grid_s3_w32_c2", story: "Doubling base width from 16 to 32 thickens every convolutional slab and lifts validation accuracy from 83.41% (seed 0) to 84.48% ± 0.11 (5-seed main model)." },
+      "w32-w64":  { from: "grid_s3_w32_c2", to: "grid_s3_w64_c2", story: "Doubling width again from 32 to 64 thickens slabs 4× in parameters (288,457 to 1,148,297) yet gains -0.03 pp over 5 seeds, demonstrating capacity saturation." },
+      "plain-res":{ from: "grid_s3_w32_c2", to: "2x2_res", story: "Adding green 1×1 residual skip connections across all three stages adds 10,592 weights and ties the plain main model over 5 seeds (84.40% vs 84.48%)." },
+      "spec-inv": { from: "grid_s3_w32_c2", to: "item18_inv_autocorr", story: "Inserting fixed InverseSpectrum2D (squared-input inverse FFT) before Normalization costs 0 extra weights and gains +0.26 pp over 5 paired seeds, reaching 86.64% ± 0.16 when distilled." }
+    };
+
+    const S = {
+      archId: "rung5",
+      prevArchId: "rung4",
+      stepIdx: 0,
+      diffSet: new Set(),
+      morphNote: "",
+      playing: false,
+      playTimer: null,
+      rafId: null
+    };
+
+    function stopAnim() {
+      if (S.playTimer) { clearTimeout(S.playTimer); S.playTimer = null; }
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      S.playing = false;
+      btnPlay.textContent = "Play";
+      btnPlay.setAttribute("aria-pressed", "false");
+    }
+
+    function curArch() { return byId[S.archId].arch; }
+
+    function renderExplain(arch) {
+      let html = '<div class="table-wrap"><table><tr><th>#</th><th>Layer name</th><th>Class</th><th>Output shape</th><th class="num">Parameters</th></tr>';
+      arch.layers.forEach((l, i) => {
+        const subNote = l.subLayerCount ? ` (${l.subLayerCount} internal layers, ${l.subTrainableCount} trainable)` : "";
+        html += `<tr><td class="num">${i + 1}</td><td><code>${mEsc(l.name)}</code></td><td>${mEsc(l.cls)}${mEsc(subNote)}</td><td><code>${mEsc(mFmtShape(l.outShape))}</code></td><td class="num">${mFmtInt(l.params)}</td></tr>`;
+      });
+      html += `</table></div>`;
+      if (arch.variants && arch.variants.length > 1) {
+        html += `<h4>Same network, different training (${arch.variants.length} configurations, ${arch.totalRuns} runs)</h4>`;
+        html += '<div class="table-wrap"><table><tr><th>Stage</th><th>Run name</th><th class="num">Val accuracy</th><th class="num">Logged CPU</th><th>Hypothesis</th></tr>';
+        arch.variants.forEach(v => {
+          html += `<tr><td>${mEsc(v.stageTag)}</td><td><code>${mEsc(v.configKey)}</code></td><td class="num">${mEsc(mFmtAcc(v))}</td><td class="num">${mEsc(mFmtCpu(v.cpuMsMed))}</td><td>${mEsc(v.hypothesis)}</td></tr>`;
+        });
+        html += "</table></div>";
+      }
+      explainBody.innerHTML = html;
+    }
+
+    function renderMeta(arch) {
+      const bestDifferent = arch.best && arch.best.configKey !== arch.primary.configKey;
+      const items = [
+        ["Model", `${arch.plainName} (<code>${mEsc(arch.id)}</code>)`],
+        ["Trainable params", mFmtInt(arch.trainableParams) + (arch.nonTrainableParams ? ` (+${mFmtInt(arch.nonTrainableParams)} fixed)` : "")],
+        ["FLOPs", mFmtFlops(arch.flopsPerImage)],
+        ["Logged CPU", mFmtCpu(arch.primary.cpuMsMed)],
+        ["Accuracy", mFmtAcc(arch.primary) + (bestDifferent ? ` · best confirmed: ${mFmtAcc(arch.best)} (<code>${mEsc(arch.best.configKey)}</code>)` : "")]
+      ];
+      metaStrip.innerHTML = items.map(([k, v], i) =>
+        `<span class="mp-kpi"><span class="mp-kpi-label">${mEsc(k)}:</span> <span class="mp-kpi-val${i === 4 ? " is-good" : ""}">${v}</span></span>`
+      ).join("");
+    }
+
+    function updateNotice(arch) {
+      const st = arch.visualSteps[S.stepIdx];
+      const cumP = arch.visualSteps.slice(0, S.stepIdx + 1).reduce((a, x) => a + x.params, 0);
+      if (S.morphNote) {
+        setNotice(root, `<b>Morph (${mEsc(S.prevArchId)} → ${mEsc(arch.id)}):</b> ${mEsc(S.morphNote)} Active step ${S.stepIdx + 1}/${arch.visualSteps.length}: <b>${mEsc(st.label)}</b> outputs <code>${mEsc(mFmtShape(st.outShape))}</code> (+${mFmtInt(st.params)} params, running total ${mFmtInt(cumP)}).`);
+      } else {
+        setNotice(root, `<b>Step ${S.stepIdx + 1} of ${arch.visualSteps.length} (${mEsc(st.label)}):</b> outputs shape <code>${mEsc(mFmtShape(st.outShape))}</code> and adds <b>${mFmtInt(st.params)}</b> parameters (running total <b>${mFmtInt(cumP)}</b> of ${mFmtInt(arch.totalParams)}). ${mEsc(st.detail)}`);
+      }
+    }
+
+    function syncControls(arch) {
+      const idx = byId[arch.id].idx;
+      sel.value = arch.id;
+      outOrder.textContent = `${arch.order} / ${archs.length}`;
+      outStage.textContent = arch.stageLabel;
+      slider.max = String(arch.visualSteps.length - 1);
+      slider.value = String(S.stepIdx);
+      outStepLabel.textContent = arch.visualSteps[S.stepIdx].label;
+      outStepPos.textContent = `${S.stepIdx + 1} / ${arch.visualSteps.length}`;
+      btnPrev.disabled = S.stepIdx <= 0;
+      btnNext.disabled = S.stepIdx >= arch.visualSteps.length - 1;
+      btnMPrev.disabled = idx <= 0;
+      btnMNext.disabled = idx >= archs.length - 1;
+    }
+
+    function scrollActiveIntoView(arch) {
+      if (!plotBox || !arch) return;
+      const lay = mLayoutSteps(arch, false);
+      const node = lay.nodes[S.stepIdx];
+      if (!node) return;
+      const targetLeft = Math.max(0, node.cx - plotBox.clientWidth / 2);
+      if (plotBox.scrollWidth > plotBox.clientWidth) {
+        plotBox.scrollTo({ left: targetLeft, behavior: mReduceMQ.matches ? "auto" : "smooth" });
+      }
+    }
+
+    function renderStatic() {
+      const arch = curArch();
+      syncControls(arch);
+      renderMeta(arch);
+      mRenderArchSvg(svg, arch, { activeIdx: S.stepIdx, diffSet: S.diffSet, morphP: 1 });
+      updateNotice(arch);
+      scrollActiveIntoView(arch);
+    }
+
+    function animateStepTo(targetIdx, onDone) {
+      const arch = curArch();
+      const fromIdx = S.stepIdx;
+      const nextIdx = Math.max(0, Math.min(arch.visualSteps.length - 1, targetIdx));
+      S.morphNote = "";
+      if (mReduceMQ.matches || fromIdx === nextIdx) {
+        S.stepIdx = nextIdx;
+        renderStatic();
+        if (onDone) onDone();
+        return;
+      }
+      const prevSum = arch.visualSteps.slice(0, fromIdx + 1).reduce((a, x) => a + x.params, 0);
+      const nextSum = arch.visualSteps.slice(0, nextIdx + 1).reduce((a, x) => a + x.params, 0);
+      S.stepIdx = nextIdx;
+      syncControls(arch);
+      updateNotice(arch);
+      scrollActiveIntoView(arch);
+      const t0 = performance.now();
+      const DUR = 520;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / DUR);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const odo = Math.round(prevSum + (nextSum - prevSum) * ease);
+        mRenderArchSvg(svg, arch, {
+          activeIdx: nextIdx,
+          diffSet: S.diffSet,
+          morphP: 1,
+          flowEdge: p < 1 ? { fromIdx, toIdx: nextIdx, t: ease } : null,
+          odoParams: odo
+        });
+        if (p < 1) {
+          S.rafId = requestAnimationFrame(tick);
+        } else {
+          S.rafId = null;
+          if (onDone) onDone();
+        }
+      };
+      if (S.rafId) cancelAnimationFrame(S.rafId);
+      S.rafId = requestAnimationFrame(tick);
+    }
+
+    function loadArchitecture(id, opts) {
+      const o = opts || {};
+      if (!byId[id]) return;
+      stopAnim();
+      const prevArch = o.prevId && byId[o.prevId] ? byId[o.prevId].arch : curArch();
+      const nextArch = byId[id].arch;
+      S.prevArchId = prevArch ? prevArch.id : null;
+      S.archId = id;
+      S.diffSet = o.animateMorph ? mComputeDiffIndices(prevArch, nextArch) : new Set();
+      S.morphNote = o.morphStory || (o.animateMorph && prevArch && prevArch.id !== nextArch.id
+        ? `${nextArch.changed} (${mFmtInt(prevArch.trainableParams)} → ${mFmtInt(nextArch.trainableParams)} trainable params; ${mFmtAcc(prevArch.primary)} → ${mFmtAcc(nextArch.primary)}).`
+        : "");
+      // Jump to first changed layer when morphing, else start at step 0 (or requested step)
+      const firstDiff = S.diffSet.size > 0 ? Math.min(...S.diffSet) : 0;
+      S.stepIdx = o.stepIdx != null ? o.stepIdx : (o.animateMorph ? firstDiff : 0);
+
+      renderExplain(nextArch);
+      syncControls(nextArch);
+      renderMeta(nextArch);
+      updateNotice(nextArch);
+
+      if (o.scroll) {
+        root.scrollIntoView({ behavior: mReduceMQ.matches ? "auto" : "smooth", block: "start" });
+      }
+      if (!o.animateMorph || mReduceMQ.matches) {
+        mRenderArchSvg(svg, nextArch, { activeIdx: S.stepIdx, diffSet: S.diffSet, morphP: 1 });
+        return;
+      }
+      const t0 = performance.now();
+      const DUR = 720;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / DUR);
+        const ease = 1 - Math.pow(1 - p, 3);
+        mRenderArchSvg(svg, nextArch, { activeIdx: S.stepIdx, diffSet: S.diffSet, morphP: ease });
+        if (p < 1) S.rafId = requestAnimationFrame(tick);
+        else S.rafId = null;
+      };
+      S.rafId = requestAnimationFrame(tick);
+    }
+
+    function startPlay() {
+      const arch = curArch();
+      if (S.stepIdx >= arch.visualSteps.length - 1) S.stepIdx = 0;
+      S.playing = true;
+      btnPlay.textContent = "Pause";
+      btnPlay.setAttribute("aria-pressed", "true");
+      const advance = () => {
+        if (!S.playing) return;
+        const a = curArch();
+        if (S.stepIdx >= a.visualSteps.length - 1) {
+          stopAnim();
+          return;
+        }
+        animateStepTo(S.stepIdx + 1, () => {
+          if (S.playing) S.playTimer = setTimeout(advance, mReduceMQ.matches ? 450 : 620);
+        });
+      };
+      animateStepTo(S.stepIdx === 0 ? 1 : S.stepIdx + 1, () => {
+        if (S.playing) S.playTimer = setTimeout(advance, mReduceMQ.matches ? 450 : 620);
+      });
+    }
+
+    sel.addEventListener("change", () => loadArchitecture(sel.value, { animateMorph: true }));
+    slider.addEventListener("input", () => { stopAnim(); animateStepTo(Number(slider.value)); });
+    btnPrev.addEventListener("click", () => { stopAnim(); animateStepTo(S.stepIdx - 1); });
+    btnNext.addEventListener("click", () => { stopAnim(); animateStepTo(S.stepIdx + 1); });
+    btnPlay.addEventListener("click", () => { if (S.playing) stopAnim(); else startPlay(); });
+    btnMPrev.addEventListener("click", () => {
+      const i = byId[S.archId].idx;
+      if (i > 0) loadArchitecture(archs[i - 1].id, { prevId: S.archId, animateMorph: true });
+    });
+    btnMNext.addEventListener("click", () => {
+      const i = byId[S.archId].idx;
+      if (i < archs.length - 1) loadArchitecture(archs[i + 1].id, { prevId: S.archId, animateMorph: true });
+    });
+    root.querySelectorAll("[data-mp-morph]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const m = MORPHS[btn.dataset.mpMorph];
+        if (m) loadArchitecture(m.to, { prevId: m.from, animateMorph: true, morphStory: m.story });
+      });
+    });
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        loadArchitecture("rung5", { prevId: "rung4", animateMorph: false, stepIdx: 0 });
+      });
+    }
+    svg.addEventListener("click", ev => {
+      const g = ev.target.closest(".m-step");
+      if (g) { stopAnim(); animateStepTo(Number(g.getAttribute("data-step-idx"))); }
+    });
+    svg.addEventListener("keydown", ev => {
+      const g = ev.target.closest && ev.target.closest(".m-step");
+      if (g && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        stopAnim();
+        animateStepTo(Number(g.getAttribute("data-step-idx")));
+      }
+    });
+    plotBox.addEventListener("keydown", ev => {
+      if (ev.key === "ArrowRight") { ev.preventDefault(); stopAnim(); animateStepTo(S.stepIdx + 1); }
+      if (ev.key === "ArrowLeft")  { ev.preventDefault(); stopAnim(); animateStepTo(S.stepIdx - 1); }
+    });
+
+    // Expose API so timeline cards, Lab 2 Grid Explorer, and Lab 4 Finalists can drive Lab 1.
+    window.ModelsPageAPI = { loadArchitecture };
+    loadArchitecture("rung5", { prevId: "rung4", animateMorph: false, stepIdx: 2 });
+  }
+
+  /* ---------------------------------------------------------------------
+     WIDGET 2: STEP 4 PLAIN COORDCONV 12-MODEL GRID EXPLORER
+     --------------------------------------------------------------------- */
+  function initModelsGrid4(root) {
+    const D = window.MODELS_DATA;
+    if (!D || !D.grid4) return;
+    const archById = {};
+    D.architectures.forEach(a => { archById[a.id] = a; });
+
+    const svg = root.querySelector(".g4-svg");
+    const kpiBox = root.querySelector("[data-g4-kpis]");
+    const tableHost = root.querySelector("[data-g4-table]");
+    const openBtn = root.querySelector("[data-g4-open-player]");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    const S = { stages: 3, width: 32, convs: 2, lastChanged: null, rafId: null };
+    const anchorCell = D.grid4.find(g => g.isAnchor);
+    const mainCell = D.grid4.find(g => g.isMain);
+
+    function findCell(st, w, c) {
+      return D.grid4.find(g => g.stages === st && g.width === w && g.convs === c);
+    }
+
+    function renderTable(activeCell) {
+      let html = '<div class="table-wrap"><table><tr><th>Grid cell</th><th>Run name</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Step 4 Val acc</th><th class="num">Logged CPU</th><th>Inspect</th></tr>';
+      D.grid4.forEach(g => {
+        const hl = g.step4Key === activeCell.step4Key ? ' class="hl-row"' : "";
+        const acc = g.nSeeds >= 2 ? `${g.meanPct.toFixed(2)}% ± ${g.sdPct.toFixed(2)} (${g.nSeeds}s)` : `${g.meanPct.toFixed(2)}% (1s)`;
+        const role = g.isMain ? " (Main)" : (g.isAnchor ? " (Anchor)" : "");
+        html += `<tr${hl}><td>${g.stages}s · w${g.width} · c${g.convs}${role}</td><td><code>${mEsc(g.step4Key)}</code></td><td class="num">${mFmtInt(g.trainableParams)}</td><td class="num">${mFmtFlops(g.flopsPerImage)}</td><td class="num">${acc}</td><td class="num">${mFmtCpu(g.cpuMsMed)}</td><td><button type="button" class="btn btn-xs" data-g4-pick="${g.stages}-${g.width}-${g.convs}">Show</button></td></tr>`;
+      });
+      html += "</table></div>";
+      tableHost.innerHTML = html;
+      tableHost.querySelectorAll("[data-g4-pick]").forEach(b => {
+        b.addEventListener("click", () => {
+          const [st, w, c] = b.dataset.g4Pick.split("-").map(Number);
+          setGrid(st, w, c, "preset");
+        });
+      });
+    }
+
+    function computeGridDiff(arch, changeKind) {
+      const diff = new Set();
+      if (!changeKind) return diff;
+      const steps = arch.visualSteps;
+      if (changeKind === "stages" && S.stages === 4) {
+        // Highlight the 4th stage (last MaxPool + last Conv(s))
+        for (let i = steps.length - 2 - S.convs - 1; i < steps.length - 2; i++) {
+          if (i >= 0) diff.add(i);
+        }
+      } else if (changeKind === "width") {
+        steps.forEach((s, i) => { if (s.kind === "conv") diff.add(i); });
+      } else if (changeKind === "convs") {
+        // Highlight the 2nd conv in each stage (or every conv if switched to 1)
+        let prevConv = false;
+        steps.forEach((s, i) => {
+          if (s.kind === "conv") {
+            if (S.convs === 2 && prevConv) diff.add(i);
+            else if (S.convs === 1) diff.add(i);
+            prevConv = true;
+          } else {
+            prevConv = false;
+          }
+        });
+      }
+      return diff;
+    }
+
+    function syncBtns() {
+      root.querySelectorAll("[data-g4-stages]").forEach(b => b.classList.toggle("active", Number(b.dataset.g4Stages) === S.stages));
+      root.querySelectorAll("[data-g4-width]").forEach(b => b.classList.toggle("active", Number(b.dataset.g4Width) === S.width));
+      root.querySelectorAll("[data-g4-convs]").forEach(b => b.classList.toggle("active", Number(b.dataset.g4Convs) === S.convs));
+    }
+
+    function renderGrid(animate) {
+      const cell = findCell(S.stages, S.width, S.convs);
+      if (!cell) return;
+      const arch = archById[cell.archId];
+      syncBtns();
+      const accStr = cell.nSeeds >= 2
+        ? `${cell.meanPct.toFixed(2)}% ± ${cell.sdPct.toFixed(2)} (${cell.nSeeds}s)` + (cell.mean5Pct != null && cell.nSeeds === 10 ? ` · 5s: ${cell.mean5Pct.toFixed(2)}% ± ${cell.sd5Pct.toFixed(2)}` : "")
+        : `${cell.meanPct.toFixed(2)}% (seed 0)`;
+      const finalMap = S.stages === 3 ? "8×8" : "4×4";
+      const widths = Array.from({ length: S.stages }, (_, i) => S.width * Math.pow(2, i)).join("-");
+
+      kpiBox.innerHTML = [
+        ["Configuration", `<code>${mEsc(cell.step4Key)}</code>` + (cell.isMain ? " (Main model)" : cell.isAnchor ? " (Step 3 anchor)" : "")],
+        ["Stage widths", `${widths} (final ${finalMap})`],
+        ["Trainable params", mFmtInt(cell.trainableParams)],
+        ["FLOPs", mFmtFlops(cell.flopsPerImage)],
+        ["Step 4 val acc", accStr],
+        ["Logged CPU", mFmtCpu(cell.cpuMsMed)]
+      ].map(([k, v], i) => `<span class="mp-kpi"><span class="mp-kpi-label">${mEsc(k)}:</span> <span class="mp-kpi-val${i === 4 ? " is-good" : ""}">${v}</span></span>`).join("");
+
+      const diffAnchor = (cell.meanPct - anchorCell.meanPct).toFixed(2);
+      const signA = Number(diffAnchor) >= 0 ? "+" : "";
+      const ratioMain = (cell.trainableParams / mainCell.trainableParams).toFixed(2);
+      let insight = "";
+      if (cell.isMain) {
+        insight = `This is the chosen <b>main model</b> (288,457 parameters): doubling convolutions from 1 to 2 at width 32 adds +1.12 pp over Step 3's anchor, while widening further to 64 (1.15M parameters) adds nothing.`;
+      } else if (cell.isAnchor) {
+        insight = `This is <b>Step 3's anchor</b> re-run under Step 4's patience-30 protocol (${accStr}). Switch Convs / stage to 2 to see the jump to the main model.`;
+      } else if (S.stages === 4 && S.convs === 2 && S.width >= 32) {
+        insight = `A fourth pooling stage shrinks the final map to 4×4 and multiplies parameters to ${mFmtInt(cell.trainableParams)} (${ratioMain}× the main model), yet trails 3 stages at seed 0.`;
+      } else if (S.width === 64 && S.stages === 3 && S.convs === 2) {
+        insight = `Quadrupling parameters to ${mFmtInt(cell.trainableParams)} (4.0× the main model) gives ${accStr}, virtually tied with the 288k main model (-0.03 pp over 5 seeds): capacity has saturated.`;
+      } else {
+        insight = `At ${S.stages} stages, width ${S.width}, and ${S.convs} conv(s) per stage, this network has ${mFmtInt(cell.trainableParams)} trainable parameters (${ratioMain}× the main model) and scores ${accStr} (${signA}${diffAnchor} pp vs anchor).`;
+      }
+      setNotice(root, insight);
+      renderTable(cell);
+
+      const diffSet = computeGridDiff(arch, S.lastChanged);
+      if (!animate || mReduceMQ.matches) {
+        mRenderArchSvg(svg, arch, { diffSet, morphP: 1 });
+        return;
+      }
+      const t0 = performance.now(), DUR = 580;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / DUR);
+        const ease = 1 - Math.pow(1 - p, 3);
+        mRenderArchSvg(svg, arch, { diffSet, morphP: ease });
+        if (p < 1) S.rafId = requestAnimationFrame(tick);
+        else S.rafId = null;
+      };
+      if (S.rafId) cancelAnimationFrame(S.rafId);
+      S.rafId = requestAnimationFrame(tick);
+    }
+
+    function setGrid(st, w, c, kind) {
+      S.stages = st; S.width = w; S.convs = c; S.lastChanged = kind;
+      renderGrid(true);
+    }
+
+    root.querySelectorAll("[data-g4-stages]").forEach(b => b.addEventListener("click", () => setGrid(Number(b.dataset.g4Stages), S.width, S.convs, "stages")));
+    root.querySelectorAll("[data-g4-width]").forEach(b => b.addEventListener("click", () => setGrid(S.stages, Number(b.dataset.g4Width), S.convs, "width")));
+    root.querySelectorAll("[data-g4-convs]").forEach(b => b.addEventListener("click", () => setGrid(S.stages, S.width, Number(b.dataset.g4Convs), "convs")));
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        const cell = findCell(S.stages, S.width, S.convs);
+        if (cell && window.ModelsPageAPI) {
+          window.ModelsPageAPI.loadArchitecture(cell.archId, { animateMorph: false, scroll: true });
+        }
+      });
+    }
+    if (resetBtn) resetBtn.addEventListener("click", () => setGrid(3, 32, 2, null));
+    renderGrid(false);
+  }
+
+  /* ---------------------------------------------------------------------
+     WIDGET 3: TRAINING-ONLY DIAGRAMS (DISTILLATION, SOUPS, ENSEMBLES)
+     --------------------------------------------------------------------- */
+  function initModelsTraining(root) {
+    const D = window.MODELS_DATA;
+    if (!D || !D.trainingDiagrams) return;
+    const TD = D.trainingDiagrams;
+
+    const svg = root.querySelector(".mt-svg");
+    const detailsBox = root.querySelector("[data-mt-details]");
+    const btnPlay = root.querySelector("[data-mt-play]");
+    const btnPrev = root.querySelector("[data-mt-prev]");
+    const btnNext = root.querySelector("[data-mt-next]");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    const S = { mode: "distillation", phase: 0, playing: false, timer: null, rafId: null };
+
+    function stopPlay() {
+      if (S.timer) { clearTimeout(S.timer); S.timer = null; }
+      if (S.rafId) { cancelAnimationFrame(S.rafId); S.rafId = null; }
+      S.playing = false;
+      btnPlay.textContent = "Play";
+      btnPlay.setAttribute("aria-pressed", "false");
+    }
+
+    function modeConfig(mode) {
+      if (mode === "distillation") {
+        const kd1 = TD.distillation.kdAutocorr10s;
+        const ba2 = TD.distillation.bornAgainGen2_10s;
+        const base = TD.distillation.studentAutocorrBase;
+        return {
+          phases: [
+            `Phase 1 (Teachers): 10 trained Stage 5C/Item 18 models (5 spectrum + 5 sq-inv, T4_s5_dual10) score every training image once to produce smooth 9-class soft probabilities.`,
+            `Phase 2 (Distillation loss): Softened teacher probabilities (T = 2) blend equally (α = 0.5) with the true training labels while training the 288,457-param student; label smoothing stays off.`,
+            `Phase 3 (Born-Again Gen 2): Generation 1 distilled students (${mFmtAcc(kd1)}) act as teachers for Generation 2 (${mFmtAcc(ba2)}, tied within noise; Gen 3 s0 = ${TD.distillation.bornAgainGen3_s0.meanPct.toFixed(2)}%).`,
+            `Phase 4 (Saved .keras model): All teachers are discarded after training. Only the single 288,457-param student (${mFmtAcc(kd1)}, up from ${mFmtAcc(base)} before KD) runs at inference, though Cell 1 must train 11 models.`
+          ],
+          nodes: [
+            { id: "t4", x: 34, y: 58, w: 224, h: 78, cls: "mt-box-teacher", title: "Teacher ensemble (T4_s5_dual10)", sub1: "5 spectrum + 5 sq-inv models", sub2: "Soft probabilities (T = 2)", phase: 0 },
+            { id: "y", x: 34, y: 176, w: 224, h: 64, cls: "mt-box", title: "True training labels (y)", sub1: "20,996 training images", sub2: "Hard 9-class targets", phase: 1 },
+            { id: "loss", x: 318, y: 102, w: 214, h: 86, cls: "mt-box-loss", title: "Distillation loss (α = 0.5)", sub1: "0.5 × KL(teacher, student)", sub2: "+ 0.5 × CE(true label, student)", phase: 1 },
+            { id: "stu", x: 604, y: 74, w: 244, h: 88, cls: "mt-box-student", title: "Student (kd_autocorr)", sub1: "288,457 params · 1 saved model", sub2: `10-seed: ${kd1.meanPct.toFixed(2)}% ± ${kd1.sdPct.toFixed(2)}`, phase: 3 },
+            { id: "ba", x: 604, y: 194, w: 244, h: 74, cls: "mt-box-teacher", title: "Born-Again Gen 2 (optional)", sub1: "5 Gen 1 seeds teach Gen 2 (16 models)", sub2: `10-seed: ${ba2.meanPct.toFixed(2)}% ± ${ba2.sdPct.toFixed(2)} (tie)`, phase: 2 }
+          ],
+          edges: [
+            { x1: 258, y1: 97, x2: 318, y2: 132, phase: 0 },
+            { x1: 258, y1: 208, x2: 318, y2: 162, phase: 1 },
+            { x1: 532, y1: 145, x2: 604, y2: 118, phase: 1 },
+            { x1: 726, y1: 162, x2: 726, y2: 194, phase: 2 }
+          ],
+          zones: [
+            { x: 18, y: 24, w: 536, h: 256, inf: false, label: "TRAINING ONLY (discarded before saving .keras)" },
+            { x: 584, y: 24, w: 280, h: 256, inf: true, label: "SAVED .KERAS (inference)" }
+          ],
+          detailHtml: `<div class="table-wrap"><table><tr><th>Model / stage</th><th class="num">Val acc</th><th class="num">Params</th><th class="num">Cell 1 models</th></tr>
+            <tr><td>Main sq-inv before KD (<code>item18_inv_autocorr</code>)</td><td class="num">${mFmtAcc(base)}</td><td class="num">${mFmtInt(base.trainableParams)}</td><td class="num">1</td></tr>
+            <tr><td>Distilled spectrum (<code>kd_spec</code>)</td><td class="num">${mFmtAcc(TD.distillation.kdSpec10s)}</td><td class="num">${mFmtInt(TD.distillation.kdSpec10s.trainableParams)}</td><td class="num">11</td></tr>
+            <tr class="hl-row"><td>Distilled sq-inv (<code>kd_autocorr</code>)</td><td class="num">${mFmtAcc(kd1)}</td><td class="num">${mFmtInt(kd1.trainableParams)}</td><td class="num">11</td></tr>
+            <tr><td>Born-Again Gen 2 (<code>born_again_gen2</code>)</td><td class="num">${mFmtAcc(ba2)}</td><td class="num">${mFmtInt(ba2.trainableParams)}</td><td class="num">16</td></tr>
+            <tr><td>Narrow KD screen w=20 (<code>5g_kd_w20_autocorr</code>)</td><td class="num">${mFmtAcc(TD.distillation.narrowKdW20)}</td><td class="num">${mFmtInt(TD.distillation.narrowKdW20.trainableParams)}</td><td class="num">11 (dropped)</td></tr>
+            <tr><td>Narrow KD screen w=24 (<code>5g_kd_w24_autocorr</code>)</td><td class="num">${mFmtAcc(TD.distillation.narrowKdW24)}</td><td class="num">${mFmtInt(TD.distillation.narrowKdW24.trainableParams)}</td><td class="num">11 (dropped)</td></tr>
+          </table></div>`
+        };
+      }
+      if (mode === "soups") {
+        const sp = TD.soups;
+        return {
+          phases: [
+            `Phase 1 (Shared parent): Start from one converged checkpoint (born_again_gen2 seed 0, ${sp.parent.meanPct.toFixed(2)}%) so all fine-tuned trajectories stay inside one linear-mode-connectivity basin.`,
+            `Phase 2 (5 diverse trajectories): Fine-tune five 15-epoch runs (soup_m0 to soup_m4) with mild learning-rate and augmentation variations.`,
+            `Phase 3 (Weight averaging): Average the weight tensors element-by-element (uniform across all 6 checkpoints, or greedy selection on validation).`,
+            `Phase 4 (Saved .keras model): One single 288,457-param model at zero extra inference cost. Uniform soup (${sp.uniform.meanPct.toFixed(2)}%) did not beat the parent (${sp.parent.meanPct.toFixed(2)}%); greedy soup (${sp.greedy.meanPct.toFixed(2)}%) selects on validation and carries selection bias.`
+          ],
+          nodes: [
+            { id: "par", x: 34, y: 112, w: 196, h: 78, cls: "mt-box-teacher", title: "Parent checkpoint", sub1: "born_again_gen2 (seed 0)", sub2: `Val acc: ${sp.parent.meanPct.toFixed(2)}%`, phase: 0 },
+            { id: "m1", x: 282, y: 48, w: 162, h: 48, cls: "mt-box", title: "Fine-tune m0, m1", sub1: "15 ep in same basin", sub2: "", phase: 1 },
+            { id: "m2", x: 282, y: 122, w: 162, h: 48, cls: "mt-box", title: "Fine-tune m2, m3", sub1: "15 ep in same basin", sub2: "", phase: 1 },
+            { id: "m3", x: 282, y: 196, w: 162, h: 48, cls: "mt-box", title: "Fine-tune m4 + parent", sub1: "6 checkpoints total", sub2: "", phase: 1 },
+            { id: "avg", x: 492, y: 112, w: 126, h: 78, cls: "mt-box-loss", title: "Weight avg", sub1: "θ = mean(θ_i)", sub2: "in weight space", phase: 2 },
+            { id: "out", x: 654, y: 102, w: 200, h: 98, cls: "mt-box-student", title: "One 288,457-p model", sub1: `Uniform: ${sp.uniform.meanPct.toFixed(2)}% (s0)`, sub2: `Greedy: ${sp.greedy.meanPct.toFixed(2)}% (s0)`, phase: 3 }
+          ],
+          edges: [
+            { x1: 230, y1: 138, x2: 282, y2: 72, phase: 0 },
+            { x1: 230, y1: 151, x2: 282, y2: 146, phase: 0 },
+            { x1: 230, y1: 164, x2: 282, y2: 220, phase: 0 },
+            { x1: 444, y1: 72, x2: 492, y2: 134, phase: 2 },
+            { x1: 444, y1: 146, x2: 492, y2: 151, phase: 2 },
+            { x1: 444, y1: 220, x2: 492, y2: 168, phase: 2 },
+            { x1: 618, y1: 151, x2: 654, y2: 151, phase: 3 }
+          ],
+          zones: [
+            { x: 18, y: 22, w: 614, h: 256, inf: false, label: "TRAINING ONLY (6 checkpoints merged into 1)" },
+            { x: 642, y: 22, w: 222, h: 256, inf: true, label: "SAVED .KERAS" }
+          ],
+          detailHtml: `<p>Model soups average parameters rather than predictions, so the saved <code>.keras</code> file has the exact same 288,457-parameter architecture as <code>item18_inv_autocorr</code>. Because uniform soup (${sp.uniform.meanPct.toFixed(2)}%) did not improve over its parent (${sp.parent.meanPct.toFixed(2)}%), soups were not promoted to Stage 5G.</p>`
+        };
+      }
+      // Packaged ensembles
+      const ens = TD.ensembles[0];
+      const m0 = ens.members[0], m1 = ens.members[1], pk = ens.packaged;
+      return {
+        phases: [
+          `Phase 1 (Shared input): One 32 × 32 × 1 Fourier magnitude image enters the single packaged .keras model (ens2_w20_dual).`,
+          `Phase 2 (Parallel members): Two independently trained 113,329-param width-20 networks run side by side: Member 1 on the raw spectrum (${m0.meanPct.toFixed(2)}%) and Member 2 on the squared-input inverse (${m1.meanPct.toFixed(2)}%).`,
+          `Phase 3 (Built-in Average): Keras's Average layer averages the two 9-class probability vectors inside the graph with zero extra weights.`,
+          `Phase 4 (Result & Cell 1 cost): The packaged 226,658-param model reaches ${pk.meanPct.toFixed(2)}% ± ${pk.sdPct.toFixed(2)} over 10 seeds (-0.25 pp from top), smaller than the 288k main model and training only 2 models in Cell 1.`
+        ],
+        nodes: [
+          { id: "in", x: 38, y: 112, w: 144, h: 78, cls: "mt-box", title: "Input image", sub1: "32 × 32 × 1", sub2: "Shared tensor", phase: 0 },
+          { id: "m0", x: 242, y: 56, w: 246, h: 78, cls: "mt-box-teacher", title: "Member 1: w20 spectrum", sub1: `${mFmtInt(m0.trainableParams)} params`, sub2: `Solo 10s: ${m0.meanPct.toFixed(2)}% ± ${m0.sdPct.toFixed(2)}`, phase: 1 },
+          { id: "m1", x: 242, y: 170, w: 246, h: 78, cls: "mt-box-teacher", title: "Member 2: w20 sq-inv", sub1: `${mFmtInt(m1.trainableParams)} params (FFT)`, sub2: `Solo 10s: ${m1.meanPct.toFixed(2)}% ± ${m1.sdPct.toFixed(2)}`, phase: 1 },
+          { id: "avg", x: 548, y: 112, w: 126, h: 78, cls: "mt-box-loss", title: "Average", sub1: "0.5×p1 + 0.5×p2", sub2: "0 extra params", phase: 2 },
+          { id: "out", x: 710, y: 102, w: 146, h: 98, cls: "mt-box-student", title: "9 class probs", sub1: `${mFmtInt(pk.trainableParams)} total p`, sub2: `10s: ${pk.meanPct.toFixed(2)}%`, phase: 3 }
+        ],
+        edges: [
+          { x1: 182, y1: 140, x2: 242, y2: 95, phase: 0 },
+          { x1: 182, y1: 162, x2: 242, y2: 209, phase: 0 },
+          { x1: 488, y1: 95, x2: 548, y2: 140, phase: 2 },
+          { x1: 488, y1: 209, x2: 548, y2: 162, phase: 2 },
+          { x1: 674, y1: 151, x2: 710, y2: 151, phase: 3 }
+        ],
+        zones: [
+          { x: 18, y: 22, w: 846, h: 256, inf: true, label: "ALL INSIDE ONE SAVED .KERAS FILE (both members run at inference; Cell 1 trains 2 models)" }
+        ],
+        detailHtml: `<div class="table-wrap"><table><tr><th>Packaged ensemble</th><th class="num">Val acc</th><th class="num">Trainable params</th><th class="num">Logged CPU</th></tr>` +
+          TD.ensembles.map(e => `<tr><td>${mEsc(e.plainName)} (<code>${mEsc(e.id)}</code>)</td><td class="num">${mFmtAcc(e.packaged)}</td><td class="num">${mFmtInt(e.packaged.trainableParams)}</td><td class="num">${mFmtCpu(e.packaged.cpuMsMed)}</td></tr>`).join("") +
+          `</table></div>`
+      };
+    }
+
+    function render(pulseT) {
+      const cfg = modeConfig(S.mode);
+      root.querySelectorAll("[data-mt-mode]").forEach(b => b.classList.toggle("active", b.dataset.mtMode === S.mode));
+      btnPrev.disabled = S.phase <= 0;
+      btnNext.disabled = S.phase >= cfg.phases.length - 1;
+      setNotice(root, cfg.phases[S.phase]);
+      detailsBox.innerHTML = cfg.detailHtml;
+
+      const W = 880, H = 304;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+      svg.innerHTML = "";
+      mSvgEl("title", {}, svg).textContent = "Training and inference flow diagram: " + S.mode;
+
+      cfg.zones.forEach(z => {
+        mSvgEl("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: z.inf ? "mt-zone-inf" : "mt-zone" }, svg);
+        mSvgEl("text", { x: z.x + 12, y: z.y + 18, class: z.inf ? "mt-zone-lbl-inf" : "mt-zone-lbl" }, svg).textContent = z.label;
+      });
+
+      const edgeG = mSvgEl("g", {}, svg);
+      const nodeG = mSvgEl("g", {}, svg);
+      const pulseG = mSvgEl("g", {}, svg);
+
+      cfg.edges.forEach(e => {
+        const active = e.phase === S.phase;
+        const mx = (e.x1 + e.x2) / 2;
+        const d = Math.abs(e.y1 - e.y2) < 2
+          ? `M${e.x1},${e.y1} L${e.x2 - 6},${e.y2}`
+          : `M${e.x1},${e.y1} C${mx},${e.y1} ${mx},${e.y2} ${e.x2 - 6},${e.y2}`;
+        const path = mSvgEl("path", { d, class: active ? "mt-edge mt-edge-active" : "mt-edge" }, edgeG);
+        mSvgEl("polygon", {
+          points: `${e.x2 - 7},${e.y2 - 4} ${e.x2},${e.y2} ${e.x2 - 7},${e.y2 + 4}`,
+          fill: active ? "#d97706" : "#64748b"
+        }, edgeG);
+        if (active && pulseT != null && typeof path.getTotalLength === "function") {
+          const len = path.getTotalLength();
+          const pt = path.getPointAtLength(len * pulseT);
+          mSvgEl("circle", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 6, class: "mt-pulse" }, pulseG);
+        }
+      });
+
+      cfg.nodes.forEach(n => {
+        const isAct = n.phase === S.phase;
+        const g = mSvgEl("g", { class: "mt-node", "data-mt-phase": n.phase, tabindex: "0", role: "button", "aria-label": n.title }, nodeG);
+        mSvgEl("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: n.cls + (isAct ? " mt-box-active" : "") }, g);
+        mSvgEl("text", { x: n.x + n.w / 2, y: n.y + 24, "text-anchor": "middle", class: "mt-title" }, g).textContent = n.title;
+        if (n.sub1) mSvgEl("text", { x: n.x + n.w / 2, y: n.y + 43, "text-anchor": "middle", class: "mt-sub" }, g).textContent = n.sub1;
+        if (n.sub2) mSvgEl("text", { x: n.x + n.w / 2, y: n.y + 60, "text-anchor": "middle", class: "mt-sub" }, g).textContent = n.sub2;
+      });
+    }
+
+    function animatePhase(nextPhase, onDone) {
+      const cfg = modeConfig(S.mode);
+      S.phase = Math.max(0, Math.min(cfg.phases.length - 1, nextPhase));
+      if (mReduceMQ.matches) { render(null); if (onDone) onDone(); return; }
+      const t0 = performance.now(), DUR = 850;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / DUR);
+        render(p < 1 ? p : null);
+        if (p < 1) S.rafId = requestAnimationFrame(tick);
+        else { S.rafId = null; if (onDone) onDone(); }
+      };
+      if (S.rafId) cancelAnimationFrame(S.rafId);
+      S.rafId = requestAnimationFrame(tick);
+    }
+
+    function startPlay() {
+      const cfg = modeConfig(S.mode);
+      if (S.phase >= cfg.phases.length - 1) S.phase = 0;
+      S.playing = true;
+      btnPlay.textContent = "Pause";
+      btnPlay.setAttribute("aria-pressed", "true");
+      const step = () => {
+        if (!S.playing) return;
+        animatePhase(S.phase, () => {
+          if (!S.playing) return;
+          if (S.phase >= cfg.phases.length - 1) { stopPlay(); return; }
+          S.timer = setTimeout(() => { S.phase++; step(); }, mReduceMQ.matches ? 550 : 500);
+        });
+      };
+      step();
+    }
+
+    root.querySelectorAll("[data-mt-mode]").forEach(b => b.addEventListener("click", () => {
+      stopPlay(); S.mode = b.dataset.mtMode; S.phase = 0; animatePhase(0);
+    }));
+    btnPrev.addEventListener("click", () => { stopPlay(); animatePhase(S.phase - 1); });
+    btnNext.addEventListener("click", () => { stopPlay(); animatePhase(S.phase + 1); });
+    btnPlay.addEventListener("click", () => { if (S.playing) stopPlay(); else startPlay(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { stopPlay(); S.mode = "distillation"; S.phase = 0; render(null); });
+    svg.addEventListener("click", ev => {
+      const g = ev.target.closest(".mt-node");
+      if (g) { stopPlay(); animatePhase(Number(g.getAttribute("data-mt-phase"))); }
+    });
+    render(null);
+  }
+
+  /* ---------------------------------------------------------------------
+     WIDGET 4: STAGE 5G FINALISTS SIDE BY SIDE AT ONE SHARED GEOMETRIC SCALE
+     --------------------------------------------------------------------- */
+  function initModelsFinalists(root) {
+    const D = window.MODELS_DATA;
+    if (!D || !D.finalists5g) return;
+    const archById = {};
+    D.architectures.forEach(a => { archById[a.id] = a; });
+
+    const svg = root.querySelector(".mf-svg");
+    const tableBox = root.querySelector("[data-mf-table]");
+    const openBtn = root.querySelector("[data-mf-open-player]");
+    const resetBtn = root.querySelector(".btn-reset");
+
+    const S = { view: "all-acc", selKey: "mem_w20_autocorr" };
+
+    function visibleList() {
+      let list = D.finalists5g.slice();
+      if (S.view === "within-x") list = list.filter(f => f.withinX);
+      if (S.view === "single-cell1") list = list.filter(f => f.cell1Models === 1);
+      if (S.view === "all-params") list.sort((a, b) => a.trainableParams - b.trainableParams);
+      else list.sort((a, b) => b.meanPct - a.meanPct || a.trainableParams - b.trainableParams);
+      return list;
+    }
+
+    // Draw a finalist's 3D slab silhouette at one STRICTLY SHARED spatial and channel scale.
+    function drawSharedSilhouette(parent, fin, x0, cy) {
+      const arch = archById[fin.archId];
+      const isEns = arch && arch.diagramKind === "ensemble";
+      const isRes = arch && arch.diagramKind === "residual";
+      const hasInv = fin.input.toLowerCase().includes("sq-inv") || fin.input.toLowerCase().includes("dual");
+      const hasCrop = fin.input.includes("24x24");
+      // Determine stage base width (16, 20, 24, or 32) from params
+      let baseW = 32;
+      if (fin.trainableParams < 90000) baseW = 16;
+      else if (fin.trainableParams < 130000 || isEns) baseW = 20;
+      else if (fin.trainableParams < 200000) baseW = 24;
+
+      const drawChain = (yCenter, sc, invFlag, cropFlag) => {
+        const s0 = cropFlag ? 24 : 32;
+        const stages = [
+          { sh: [s0, s0, 1], kind: invFlag ? "transform" : (cropFlag ? "transform" : "input") },
+          { sh: [s0, s0, baseW], kind: "conv", res: isRes },
+          { sh: [s0 / 2, s0 / 2, baseW * 2], kind: "conv", res: isRes },
+          { sh: [s0 / 4, s0 / 4, baseW * 4], kind: "conv", res: isRes },
+          { sh: [9], kind: "dense" }
+        ];
+        let cx = x0 + 18;
+        stages.forEach((st, si) => {
+          const b = mDrawSlab3D(parent, cx, yCenter, st.sh, st.kind, { scale: sc, linearThick: true });
+          if (st.res) {
+            mSvgEl("path", {
+              d: `M${(b.left - 3).toFixed(1)},${(yCenter - 2).toFixed(1)} Q${cx.toFixed(1)},${(b.top - 7).toFixed(1)} ${(b.right + 3).toFixed(1)},${(yCenter - 2).toFixed(1)}`,
+              fill: "none", stroke: "#1e6b43", "stroke-width": "1.5"
+            }, parent);
+          }
+          const stepW = (b.right - b.left) + (si === 3 ? 20 : 18);
+          cx += stepW;
+        });
+        return cx;
+      };
+
+      if (isEns) {
+        // Two parallel width-20 towers converging to green Average dot!
+        const end1 = drawChain(cy - 13, 0.34, false, false);
+        drawChain(cy + 13, 0.34, true, false);
+        const ax = Math.min(542, end1 + 8);
+        mSvgEl("circle", { cx: ax, cy, r: 9, fill: "#e8f6ee", stroke: "#1e6b43", "stroke-width": "1.6" }, parent);
+        mSvgEl("text", { x: ax, y: cy + 3.8, "text-anchor": "middle", class: "m-plus-txt" }, parent).textContent = "μ";
+      } else {
+        drawChain(cy, 0.56, hasInv, hasCrop);
+      }
+    }
+
+    function render() {
+      const list = visibleList();
+      if (!list.some(f => f.key === S.selKey) && list.length) S.selKey = list[0].key;
+      root.querySelectorAll("[data-mf-view]").forEach(b => b.classList.toggle("active", b.dataset.mfView === S.view));
+
+      const W = 920;
+      const rowH = 62;
+      const topPad = 34;
+      const H = topPad + list.length * rowH + 14;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.setAttribute("width", String(W));
+      svg.setAttribute("height", String(H));
+      svg.innerHTML = "";
+      mSvgEl("title", {}, svg).textContent = "Eleven Stage 5G finalists drawn to one shared 3D slab scale";
+
+      // Column headers
+      mSvgEl("text", { x: 14, y: 20, class: "mf-head" }, svg).textContent = "Finalist (plain name & run key)";
+      mSvgEl("text", { x: 268, y: 20, class: "mf-head" }, svg).textContent = "Architecture to one shared 3D scale (H×W & width)";
+      mSvgEl("text", { x: 590, y: 20, class: "mf-head" }, svg).textContent = "10-seed val accuracy (85–87%)";
+      mSvgEl("text", { x: 786, y: 20, class: "mf-head" }, svg).textContent = "Params & Cell 1";
+
+      list.forEach((f, i) => {
+        const y = topPad + i * rowH;
+        const cy = y + rowH / 2;
+        const isSel = f.key === S.selKey;
+        const g = mSvgEl("g", {
+          class: "mf-row" + (isSel ? " is-sel" : ""),
+          "data-mf-key": f.key,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${f.plainName} (${f.key}), ${f.meanPct.toFixed(2)}% plus or minus ${f.sdPct.toFixed(2)}%, ${mFmtInt(f.trainableParams)} parameters`
+        }, svg);
+
+        mSvgEl("rect", { x: 8, y: y + 3, width: W - 16, height: rowH - 6, rx: 8, class: "mf-row-bg" }, g);
+        mSvgEl("text", { x: 18, y: y + 25, class: "mf-name" }, g).textContent = f.plainName;
+        mSvgEl("text", { x: 18, y: y + 44, class: "mf-key" }, g).textContent = f.key + " · " + f.input;
+
+        drawSharedSilhouette(g, f, 266, cy);
+
+        // Accuracy bar (85.0% -> 87.0%)
+        const bx = 590, bw = 112;
+        const frac = Math.max(0.05, Math.min(1, (f.meanPct - 85.0) / 2.0));
+        mSvgEl("rect", { x: bx, y: y + 15, width: bw, height: 11, rx: 3, class: "mf-acc-track" }, g);
+        mSvgEl("rect", { x: bx, y: y + 15, width: (bw * frac).toFixed(1), height: 11, rx: 3, class: "mf-acc-bar" + (f.withinX ? " is-top" : "") }, g);
+        mSvgEl("text", { x: bx, y: y + 43, class: "mf-val" }, g).textContent = `${f.meanPct.toFixed(2)} ± ${f.sdPct.toFixed(2)}%`;
+        const diffStr = f.isTop ? "top" : `${f.diffVsTopPp.toFixed(2)} pp`;
+        mSvgEl("text", { x: bx + 118, y: y + 25, class: "mf-sub" }, g).textContent = diffStr;
+
+        // Params & Cell 1 pill
+        mSvgEl("text", { x: 786, y: y + 25, class: "mf-val" }, g).textContent = mFmtInt(f.trainableParams) + " p";
+        const c1Txt = f.cell1Models === 1 ? "1 model" : `${f.cell1Models} models`;
+        const pillCls = f.withinX ? "mf-xpill" : "mf-c1pill";
+        const pillTxtCls = f.withinX ? "mf-xpill-txt" : "mf-c1pill-txt";
+        mSvgEl("rect", { x: 786, y: y + 32, width: 112, height: 18, rx: 9, class: pillCls }, g);
+        mSvgEl("text", { x: 842, y: y + 45, "text-anchor": "middle", class: pillTxtCls }, g).textContent =
+          (f.isXPick ? "X-pick · " : (f.withinX ? "≤X · " : "")) + c1Txt;
+      });
+
+      const sel = D.finalists5g.find(f => f.key === S.selKey) || list[0];
+      if (sel) {
+        const xNote = sel.isTop
+          ? "Most accurate 10-seed finalist."
+          : (sel.isXPick
+            ? `Inside X = 0.50 pp (${sel.diffVsTopPp.toFixed(2)} pp from top): the X-rule pick by trainable parameters.`
+            : (sel.withinX
+              ? `Inside X = 0.50 pp (${sel.diffVsTopPp.toFixed(2)} pp from top).`
+              : `${sel.diffVsTopPp.toFixed(2)} pp below top (outside X = 0.50 pp, kept for the efficiency frontier).`));
+        setNotice(root, `<b>${mEsc(sel.plainName)} (<code>${mEsc(sel.key)}</code>):</b> <b>${sel.meanPct.toFixed(2)}% ± ${sel.sdPct.toFixed(2)}</b> over ${sel.nSeeds} seeds, <b>${mFmtInt(sel.trainableParams)}</b> trainable parameters, ${mFmtFlops(sel.flopsPerImage)} FLOPs, logged CPU ${mFmtCpu(sel.cpuMsMed)}, Cell 1 trains <b>${sel.cell1Models}</b> model(s). ${xNote}`);
+      }
+
+      // Full comparison table inside Explain more
+      let th = '<div class="table-wrap"><table><tr><th>Finalist</th><th>Input</th><th class="num">10-seed val acc</th><th class="num">vs Top</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Logged CPU</th><th class="num">Cell 1 models</th></tr>';
+      D.finalists5g.forEach(f => {
+        const hl = f.key === S.selKey ? ' class="hl-row"' : "";
+        th += `<tr${hl}><td>${mEsc(f.plainName)} (<code>${mEsc(f.key)}</code>)</td><td>${mEsc(f.input)}</td><td class="num">${f.meanPct.toFixed(2)}% ± ${f.sdPct.toFixed(2)}</td><td class="num">${f.isTop ? "0.00 pp" : f.diffVsTopPp.toFixed(2) + " pp"}</td><td class="num">${mFmtInt(f.trainableParams)}</td><td class="num">${mFmtFlops(f.flopsPerImage)}</td><td class="num">${mFmtCpu(f.cpuMsMed)}</td><td class="num">${f.cell1Models}</td></tr>`;
+      });
+      th += "</table></div>";
+      tableBox.innerHTML = th;
+    }
+
+    root.querySelectorAll("[data-mf-view]").forEach(b => b.addEventListener("click", () => { S.view = b.dataset.mfView; render(); }));
+    svg.addEventListener("click", ev => {
+      const r = ev.target.closest(".mf-row");
+      if (r) { S.selKey = r.getAttribute("data-mf-key"); render(); }
+    });
+    svg.addEventListener("keydown", ev => {
+      const r = ev.target.closest && ev.target.closest(".mf-row");
+      if (r && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); S.selKey = r.getAttribute("data-mf-key"); render(); }
+    });
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        const sel = D.finalists5g.find(f => f.key === S.selKey);
+        if (sel && window.ModelsPageAPI) {
+          window.ModelsPageAPI.loadArchitecture(sel.archId, { animateMorph: false, scroll: true });
+        }
+      });
+    }
+    if (resetBtn) resetBtn.addEventListener("click", () => { S.view = "all-acc"; S.selKey = "mem_w20_autocorr"; render(); });
+    render();
+  }
+
+  /* ---------------------------------------------------------------------
+     EXPERIMENT TIMELINE HYDRATOR (ALL 96 ARCHITECTURES IN EXPERIMENT ORDER)
+     --------------------------------------------------------------------- */
+  function initModelsTimeline() {
+    const D = window.MODELS_DATA;
+    if (!D || !D.architectures) return;
+    const byId = {};
+    D.architectures.forEach(a => { byId[a.id] = a; });
+
+    // Update hero kicker & 5H chip straight from models-data.js
+    const kicker = document.getElementById("models-kicker");
+    if (kicker) {
+      kicker.textContent = `Architectures · Steps 3 to 5 · ${D.summary.totalArchitectures} distinct networks across ${D.summary.totalRuns} logged runs`;
+    }
+
+    function decBadge(dec) {
+      const labels = { kept: "Kept", finalist: "Stage 5G finalist", carried: "Carried forward", ceiling: "Ceiling / teacher", reference: "Reference", dropped: "Dropped" };
+      return `<span class="m-dec m-dec-${dec}">${labels[dec] || dec}</span>`;
+    }
+
+    function makeMiniSvg(arch, prevArch) {
+      const wrap = document.createElement("div");
+      wrap.className = "m-mini-svg-wrap";
+      const svg = mSvgEl("svg", { class: "m-mini-svg", role: "img", "aria-label": `${arch.plainName} layer structure` }, wrap);
+      const diff = prevArch ? mComputeDiffIndices(prevArch, arch) : new Set();
+      mRenderArchSvg(svg, arch, { compact: true, diffSet: diff, morphP: 1 });
+      return wrap;
+    }
+
+    function makeSingleCard(arch, prevArch, opts) {
+      const o = opts || {};
+      const card = document.createElement("article");
+      card.className = "m-card is-" + arch.decision;
+      const runList = arch.configKeys.slice(0, 4).map(k => `<code>${mEsc(k)}</code>`).join(", ") +
+        (arch.configKeys.length > 4 ? ` + ${arch.configKeys.length - 4} training configs` : "");
+      card.innerHTML =
+        `<div class="m-card-head"><h3>${mEsc(arch.plainName)} <span class="m-card-run">(${runList})</span></h3>${decBadge(arch.decision)}</div>` +
+        `<p class="m-purpose"><b>Purpose:</b> ${mEsc(arch.purpose)}</p>` +
+        `<p class="m-change"><span class="m-change-lbl">What changed:</span> ${mEsc(arch.changed)}</p>`;
+      if (o.withSvg !== false) card.appendChild(makeMiniSvg(arch, prevArch));
+
+      const statsHtml =
+        `<div class="m-stats-row">` +
+        `<span class="m-stat"><span class="m-stat-k">Val accuracy:</span> <span class="m-stat-v">${mEsc(mFmtAcc(arch.primary))}</span></span>` +
+        (arch.best && arch.best.configKey !== arch.primary.configKey
+          ? `<span class="m-stat"><span class="m-stat-k">Best on same network:</span> <span class="m-stat-v">${mEsc(mFmtAcc(arch.best))} (<code>${mEsc(arch.best.configKey)}</code>)</span></span>`
+          : "") +
+        `<span class="m-stat"><span class="m-stat-k">Trainable params:</span> <span class="m-stat-v">${mFmtInt(arch.trainableParams)}</span></span>` +
+        `<span class="m-stat"><span class="m-stat-k">FLOPs:</span> <span class="m-stat-v">${mFmtFlops(arch.flopsPerImage)}</span></span>` +
+        `<span class="m-stat"><span class="m-stat-k">Logged CPU:</span> <span class="m-stat-v">${mFmtCpu(arch.primary.cpuMsMed)}</span></span>` +
+        `</div>` +
+        `<p class="m-decision-line"><b>Decision:</b> ${mEsc(arch.decisionReason)}</p>`;
+      card.insertAdjacentHTML("beforeend", statsHtml);
+
+      if (arch.variants.length > 1) {
+        let vh = `<details><summary>Same network, different training (${arch.variants.length} configurations, ${arch.totalRuns} runs)</summary><div class="table-wrap"><table><tr><th>Stage</th><th>Run name</th><th class="num">Val acc</th><th class="num">Logged CPU</th></tr>`;
+        arch.variants.forEach(v => {
+          vh += `<tr><td>${mEsc(v.stageTag)}</td><td><code>${mEsc(v.configKey)}</code></td><td class="num">${mEsc(mFmtAcc(v))}</td><td class="num">${mEsc(mFmtCpu(v.cpuMsMed))}</td></tr>`;
+        });
+        vh += "</table></div></details>";
+        card.insertAdjacentHTML("beforeend", vh);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "m-card-actions";
+      const b1 = document.createElement("button");
+      b1.type = "button";
+      b1.className = "btn btn-xs";
+      b1.textContent = "Animate data flow in Lab 1 ↑";
+      b1.addEventListener("click", () => window.ModelsPageAPI && window.ModelsPageAPI.loadArchitecture(arch.id, { animateMorph: false, scroll: true }));
+      actions.appendChild(b1);
+      if (prevArch) {
+        const b2 = document.createElement("button");
+        b2.type = "button";
+        b2.className = "btn btn-xs";
+        b2.textContent = `Morph from ${prevArch.id} ↑`;
+        b2.addEventListener("click", () => window.ModelsPageAPI && window.ModelsPageAPI.loadArchitecture(arch.id, { prevId: prevArch.id, animateMorph: true, scroll: true }));
+        actions.appendChild(b2);
+      }
+      card.appendChild(actions);
+      return card;
+    }
+
+    function makeFamilyCard(cfg) {
+      const card = document.createElement("article");
+      card.className = "m-card is-" + (cfg.decision || "dropped");
+      const members = (cfg.ids || []).map(id => byId[id]).filter(Boolean);
+      const runsInline = members.map(a => `<code>${mEsc(a.id)}</code>`).join(", ");
+      card.innerHTML =
+        `<div class="m-card-head"><h3>${mEsc(cfg.title)} ${runsInline ? `<span class="m-card-run">(${members.length} architectures)</span>` : ""}</h3>${cfg.chipHtml || decBadge(cfg.decision || "dropped")}</div>` +
+        `<p class="m-purpose"><b>Purpose:</b> ${mEsc(cfg.purpose)}</p>` +
+        (cfg.changed ? `<p class="m-change"><span class="m-change-lbl">What changed:</span> ${mEsc(cfg.changed)}</p>` : "");
+
+      if (cfg.spotlightId && byId[cfg.spotlightId]) {
+        const prev = cfg.spotlightPrevId ? byId[cfg.spotlightPrevId] : null;
+        card.appendChild(makeMiniSvg(byId[cfg.spotlightId], prev));
+      }
+      if (cfg.extraHtml) card.insertAdjacentHTML("beforeend", cfg.extraHtml);
+
+      if (members.length) {
+        let th = '<div class="table-wrap"><table><tr><th>Model (run name)</th><th class="num">Val acc</th><th class="num">Params</th><th class="num">Logged CPU</th><th>Decision / note</th><th>Animate</th></tr>';
+        members.forEach(a => {
+          // Show PreciseBN beside raw in Step 4; otherwise show the introducing run's own accuracy.
+          const pbnVar = a.variants.find(v => v.configKey.startsWith("pbn_"));
+          const accText = pbnVar
+            ? `${mFmtAcc(pbnVar)} (PreciseBN) · raw: ${a.primary.meanPct.toFixed(2)}%`
+            : mFmtAcc(a.primary);
+          th += `<tr><td><b>${mEsc(a.plainName)}</b> (<code>${mEsc(a.id)}</code>)</td><td class="num">${accText}</td><td class="num">${mFmtInt(a.trainableParams)}</td><td class="num">${mFmtCpu(a.primary.cpuMsMed)}</td><td>${mEsc(a.decisionReason)}</td><td><button type="button" class="btn btn-xs" data-load-arch="${mEsc(a.id)}" data-prev-arch="${mEsc(cfg.spotlightPrevId || "")}">Player ↑</button></td></tr>`;
+        });
+        th += "</table></div>";
+        card.insertAdjacentHTML("beforeend", th);
+      }
+
+      if (cfg.decisionText) {
+        card.insertAdjacentHTML("beforeend", `<p class="m-decision-line"><b>Decision:</b> ${cfg.decisionText}</p>`);
+      }
+
+      card.querySelectorAll("[data-load-arch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const aid = btn.dataset.loadArch;
+          const pid = btn.dataset.prevArch || null;
+          if (window.ModelsPageAPI) {
+            window.ModelsPageAPI.loadArchitecture(aid, { prevId: pid, animateMorph: !!pid, scroll: true });
+          }
+        });
+      });
+      return card;
+    }
+
+    // 1. Step 3 Ladder (Rungs 1-5)
+    const s3Lad = document.querySelector('[data-models-timeline="step3-ladder"]');
+    if (s3Lad) {
+      ["rung1", "rung2", "rung3", "rung4", "rung5"].forEach((id, i, arr) => {
+        if (byId[id]) s3Lad.appendChild(makeSingleCard(byId[id], i > 0 ? byId[arr[i - 1]] : null));
+      });
+    }
+
+    // 2. Step 3 Exploratory Screens (all 22 screen architectures grouped by purpose)
+    const s3Scr = document.querySelector('[data-models-timeline="step3-screens"]');
+    if (s3Scr) {
+      [
+        {
+          title: "Dense width and depth screens",
+          purpose: "Verify whether narrower, wider, or deeper multi-layer perceptrons can close the 12 pp gap to convolutional networks.",
+          changed: "Varies Rung 3 hidden width (32, 64, 256) and depth (2 or 3 hidden Dense layers).",
+          ids: ["screen_dense_w32", "screen_dense_w64", "screen_dense_w256", "screen_dense_d2", "screen_dense_d3"],
+          decision: "dropped",
+          decisionText: "Every dense screen stayed below 70%, confirming that pixel-wise MLPs cannot capture local 2-D spectral streaks."
+        },
+        {
+          title: "Position-head and padding screens",
+          purpose: "Compare CoordConv channels ((u, v, r), (u, v), or r alone) against a Flatten head and valid padding.",
+          changed: "Swaps GAP for Flatten, ablates coordinate subsets, or removes zero-padding.",
+          spotlightId: "screen_conv_flatten",
+          spotlightPrevId: "rung4",
+          ids: ["screen_conv_flatten", "screen_conv_coord_flatten", "screen_conv_valid_gap", "screen_conv_coord_uv", "screen_conv_coord_r"],
+          decision: "dropped",
+          decisionText: "Both CoordConv and Flatten recover about +1 pp of frequency position and do not stack; CoordConv won by costing 864 extra weights instead of 17,280."
+        },
+        {
+          title: "Early convnet width and depth screens",
+          purpose: "Preview smaller and larger CoordConv backbones before Step 4's systematic 12-model grid.",
+          changed: "Halves or doubles stage widths, or removes/adds one convolutional stage relative to Rung 5.",
+          ids: ["screen_conv_half_w", "screen_conv_double_w", "screen_conv_2blocks", "screen_conv_4blocks"],
+          decision: "carried",
+          decisionText: "Two stages underfit (76.79%), while half-width, double-width, and four-stage networks carried directly into Step 4's grid."
+        },
+        {
+          title: "In-model intensity transforms, half-plane, and central crops",
+          purpose: "Test compressing bright peaks (sqrt, log1p) and discarding redundant or outer spectral pixels inside the model.",
+          changed: "Inserts SqrtTransform, Log1pTransform, HalfPlaneSlice (17×32), or CenterCrop2D (16×16, 20×20) before Normalization.",
+          spotlightId: "screen_in_crop16",
+          spotlightPrevId: "rung5",
+          ids: ["screen_in_sqrt", "screen_in_log1p", "screen_in_log1p_10x", "screen_in_halfplane", "screen_in_crop16", "screen_in_crop20"],
+          decision: "carried",
+          decisionText: "Intensity compression hurt by 1.2 to 3.8 pp, whereas central crops cut FLOPs 2.6× to 4× with small accuracy drops and were re-tested in Step 5E."
+        },
+        {
+          title: "Normalisation screens",
+          purpose: "Check whether removing train-adapted global normalisation hurts, or whether per-pixel standardisation improves on it.",
+          changed: "Removes Normalization entirely or switches it from global (3 stats) to per-pixel (2,049 stats).",
+          ids: ["screen_norm_none", "screen_norm_perpixel"],
+          decision: "dropped",
+          decisionText: "Removing normalisation cost 4.95 pp (p = 2.5e-28) and per-pixel normalisation tied global normalisation, confirming Normalization(axis=None) inside the model."
+        }
+      ].forEach(c => s3Scr.appendChild(makeFamilyCard(c)));
+    }
+
+    // 3. Step 4 Families
+    const s4Fam = document.querySelector('[data-models-timeline="step4-families"]');
+    if (s4Fam) {
+      s4Fam.appendChild(makeFamilyCard({
+        title: "The 2 × 2 of BatchNorm and residual shortcuts",
+        purpose: "Isolate the individual and combined effect of BatchNorm and 1×1 residual shortcuts on the 0.3M main architecture.",
+        changed: "Starts from grid_s3_w32_c2 and adds BatchNormalization, 1×1 residual skip additions, or both.",
+        spotlightId: "2x2_bn_res",
+        spotlightPrevId: "grid_s3_w32_c2",
+        ids: ["grid_s3_w32_c2", "2x2_bn", "2x2_res", "2x2_bn_res"],
+        decision: "kept",
+        decisionText: "Plain grid_s3_w32_c2 won at 84.48% ± 0.11 over 5 seeds. Residual shortcuts tied (84.40%); BatchNorm trailed by 0.56 to 0.79 pp even after PreciseBN fixed Keras's stale moving statistics."
+      }));
+      s4Fam.appendChild(makeFamilyCard({
+        title: "CIFAR-style ResNet-20 family",
+        purpose: "Test whether a deep 20-layer residual architecture (9 BN blocks, stride-2 downsampling) beats shallow 6-conv stacks.",
+        changed: "Replaces 3 shallow MaxPool stages with a 3×3 stem plus 3 stages of 3 BN residual blocks each across widths 8, 16, 32, and 40.",
+        spotlightId: "resnet20_w16",
+        spotlightPrevId: "2x2_bn_res",
+        ids: ["resnet20_w8", "resnet20_w16", "resnet20_w32", "resnet20_w40"],
+        decision: "dropped",
+        decisionText: "Even at 1.69M parameters with PreciseBN (pbn_resnet20_w40, 84.33% ± 0.26), ResNet-20 did not beat the 5.9× smaller plain main model."
+      }));
+      s4Fam.appendChild(makeFamilyCard({
+        title: "Mini-Xception family (depthwise-separable residual blocks)",
+        purpose: "Test the course book's depthwise-separable Xception architecture across four capacities (49k to 2.15M parameters).",
+        changed: "Replaces standard Conv2D layers with SeparableConv2D + BatchNorm + 3×3 MaxPool and 1×1 stride-2 skip projections.",
+        spotlightId: "xcep_l",
+        spotlightPrevId: "2x2_bn_res",
+        ids: ["xcep_xs", "xcep_s", "xcep_m", "xcep_l"],
+        decision: "ceiling",
+        decisionText: "With PreciseBN, xcep_l (pbn_xcep_l) reached 84.78% ± 0.23 (+0.30 pp over main, under X = 0.50 pp) at 7.4× more parameters and 10.9× slower CPU; kept untuned as a ceiling and Step 5 teacher."
+      }));
+      // Full-length 200-epoch & PreciseBN re-runs (same networks, zero new diagram)
+      const full200 = [
+        byId["grid_s4_w64_c2"].variants.find(v => v.configKey === "full200_plain_4_64_2"),
+        byId["resnet20_w40"].variants.find(v => v.configKey === "full200_resnet20_w40"),
+        byId["xcep_l"].variants.find(v => v.configKey === "full200_xcep_l")
+      ].filter(Boolean);
+      const pbnVars = ["2x2_bn", "2x2_bn_res", "resnet20_w16", "resnet20_w40", "xcep_m", "xcep_l"]
+        .map(id => byId[id].variants.find(v => v.configKey.startsWith("pbn_"))).filter(Boolean);
+      let s4SameHtml = '<div class="table-wrap"><table><tr><th>Protocol re-run (same architecture)</th><th>Stage</th><th class="num">Val acc</th><th class="num">Logged CPU</th></tr>';
+      full200.concat(pbnVars).forEach(v => {
+        s4SameHtml += `<tr><td><code>${mEsc(v.configKey)}</code></td><td>${mEsc(v.stageTag)}</td><td class="num">${mEsc(mFmtAcc(v))}</td><td class="num">${mFmtCpu(v.cpuMsMed)}</td></tr>`;
+      });
+      s4SameHtml += "</table></div>";
+      s4Fam.appendChild(makeFamilyCard({
+        title: "Full-length 200-epoch runs and PreciseBN re-runs (same networks)",
+        purpose: "Show the full overfitting trajectory without early stopping (3 largest family models) and fix BatchNorm's stale moving statistics (6 BN models) without changing any layers.",
+        changed: "No architectural change: same layer graphs scored either for all 200 epochs or with PreciseBN population statistics recomputed on 80 training batches before validation.",
+        extraHtml: s4SameHtml,
+        decision: "reference",
+        decisionText: "Full-length runs showed validation loss rising 2.1× to 3.4× while accuracy stayed flat; PreciseBN restored clean early-epoch peaks and raised xcep_l to the Step 4 ceiling."
+      }));
+      // Spotlight card for the Compact Model
+      if (byId["explore_res_s3_w16"]) {
+        s4Fam.appendChild(makeSingleCard(byId["explore_res_s3_w16"], byId["2x2_res"]));
+      }
+      // Other 12 Step 4 exploration architectures
+      s4Fam.appendChild(makeFamilyCard({
+        title: "Step 4 free exploration (12 further ideas)",
+        purpose: "Explore wider or deeper residuals, batch-independent norms (GroupNorm, LayerNorm), channel attention (SE), polar coordinates, dual global pooling, 5×5 stems, stride-2 downsampling, ConvNeXt, and pre-activation ResNet-20.",
+        changed: "Each model modifies one structural idea on the 3-stage residual baseline (2x2_res) or ResNet-20.",
+        spotlightId: "explore_se_2x2_res",
+        spotlightPrevId: "2x2_res",
+        ids: [
+          "explore_res_s3_w48", "explore_res_s3_w64", "explore_res_s3_w32_b2",
+          "explore_2x2_gn_res", "explore_2x2_ln_res", "explore_se_2x2_res",
+          "explore_polar_2x2_res", "explore_gap_gmp_2x2_res", "explore_k5stem_2x2_res",
+          "explore_strided_2x2_res", "explore_convnext_micro", "explore_preact_resnet20"
+        ],
+        decision: "dropped",
+        decisionText: "None beat the five-seed plain main model. Stride-2 downsampling (-40% CPU time) and Squeeze-and-Excitation stayed as Step 5E shrinking leads."
+      }));
+    }
+
+    // 4. Step 5 Early (5A-5C same networks, Item 18 inverse transform, 5D pretrained)
+    const s5Early = document.querySelector('[data-models-timeline="step5-early"]');
+    if (s5Early) {
+      const abc = D.stage5abc;
+      const abcHtml = `<div class="table-wrap"><table><tr><th>Stage &amp; network (unchanged layers)</th><th class="num">Configs</th><th class="num">Runs</th><th>Best configuration</th><th class="num">Best val acc</th></tr>` +
+        [
+          ["5A Cleaning + 5-fold OOF · Main (grid_s3_w32_c2)", abc.main5a],
+          ["5A Cleaning arms B–F · Compact (explore_res_s3_w16)", abc.compact5a],
+          ["5B Optimiser, cosine, EMA, SWA, SGD · Main", abc.main5b],
+          ["5B Optimiser, cosine, EMA, SWA, SGD · Compact", abc.compact5b],
+          ["5C Regularisation &amp; augmentation · Main", abc.main5c],
+          ["5C Regularisation &amp; augmentation · Compact", abc.compact5c]
+        ].map(([lbl, obj]) => `<tr><td>${lbl}</td><td class="num">${obj.nConfigs}</td><td class="num">${obj.nRuns}</td><td><code>${mEsc(obj.best.configKey)}</code></td><td class="num">${mEsc(mFmtAcc(obj.best))}</td></tr>`).join("") +
+        `</table></div>`;
+      s5Early.appendChild(makeFamilyCard({
+        title: "Stages 5A to 5C · Same two networks, different training",
+        purpose: "Push generalisation on the main (288,457 params) and compact (75,545 params) architectures using data cleaning, schedules, EMA weight averaging, noise-robust losses, and spectrum-safe augmentations before changing any inference layer.",
+        changed: "Zero inference-layer changes: training-only layers (Dropout, SpatialDropout2D, RadialFreqMask, Cutout, GammaJitter, SmallRotation) drop away before saving .keras.",
+        extraHtml: abcHtml,
+        decision: "kept",
+        decisionText: "Cosine decay + EMA weight averaging + Mixup (0.2) + radial frequency masking lifted the unchanged main network from 84.48% to 86.23% ± 0.17 (+1.75 pp) and the compact network from 83.47% to 85.20% ± 0.16 at zero inference cost."
+      }));
+
+      s5Early.appendChild(makeFamilyCard({
+        title: "Item 18 · In-model inverse Fourier transforms",
+        purpose: "Test whether mapping the Fourier magnitude spectrum back toward spatial lag space inside the model helps 3×3 convolutions separate fine textures such as f and k.",
+        changed: "Inserts fixed InverseSpectrum2D (zero-phase ifft2, squared-input ifft2 / autocorrelation, or 2-channel concatenation) before Normalization on the tuned main model.",
+        spotlightId: "item18_inv_autocorr",
+        spotlightPrevId: "grid_s3_w32_c2",
+        ids: ["item18_inv_zerophase", "item18_inv_autocorr", "item18_inv_concat"],
+        decision: "finalist",
+        decisionText: "The squared-input inverse (item18_inv_autocorr, zero extra weights) gained +0.26 ± 0.05 pp over five seeds and became a core building block across Stages 5E to 5H."
+      }));
+
+      s5Early.appendChild(makeFamilyCard({
+        title: "Stage 5D · Pretrained MobileNetV3Small (frozen vs fine-tuned)",
+        purpose: "Compare an ImageNet-pretrained backbone against our small from-scratch CNNs on the exact same split.",
+        changed: "Resizes 32×32×1 to 96×96×3, scales by 255, and feeds ImageNet-pretrained MobileNetV3Small either frozen (full 175 layers or early 88 layers) or 2-stage fine-tuned.",
+        spotlightId: "5d_mnv3_fe_full",
+        ids: ["5d_mnv3_fe_full", "5d_mnv3_fe_early", "5d_mnv3_ft_2stage"],
+        decision: "dropped",
+        decisionText: "Frozen ImageNet features scored 62.3% to 63.4% and full 2-stage fine-tuning reached 80.32%, still ~6 pp behind our 3× smaller scratch models."
+      }));
+    }
+
+    // 5. Step 5 Late (5E shrinking, 5F exploration + physics, 5G summary, 5H in progress)
+    const s5Late = document.querySelector('[data-models-timeline="step5-late"]');
+    if (s5Late) {
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5E · Shrinking and narrow architectures",
+        purpose: "Find smaller and faster models along the Pareto frontier by narrowing channel width, cropping outer frequencies inside the model, using stride-2 downsampling, adding SE blocks, or pairing the compact model with the autocorrelation input.",
+        changed: "Modifies width (w12, w20, w24), inserts CenterCrop2D (24, 20, 16), replaces MaxPool2D with stride-2 convs, or adds SE / InverseSpectrum2D.",
+        spotlightId: "5e_shrink_main_w24",
+        spotlightPrevId: "grid_s3_w32_c2",
+        ids: [
+          "5e_compact_kd_T4_s5_dual10_T4_autocorr",
+          "5e_shrink_compact_w12", "5e_shrink_compact_w20", "5e_shrink_compact_w24",
+          "5e_shrink_compact_crop24", "5e_shrink_compact_crop20", "5e_shrink_compact_crop16",
+          "5e_shrink_compact_strided", "5e_shrink_compact_se4",
+          "5e_shrink_main_w24", "5e_shrink_main_crop24", "5e_shrink_main_crop20",
+          "5e_shrink_main_crop16", "5e_shrink_main_strided"
+        ],
+        decision: "finalist",
+        decisionText: "Narrowing the main model to width 24 (5e_shrink_main_w24, 162,777 params) beat cropping and stride-2; compact_w20, compact_crop24, and compact autocorr also advanced to Stage 5G."
+      }));
+
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5F · Texture and high-resolution designs for f vs k",
+        purpose: "Test whether keeping higher spatial resolution (dilated Stage 3, deferred pooling) or adding second-order channel-Gram pooling separates the hard f/k texture pair.",
+        changed: "Removes a MaxPool2D layer (with dilation_rate=2 or deferred pooling) or branches a 1×1 projection into CompactSecondOrderPool beside GAP.",
+        spotlightId: "5f_bilin_pool",
+        spotlightPrevId: "item18_inv_autocorr",
+        ids: ["5f_dilated_s3", "5f_nopool1_w24", "5f_bilin_pool"],
+        decision: "dropped",
+        decisionText: "All three tied standard pooling at seed 0 while running slower or adding head weights; the f/k ceiling diagnosis showed 34 of 87 hard clean f/k images are confident label disagreements."
+      }));
+
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5F · Dual-branch fused architectures",
+        purpose: "Give raw spectrum and squared-input autocorrelation separate convolutional stems fused after GAP, avoiding the mixed-coordinate clash of item18_inv_concat.",
+        changed: "Splits the 32×32×1 input into two parallel 3-stage stems whose GAP vectors concatenate before the 9-class softmax.",
+        spotlightId: "5f_dual_branch_w20",
+        ids: ["5f_dual_branch_w20", "5f_dual_branch_res16"],
+        decision: "dropped",
+        decisionText: "Dual-branch width-20 reached 86.23% ± 0.14 over five seeds (226,649 params), slightly trailing the same-sized packaged 2-member ensemble (86.39%)."
+      }));
+
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5F · Narrow standalone models and packaged dual-domain ensembles",
+        purpose: "Train standalone width-20 and width-24 models on both domains and package 2-member or 3-member dual-domain ensembles inside one .keras file.",
+        changed: "Narrows plain CoordConv to width 20 (113,329 params) and width 24 (162,777 params), and packages pairs or triples of trained members under one built-in Average layer.",
+        spotlightId: "5f_ens2_w20_dual",
+        ids: [
+          "5f_mem_w20_spec", "5f_mem_w20_autocorr", "5f_mem_w24_autocorr",
+          "5f_ens2_compact_dual", "5f_ens3_compact_dual",
+          "5f_ens2_w20_dual", "5f_ens2_w24_dual", "5f_ens2_main_dual"
+        ],
+        decision: "finalist",
+        decisionText: "mem_w20_autocorr (113,329 params), mem_w24_autocorr (162,777 params), and ens2_w20_dual (226,658 params) all landed inside X = 0.50 pp of the distilled top model with 1 or 2 models in Cell 1."
+      }));
+
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5F · Item 19 physics inputs (polar half-plane and centre-zoom)",
+        purpose: "Test mapping rotations into horizontal shifts on a 16×64 polar grid (linear or log radius) and magnifying the central 16×16 frequencies where f and k differ most.",
+        changed: "Inserts PolarHalfPlane2D + CircularAnglePad2D (16×64 grid) or CenterCrop2D(16) + Resizing(32×32) alone or as a second branch.",
+        spotlightId: "5f_polar_lin",
+        spotlightPrevId: "grid_s3_w32_c2",
+        ids: ["5f_polar_lin", "5f_polar_log", "5f_center_zoom_only", "5f_center_zoom_dual"],
+        decision: "dropped",
+        decisionText: "Polar resampling lost 0.84 to 1.09 pp and centre-zoom lost 0.24 to 0.60 pp at seed 0, confirming Cartesian 32×32 convolutions remain best."
+      }));
+
+      // 5G summary card
+      const topFin = D.finalists5g[0];
+      const xFin = D.finalists5g.find(f => f.isXPick);
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5G · Ten-seed finalist confirmation (Part 1 done, Part 2 timing pending)",
+        purpose: "Confirm eleven diverse finalists across ten paired seeds (0 to 9), screen narrow-model distillation, and measure Cell 1 self-contained training cost.",
+        changed: "No new layer graph: extends the top eleven Stage 5E/5F architectures to 10 seeds and screens distillation into mem_w20_autocorr (-0.27 pp) and mem_w24_autocorr (-0.02 pp), both failing the +0.25 pp gate.",
+        decision: "finalist",
+        decisionText: `Top 10-seed accuracy is ${topFin.plainName} (${topFin.key}, ${topFin.meanPct.toFixed(2)}% ± ${topFin.sdPct.toFixed(2)}, 11 Cell 1 models). By trainable parameters within X = 0.50 pp, ${xFin.plainName} (${xFin.key}, ${xFin.meanPct.toFixed(2)}% ± ${xFin.sdPct.toFixed(2)}, ${mFmtInt(xFin.trainableParams)} params, 1 Cell 1 model) is the current pick. Compare all eleven to one scale in Lab 4 below.`
+      }));
+
+      // 5H in progress card
+      s5Late.appendChild(makeFamilyCard({
+        title: "Stage 5H · Longer cosine schedules and complete augmentation sweep",
+        purpose: "Test 150-epoch and 300-epoch cosine schedules plus 21 single spectrum-safe augmentations (including ±1°, ±3°, and ±6° rotations), greedy stacking, RandAugment, and TrivialAugment before Stage 5G Part 2 interleaved CPU timing.",
+        changed: "Training-only augmentation layers (stripped before saving .keras) on the unchanged 162,777-parameter mem_w24_autocorr architecture; any recipe passing +0.25 pp is confirmed across ten seeds on mem_w24_autocorr, mem_w20_autocorr, and kd_autocorr.",
+        chipHtml: '<span class="chip doing">in progress</span>',
+        decision: "inprogress",
+        decisionText: "Currently running on the GPU. Re-running explainer/tools/build_models_data.py after Stage 5H finishes will automatically add every new run to this page."
+      }));
+    }
+  }
+
+  /* =====================================================================
      17. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
      ===================================================================== */
   window.Project1Explainer = {
@@ -6542,6 +8219,7 @@
     initGlossaryTooltips();
     initQuizzes();
     initConceptSearch();
+    initModelsTimeline();
 
     document.querySelectorAll("[data-widget]").forEach(el => {
       const kind = el.dataset.widget;
@@ -6575,6 +8253,10 @@
       if (kind === "nn-smooth")       initNnSmooth(el);
       if (kind === "step4-pbn-probe") initStep4PbnProbe(el);
       if (kind === "step4-pareto")    initStep4Pareto(el);
+      if (kind === "models-player")   initModelsPlayer(el);
+      if (kind === "models-grid4")    initModelsGrid4(el);
+      if (kind === "models-training") initModelsTraining(el);
+      if (kind === "models-finalists") initModelsFinalists(el);
     });
   });
 })();

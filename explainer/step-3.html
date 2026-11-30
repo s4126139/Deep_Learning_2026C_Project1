@@ -22,6 +22,7 @@
       <li><a href="step-5.html">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
+      <li><a href="models.html">Models</a></li>
       <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
@@ -108,6 +109,7 @@
       <h3>1. Each inductive bias earns its place — convolution earns by far the most</h3>
       <p class="idea-point">Each step up the ladder beats the one below it, and <b>convolution gives by far the biggest jump</b>, with fewer parameters than the dense network below it.</p>
       <p class="idea-look"><span class="look-label">What to look at in the figure</span>Left panel: one bar per rung, with the large step from R3 (Dense) to R4 (Conv). Right panel: accuracy against CPU time per image, where bubble size shows the parameter count: the two convolutional rungs are the most accurate without being the largest.</p>
+      <p class="try-link"><a href="models.html#step-3">See these models on the Models page →</a></p>
       <details class="idea-numbers" open>
         <summary>Show the numbers</summary>
       <p>Starting from the simplest trained model upwards (<a href="references.html#ref-goodfellow2016">Goodfellow et al., 2016</a>, ch. 11) against two untrained references on the 4,502 <span class="tag tag-val">Val</span> images (majority class <code>g</code>: <b>11.64%</b>; split-matched pixel 1-NN: <b>64.93%</b>), every rung beats the one below it under the exact same protocol:</p>

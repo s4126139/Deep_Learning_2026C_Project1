@@ -22,6 +22,7 @@
       <li><a href="step-5.html">5</a></li>
       <li><a href="step-6.html">6</a></li>
       <li><a href="step-7.html">7</a></li>
+      <li><a href="models.html">Models</a></li>
       <li><a href="concepts.html">Concepts</a></li>
       <li><a href="references.html">References</a></li>
     </ul>
@@ -109,6 +110,7 @@
       <h3>1. Capacity saturates near 0.3 M parameters — and picks our main model</h3>
       <p class="idea-point">Bigger networks stop paying off at about 0.3 million parameters, so <b>the main model has 288 thousand parameters</b> (<code>grid_s3_w32_c2</code>).</p>
       <p class="idea-look"><span class="look-label">What to look at in the figure</span>Read the filled markers (five-seed averages) from left to right on the log size axis: accuracy climbs steeply at first, then flattens after about 0.3 million parameters. The shaded band holds every model within 0.5 points of the best; the main model is already inside it, and the larger models to its right buy very little.</p>
+      <p class="try-link"><a href="models.html#step-4">See these models on the Models page →</a></p>
       <details class="idea-numbers" open>
         <summary>Show the numbers</summary>
       <p>Starting from Step 3's winning baseline (<code>anchor_r5</code>, 94,697 params, <b>83.36% ± 0.41</b> under the Step 4 patience-30, 200-epoch protocol), we swept a 12-configuration plain CoordConv grid (3 or 4 stages, widths 16/32/64, 1 or 2 convs/stage; 24,313 to 4,690,569 params), a 2 × 2 factorial of BatchNorm (<a href="references.html#ref-ioffe2015">Ioffe &amp; Szegedy, 2015</a>) and residual shortcuts (<a href="references.html#ref-he2016a">He et al., 2016a</a>), CIFAR-style ResNet-20 (<a href="references.html#ref-zagoruyko2016">Zagoruyko &amp; Komodakis, 2016</a>), and mini-Xception (<a href="references.html#ref-chollet2017">Chollet, 2017</a>; <a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>, §9.5):</p>
