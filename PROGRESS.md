@@ -362,6 +362,12 @@ Added items:
       - **Negative controls:** left–right flip −0.98 pp, 90° rotation −0.76 pp.
       - **omp's correction:** adding an augmentation layer changes the random stream, so seed pairing does not hold for these screens. The base's seeds 0 and 1 sit 0.12 pp below C-simple's ten-seed mean, and the 29 screens gain +0.11 pp on average, which is this regression to the mean. Ranked against the ten-seed base mean (SE of a two-run mean about 0.085 pp), four screens stand clear: shot noise +0.37 pp, wedge mask +0.33 pp, FGSM +0.26 pp (training more than twice as long), and gamma +0.19 pp (marginal). H3 stacks only these.
       - **Budget extension (omp, 1/12):** +170 GPU minutes for carrying the confirmed stack to `minixcep_bn_simple`: two seeds first, then ten seeds if the two-seed mean beats its ten-seed mean by at least 0.1 pp.
+    - **H3 and H4 (`7ae2fc7`, verified by omp: 37 rows match).**
+      - **Stacking:** no stack beat shot noise alone. TrivialAugment and RandAugment gave nothing beyond it either.
+      - **C-simple + shot noise is adopted:** 86.90 ± 0.14% over ten seeds, +0.20 pp unpaired over C-simple (about 3 SE), and 1.03 times the training time.
+      - **A-simple + shot noise:** 87.15% after 7 seeds, +0.18 pp over A-simple's ten-seed mean (about 4 SE). Seeds 7–9 follow.
+      - **Test-time augmentation** over five rotations lowers accuracy on all four models (−0.12 to −0.26 pp) and is dropped.
+      - **Next:** shot noise carried to `minixcep_bn_simple`, then 5J and 5K on C-simple + shot noise.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
