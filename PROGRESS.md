@@ -30,7 +30,12 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
     - **Contents:** 96 distinct architectures (27 from step 3, 32 from step 4, 37 from step 5) from all 556 logged runs, in experiment order. A data-flow player with morphs between consecutive models, a grid explorer for step 4, training-only diagrams (distillation, soups, ensembles), and the 5G finalists at one scale.
     - **Data:** `explainer/tools/build_models_data.py` checks every run's weight count against the `.keras` file and recomputes every accuracy.
     - **omp's checks:** the generator reproduces `models-data.js` byte for byte; `check_concepts.py` 41/41; 0 console errors and 0 overflow at 1440 and 390 px; spot checks against the CSV match.
-    - **Fixes sent to the agent:** the grid explorer compared a seed-0 screen with the anchor's five-seed mean (+0.05 pp; paired seed 0 is −0.55 pp); morph sentences that describe the change from Rung 3 instead of from the previous model; the legend figure cut off at 390 px.
+    - **Fixes merged as `97a4453`** (checked by omp in the browser):
+      - paired seed-0 comparisons everywhere (`grid_s3_w16_c2` against the anchor's seed 0 is now −0.56 pp);
+      - morph sentences describe the change from the previous model (for example 64 → 256 units, with Rung 3's 128 as context);
+      - the legend fits at 390 px.
+
+      The generator still reproduces the data file byte for byte; `check_concepts.py` 41/41.
     - The data is regenerated from the committed CSV after 5H and 5I.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
   - Done 29/11: step 4 fix round (items 14–17: deterministic 12-epoch BN probe, 6 PreciseBN seed-0 + 4 five-seed BN models, 3 compact five-seed models, 11-model 21-round interleaved timing with 231 raw rounds saved, updated figures).
