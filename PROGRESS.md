@@ -274,9 +274,19 @@ Added items:
       - a centre-zoom input, alone and as a second branch;
       - an `f`/`k` ceiling diagnosis without training (are the stable `f`/`k` errors confident disagreements with the label, or coin flips?).
     - **Assessed, not run:** phase retrieval, wavelet scattering, and a Radon or angular-profile input, each with its measured reason in the ledger.
-20. [ ] **5H: longer training with augmentation (the student, 30/11: "more thorough data augmentation, 200–300 epochs"; "why not rotate by very small angles?").**
-    - **Base:** `mem_w24_autocorr`. Seed-0 screens: cosine 150 and 300 epochs with the current augmentation; then, on the better one, rotations of ±1° and ±3° about the DC pixel, and stronger augmentation (radial mask probability 0.8, mixup 0.4, gamma, noise).
-    - The best recipe is carried to `kd_autocorr` and `mem_w20_autocorr`. Ten seeds for any model that keeps at least +0.25 pp (the cost-free rule). At most 180 GPU minutes.
+20. [ ] **5H: longer training and a complete augmentation sweep (the student, 30/11: "more thorough data augmentation, 200–300 epochs"; "why not rotate by very small angles?"; then "try every way of doing data augmentation").** Brief: `/tmp/neon-5h-amend.md`. Model `mem_w24_autocorr`; at most 420 GPU minutes, in priority order.
+    - **H1, schedule:** cosine 150 and 300 epochs with the current augmentation, seeds 0 and 1.
+    - **H2, single augmentations** added to the current recipe (mixing methods replace mixup), seeds 0 and 1, each a registered training-only layer that keeps DC and the point symmetry:
+      - geometric: rotations of ±1°, ±3°, and ±6° about DC; radial scaling of ±3% and ±6%;
+      - masking: a stronger radial mask; an angular wedge mask; a random low-pass cut-off; symmetric cutout;
+      - intensity and noise: gamma; additive noise; multiplicative speckle; shot noise; spectrum blur; a radial power-law tilt;
+      - mixing: mixup 0.4; CutMix by annulus or box; mixup within one class; manifold mixup;
+      - protocol: repeated augmentation; consistency regularisation between two augmented views;
+      - negative controls at seed 0: a left–right flip and a 90° rotation, which test step 1's prediction.
+    - **H3, policies:** greedy stacking of the H2 survivors (mean gain at least +0.15 pp over two seeds); RandAugment and TrivialAugment over the surviving operations.
+    - **H4, confirmation:** the best recipe on `mem_w24_autocorr`, `mem_w20_autocorr`, and `kd_autocorr`; ten seeds for any model that keeps at least +0.25 pp (the cost-free rule).
+    - **Measured without training:** test-time augmentation over five rotations. It is for information only, because it makes inference about five times slower.
+    - **Deployment:** the saved model must not need the augmentation classes (training-only layers are stripped before saving), so Cell 2 stays simple.
     - **Evidence:** 5B showed that longer training without augmentation only memorises the random labels. The augmented finalists do not overfit by the end of their 60- or 80-epoch schedules: training accuracy is 84–86%, and the compact models reach their best epoch at 68–74 of 80. At 60 epochs, ±3° rotations gave +0.18 pp at seed 0, under the gate. A rotation of ±1° moves a pixel 0.26 px at the edge and 0.03–0.06 px where `f` and `k` differ, so it acts mostly as interpolation blur.
     - **Cost:** the architecture is unchanged, so parameters and inference time stay the same. Cell 1 trains 2.5 to 5 times longer, and step 6 measures that on CPU.
 
