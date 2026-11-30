@@ -162,8 +162,10 @@ report/      report.ipynb (the report source and the full experimental notebook)
 artifacts/   split.json, experiments.csv, figures/*.png (committed)
 models/      experiment models (ignored)
 explainer/   static multi-page study site for the student (English): index.html,
-             step-N.html, concepts.html, concepts/ (built from src/concepts/ by
-             build_concepts.py), references.html, fonts/, shared
+             step-N.html, models.html (every architecture in experiment order;
+             data from tools/build_models_data.py), concepts.html, concepts/
+             (built from src/concepts/ by build_concepts.py), references.html,
+             fonts/, shared
              site.css/site.js (vanilla JS only; no libraries, CDNs, or remote
              fonts)
 ```
