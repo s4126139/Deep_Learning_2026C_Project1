@@ -1,0 +1,403 @@
+{
+  "policy_pool": [
+    "m",
+    "g",
+    "j",
+    "b",
+    "f",
+    "i",
+    "h",
+    "o"
+  ],
+  "policy_note": "deduplicated surviving H2 ops ['m', 'g', 'j', 'b', 'f', 'i', 'h', 'o']",
+  "greedy_stack_codes": [
+    "m"
+  ],
+  "adopted_champC_recipe": "h2_m",
+  "best_h23_recipe": "h2_m_shot_noise",
+  "best_h23_diff_pp": 0.4886717014660178,
+  "tta_champC": {
+    "label": "Champion C",
+    "n": 10,
+    "single_mean_pct": 86.44824522434473,
+    "tta5_mean_pct": 86.268325188805,
+    "tta5_sd_pp": 0.1770187887133833,
+    "paired_diff_pp": -0.1799200355397602,
+    "paired_se_pp": 0.039934211639750694,
+    "clean_diff_pp": -0.11845222426954516,
+    "wins": 1
+  },
+  "tta_c_simple": {
+    "label": "C-simple",
+    "n": 10,
+    "single_mean_pct": 86.70368725011106,
+    "tta5_mean_pct": 86.58374055975123,
+    "tta5_sd_pp": 0.10729584441129188,
+    "paired_diff_pp": -0.11994669035983918,
+    "paired_se_pp": 0.03778276565133446,
+    "clean_diff_pp": -0.15267175572518887,
+    "wins": 2
+  },
+  "tta_champA": {
+    "label": "Champion A",
+    "n": 10,
+    "single_mean_pct": 86.8236339404709,
+    "tta5_mean_pct": 86.56597067969793,
+    "tta5_sd_pp": 0.11790925062872676,
+    "paired_diff_pp": -0.25766326077299484,
+    "paired_se_pp": 0.044572536482430314,
+    "clean_diff_pp": -0.20794946038430906,
+    "wins": 1
+  },
+  "tta_a_simple": {
+    "label": "A-simple",
+    "n": 10,
+    "single_mean_pct": 86.96579298089736,
+    "tta5_mean_pct": 86.77698800533096,
+    "tta5_sd_pp": 0.1675523959630927,
+    "paired_diff_pp": -0.188804975566417,
+    "paired_se_pp": 0.049916048543411744,
+    "clean_diff_pp": -0.19215583048170615,
+    "wins": 1
+  },
+  "noise_routing": {
+    "n_val_flagged_gt_tau": 238,
+    "train_gt_tau_class_pcts": {
+      "a": 10.095238095238095,
+      "b": 11.619047619047619,
+      "c": 11.142857142857142,
+      "d": 10.952380952380953,
+      "e": 10.666666666666668,
+      "f": 11.619047619047619,
+      "g": 10.095238095238095,
+      "h": 12.380952380952381,
+      "k": 11.428571428571429
+    },
+    "train_gt_tau_majority_class": "h",
+    "routed_val_gt_tau_acc_pct": 12.605042016806722,
+    "champA_10s_val_gt_tau_acc_pct": 12.731092436974789,
+    "champA_10s_overall_pct": 86.8236339404709,
+    "routed_10s_overall_pct": 86.8169702354509,
+    "overall_diff_pp": -0.006663705020002908
+  },
+  "h3_rows": [
+    {
+      "H3 Config": "stack_m_g",
+      "Description": "Greedy stack (m+g)",
+      "s0 (%)": 86.8725011106175,
+      "s1 (%)": 86.85028876055087,
+      "Mean (%)": 86.86139493558419,
+      "\u0394 vs Base (pp)": 0.2776543758329666,
+      "s0/s1 \u0394": "+0.33/+0.22",
+      "Clean (%)": 95.41984732824427,
+      "tr_tau@best": 21.61904761904762,
+      "GPU/s (m)": 3.147642432741668
+    },
+    {
+      "H3 Config": "stack_m_j",
+      "Description": "Greedy stack (m+j)",
+      "s0 (%)": 87.18347401155042,
+      "s1 (%)": 86.65037760995114,
+      "Mean (%)": 86.91692581075077,
+      "\u0394 vs Base (pp)": 0.33318525099955565,
+      "s0/s1 \u0394": "+0.64/+0.02",
+      "Clean (%)": 95.48565411950514,
+      "tr_tau@best": 18.857142857142854,
+      "GPU/s (m)": 2.8108331458750397
+    },
+    {
+      "H3 Config": "stack_m_b",
+      "Description": "Greedy stack (m+b)",
+      "s0 (%)": 86.96135051088405,
+      "s1 (%)": 87.13904931141715,
+      "Mean (%)": 87.0501999111506,
+      "\u0394 vs Base (pp)": 0.46645935139937933,
+      "s0/s1 \u0394": "+0.42/+0.51",
+      "Clean (%)": 95.47249276125297,
+      "tr_tau@best": 20.666666666666664,
+      "GPU/s (m)": 3.328774472733312
+    },
+    {
+      "H3 Config": "stack_m_t",
+      "Description": "Greedy stack (m+t)",
+      "s0 (%)": 86.67258996001776,
+      "s1 (%)": 86.71701466015105,
+      "Mean (%)": 86.69480231008441,
+      "\u0394 vs Base (pp)": 0.11106175033318522,
+      "s0/s1 \u0394": "+0.13/+0.09",
+      "Clean (%)": 95.28823374572255,
+      "tr_tau@best": 22.904761904761905,
+      "GPU/s (m)": 3.0957640148833283
+    },
+    {
+      "H3 Config": "stack_m_f",
+      "Description": "Greedy stack (m+f)",
+      "s0 (%)": 86.8725011106175,
+      "s1 (%)": 86.71701466015105,
+      "Mean (%)": 86.79475788538429,
+      "\u0394 vs Base (pp)": 0.2110173256330583,
+      "s0/s1 \u0394": "+0.33/+0.09",
+      "Clean (%)": 95.16978152145302,
+      "tr_tau@best": 19.095238095238095,
+      "GPU/s (m)": 3.2115463011416674
+    },
+    {
+      "H3 Config": "stack_m_i",
+      "Description": "Greedy stack (m+i)",
+      "s0 (%)": 86.91692581075078,
+      "s1 (%)": 86.93913816081742,
+      "Mean (%)": 86.9280319857841,
+      "\u0394 vs Base (pp)": 0.344291426032882,
+      "s0/s1 \u0394": "+0.38/+0.31",
+      "Clean (%)": 95.53829955251382,
+      "tr_tau@best": 22.19047619047619,
+      "GPU/s (m)": 3.450070055633296
+    },
+    {
+      "H3 Config": "trivial_aug",
+      "Description": "TrivialAugment (uniform strength) over ['m', 'g', 'j', 'b', 'f', 'i', 'h', 'o']",
+      "s0 (%)": 87.09462461128388,
+      "s1 (%)": 86.96135051088405,
+      "Mean (%)": 87.02798756108396,
+      "\u0394 vs Base (pp)": 0.44424700133274087,
+      "s0/s1 \u0394": "+0.56/+0.33",
+      "Clean (%)": 95.52513819426164,
+      "tr_tau@best": 24.04761904761905,
+      "GPU/s (m)": 3.031873552049971
+    },
+    {
+      "H3 Config": "ra_n2_mhigh",
+      "Description": "RandAugment (N=2, m=1.0) over ['m', 'g', 'j', 'b', 'f', 'i', 'h', 'o']",
+      "s0 (%)": 86.78365171035095,
+      "s1 (%)": 87.07241226121724,
+      "Mean (%)": 86.92803198578409,
+      "\u0394 vs Base (pp)": 0.3442914260328749,
+      "s0/s1 \u0394": "+0.24/+0.44",
+      "Clean (%)": 95.4988154777573,
+      "tr_tau@best": 21.523809523809526,
+      "GPU/s (m)": 3.446581733433292
+    }
+  ],
+  "h4_rows": [
+    {
+      "Target Arch": "champC_nodisk_nofwdT (10s)",
+      "Recipe": "h2_m",
+      "Base (%)": 86.70368725011106,
+      "Cand (%)": 86.89693469569079,
+      "Paired \u0394 \u00b1 SE (pp)": "+0.19 \u00b1 0.07",
+      "2*SE (pp)": 0.13146008659834874,
+      "Cell 1 GPU (m)": 3.016180297121646,
+      "Verdict (>2 SE Rule)": "KEEP (>2 SE): +0.19 \u00b1 0.07 pp (2*SE=0.13, 7/10 wins, Cell1 GPU 2.94->3.02m = 1.03x)"
+    },
+    {
+      "Target Arch": "champA_nodisk_nofwdT",
+      "Recipe": "h2_m",
+      "Base (%)": 86.96135051088406,
+      "Cand (%)": 87.25011106175033,
+      "Paired \u0394 \u00b1 SE (pp)": "+0.29 \u00b1 0.02 (2s)",
+      "2*SE (pp)": 0.04442470013327692,
+      "Cell 1 GPU (m)": 3.908708240291647,
+      "Verdict (>2 SE Rule)": "s0/s1=+0.27/+0.31 pp (mean +0.29 pp)"
+    }
+  ],
+  "updated_finalists_no_timing": [
+    {
+      "Finalist": "kd_spec",
+      "Seeds": 10,
+      "Params": 288457,
+      "FLOPs": 78033207,
+      ".keras (KB)": 1178.8486328125,
+      "Val Mean (%)": 86.41048422923146,
+      "SD (pp)": 0.1621484650400386,
+      "Clean Mean (%)": 94.87233482495392,
+      "tr_tau@best Med (%)": 24.142857142857142
+    },
+    {
+      "Finalist": "kd_autocorr",
+      "Seeds": 10,
+      "Params": 288457,
+      "FLOPs": 78038329,
+      ".keras (KB)": 1181.19921875,
+      "Val Mean (%)": 86.64371390493113,
+      "SD (pp)": 0.15638293734536865,
+      "Clean Mean (%)": 95.17241379310344,
+      "tr_tau@best Med (%)": 24.23809523809524
+    },
+    {
+      "Finalist": "born_again_gen2",
+      "Seeds": 10,
+      "Params": 288457,
+      "FLOPs": 78038329,
+      ".keras (KB)": 1181.19921875,
+      "Val Mean (%)": 86.62372278987118,
+      "SD (pp)": 0.12380604155829113,
+      "Clean Mean (%)": 95.16978152145302,
+      "tr_tau@best Med (%)": 22.19047619047619
+    },
+    {
+      "Finalist": "main_w24",
+      "Seeds": 10,
+      "Params": 162777,
+      "FLOPs": 44369655,
+      ".keras (KB)": 687.904296875,
+      "Val Mean (%)": 86.16836961350512,
+      "SD (pp)": 0.1961881360889475,
+      "Clean Mean (%)": 94.64859173466702,
+      "tr_tau@best Med (%)": 25.571428571428573
+    },
+    {
+      "Finalist": "mem_w24_autocorr",
+      "Seeds": 10,
+      "Params": 162777,
+      "FLOPs": 44374777,
+      ".keras (KB)": 690.2958984375,
+      "Val Mean (%)": 86.41270546423812,
+      "SD (pp)": 0.193656933134576,
+      "Clean Mean (%)": 94.96446433271913,
+      "tr_tau@best Med (%)": 22.095238095238095
+    },
+    {
+      "Finalist": "mem_w20_spec",
+      "Seeds": 10,
+      "Params": 113329,
+      "FLOPs": 31076823,
+      ".keras (KB)": 494.748046875,
+      "Val Mean (%)": 85.94846734784542,
+      "SD (pp)": 0.22632872115554675,
+      "Clean Mean (%)": 94.33008686496447,
+      "tr_tau@best Med (%)": 22.0
+    },
+    {
+      "Finalist": "mem_w20_autocorr",
+      "Seeds": 10,
+      "Params": 113329,
+      "FLOPs": 31081945,
+      ".keras (KB)": 497.1396484375,
+      "Val Mean (%)": 86.2372278987117,
+      "SD (pp)": 0.17019808100926304,
+      "Clean Mean (%)": 94.8539089234009,
+      "tr_tau@best Med (%)": 24.0
+    },
+    {
+      "Finalist": "ens2_w20_dual",
+      "Seeds": 10,
+      "Params": 226658,
+      "FLOPs": 62158786,
+      ".keras (KB)": 994.5107421875,
+      "Val Mean (%)": 86.39049311417148,
+      "SD (pp)": 0.15568024703537423,
+      "Clean Mean (%)": 95.01184522242696,
+      "tr_tau@best Med (%)": 25.047619047619047
+    },
+    {
+      "Finalist": "compact_w20",
+      "Seeds": 10,
+      "Params": 117549,
+      "FLOPs": 32131543,
+      ".keras (KB)": 544.4970703125,
+      "Val Mean (%)": 85.67969791203909,
+      "SD (pp)": 0.18556140463552218,
+      "Clean Mean (%)": 94.10897604632797,
+      "tr_tau@best Med (%)": 22.047619047619047
+    },
+    {
+      "Finalist": "compact_crop24",
+      "Seeds": 10,
+      "Params": 75545,
+      "FLOPs": 11732023,
+      ".keras (KB)": 380.2822265625,
+      "Val Mean (%)": 85.29542425588627,
+      "SD (pp)": 0.14771166402532343,
+      "Clean Mean (%)": 93.67728349565675,
+      "tr_tau@best Med (%)": 23.0
+    },
+    {
+      "Finalist": "mem_comp_autocorr",
+      "Seeds": 10,
+      "Params": 75545,
+      "FLOPs": 20861113,
+      ".keras (KB)": 383.01171875,
+      "Val Mean (%)": 85.52643269657929,
+      "SD (pp)": 0.08958675233084135,
+      "Clean Mean (%)": 94.04053698341667,
+      "tr_tau@best Med (%)": 20.61904761904762
+    },
+    {
+      "Finalist": "champC",
+      "Seeds": 10,
+      "Params": 161481,
+      "FLOPs": 66641443,
+      ".keras (KB)": 733.6318359375,
+      "Val Mean (%)": 86.44824522434473,
+      "SD (pp)": 0.14601323604130087,
+      "Clean Mean (%)": 95.1829428797052,
+      "tr_tau@best Med (%)": 15.19047619047619
+    },
+    {
+      "Finalist": "champA",
+      "Seeds": 10,
+      "Params": 161481,
+      "FLOPs": 66641443,
+      ".keras (KB)": 733.6318359375,
+      "Val Mean (%)": 86.8236339404709,
+      "SD (pp)": 0.12643491311201663,
+      "Clean Mean (%)": 95.48565411950513,
+      "tr_tau@best Med (%)": 15.0
+    },
+    {
+      "Finalist": "champC_nodisk_nofwdT",
+      "Seeds": 10,
+      "Params": 158857,
+      "FLOPs": 66616778,
+      ".keras (KB)": 680.1005859375,
+      "Val Mean (%)": 86.70368725011106,
+      "SD (pp)": 0.12084824974442705,
+      "Clean Mean (%)": 95.24874967096605,
+      "tr_tau@best Med (%)": 19.952380952380953
+    },
+    {
+      "Finalist": "champA_nodisk_nofwdT",
+      "Seeds": 10,
+      "Params": 158857,
+      "FLOPs": 66616778,
+      ".keras (KB)": 680.1005859375,
+      "Val Mean (%)": 86.96579298089736,
+      "SD (pp)": 0.08097274168217185,
+      "Clean Mean (%)": 95.56462226901816,
+      "tr_tau@best Med (%)": 23.904761904761905
+    },
+    {
+      "Finalist": "minixcep_bn_simple",
+      "Seeds": 10,
+      "Params": 97241,
+      "FLOPs": 47675258,
+      ".keras (KB)": 481.1181640625,
+      "Val Mean (%)": 87.07907596623723,
+      "SD (pp)": 0.1758536166190099,
+      "Clean Mean (%)": 95.6356936035799,
+      "tr_tau@best Med (%)": 21.714285714285715
+    },
+    {
+      "Finalist": "champC_nodisk_nofwdT_5h",
+      "Seeds": 10,
+      "Params": 158857,
+      "FLOPs": 66616778,
+      ".keras (KB)": 680.1005859375,
+      "Val Mean (%)": 86.89693469569079,
+      "SD (pp)": 0.13830049653400328,
+      "Clean Mean (%)": 95.42774414319558,
+      "tr_tau@best Med (%)": 22.476190476190474
+    }
+  ],
+  "gpu_min_used_h2c": 329.18669941319905,
+  "gpu_min_budget_h2c": 330.0,
+  "gpu_min_used_total_5h": 346.5916895257491,
+  "untested": [
+    "H3_stack_m+p (reserved >=65m for H3 policies + H4 at 265.2m)",
+    "H3_ra_n1_mlow (reserved >=52m for H4 at 278.2m)",
+    "H3_ra_n2_mlow (reserved >=52m for H4 at 278.2m)",
+    "H3_ra_n1_mhigh (reserved >=52m for H4 at 278.2m)",
+    "H4_champA_nodisk_nofwdT_s7..9 (330m cap at 329.2m)",
+    "H4_minixcep_bn_simple (330m cap reached at 329.2m)"
+  ]
+}
