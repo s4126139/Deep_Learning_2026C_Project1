@@ -322,6 +322,17 @@ Added items:
         - no Forward-T: +0.16 pp, but memorisation 31.8% against 12.3%;
         - no inner disk: −0.04 pp with 2,624 fewer parameters.
       - **Queued by omp:** `no_fwdT` and `no_disk` at five seeds, because both are inside the tie band at seed 0 and a simpler variant would win it.
+22. [ ] **5J: noise-handling methods not yet tried (the student, 30/11: "is there no way to handle the noise; did we miss any?").** Brief: `/tmp/neon-5j-brief.md`. Runs on Champion C after H2–H4, at most 150 GPU minutes. The keep rule is the augmentation rule: a ten-seed gain that is positive and larger than 2 SE.
+    - **Already done:**
+      - detection (line_ratio, τ, 5-fold confident learning);
+      - cleaning arms B–F;
+      - label smoothing; distillation;
+      - GCE, SCE, and bootstrapping; ELR;
+      - early stopping, mixup, and EMA;
+      - Forward-T;
+      - routing flagged images at inference (−0.01 pp).
+    - **Screens:** co-teaching (Han et al. 2018); a reduced DivideMix (Li et al. 2020); a class-dependent Forward-T for `f`↔`k`, estimated from the out-of-fold audit; cleaning arm G (drop or relabel the 187 confidently flagged `f`↔`k` training images); APL loss (Ma et al. 2020).
+    - **Expectation:** small. The 205 errors above τ and the 214 in the transition band follow from random labels, and the stable `f`/`k` errors disagree with labels that validation and test share. The room left is in the roughly 170 clean-band errors.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
@@ -423,6 +434,7 @@ Added items:
 | 30/11 | A new explainer page, `models.html` ("Models" in the navigation), shows every architecture tried, in experiment order and by purpose, with animations. It is built by a second Antigravity agent (Gemini 4 Neon, xhigh) instead of an Opus worker, and omp reviews and merges | The student asked for visualisations of all model architectures "in the order of the experiments and by the model's purpose, with easy animations", by "another Neon". The student chose a new page over sections on each step page, because one continuous timeline follows the experiment order, and chose Antigravity because the Opus model was rate-limited for about three hours. About 236 distinct configurations in 563 saved models; training-only variants are grouped under their network. |
 | 30/11 | The autoresearch results are adopted for reproduction as step 5 item 21 (5I): Champions A and C at ten seeds under the protocol, with seed-0 ablations. 5H stops after H1, and H2–H4 are re-based on Champion C. BatchNorm architectures are screened on Champion C's recipe, with memorisation measured and BN folded for inference | An agent session run by the student outside the workflow reported 86.83% (Champion A) and 86.51% (Champion C) at 161,481 parameters, against our 86.64% at 288,457. omp verified its key finding: the data are log-compressed, and decompression raises untrained 1-NN accuracy from 65.70% to 82.52%. Results outside the repository cannot enter the report until they are reproduced and logged. The student asked to try BN architectures that do not memorise. The theory the session gave (BN makes the preceding weights scale-invariant, so weight decay raises the effective learning rate instead of regularising) is sound, but its single BN run changed six things at once. |
 | 30/11 | Augmentation keep rule: an augmentation or stack is adopted when its ten-seed paired gain over the base is positive and larger than 2 SE, of any size. More-data screens are added to H2: repeated augmentation (K = 2, 4, 8) and oversampling of `f` and `k` with fresh augmentation. Training on train + validation at step 6 (item 14) is confirmed | The student: "if augmentation raises it even a little, take it; make as much data as possible". The seed SD is 0.15–0.2 pp, so a gain smaller than 2 SE cannot be told from luck; the 2 SE bar is the least that still means "raised". Augmentation adds no inference cost. Fixed offline copies (equivalent to online augmentation, at memory cost) and GAN or diffusion data (large cost, own data only) are not used. |
+| 30/11 | 5J added (step 5 item 22): the untried noise-handling families (co-teaching, reduced DivideMix, an `f`↔`k` transition matrix, cleaning arm G, APL), screened on Champion C and kept by the 2 SE rule | The student asked whether any noise handling had been missed. omp's inventory shows every main family tried except sample selection, a class-dependent transition, closed-set relabelling, and APL. Expected gains are small, because the remaining noise errors follow from labels that the validation and test splits share. |
 
 ## Environment
 
