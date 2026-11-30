@@ -11,15 +11,21 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 - **Current step:** 5 — Regularise, tune and shrink, build (step 4's report passed omp's review 29/11 and awaits the student's look; step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 done 28/11).
 - **Next:**
   - Step 4 report phase (item 13) passed omp's review (29/11, `4023c33`; omp fixed the wording directly; PDF of record 20 pages, 317 pins, 0 errors, 0 missing characters, 0 overfull). Next: the student looks at Sections 4 and 6.2 and the step 4 explainer chapter; then step 4 is closed and its chips turn "done"; the Overleaf mirror is refreshed when Neon has a gap between GPU blocks.
-  - Step 5 build (`notebooks/05_tune.ipynb`, items 1–8, 10–19): stages 5A–5F, item 18, and item 19 are done and verified by omp (5F at `9c6c1b0`: 40 runs match).
+  - Step 5 build (`notebooks/05_tune.ipynb`, items 1–8, 10–20): stages 5A–5F, item 18, and item 19 are done and verified by omp (5F at `9c6c1b0`: 40 runs match).
     - **5F results:**
       - the polar inputs lose 0.84 to 1.09 pp and the centre zoom 0.24 to 0.60 pp (seed 0);
       - model soups give no gain over their parent;
       - the narrow standalone model with the autocorrelation input, `mem_w20_autocorr`, scores 86.26% ± 0.23 at 113,329 parameters, −0.24 ± 0.15 pp from the distilled main model and +0.33 ± 0.15 pp over its spectrum twin;
       - the `f`/`k` diagnosis: of the 87 hard clean `f`/`k` images, 34 are confident disagreements with the label (opposite class ≥ 0.70) and only 12 are coin flips, so the remaining `f`/`k` error is label noise or a real overlap of the two classes, which more training cannot remove.
-    - **5G** (omp's go for the training block only, 29/11): eleven finalists at ten seeds, plus seed-0 distillation screens of the narrow autocorrelation models. Neon stops before the interleaved timing until omp's go on an idle machine.
-    - **Open for the student (5G table):** a distilled model's Cell 1 must also train its teachers, because Cell 1 may use only the dataset: 11 runs for the distilled main model, 12 for born-again generation 2. Each finalist gets a Cell 1 cost column (models trained, GPU minutes) beside accuracy, parameters, and CPU time.
-  - Explainer readability (Decisions, 29/11): step pages 0–4 merged (`b287225`), the Concepts Library merged (`c820563`..`86d0512`), and the widget wording round merged (`d540b4e`..`cea11af`). **In progress: a second independent clarity review** of the 32 rewritten widgets by two fresh readers (`/tmp/widget-review2/`). Any remaining problems go back to the worker for a final small round.
+    - **5G part 1** (training block, `7700d05`, verified by omp: 65 runs match, ten-seed table recomputed).
+      - Most accurate: `kd_autocorr`, 86.64 ± 0.16% (288,457 parameters; Cell 1 trains 11 models).
+      - `mem_w24_autocorr`: 86.41 ± 0.19% (162,777 parameters, one model), −0.23 ± 0.06 pp.
+      - `mem_w20_autocorr`: 86.24 ± 0.17% (113,329 parameters, one model), −0.41 ± 0.07 pp; the X rule's pick by parameters.
+      - The autocorrelation input gains +0.23 to +0.29 pp at every model size (33 of 40 paired seeds).
+      - Distilling the narrow models does not help (seed 0: −0.27 and −0.02 pp).
+    - **5H** (item 20, approved by the student 30/11): longer cosine schedules with augmentation and small rotations, before 5G part 2. Interleaved timing waits for omp's go on an idle machine.
+    - **Open for the student (5G table):** a distilled model's Cell 1 must also train its teachers, because Cell 1 may use only the dataset: 11 models for `kd_autocorr`, 16 for born-again generation 2, against 1 for the narrow models.
+  - Explainer readability (Decisions, 29/11): step pages 0–4 merged (`b287225`), the Concepts Library merged (`c820563`..`86d0512`), and the widget wording round merged (`d540b4e`..`cea11af`). **Pending: a second independent clarity review** of the 32 rewritten widgets (`/tmp/widget-review2/`). Its two readers stopped on a model rate limit (30/11); they are rerun when the limit clears.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
   - Done 29/11: step 4 fix round (items 14–17: deterministic 12-epoch BN probe, 6 PreciseBN seed-0 + 4 five-seed BN models, 3 compact five-seed models, 11-model 21-round interleaved timing with 231 raw rounds saved, updated figures).
   - Done 28/11: step 4 build (`notebooks/04_capacity.ipynb`, 60 runs including 13 free-exploration runs and 21-round interleaved timing, items 1–12).
@@ -268,6 +274,11 @@ Added items:
       - a centre-zoom input, alone and as a second branch;
       - an `f`/`k` ceiling diagnosis without training (are the stable `f`/`k` errors confident disagreements with the label, or coin flips?).
     - **Assessed, not run:** phase retrieval, wavelet scattering, and a Radon or angular-profile input, each with its measured reason in the ledger.
+20. [ ] **5H: longer training with augmentation (the student, 30/11: "more thorough data augmentation, 200–300 epochs"; "why not rotate by very small angles?").**
+    - **Base:** `mem_w24_autocorr`. Seed-0 screens: cosine 150 and 300 epochs with the current augmentation; then, on the better one, rotations of ±1° and ±3° about the DC pixel, and stronger augmentation (radial mask probability 0.8, mixup 0.4, gamma, noise).
+    - The best recipe is carried to `kd_autocorr` and `mem_w20_autocorr`. Ten seeds for any model that keeps at least +0.25 pp (the cost-free rule). At most 180 GPU minutes.
+    - **Evidence:** 5B showed that longer training without augmentation only memorises the random labels. The augmented finalists do not overfit by the end of their 60- or 80-epoch schedules: training accuracy is 84–86%, and the compact models reach their best epoch at 68–74 of 80. At 60 epochs, ±3° rotations gave +0.18 pp at seed 0, under the gate. A rotation of ±1° moves a pixel 0.26 px at the edge and 0.03–0.06 px where `f` and `k` differ, so it acts mostly as interpolation blur.
+    - **Cost:** the architecture is unchanged, so parameters and inference time stay the same. Cell 1 trains 2.5 to 5 times longer, and step 6 measures that on CPU.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
