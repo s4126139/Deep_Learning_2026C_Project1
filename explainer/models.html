@@ -54,106 +54,95 @@
 
   <!-- 2. HOW TO READ A DIAGRAM (STATIC LEGEND + LIGHTBOX) -->
   <h2 class="section-head" id="sec-legend" data-toc="How to read a diagram" data-level="basic">How to Read a Diagram</h2>
-  <article class="idea-card" id="idea-legend" data-level="basic">
+  <article class="idea-card m-legend-card" id="idea-legend" data-level="basic">
     <div class="idea-visual">
-      <figure>
-        <svg class="m-legend-svg" viewBox="0 0 880 264" width="880" height="264" role="img" aria-label="Visual legend showing how blocks represent layers, oblique 3D slabs represent tensor height, width, and channel depth, colours encode layer kinds, and dashed amber halos mark what changed from the previous model">
+      <figure class="m-legend-fig">
+        <svg class="m-legend-svg" viewBox="0 0 460 162" width="460" height="162" role="img" aria-label="Visual legend showing oblique 3D slabs for tensor height, width, and channel depth, a dashed amber halo for changed layers, and a green residual skip arc">
           <title>Visual language used in every architecture diagram on this page</title>
-          <!-- Section A: Oblique 3D tensor slab geometry -->
-          <text x="16" y="22" class="ml-head">1. Tensor shapes as 3D slabs (face size = H × W, thickness = channels C)</text>
+          <text x="10" y="19" class="ml-head">1. Tensor shapes as 3D slabs (face = H×W, depth = C)</text>
           <!-- Slab 1: 32x32x1 -->
           <g class="ml-slab ml-k-input">
-            <polygon points="24,62 56,42 63,42 31,62" class="ms-top"/>
-            <polygon points="24,62 31,62 31,116 24,116" class="ms-side"/>
-            <polygon points="31,62 63,42 63,96 31,116" class="ms-front"/>
+            <polygon points="22,64 48,46 54,46 28,64" class="ms-top"/>
+            <polygon points="22,64 28,64 28,112 22,112" class="ms-side"/>
+            <polygon points="28,64 54,46 54,94 28,112" class="ms-front"/>
           </g>
-          <text x="45" y="134" text-anchor="middle" class="ml-lbl">Input</text>
-          <text x="45" y="150" text-anchor="middle" class="ml-dim">32×32×1</text>
-          <path d="M74,80 L104,80" class="ml-arr"/>
-          <polygon points="104,76 112,80 104,84" class="ml-arr-h"/>
+          <text x="40" y="133" text-anchor="middle" class="ml-lbl">Input</text>
+          <text x="40" y="151" text-anchor="middle" class="ml-dim">32×32×1</text>
+          <path d="M62,82 L82,82" class="ml-arr"/>
+          <polygon points="82,78 90,82 82,86" class="ml-arr-h"/>
 
           <!-- Slab 2: 32x32x4 CHANGED highlight -->
-          <rect x="116" y="34" width="66" height="90" rx="8" class="ml-diff-box"/>
-          <rect x="122" y="24" width="54" height="16" rx="8" class="ml-diff-pill"/>
-          <text x="149" y="36" text-anchor="middle" class="ml-diff-txt">NEW</text>
+          <rect x="96" y="38" width="66" height="82" rx="8" class="ml-diff-box"/>
+          <rect x="104" y="28" width="50" height="19" rx="9" class="ml-diff-pill"/>
+          <text x="129" y="42" text-anchor="middle" class="ml-diff-txt">NEW</text>
           <g class="ml-slab ml-k-transform">
-            <polygon points="124,62 156,42 169,42 137,62" class="ms-top"/>
-            <polygon points="124,62 137,62 137,116 124,116" class="ms-side"/>
-            <polygon points="137,62 169,42 169,96 137,116" class="ms-front"/>
+            <polygon points="104,64 130,46 142,46 116,64" class="ms-top"/>
+            <polygon points="104,64 116,64 116,112 104,112" class="ms-side"/>
+            <polygon points="116,64 142,46 142,94 116,112" class="ms-front"/>
           </g>
-          <text x="149" y="134" text-anchor="middle" class="ml-lbl">Coords</text>
-          <text x="149" y="150" text-anchor="middle" class="ml-dim">32×32×4</text>
-          <path d="M188,80 L218,80" class="ml-arr"/>
-          <polygon points="218,76 226,80 218,84" class="ml-arr-h"/>
+          <text x="129" y="133" text-anchor="middle" class="ml-lbl">Coords</text>
+          <text x="129" y="151" text-anchor="middle" class="ml-dim">32×32×4</text>
+          <path d="M168,82 L184,82" class="ml-arr"/>
+          <polygon points="184,78 192,82 184,86" class="ml-arr-h"/>
 
-          <!-- Slab 3: 16x16x64 thicker, smaller face -->
+          <!-- Slab 3: 16x16x64 thicker, smaller face + skip arc -->
           <g class="ml-slab ml-k-conv">
-            <polygon points="236,72 260,57 288,57 264,72" class="ms-top"/>
-            <polygon points="236,72 264,72 264,110 236,110" class="ms-side"/>
-            <polygon points="264,72 288,57 288,95 264,110" class="ms-front"/>
+            <polygon points="204,74 224,60 248,60 228,74" class="ms-top"/>
+            <polygon points="204,74 228,74 228,108 204,108" class="ms-side"/>
+            <polygon points="228,74 248,60 248,94 228,108" class="ms-front"/>
           </g>
-          <!-- Residual skip arc example -->
-          <path d="M228,74 Q262,32 296,74" class="ml-skip"/>
-          <circle cx="298" cy="76" r="8" class="ml-plus-bg"/>
-          <text x="298" y="80" text-anchor="middle" class="ml-plus-txt">+</text>
-          <text x="264" y="134" text-anchor="middle" class="ml-lbl">Conv / Res</text>
-          <text x="264" y="150" text-anchor="middle" class="ml-dim">16×16×64</text>
-          <path d="M312,80 L342,80" class="ml-arr"/>
-          <polygon points="342,76 350,80 342,84" class="ml-arr-h"/>
+          <path d="M198,76 Q228,34 256,76" class="ml-skip"/>
+          <circle cx="258" cy="78" r="9" class="ml-plus-bg"/>
+          <text x="258" y="83" text-anchor="middle" class="ml-plus-txt">+</text>
+          <text x="228" y="133" text-anchor="middle" class="ml-lbl">Conv/Res</text>
+          <text x="228" y="151" text-anchor="middle" class="ml-dim">16×16×64</text>
+          <path d="M272,82 L286,82" class="ml-arr"/>
+          <polygon points="286,78 294,82 286,86" class="ml-arr-h"/>
 
           <!-- Slab 4: 8x8x128 small face, deep channels -->
           <g class="ml-slab ml-k-conv">
-            <polygon points="360,80 376,70 412,70 396,80" class="ms-top"/>
-            <polygon points="360,80 396,80 396,106 360,106" class="ms-side"/>
-            <polygon points="396,80 412,70 412,96 396,106" class="ms-front"/>
+            <polygon points="300,82 314,72 346,72 332,82" class="ms-top"/>
+            <polygon points="300,82 332,82 332,106 300,106" class="ms-side"/>
+            <polygon points="332,82 346,72 346,96 332,106" class="ms-front"/>
           </g>
-          <text x="386" y="134" text-anchor="middle" class="ml-lbl">Deep stage</text>
-          <text x="386" y="150" text-anchor="middle" class="ml-dim">8×8×128</text>
-          <path d="M422,80 L452,80" class="ml-arr"/>
-          <polygon points="452,76 460,80 452,84" class="ml-arr-h"/>
+          <text x="323" y="133" text-anchor="middle" class="ml-lbl">Deep</text>
+          <text x="323" y="151" text-anchor="middle" class="ml-dim">8×8×128</text>
+          <path d="M354,82 L368,82" class="ml-arr"/>
+          <polygon points="368,78 376,82 368,86" class="ml-arr-h"/>
 
           <!-- Slab 5: 1D vector & Softmax 9 bars -->
           <g class="ml-k-dense">
-            <rect x="470" y="54" width="16" height="62" rx="3" class="ms-front"/>
-            <rect x="494" y="92" width="6" height="24" rx="1" class="ms-bar"/>
-            <rect x="502" y="82" width="6" height="34" rx="1" class="ms-bar"/>
-            <rect x="510" y="64" width="6" height="52" rx="1" class="ms-bar-hi"/>
-            <rect x="518" y="96" width="6" height="20" rx="1" class="ms-bar"/>
-            <rect x="526" y="88" width="6" height="28" rx="1" class="ms-bar"/>
+            <rect x="383" y="56" width="14" height="54" rx="3" class="ms-front"/>
+            <rect x="403" y="88" width="6" height="22" rx="1" class="ms-bar"/>
+            <rect x="411" y="79" width="6" height="31" rx="1" class="ms-bar"/>
+            <rect x="419" y="62" width="6" height="48" rx="1" class="ms-bar-hi"/>
+            <rect x="427" y="92" width="6" height="18" rx="1" class="ms-bar"/>
+            <rect x="435" y="84" width="6" height="26" rx="1" class="ms-bar"/>
           </g>
-          <text x="502" y="134" text-anchor="middle" class="ml-lbl">Head</text>
-          <text x="502" y="150" text-anchor="middle" class="ml-dim">9 classes</text>
-
-          <!-- Callout box on right explaining the highlight -->
-          <rect x="568" y="38" width="296" height="114" rx="8" class="ml-note-box"/>
-          <text x="582" y="59" class="ml-head">How to read changes &amp; skips</text>
-          <text x="582" y="80" class="ml-body">Dashed amber box (NEW / CHANGED):</text>
-          <text x="582" y="96" class="ml-body">marks what changed from the previous model.</text>
-          <text x="582" y="118" class="ml-body">Green arch with + circle: residual skip</text>
-          <text x="582" y="134" class="ml-body">shortcut adding block input to block output.</text>
-
-          <!-- Divider -->
-          <line x1="16" y1="170" x2="864" y2="170" class="ml-div"/>
-
-          <!-- Section B: Colour by layer kind (2 clean rows of 4) -->
-          <text x="16" y="191" class="ml-head">2. Colour by layer kind (paired with text labels everywhere)</text>
-          <!-- Row 1 -->
-          <rect x="16" y="203" width="16" height="14" rx="3" class="ml-sw-input"/>
-          <text x="39" y="214" class="ml-key">Input tensor (32×32×1 or 5 stats)</text>
-          <rect x="242" y="203" width="16" height="14" rx="3" class="ml-sw-transform"/>
-          <text x="265" y="214" class="ml-key">In-model transform (Norm, Coords, FFT, Crop)</text>
-          <rect x="530" y="203" width="16" height="14" rx="3" class="ml-sw-conv"/>
-          <text x="553" y="214" class="ml-key">Convolution / residual / separable block</text>
-          <!-- Row 2 -->
-          <rect x="16" y="232" width="16" height="14" rx="3" class="ml-sw-pool"/>
-          <text x="39" y="243" class="ml-key">Pooling / downsampling</text>
-          <rect x="242" y="232" width="16" height="14" rx="3" class="ml-sw-merge"/>
-          <text x="265" y="243" class="ml-key">Skip add, branch concat, ensemble average</text>
-          <rect x="530" y="232" width="16" height="14" rx="3" class="ml-sw-dense"/>
-          <text x="553" y="243" class="ml-key">Global pool, Flatten, Dense / Softmax 9</text>
-          <rect x="766" y="232" width="16" height="14" rx="3" class="ml-sw-pretrained"/>
-          <text x="789" y="243" class="ml-key">Pretrained</text>
+          <text x="414" y="133" text-anchor="middle" class="ml-lbl">Head</text>
+          <text x="414" y="151" text-anchor="middle" class="ml-dim">9 classes</text>
         </svg>
+        <div class="m-legend-panel" aria-label="Legend key for changes, residual skips, and layer colours">
+          <div class="m-legend-notes">
+            <p class="m-legend-subhead">2. How to read changes &amp; skips</p>
+            <ul class="m-legend-list">
+              <li><span class="m-key-pill m-key-diff">NEW / CHANGED</span><span>Dashed amber border marks layers, widths, or skips changed from the previous model.</span></li>
+              <li><span class="m-key-pill m-key-skip">+</span><span>Green arch with <code>+</code> marks a residual skip adding block input to block output.</span></li>
+            </ul>
+          </div>
+          <div class="m-legend-colors">
+            <p class="m-legend-subhead">3. Colour by layer kind (always paired with labels)</p>
+            <ul class="m-legend-grid">
+              <li><i class="m-sw m-sw-input" aria-hidden="true"></i><span>Input tensor (32×32×1 or 5 stats)</span></li>
+              <li><i class="m-sw m-sw-transform" aria-hidden="true"></i><span>In-model transform (Norm, Coords, FFT, Crop)</span></li>
+              <li><i class="m-sw m-sw-conv" aria-hidden="true"></i><span>Convolution / residual / separable block</span></li>
+              <li><i class="m-sw m-sw-pool" aria-hidden="true"></i><span>Pooling / downsampling</span></li>
+              <li><i class="m-sw m-sw-merge" aria-hidden="true"></i><span>Skip add, branch concat, ensemble average</span></li>
+              <li><i class="m-sw m-sw-dense" aria-hidden="true"></i><span>Global pool, Flatten, Dense / Softmax 9</span></li>
+              <li><i class="m-sw m-sw-pretrained" aria-hidden="true"></i><span>Pretrained backbone (dashed if frozen)</span></li>
+            </ul>
+          </div>
+        </div>
         <figcaption>Visual legend for every architecture diagram: face area shrinks as height and width halve, slab thickness grows as channels multiply, colours identify layer kinds, and dashed amber borders highlight what changed from the previous model.</figcaption>
       </figure>
     </div>
@@ -330,7 +319,7 @@
     <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
     <details class="w-explain">
       <summary>Explain more: all 12 grid models side by side</summary>
-      <p class="w-why"><b>Why this matters for the project:</b> sweeping all twelve combinations showed that going from 1 to 2 convolutions at width 32 gained +1.12 pp over the anchor, whereas quadrupling width to 64 (1.15 million parameters) or adding a fourth stage (up to 4.69 million parameters) added zero validation accuracy. That saturation selected <code>grid_s3_w32_c2</code> (288,457 parameters) as the main model for Step 5.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> sweeping all twelve combinations showed that going from 1 to 2 convolutions at width 32 gained +1.12 pp over the anchor across five paired seeds (83.36% to 84.48%), whereas quadrupling width to 64 (1.15 million parameters) or adding a fourth stage (up to 4.69 million parameters) added zero validation accuracy. That saturation selected <code>grid_s3_w32_c2</code> (288,457 parameters) as the main model for Step 5.</p>
       <div class="g4-table-host" data-g4-table></div>
     </details>
   </section>

@@ -6545,6 +6545,429 @@
     return m + " (1s)";
   }
 
+  function mFmtSignedPp(v) {
+    const rounded = Number(v.toFixed(2));
+    if (Object.is(rounded, -0) || rounded === 0) return "0.00 pp";
+    return (rounded > 0 ? "+" : "−") + Math.abs(rounded).toFixed(2) + " pp";
+  }
+
+  // Exact paired accuracy difference (statB - statA) over the exact intersection of seeds.
+  function mPairedDiff(statA, statB) {
+    if (!statA || !statB) return null;
+    const aMap = statA.bySeed || {};
+    const bMap = statB.bySeed || {};
+    const shared = Object.keys(aMap)
+      .filter(k => Object.prototype.hasOwnProperty.call(bMap, k))
+      .map(Number)
+      .sort((x, y) => x - y);
+    if (!shared.length) return null;
+    const meanA = shared.reduce((s, k) => s + aMap[String(k)], 0) / shared.length;
+    const meanB = shared.reduce((s, k) => s + bMap[String(k)], 0) / shared.length;
+    return { n: shared.length, seeds: shared, meanA, meanB, diffPp: meanB - meanA };
+  }
+
+  // Format a paired accuracy comparison between two architectures for Lab 1 morph notes.
+  // Never presents an unpaired difference between a 1-seed screen and a multi-seed mean.
+  function mFmtMorphAccComparison(prevArch, nextArch) {
+    const a = prevArch.primary;
+    const b = nextArch.primary;
+    if (!a || !b) return "";
+    if (prevArch.step !== nextArch.step) {
+      return `Step ${prevArch.step} ${mFmtAcc(a)} → Step ${nextArch.step} ${mFmtAcc(b)} (different training protocols)`;
+    }
+    const pd = mPairedDiff(a, b);
+    if (!pd) {
+      return `${mFmtAcc(a)} → ${mFmtAcc(b)}`;
+    }
+    const diffStr = mFmtSignedPp(pd.diffPp);
+    if (pd.n === 1 && pd.seeds[0] === 0) {
+      const notes = [];
+      if (a.nSeeds >= 2) notes.push(`${prevArch.id} ${a.nSeeds}-seed mean ${a.meanPct.toFixed(2)}%`);
+      if (b.nSeeds >= 2) notes.push(`${nextArch.id} ${b.nSeeds}-seed mean ${b.meanPct.toFixed(2)}%`);
+      const extra = notes.length ? `; ${notes.join("; ")}` : "";
+      return `paired seed 0: ${pd.meanA.toFixed(2)}% → ${pd.meanB.toFixed(2)}% (${diffStr}${extra})`;
+    }
+    const notes = [];
+    if (a.nSeeds > pd.n) notes.push(`${prevArch.id} ${a.nSeeds}-seed mean ${a.meanPct.toFixed(2)}%`);
+    if (b.nSeeds > pd.n) notes.push(`${nextArch.id} ${b.nSeeds}-seed mean ${b.meanPct.toFixed(2)}%`);
+    const extra = notes.length ? `; ${notes.join("; ")}` : "";
+    return `paired ${pd.n} seeds: ${pd.meanA.toFixed(2)}% → ${pd.meanB.toFixed(2)}% (${diffStr}${extra})`;
+  }
+
+  // Extract a structural specification directly from an architecture's parsed Keras layers.
+  function mArchSpec(arch) {
+    const layers = arch.layers || [];
+    const dk = arch.diagramKind || "linear_cnn";
+    let family = "conv";
+    if (dk === "dense") family = "dense";
+    else if (arch.id.includes("resnet20")) family = "resnet20";
+    else if (dk === "xception") family = "xception";
+    else if (dk === "convnext") family = "convnext";
+    else if (dk === "pretrained") family = "pretrained";
+    else if (dk === "dual_branch") family = "dual_branch";
+    else if (dk === "ensemble") family = "ensemble";
+    else if (dk === "polar") family = "polar";
+
+    const inShape = layers[0] ? layers[0].outShape : [32, 32, 1];
+    const normLayer = layers.find(l => l.cls === "Normalization");
+    const normScope = normLayer ? ((normLayer.meta && normLayer.meta.scope) || "global") : "none";
+
+    let coords = "none", coordsLayer = "";
+    const ac = layers.find(l => l.cls === "AddCoords2D");
+    const apc = layers.find(l => l.cls === "AddPolarCoords2D");
+    const apgc = layers.find(l => l.cls === "AddPolarGridCoords2D");
+    if (ac) {
+      coords = "(" + ((ac.meta && ac.meta.channels) || ["u", "v", "r"]).join(", ") + ")";
+      coordsLayer = "AddCoords2D";
+    } else if (apc) {
+      coords = "(r, cos 2θ, sin 2θ)";
+      coordsLayer = "AddPolarCoords2D";
+    } else if (apgc) {
+      coords = "(r, cos 2θ, sin 2θ)";
+      coordsLayer = "AddPolarGridCoords2D";
+    }
+
+    const firstConvIdx = layers.findIndex(l => l.cls === "Conv2D" || l.cls === "SeparableConv2D" || l.cls === "DepthwiseConv2D");
+    const hasEarlyConcat = firstConvIdx > 0 && layers.slice(0, firstConvIdx).some(l => l.cls === "Concatenate");
+    const sqrtL = layers.find(l => l.cls === "SqrtTransform");
+    const logL = layers.find(l => l.cls === "Log1pTransform");
+    const hpL = layers.find(l => l.cls === "HalfPlaneSlice");
+    const cropL = layers.find(l => l.cls === "CenterCrop2D");
+    const reszL = layers.find(l => l.cls === "Resizing");
+    const invL = layers.find(l => l.cls === "InverseSpectrum2D");
+    const polL = layers.find(l => l.cls === "PolarHalfPlane2D");
+
+    let inputTransform = { kind: "raw", label: "raw 32×32 spectrum" };
+    if (polL) {
+      const logR = !!(polL.meta && polL.meta.logRadius);
+      inputTransform = { kind: "polar", logRadius: logR, label: logR ? "PolarHalfPlane2D (16×64 log-radius)" : "PolarHalfPlane2D (16×64 linear-radius)" };
+    } else if (hasEarlyConcat && invL) {
+      inputTransform = { kind: "inv_concat", label: "2-channel spectrum + sq-inv concatenation" };
+    } else if (invL) {
+      const mode = (invL.meta && invL.meta.mode) || "autocorr";
+      inputTransform = { kind: "inv", mode, label: mode === "autocorr" ? "InverseSpectrum2D (sq-inv)" : "InverseSpectrum2D (zero-phase)" };
+    } else if (cropL && reszL) {
+      const cs = cropL.meta.cropSize, rh = reszL.meta.height;
+      inputTransform = { kind: "center_zoom", crop: cs, size: rh, label: `CenterCrop2D (${cs}×${cs}) → Resizing (${rh}×${rh})` };
+    } else if (cropL) {
+      const cs = cropL.meta.cropSize;
+      inputTransform = { kind: "crop", crop: cs, label: `CenterCrop2D (${cs}×${cs})` };
+    } else if (hpL) {
+      inputTransform = { kind: "halfplane", label: "HalfPlaneSlice (17×32)" };
+    } else if (sqrtL) {
+      inputTransform = { kind: "sqrt", label: "SqrtTransform (√x)" };
+    } else if (logL) {
+      const sc = (logL.meta && logL.meta.scale) || 1;
+      inputTransform = { kind: "log1p", scale: sc, label: sc === 10 ? "Log1pTransform (10x)" : "Log1pTransform (1x)" };
+    }
+
+    const spec = { family, inShape, normScope, coords, coordsLayer, inputTransform };
+
+    if (family === "dense") {
+      const denses = layers.filter(l => l.cls === "Dense");
+      spec.hiddenUnits = denses.slice(0, -1).map(l => l.meta.units);
+      return spec;
+    }
+
+    if (family === "conv") {
+      const spatialConvs = layers.filter(l => l.cls === "Conv2D" && !(l.meta && l.meta.kernel && l.meta.kernel[0] === 1 && l.meta.kernel[1] === 1));
+      const stageWidths = [];
+      const stageCounts = [];
+      spatialConvs.forEach(l => {
+        const f = l.meta.filters;
+        if (stageWidths.length && stageWidths[stageWidths.length - 1] === f) {
+          stageCounts[stageCounts.length - 1]++;
+        } else {
+          stageWidths.push(f);
+          stageCounts.push(1);
+        }
+      });
+      spec.nStages = stageWidths.length;
+      spec.stageWidths = stageWidths;
+      spec.convsPerStage = stageCounts[0] || 1;
+      spec.padding = (spatialConvs[0] && spatialConvs[0].meta && spatialConvs[0].meta.padding) || "same";
+      spec.k5Stem = !!(spatialConvs[0] && spatialConvs[0].meta && spatialConvs[0].meta.kernel && spatialConvs[0].meta.kernel[0] === 5);
+      spec.hasSkip = layers.some(l => l.cls === "Add");
+      spec.blocksPerStage = (spec.hasSkip && spec.convsPerStage >= 4) ? Math.round(spec.convsPerStage / 2) : 1;
+      if (layers.some(l => l.cls === "BatchNormalization")) spec.stageNorm = "BatchNorm";
+      else if (layers.some(l => l.cls === "GroupNormalization")) spec.stageNorm = "8-group GroupNorm";
+      else if (layers.some(l => l.cls === "LayerNormalization")) spec.stageNorm = "LayerNorm";
+      else spec.stageNorm = "none";
+      spec.hasSE = layers.some(l => l.cls === "Multiply");
+
+      const hasStrided = spatialConvs.some(l => l.meta && l.meta.strides && l.meta.strides[0] === 2);
+      const hasDilated = spatialConvs.some(l => l.meta && l.meta.dilation && l.meta.dilation[0] > 1);
+      const nPools = layers.filter(l => l.cls === "MaxPooling2D").length;
+      if (hasStrided) spec.downsampling = "stride-2 convolutions";
+      else if (hasDilated) spec.downsampling = "dilated Stage 3 (no 2nd pool, d=2)";
+      else if (spec.nStages >= 3 && nPools === 1 && spatialConvs.length >= 3 && spatialConvs[2].outShape[0] === 32) {
+        spec.downsampling = "deferred pooling (no Stage 1 pool)";
+      } else {
+        spec.downsampling = "MaxPool2D";
+      }
+
+      if (layers.some(l => l.cls === "CompactSecondOrderPool")) spec.head = "GAP + 2nd-order bilinear pooling";
+      else if (layers.some(l => l.cls === "GlobalMaxPooling2D") && layers.some(l => l.cls === "GlobalAveragePooling2D")) spec.head = "GAP + GMP";
+      else if (layers.some(l => l.cls === "Flatten")) spec.head = "Flatten";
+      else spec.head = "GAP";
+      return spec;
+    }
+
+    if (family === "resnet20") {
+      const c0 = layers.find(l => l.cls === "Conv2D");
+      const w = (c0 && c0.meta && c0.meta.filters) || 16;
+      spec.baseWidth = w;
+      spec.stageWidths = [w, w * 2, w * 4];
+      spec.preact = arch.id.includes("preact");
+      return spec;
+    }
+
+    if (family === "xception") {
+      const seps = layers.filter(l => l.cls === "SeparableConv2D");
+      const widths = [];
+      seps.forEach(l => {
+        const f = l.meta.filters;
+        if (!widths.includes(f)) widths.push(f);
+      });
+      spec.stageWidths = widths;
+      return spec;
+    }
+
+    if (family === "pretrained") {
+      const fn = layers.find(l => l.cls === "Functional");
+      spec.subLayers = fn ? fn.subLayerCount : 175;
+      spec.frozen = fn ? (fn.subTrainableCount === 0 || !fn.trainable) : true;
+      const denses = layers.filter(l => l.cls === "Dense");
+      spec.hiddenUnits = denses.slice(0, -1).map(l => l.meta.units);
+      return spec;
+    }
+
+    if (family === "dual_branch") {
+      const vsteps = arch.visualSteps || [];
+      const topSteps = vsteps.filter(s => s.branch === "top" && s.kind === "conv");
+      const botSteps = vsteps.filter(s => s.branch === "bottom" && s.kind === "conv");
+      const topW = topSteps.length ? topSteps[0].outShape[2] : 20;
+      const botW = botSteps.length ? botSteps[0].outShape[2] : 20;
+      const hasSkip = vsteps.some(s => s.hasSkip);
+      const isZoom = arch.id.includes("zoom");
+      spec.topW = topW;
+      spec.botW = botW;
+      spec.hasSkip = hasSkip;
+      spec.isZoom = isZoom;
+      spec.desc = isZoom
+        ? `dual-branch network (width-${topW} full spectrum + width-${botW} 2× centre-zoom fused at GAP)`
+        : `dual-branch ${hasSkip ? "residual " : ""}network (two parallel width-${topW} stems for spectrum + sq-inv fused at GAP)`;
+      return spec;
+    }
+
+    if (family === "ensemble") {
+      const members = layers.filter(l => l.cls === "Functional");
+      spec.nMembers = members.length;
+      const memSteps = (arch.visualSteps || []).filter(s => s.cls === "Functional");
+      const isRes = memSteps.some(s => s.label.includes("ResNet"));
+      const wMatch = memSteps[0] ? memSteps[0].label.match(/(\d+-\d+-\d+)/) : null;
+      spec.memberWidths = wMatch ? wMatch[1] : "";
+      spec.isRes = isRes;
+      spec.hasCrop = (arch.visualSteps || []).some(s => s.cls === "CenterCrop2D");
+      spec.desc = `packaged ${spec.nMembers}-member ${isRes ? "compact residual " : ""}ensemble (${spec.memberWidths ? "width " + spec.memberWidths : "members"} averaged inside one .keras file)`;
+      return spec;
+    }
+
+    return spec;
+  }
+
+  function mArchShortDesc(arch, spec) {
+    if (spec.family === "dense") {
+      if (spec.inShape[0] === 5) return "5-statistic linear softmax";
+      if (!spec.hiddenUnits.length) return "1,024-pixel linear softmax";
+      return `${spec.hiddenUnits.length}-layer dense MLP (${spec.hiddenUnits.join("-")})`;
+    }
+    if (spec.family === "conv") {
+      const parts = [`${spec.nStages}-stage`];
+      if (spec.convsPerStage >= 2 && !spec.hasSkip) parts.push(`${spec.convsPerStage}-conv`);
+      if (spec.downsampling === "stride-2 convolutions") parts.push("stride-2");
+      if (spec.hasSkip) parts.push(spec.blocksPerStage === 2 ? "2-block residual" : "residual");
+      if (spec.stageNorm !== "none") parts.push(spec.stageNorm);
+      if (spec.hasSE) parts.push("SE");
+      parts.push(`CNN (${spec.stageWidths.join("-")})`);
+      if (spec.inputTransform.kind !== "raw") parts.push(`with ${spec.inputTransform.label}`);
+      if (spec.head !== "GAP") parts.push(`+ ${spec.head} head`);
+      return parts.join(" ");
+    }
+    if (spec.family === "resnet20") {
+      return `${spec.preact ? "pre-activation " : ""}CIFAR ResNet-20 (${spec.stageWidths.join("-")}, 9 BN blocks)`;
+    }
+    if (spec.family === "xception") {
+      return `mini-Xception (${spec.stageWidths.join("-")} depthwise-separable blocks)`;
+    }
+    if (spec.family === "convnext") {
+      return "micro ConvNeXt (7×7 depthwise convolutions + LayerNorm)";
+    }
+    if (spec.family === "pretrained") {
+      return `${spec.frozen ? "frozen" : "fine-tuned"} ${spec.subLayers}-layer ImageNet MobileNetV3Small`;
+    }
+    if (spec.family === "polar") {
+      return `${spec.inputTransform.logRadius ? "log-radius" : "linear-radius"} 16×64 polar half-plane CNN with circular angle padding`;
+    }
+    if (spec.family === "dual_branch" || spec.family === "ensemble") {
+      return spec.desc;
+    }
+    return arch.plainName;
+  }
+
+  function mJoinClauses(items) {
+    if (!items.length) return "";
+    const capped = items[0].charAt(0).toUpperCase() + items[0].slice(1);
+    if (items.length === 1) return capped;
+    if (items.length === 2) return capped + " and " + items[1];
+    return capped + ", " + items.slice(1, -1).join(", ") + ", and " + items[items.length - 1];
+  }
+
+  // Generate an accurate morph description for ANY from -> to architecture pair,
+  // adding the conceptual base as context whenever prevArch is not that base.
+  function mDescribeMorph(prevArch, nextArch) {
+    if (!prevArch || !nextArch || prevArch.id === nextArch.id) return "";
+    const A = mArchSpec(prevArch);
+    const B = mArchSpec(nextArch);
+    let core = "";
+
+    if (A.family === "dense" && B.family === "dense") {
+      if (A.inShape[0] === 5 && B.inShape[0] !== 5) {
+        core = "Replaces the 5 summary statistics with all 32×32 normalised pixels flattened to a 1,024-vector" +
+          (B.hiddenUnits.length ? ` and inserts hidden layer(s) (${B.hiddenUnits.join(" → ")} units)` : "");
+      } else if (B.inShape[0] === 5 && A.inShape[0] !== 5) {
+        core = "Replaces the flattened 32×32 pixels with the 5 global summary statistics (linear softmax)";
+      } else {
+        const ha = A.hiddenUnits, hb = B.hiddenUnits;
+        if (ha.length === 0 && hb.length === 1) {
+          core = `Inserts a ${hb[0]}-unit ReLU hidden layer between the flattened 1,024 pixels and the 9-class head`;
+        } else if (ha.length === 1 && hb.length === 0) {
+          core = `Removes the ${ha[0]}-unit ReLU hidden layer, returning to linear softmax on the 1,024 pixels`;
+        } else if (ha.length === 1 && hb.length === 1) {
+          core = `${hb[0] > ha[0] ? "Widens" : "Narrows"} the dense hidden layer from ${ha[0]} to ${hb[0]} units`;
+        } else if (ha.length === 1 && hb.length > 1) {
+          core = `Replaces the single ${ha[0]}-unit hidden layer with ${hb.length} stacked hidden layers (${hb.join(" → ")} units)`;
+        } else if (hb.length === 1 && ha.length > 1) {
+          core = `Replaces the ${ha.length}-layer hidden stack (${ha.join(" → ")}) with a single ${hb[0]}-unit hidden layer`;
+        } else if (hb.length === ha.length + 1 && ha.every((u, i) => hb[i] === u)) {
+          core = `Appends a ${hb[hb.length - 1]}-unit ReLU layer to the dense stack (${ha.join(" → ")} to ${hb.join(" → ")} units)`;
+        } else if (ha.length === hb.length + 1 && hb.every((u, i) => ha[i] === u)) {
+          core = `Removes the last hidden layer from the dense stack (${ha.join(" → ")} to ${hb.join(" → ")} units)`;
+        } else {
+          core = `Changes the dense hidden stack from ${ha.join(" → ") || "linear"} to ${hb.join(" → ") || "linear"} units`;
+        }
+      }
+    } else if (A.family === "conv" && B.family === "conv") {
+      const ch = [];
+      // 1. Input transform
+      if (A.inputTransform.label !== B.inputTransform.label) {
+        const tA = A.inputTransform, tB = B.inputTransform;
+        if (tA.kind === "raw") {
+          ch.push(tB.kind === "inv_concat" ? `switches to ${tB.label} before AddCoords2D` : `inserts ${tB.label} before Normalization`);
+        } else if (tB.kind === "raw") {
+          ch.push(`removes ${tA.label}`);
+        } else if (tA.kind === "crop" && tB.kind === "crop") {
+          ch.push(`${tB.crop < tA.crop ? "tightens" : "widens"} CenterCrop2D from ${tA.crop}×${tA.crop} to ${tB.crop}×${tB.crop}`);
+        } else if (tA.kind === "log1p" && tB.kind === "log1p") {
+          ch.push(`${tB.scale > tA.scale ? "strengthens" : "reduces"} Log1pTransform scaling from ${tA.scale}x to ${tB.scale}x`);
+        } else if (tA.kind === "inv" && tB.kind === "inv") {
+          ch.push(`switches InverseSpectrum2D from ${tA.mode === "autocorr" ? "sq-inv" : "zero-phase"} to ${tB.mode === "autocorr" ? "sq-inv" : "zero-phase"}`);
+        } else {
+          ch.push(`swaps ${tA.label} for ${tB.label}`);
+        }
+      }
+      // 2. Input normalization
+      if (A.normScope !== B.normScope) {
+        if (A.normScope === "none") ch.push(`adds ${B.normScope} Normalization`);
+        else if (B.normScope === "none") ch.push(`removes ${A.normScope} Normalization`);
+        else ch.push(`switches Normalization from ${A.normScope} to ${B.normScope}`);
+      }
+      // 3. Coordinate channels
+      if (A.coords !== B.coords || A.coordsLayer !== B.coordsLayer) {
+        if (A.coords === "none") ch.push(`appends ${B.coordsLayer} ${B.coords}`);
+        else if (B.coords === "none") ch.push(`removes ${A.coordsLayer} ${A.coords}`);
+        else if (A.coordsLayer !== B.coordsLayer) ch.push(`swaps ${A.coordsLayer} ${A.coords} for ${B.coordsLayer} ${B.coords}`);
+        else ch.push(`changes ${B.coordsLayer} channels from ${A.coords} to ${B.coords}`);
+      }
+      // 4. Stages & widths
+      const wA = A.stageWidths.join("-"), wB = B.stageWidths.join("-");
+      if (A.nStages !== B.nStages) {
+        ch.push(`changes backbone from ${A.nStages} stages (${wA}) to ${B.nStages} stages (${wB})`);
+      } else if (wA !== wB) {
+        ch.push(`${B.stageWidths[0] > A.stageWidths[0] ? "widens" : "narrows"} stage channels from ${wA} to ${wB}`);
+      }
+      // 5. Convs / blocks per stage
+      if (A.hasSkip && B.hasSkip && A.blocksPerStage !== B.blocksPerStage) {
+        ch.push(`changes residual depth from ${A.blocksPerStage} to ${B.blocksPerStage} block(s) per stage`);
+      } else if (A.convsPerStage !== B.convsPerStage) {
+        ch.push(`changes convolutions per stage from ${A.convsPerStage} to ${B.convsPerStage}`);
+      }
+      // 6. Padding, stem kernel, downsampling
+      if (A.padding !== B.padding) ch.push(`switches Conv2D padding from ${A.padding} to ${B.padding}`);
+      if (A.k5Stem !== B.k5Stem) ch.push(B.k5Stem ? "widens the first Conv2D kernel from 3×3 to 5×5" : "returns the first Conv2D kernel from 5×5 to 3×3");
+      if (A.downsampling !== B.downsampling) ch.push(`changes downsampling from ${A.downsampling} to ${B.downsampling}`);
+      // 7. Residual skips, stage norm, SE
+      if (A.hasSkip !== B.hasSkip) ch.push(B.hasSkip ? "adds 1×1 residual skip connections" : "removes residual skip connections");
+      if (A.stageNorm !== B.stageNorm) {
+        if (A.stageNorm === "none") ch.push(`inserts ${B.stageNorm} in every stage`);
+        else if (B.stageNorm === "none") ch.push(`removes ${A.stageNorm}`);
+        else ch.push(`replaces ${A.stageNorm} with ${B.stageNorm}`);
+      }
+      if (A.hasSE !== B.hasSE) ch.push(B.hasSE ? "adds Squeeze-and-Excitation channel gating" : "removes Squeeze-and-Excitation gating");
+      // 8. Head
+      if (A.head !== B.head) ch.push(`replaces the ${A.head} head with ${B.head}`);
+
+      core = ch.length ? mJoinClauses(ch) : `Adjusts convolutional configuration from ${prevArch.id} to ${nextArch.id}`;
+    } else if (A.family === "resnet20" && B.family === "resnet20") {
+      const ch = [];
+      if (A.preact !== B.preact) {
+        ch.push(B.preact ? "switches CIFAR ResNet-20 to BN-ReLU-Conv pre-activation ordering" : "returns CIFAR ResNet-20 to post-activation Conv-BN-ReLU ordering");
+      }
+      if (A.baseWidth !== B.baseWidth) {
+        ch.push(`${B.baseWidth > A.baseWidth ? "widens" : "narrows"} CIFAR ResNet-20 channels from ${A.stageWidths.join("-")} to ${B.stageWidths.join("-")} across all 9 residual blocks`);
+      }
+      core = mJoinClauses(ch);
+    } else if (A.family === "xception" && B.family === "xception") {
+      const wA = A.stageWidths.join("-"), wB = B.stageWidths.join("-");
+      core = `${B.stageWidths[0] >= A.stageWidths[0] ? "Widens" : "Narrows"} mini-Xception separable residual widths from ${wA} to ${wB}`;
+    } else if (A.family === "pretrained" && B.family === "pretrained") {
+      const ch = [];
+      if (A.subLayers !== B.subLayers) {
+        ch.push(B.subLayers < A.subLayers
+          ? `truncates MobileNetV3Small from ${A.subLayers} to ${B.subLayers} internal layers`
+          : `restores the full ${B.subLayers}-layer MobileNetV3Small backbone (from ${A.subLayers} layers)`);
+      }
+      if (A.frozen !== B.frozen) {
+        ch.push(B.frozen ? "freezes the ImageNet backbone weights" : "unfreezes all 897,161 backbone parameters for end-to-end fine-tuning");
+      }
+      if (JSON.stringify(A.hiddenUnits) !== JSON.stringify(B.hiddenUnits)) {
+        ch.push(B.hiddenUnits.length ? `adds a ${B.hiddenUnits.join("-")}-unit ReLU head` : "replaces the hidden ReLU head with direct GAP → Softmax 9");
+      }
+      core = mJoinClauses(ch);
+    } else if (A.family === "polar" && B.family === "polar") {
+      core = B.inputTransform.logRadius
+        ? "Switches PolarHalfPlane2D from linear radius spacing to geometric log-radius spacing on the 16×64 polar grid"
+        : "Switches PolarHalfPlane2D from log-radius spacing back to linear radius spacing on the 16×64 polar grid";
+    } else if (A.family === "dual_branch" && B.family === "dual_branch") {
+      core = `Switches from a ${A.desc} to a ${B.desc}`;
+    } else if (A.family === "ensemble" && B.family === "ensemble") {
+      if (A.nMembers !== B.nMembers) {
+        const cropNote = B.hasCrop && !A.hasCrop ? " by adding a 24×24-crop member" : (A.hasCrop && !B.hasCrop ? " by dropping the 24×24-crop member" : "");
+        core = `${B.nMembers > A.nMembers ? "Expands" : "Reduces"} the packaged ${B.isRes ? "compact residual " : ""}ensemble from ${A.nMembers} to ${B.nMembers} members${cropNote} (width ${B.memberWidths} averaged inside one .keras file)`;
+      } else {
+        core = `Changes the packaged 2-member ensemble from ${A.isRes ? "compact residual " : ""}width ${A.memberWidths} to ${B.isRes ? "compact residual " : ""}width ${B.memberWidths}`;
+      }
+    } else {
+      core = `Switches from ${mArchShortDesc(prevArch, A)} to ${mArchShortDesc(nextArch, B)}`;
+    }
+
+    const baseCtx = nextArch.baseContext && nextArch.baseId && prevArch.id !== nextArch.baseId
+      ? ` (compare ${nextArch.baseContext})`
+      : "";
+    const accCmp = mFmtMorphAccComparison(prevArch, nextArch);
+    return `${core}${baseCtx}. Parameters: ${mFmtInt(prevArch.trainableParams)} → ${mFmtInt(nextArch.trainableParams)}; ${accCmp}.`;
+  }
+
   function mFmtCpu(ms) {
     if (ms == null || !isFinite(ms)) return "n/a";
     return Number(ms).toPrecision(3) + " ms/img";
@@ -6979,12 +7402,12 @@
     });
 
     const MORPHS = {
-      "r4-r5":    { from: "rung4", to: "rung5", story: "Adding AddCoords2D (u, v, r) thickens the 32×32 input slab from 1 to 4 channels for +864 weights and lifts 5-seed accuracy from 81.65% to 82.63% (83.17% at patience 30)." },
-      "s3-s4":    { from: "grid_s3_w32_c2", to: "grid_s4_w32_c2", story: "Adding a fourth pooling and convolution stage (4×4×256) multiplies parameters 4.1× (288,457 to 1,174,857) yet drops seed-0 validation accuracy (84.18% vs 84.48% main 5-seed mean)." },
-      "w16-w32":  { from: "grid_s3_w16_c2", to: "grid_s3_w32_c2", story: "Doubling base width from 16 to 32 thickens every convolutional slab and lifts validation accuracy from 83.41% (seed 0) to 84.48% ± 0.11 (5-seed main model)." },
-      "w32-w64":  { from: "grid_s3_w32_c2", to: "grid_s3_w64_c2", story: "Doubling width again from 32 to 64 thickens slabs 4× in parameters (288,457 to 1,148,297) yet gains -0.03 pp over 5 seeds, demonstrating capacity saturation." },
-      "plain-res":{ from: "grid_s3_w32_c2", to: "2x2_res", story: "Adding green 1×1 residual skip connections across all three stages adds 10,592 weights and ties the plain main model over 5 seeds (84.40% vs 84.48%)." },
-      "spec-inv": { from: "grid_s3_w32_c2", to: "item18_inv_autocorr", story: "Inserting fixed InverseSpectrum2D (squared-input inverse FFT) before Normalization costs 0 extra weights and gains +0.26 pp over 5 paired seeds, reaching 86.64% ± 0.16 when distilled." }
+      "r4-r5":    { from: "rung4", to: "rung5", story: "Adding AddCoords2D (u, v, r) thickens the 32×32 input slab from 1 to 4 channels for +864 weights and lifts accuracy by +0.98 pp over 5 paired seeds (81.65% to 82.63%; Rung 5 10-seed mean is 82.21%, and 83.17% at patience 30)." },
+      "s3-s4":    { from: "grid_s3_w32_c2", to: "grid_s4_w32_c2", story: "Adding a fourth pooling and convolution stage (4×4×256) multiplies parameters 4.1× (288,457 to 1,174,857) yet drops paired seed-0 validation accuracy from 84.50% to 84.18% (−0.31 pp, paired seed 0; main 5-seed mean is 84.48% ± 0.11)." },
+      "w16-w32":  { from: "grid_s3_w16_c2", to: "grid_s3_w32_c2", story: "Doubling base width from 16 to 32 thickens every convolutional slab and lifts paired seed-0 validation accuracy from 83.41% to 84.50% (+1.09 pp, paired seed 0; main 5-seed mean is 84.48% ± 0.11)." },
+      "w32-w64":  { from: "grid_s3_w32_c2", to: "grid_s3_w64_c2", story: "Doubling width again from 32 to 64 thickens slabs 4× in parameters (288,457 to 1,148,297) yet changes accuracy by −0.03 pp over 5 paired seeds (84.48% to 84.45%), demonstrating capacity saturation." },
+      "plain-res":{ from: "grid_s3_w32_c2", to: "2x2_res", story: "Adding green 1×1 residual skip connections across all three stages adds 10,592 weights and ties the plain main model over 5 paired seeds (84.48% to 84.40%, −0.08 pp)." },
+      "spec-inv": { from: "grid_s3_w32_c2", to: "item18_inv_autocorr", story: "Inserting fixed InverseSpectrum2D (squared-input inverse FFT) before Normalization on the Step 5C tuned main model costs 0 extra weights and gains +0.26 pp over 5 paired seeds (86.23% to 86.49%), reaching 86.64% ± 0.16 over 10 seeds when distilled." }
     };
 
     const S = {
@@ -7136,7 +7559,7 @@
       S.archId = id;
       S.diffSet = o.animateMorph ? mComputeDiffIndices(prevArch, nextArch) : new Set();
       S.morphNote = o.morphStory || (o.animateMorph && prevArch && prevArch.id !== nextArch.id
-        ? `${nextArch.changed} (${mFmtInt(prevArch.trainableParams)} → ${mFmtInt(nextArch.trainableParams)} trainable params; ${mFmtAcc(prevArch.primary)} → ${mFmtAcc(nextArch.primary)}).`
+        ? mDescribeMorph(prevArch, nextArch)
         : "");
       // Jump to first changed layer when morphing, else start at step 0 (or requested step)
       const firstDiff = S.diffSet.size > 0 ? Math.min(...S.diffSet) : 0;
@@ -7230,7 +7653,7 @@
     });
 
     // Expose API so timeline cards, Lab 2 Grid Explorer, and Lab 4 Finalists can drive Lab 1.
-    window.ModelsPageAPI = { loadArchitecture };
+    window.ModelsPageAPI = { loadArchitecture, describeMorph: mDescribeMorph, pairedDiff: mPairedDiff, archSpec: mArchSpec };
     loadArchitecture("rung5", { prevId: "rung4", animateMorph: false, stepIdx: 2 });
   }
 
@@ -7258,12 +7681,17 @@
     }
 
     function renderTable(activeCell) {
-      let html = '<div class="table-wrap"><table><tr><th>Grid cell</th><th>Run name</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Step 4 Val acc</th><th class="num">Logged CPU</th><th>Inspect</th></tr>';
+      let html = '<div class="table-wrap"><table><tr><th>Grid cell</th><th>Run name</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Step 4 Val acc</th><th class="num">vs Anchor (paired)</th><th class="num">Logged CPU</th><th>Inspect</th></tr>';
       D.grid4.forEach(g => {
         const hl = g.step4Key === activeCell.step4Key ? ' class="hl-row"' : "";
-        const acc = g.nSeeds >= 2 ? `${g.meanPct.toFixed(2)}% ± ${g.sdPct.toFixed(2)} (${g.nSeeds}s)` : `${g.meanPct.toFixed(2)}% (1s)`;
+        const acc = g.nSeeds >= 2 ? `${g.meanPct.toFixed(2)}% ± ${g.sdPct.toFixed(2)} (${g.nSeeds}s)` : `${g.meanPct.toFixed(2)}% (s0)`;
         const role = g.isMain ? " (Main)" : (g.isAnchor ? " (Anchor)" : "");
-        html += `<tr${hl}><td>${g.stages}s · w${g.width} · c${g.convs}${role}</td><td><code>${mEsc(g.step4Key)}</code></td><td class="num">${mFmtInt(g.trainableParams)}</td><td class="num">${mFmtFlops(g.flopsPerImage)}</td><td class="num">${acc}</td><td class="num">${mFmtCpu(g.cpuMsMed)}</td><td><button type="button" class="btn btn-xs" data-g4-pick="${g.stages}-${g.width}-${g.convs}">Show</button></td></tr>`;
+        let vsAnc = "0.00 pp";
+        if (!g.isAnchor) {
+          const pd = mPairedDiff(anchorCell, g);
+          vsAnc = pd ? `${mFmtSignedPp(pd.diffPp)} (${pd.n === 1 ? "s0" : pd.n + "s"})` : "n/a";
+        }
+        html += `<tr${hl}><td>${g.stages}s · w${g.width} · c${g.convs}${role}</td><td><code>${mEsc(g.step4Key)}</code></td><td class="num">${mFmtInt(g.trainableParams)}</td><td class="num">${mFmtFlops(g.flopsPerImage)}</td><td class="num">${acc}</td><td class="num">${vsAnc}</td><td class="num">${mFmtCpu(g.cpuMsMed)}</td><td><button type="button" class="btn btn-xs" data-g4-pick="${g.stages}-${g.width}-${g.convs}">Show</button></td></tr>`;
       });
       html += "</table></div>";
       tableHost.innerHTML = html;
@@ -7328,20 +7756,28 @@
         ["Logged CPU", mFmtCpu(cell.cpuMsMed)]
       ].map(([k, v], i) => `<span class="mp-kpi"><span class="mp-kpi-label">${mEsc(k)}:</span> <span class="mp-kpi-val${i === 4 ? " is-good" : ""}">${v}</span></span>`).join("");
 
-      const diffAnchor = (cell.meanPct - anchorCell.meanPct).toFixed(2);
-      const signA = Number(diffAnchor) >= 0 ? "+" : "";
+      const pdAnc = mPairedDiff(anchorCell, cell);
+      const pdMain = mPairedDiff(mainCell, cell);
+      const pairedAncStr = pdAnc
+        ? (pdAnc.n === 1
+          ? `${mFmtSignedPp(pdAnc.diffPp)} vs anchor on paired seed 0 (${pdAnc.meanB.toFixed(2)}% vs ${pdAnc.meanA.toFixed(2)}%; anchor 5-seed mean is ${anchorCell.meanPct.toFixed(2)}%)`
+          : `${mFmtSignedPp(pdAnc.diffPp)} vs anchor over ${pdAnc.n} paired seeds (${pdAnc.meanB.toFixed(2)}% vs ${pdAnc.meanA.toFixed(2)}%)`)
+        : "";
       const ratioMain = (cell.trainableParams / mainCell.trainableParams).toFixed(2);
       let insight = "";
       if (cell.isMain) {
-        insight = `This is the chosen <b>main model</b> (288,457 parameters): doubling convolutions from 1 to 2 at width 32 adds +1.12 pp over Step 3's anchor, while widening further to 64 (1.15M parameters) adds nothing.`;
+        insight = `This is the chosen <b>main model</b> (288,457 parameters): doubling convolutions from 1 to 2 at width 32 adds ${mFmtSignedPp(pdAnc.diffPp)} over Step 3's anchor across ${pdAnc.n} paired seeds (${pdAnc.meanA.toFixed(2)}% to ${pdAnc.meanB.toFixed(2)}%), while widening further to 64 (1.15M parameters) adds nothing.`;
       } else if (cell.isAnchor) {
-        insight = `This is <b>Step 3's anchor</b> re-run under Step 4's patience-30 protocol (${accStr}). Switch Convs / stage to 2 to see the jump to the main model.`;
+        insight = `This is <b>Step 3's anchor</b> re-run under Step 4's patience-30 protocol: ${accStr}, with seed 0 at ${anchorCell.seed0Pct.toFixed(2)}%. Switch Convs / stage to 2 to see the jump to the main model.`;
       } else if (S.stages === 4 && S.convs === 2 && S.width >= 32) {
-        insight = `A fourth pooling stage shrinks the final map to 4×4 and multiplies parameters to ${mFmtInt(cell.trainableParams)} (${ratioMain}× the main model), yet trails 3 stages at seed 0.`;
+        const twin3 = findCell(3, S.width, 2);
+        const pdTwin = mPairedDiff(twin3, cell);
+        const mainExtra = S.width === 32 ? `; main 5-seed mean is ${mainCell.mean5Pct.toFixed(2)}%` : `; ${mFmtSignedPp(pdMain.diffPp)} vs main at seed 0`;
+        insight = `A fourth pooling stage shrinks the final map to 4×4 and multiplies parameters to ${mFmtInt(cell.trainableParams)} (${ratioMain}× the main model), yet scores ${cell.meanPct.toFixed(2)}% at seed 0: ${mFmtSignedPp(pdTwin.diffPp)} vs 3-stage width ${S.width} on paired seed 0 (${pdTwin.meanB.toFixed(2)}% vs ${pdTwin.meanA.toFixed(2)}%${mainExtra}).`;
       } else if (S.width === 64 && S.stages === 3 && S.convs === 2) {
-        insight = `Quadrupling parameters to ${mFmtInt(cell.trainableParams)} (4.0× the main model) gives ${accStr}, virtually tied with the 288k main model (-0.03 pp over 5 seeds): capacity has saturated.`;
+        insight = `Quadrupling parameters to ${mFmtInt(cell.trainableParams)} (4.0× the main model) gives ${accStr}, virtually tied with the 288k main model (${mFmtSignedPp(pdMain.diffPp)} over ${pdMain.n} paired seeds; ${mFmtSignedPp(pdAnc.diffPp)} vs anchor over ${pdAnc.n} paired seeds): capacity has saturated.`;
       } else {
-        insight = `At ${S.stages} stages, width ${S.width}, and ${S.convs} conv(s) per stage, this network has ${mFmtInt(cell.trainableParams)} trainable parameters (${ratioMain}× the main model) and scores ${accStr} (${signA}${diffAnchor} pp vs anchor).`;
+        insight = `At ${S.stages} stages, width ${S.width}, and ${S.convs} conv(s) per stage, this network has ${mFmtInt(cell.trainableParams)} trainable parameters (${ratioMain}× the main model) and scores ${accStr}: ${pairedAncStr}.`;
       }
       setNotice(root, insight);
       renderTable(cell);
@@ -7411,14 +7847,20 @@
     function modeConfig(mode) {
       if (mode === "distillation") {
         const kd1 = TD.distillation.kdAutocorr10s;
+        const kd1_5s = TD.distillation.kdAutocorr5s;
         const ba2 = TD.distillation.bornAgainGen2_10s;
+        const ba2_5s = TD.distillation.bornAgainGen2_5s;
+        const ba3 = TD.distillation.bornAgainGen3_s0;
         const base = TD.distillation.studentAutocorrBase;
+        const pdKd5 = mPairedDiff(base, kd1_5s);
+        const pdBa10 = mPairedDiff(kd1, ba2);
+        const pdBa3 = mPairedDiff(ba2_5s, ba3);
         return {
           phases: [
             `Phase 1 (Teachers): 10 trained Stage 5C/Item 18 models (5 spectrum + 5 sq-inv, T4_s5_dual10) score every training image once to produce smooth 9-class soft probabilities.`,
             `Phase 2 (Distillation loss): Softened teacher probabilities (T = 2) blend equally (α = 0.5) with the true training labels while training the 288,457-param student; label smoothing stays off.`,
-            `Phase 3 (Born-Again Gen 2): Generation 1 distilled students (${mFmtAcc(kd1)}) act as teachers for Generation 2 (${mFmtAcc(ba2)}, tied within noise; Gen 3 s0 = ${TD.distillation.bornAgainGen3_s0.meanPct.toFixed(2)}%).`,
-            `Phase 4 (Saved .keras model): All teachers are discarded after training. Only the single 288,457-param student (${mFmtAcc(kd1)}, up from ${mFmtAcc(base)} before KD) runs at inference, though Cell 1 must train 11 models.`
+            `Phase 3 (Born-Again Gen 2): Generation 1 distilled students (10-seed mean ${kd1.meanPct.toFixed(2)}% ± ${kd1.sdPct.toFixed(2)}) act as teachers for Generation 2 (10-seed mean ${ba2.meanPct.toFixed(2)}% ± ${ba2.sdPct.toFixed(2)}, ${mFmtSignedPp(pdBa10.diffPp)} over 10 paired seeds; Gen 3 seed 0 = ${ba3.meanPct.toFixed(2)}% vs Gen 2 seed 0 ${pdBa3.meanA.toFixed(2)}%, ${mFmtSignedPp(pdBa3.diffPp)} paired seed 0).`,
+            `Phase 4 (Saved .keras model): All teachers are discarded after training. Only the single 288,457-param student (10-seed mean ${kd1.meanPct.toFixed(2)}% ± ${kd1.sdPct.toFixed(2)}; over the 5 paired seeds 0–4, ${pdKd5.meanA.toFixed(2)}% before KD to ${pdKd5.meanB.toFixed(2)}%, ${mFmtSignedPp(pdKd5.diffPp)}) runs at inference, though Cell 1 must train 11 models.`
           ],
           nodes: [
             { id: "t4", x: 34, y: 58, w: 224, h: 78, cls: "mt-box-teacher", title: "Teacher ensemble (T4_s5_dual10)", sub1: "5 spectrum + 5 sq-inv models", sub2: "Soft probabilities (T = 2)", phase: 0 },
@@ -7449,12 +7891,14 @@
       }
       if (mode === "soups") {
         const sp = TD.soups;
+        const pdUni = mPairedDiff(sp.parent, sp.uniform);
+        const pdGrd = mPairedDiff(sp.parent, sp.greedy);
         return {
           phases: [
             `Phase 1 (Shared parent): Start from one converged checkpoint (born_again_gen2 seed 0, ${sp.parent.meanPct.toFixed(2)}%) so all fine-tuned trajectories stay inside one linear-mode-connectivity basin.`,
             `Phase 2 (5 diverse trajectories): Fine-tune five 15-epoch runs (soup_m0 to soup_m4) with mild learning-rate and augmentation variations.`,
             `Phase 3 (Weight averaging): Average the weight tensors element-by-element (uniform across all 6 checkpoints, or greedy selection on validation).`,
-            `Phase 4 (Saved .keras model): One single 288,457-param model at zero extra inference cost. Uniform soup (${sp.uniform.meanPct.toFixed(2)}%) did not beat the parent (${sp.parent.meanPct.toFixed(2)}%); greedy soup (${sp.greedy.meanPct.toFixed(2)}%) selects on validation and carries selection bias.`
+            `Phase 4 (Saved .keras model): One single 288,457-param model at zero extra inference cost. Uniform soup (${sp.uniform.meanPct.toFixed(2)}% at seed 0, ${mFmtSignedPp(pdUni.diffPp)} paired seed 0 vs parent ${sp.parent.meanPct.toFixed(2)}%) did not beat the parent; greedy soup (${sp.greedy.meanPct.toFixed(2)}% at seed 0, ${mFmtSignedPp(pdGrd.diffPp)} paired seed 0) selects on validation and carries selection bias.`
           ],
           nodes: [
             { id: "par", x: 34, y: 112, w: 196, h: 78, cls: "mt-box-teacher", title: "Parent checkpoint", sub1: "born_again_gen2 (seed 0)", sub2: `Val acc: ${sp.parent.meanPct.toFixed(2)}%`, phase: 0 },
@@ -7486,9 +7930,9 @@
       return {
         phases: [
           `Phase 1 (Shared input): One 32 × 32 × 1 Fourier magnitude image enters the single packaged .keras model (ens2_w20_dual).`,
-          `Phase 2 (Parallel members): Two independently trained 113,329-param width-20 networks run side by side: Member 1 on the raw spectrum (${m0.meanPct.toFixed(2)}%) and Member 2 on the squared-input inverse (${m1.meanPct.toFixed(2)}%).`,
+          `Phase 2 (Parallel members): Two independently trained 113,329-param width-20 networks run side by side: Member 1 on the raw spectrum (10-seed mean ${m0.meanPct.toFixed(2)}%) and Member 2 on the squared-input inverse (10-seed mean ${m1.meanPct.toFixed(2)}%).`,
           `Phase 3 (Built-in Average): Keras's Average layer averages the two 9-class probability vectors inside the graph with zero extra weights.`,
-          `Phase 4 (Result & Cell 1 cost): The packaged 226,658-param model reaches ${pk.meanPct.toFixed(2)}% ± ${pk.sdPct.toFixed(2)} over 10 seeds (-0.25 pp from top), smaller than the 288k main model and training only 2 models in Cell 1.`
+          `Phase 4 (Result & Cell 1 cost): The packaged 226,658-param model reaches 10-seed mean ${pk.meanPct.toFixed(2)}% ± ${pk.sdPct.toFixed(2)} (−0.25 pp over 10 paired seeds from top), smaller than the 288k main model and training only 2 models in Cell 1.`
         ],
         nodes: [
           { id: "in", x: 38, y: 112, w: 144, h: 78, cls: "mt-box", title: "Input image", sub1: "32 × 32 × 1", sub2: "Shared tensor", phase: 0 },
@@ -7961,7 +8405,7 @@
           spotlightPrevId: "rung5",
           ids: ["screen_in_sqrt", "screen_in_log1p", "screen_in_log1p_10x", "screen_in_halfplane", "screen_in_crop16", "screen_in_crop20"],
           decision: "carried",
-          decisionText: "Intensity compression hurt by 1.2 to 3.8 pp, whereas central crops cut FLOPs 2.6× to 4× with small accuracy drops and were re-tested in Step 5E."
+          decisionText: "Intensity compression hurt by 1.18 to 3.78 pp paired at seed 0 vs Rung 5 (83.85%), whereas central crops cut FLOPs 2.6× to 4× with small accuracy drops and were re-tested in Step 5E."
         },
         {
           title: "Normalisation screens",
@@ -7969,7 +8413,7 @@
           changed: "Removes Normalization entirely or switches it from global (3 stats) to per-pixel (2,049 stats).",
           ids: ["screen_norm_none", "screen_norm_perpixel"],
           decision: "dropped",
-          decisionText: "Removing normalisation cost 4.95 pp (p = 2.5e-28) and per-pixel normalisation tied global normalisation, confirming Normalization(axis=None) inside the model."
+          decisionText: "Removing normalisation cost 4.95 pp paired at seed 0 vs Rung 5 (p = 2.5e-28) and per-pixel normalisation tied global normalisation (−0.44 pp paired at seed 0, p = 0.24), confirming Normalization(axis=None) inside the model."
         }
       ].forEach(c => s3Scr.appendChild(makeFamilyCard(c)));
     }
@@ -7985,7 +8429,7 @@
         spotlightPrevId: "grid_s3_w32_c2",
         ids: ["grid_s3_w32_c2", "2x2_bn", "2x2_res", "2x2_bn_res"],
         decision: "kept",
-        decisionText: "Plain grid_s3_w32_c2 won at 84.48% ± 0.11 over 5 seeds. Residual shortcuts tied (84.40%); BatchNorm trailed by 0.56 to 0.79 pp even after PreciseBN fixed Keras's stale moving statistics."
+        decisionText: "Plain grid_s3_w32_c2 won at 84.48% ± 0.11 over 5 seeds. Residual shortcuts tied (84.40%, −0.08 pp over 5 paired seeds); BatchNorm trailed by 0.56 to 0.79 pp over 5 paired seeds even after PreciseBN fixed Keras's stale moving statistics."
       }));
       s4Fam.appendChild(makeFamilyCard({
         title: "CIFAR-style ResNet-20 family",
@@ -7995,7 +8439,7 @@
         spotlightPrevId: "2x2_bn_res",
         ids: ["resnet20_w8", "resnet20_w16", "resnet20_w32", "resnet20_w40"],
         decision: "dropped",
-        decisionText: "Even at 1.69M parameters with PreciseBN (pbn_resnet20_w40, 84.33% ± 0.26), ResNet-20 did not beat the 5.9× smaller plain main model."
+        decisionText: "Even at 1.69M parameters with PreciseBN (pbn_resnet20_w40, 84.33% ± 0.26, −0.15 pp over 5 paired seeds vs main), ResNet-20 did not beat the 5.9× smaller plain main model."
       }));
       s4Fam.appendChild(makeFamilyCard({
         title: "Mini-Xception family (depthwise-separable residual blocks)",
@@ -8005,7 +8449,7 @@
         spotlightPrevId: "2x2_bn_res",
         ids: ["xcep_xs", "xcep_s", "xcep_m", "xcep_l"],
         decision: "ceiling",
-        decisionText: "With PreciseBN, xcep_l (pbn_xcep_l) reached 84.78% ± 0.23 (+0.30 pp over main, under X = 0.50 pp) at 7.4× more parameters and 10.9× slower CPU; kept untuned as a ceiling and Step 5 teacher."
+        decisionText: "With PreciseBN, xcep_l (pbn_xcep_l) reached 84.78% ± 0.23 (+0.30 pp over 5 paired seeds vs main, under X = 0.50 pp) at 7.4× more parameters and 10.9× slower CPU; kept untuned as a ceiling and Step 5 teacher."
       }));
       // Full-length 200-epoch & PreciseBN re-runs (same networks, zero new diagram)
       const full200 = [
@@ -8046,7 +8490,7 @@
           "explore_strided_2x2_res", "explore_convnext_micro", "explore_preact_resnet20"
         ],
         decision: "dropped",
-        decisionText: "None beat the five-seed plain main model. Stride-2 downsampling (-40% CPU time) and Squeeze-and-Excitation stayed as Step 5E shrinking leads."
+        decisionText: "At seed 0, none beat their residual parent 2x2_res (85.14% at seed 0), and the best wider or SE screens landed within +0.02 to +0.24 pp of main at seed 0 (84.50%; main 5-seed mean is 84.48%). Stride-2 downsampling (−40% CPU time) and Squeeze-and-Excitation stayed as Step 5E shrinking leads."
       }));
     }
 
@@ -8070,7 +8514,7 @@
         changed: "Zero inference-layer changes: training-only layers (Dropout, SpatialDropout2D, RadialFreqMask, Cutout, GammaJitter, SmallRotation) drop away before saving .keras.",
         extraHtml: abcHtml,
         decision: "kept",
-        decisionText: "Cosine decay + EMA weight averaging + Mixup (0.2) + radial frequency masking lifted the unchanged main network from 84.48% to 86.23% ± 0.17 (+1.75 pp) and the compact network from 83.47% to 85.20% ± 0.16 at zero inference cost."
+        decisionText: "Cosine decay + EMA weight averaging + Mixup (0.2) + radial frequency masking lifted the unchanged main network from 84.48% to 86.23% ± 0.17 (+1.75 pp over 5 paired seeds), while Mixup (0.1) lifted the compact network from 83.47% to 85.20% ± 0.16 (+1.73 pp over 5 paired seeds) at zero inference cost."
       }));
 
       s5Early.appendChild(makeFamilyCard({
@@ -8081,7 +8525,7 @@
         spotlightPrevId: "grid_s3_w32_c2",
         ids: ["item18_inv_zerophase", "item18_inv_autocorr", "item18_inv_concat"],
         decision: "finalist",
-        decisionText: "The squared-input inverse (item18_inv_autocorr, zero extra weights) gained +0.26 ± 0.05 pp over five seeds and became a core building block across Stages 5E to 5H."
+        decisionText: "The squared-input inverse (item18_inv_autocorr, zero extra weights) gained +0.26 ± 0.05 pp over five paired seeds and became a core building block across Stages 5E to 5H."
       }));
 
       s5Early.appendChild(makeFamilyCard({
@@ -8091,7 +8535,7 @@
         spotlightId: "5d_mnv3_fe_full",
         ids: ["5d_mnv3_fe_full", "5d_mnv3_fe_early", "5d_mnv3_ft_2stage"],
         decision: "dropped",
-        decisionText: "Frozen ImageNet features scored 62.3% to 63.4% and full 2-stage fine-tuning reached 80.32%, still ~6 pp behind our 3× smaller scratch models."
+        decisionText: "At seed 0, frozen ImageNet features scored 62.26% to 63.35% and full 2-stage fine-tuning reached 80.32% (−6.18 pp paired at seed 0 vs 5C tuned main 86.49%) at 3.1× more parameters."
       }));
     }
 
@@ -8134,7 +8578,7 @@
         spotlightId: "5f_dual_branch_w20",
         ids: ["5f_dual_branch_w20", "5f_dual_branch_res16"],
         decision: "dropped",
-        decisionText: "Dual-branch width-20 reached 86.23% ± 0.14 over five seeds (226,649 params), slightly trailing the same-sized packaged 2-member ensemble (86.39%)."
+        decisionText: "Dual-branch width-20 reached 86.23% ± 0.14 over five seeds (226,649 params), −0.14 pp below the same-sized packaged 2-member ensemble over the same five paired seeds (86.37%; 10-seed mean is 86.39%)."
       }));
 
       s5Late.appendChild(makeFamilyCard({
@@ -8148,7 +8592,7 @@
           "5f_ens2_w20_dual", "5f_ens2_w24_dual", "5f_ens2_main_dual"
         ],
         decision: "finalist",
-        decisionText: "mem_w20_autocorr (113,329 params), mem_w24_autocorr (162,777 params), and ens2_w20_dual (226,658 params) all landed inside X = 0.50 pp of the distilled top model with 1 or 2 models in Cell 1."
+        decisionText: "mem_w20_autocorr (113,329 params), mem_w24_autocorr (162,777 params), and ens2_w20_dual (226,658 params) all landed inside X = 0.50 pp of the distilled top model over 10 paired seeds with 1 or 2 models in Cell 1."
       }));
 
       s5Late.appendChild(makeFamilyCard({
@@ -8159,7 +8603,7 @@
         spotlightPrevId: "grid_s3_w32_c2",
         ids: ["5f_polar_lin", "5f_polar_log", "5f_center_zoom_only", "5f_center_zoom_dual"],
         decision: "dropped",
-        decisionText: "Polar resampling lost 0.84 to 1.09 pp and centre-zoom lost 0.24 to 0.60 pp at seed 0, confirming Cartesian 32×32 convolutions remain best."
+        decisionText: "Paired at seed 0 against the 5C tuned main model (86.49%), polar resampling lost 0.84 to 1.09 pp and centre-zoom lost 0.24 to 0.60 pp, confirming Cartesian 32×32 convolutions remain best."
       }));
 
       // 5G summary card
@@ -8168,7 +8612,7 @@
       s5Late.appendChild(makeFamilyCard({
         title: "Stage 5G · Ten-seed finalist confirmation (Part 1 done, Part 2 timing pending)",
         purpose: "Confirm eleven diverse finalists across ten paired seeds (0 to 9), screen narrow-model distillation, and measure Cell 1 self-contained training cost.",
-        changed: "No new layer graph: extends the top eleven Stage 5E/5F architectures to 10 seeds and screens distillation into mem_w20_autocorr (-0.27 pp) and mem_w24_autocorr (-0.02 pp), both failing the +0.25 pp gate.",
+        changed: "No new layer graph: extends the top eleven Stage 5E/5F architectures to 10 seeds and screens distillation into mem_w20_autocorr (−0.27 pp paired at seed 0) and mem_w24_autocorr (−0.02 pp paired at seed 0), both failing the +0.25 pp gate.",
         decision: "finalist",
         decisionText: `Top 10-seed accuracy is ${topFin.plainName} (${topFin.key}, ${topFin.meanPct.toFixed(2)}% ± ${topFin.sdPct.toFixed(2)}, 11 Cell 1 models). By trainable parameters within X = 0.50 pp, ${xFin.plainName} (${xFin.key}, ${xFin.meanPct.toFixed(2)}% ± ${xFin.sdPct.toFixed(2)}, ${mFmtInt(xFin.trainableParams)} params, 1 Cell 1 model) is the current pick. Compare all eleven to one scale in Lab 4 below.`
       }));
