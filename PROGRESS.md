@@ -282,7 +282,9 @@ Added items:
       - intensity and noise: gamma; additive noise; multiplicative speckle; shot noise; spectrum blur; a radial power-law tilt;
       - mixing: mixup 0.4; CutMix by annulus or box; mixup within one class; manifold mixup;
       - protocol: repeated augmentation; consistency regularisation between two augmented views;
+      - added after the student repeated the request (30/11): AugMix; adversarial augmentation (one FGSM step); full augmentation on clean-band images only;
       - negative controls at seed 0: a left–right flip and a 90° rotation, which test step 1's prediction.
+      - assessed, not run: generative augmentation, elastic deformation, and AutoAugment's policy search; self-supervised contrastive pretraining only if budget is left after H4.
     - **H3, policies:** greedy stacking of the H2 survivors (mean gain at least +0.15 pp over two seeds); RandAugment and TrivialAugment over the surviving operations.
     - **H4, confirmation:** the best recipe on `mem_w24_autocorr`, `mem_w20_autocorr`, and `kd_autocorr`; ten seeds for any model that keeps at least +0.25 pp (the cost-free rule).
     - **Measured without training:** test-time augmentation over five rotations. It is for information only, because it makes inference about five times slower.
