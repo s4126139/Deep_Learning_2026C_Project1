@@ -1,0 +1,6 @@
+{
+  "champC_cpu_sec_per_epoch": 13.80840456399892,
+  "n_train": 20996,
+  "batch_size": 128,
+  "trainable_params": 161481
+}

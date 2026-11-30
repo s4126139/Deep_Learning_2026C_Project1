@@ -1,0 +1,6 @@
+{
+  "w24_cpu_sec_per_epoch": 9.325555142999974,
+  "n_train": 20996,
+  "batch_size": 128,
+  "trainable_params": 162777
+}
