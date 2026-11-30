@@ -1,0 +1,65 @@
+{
+  "gpu_min_used": 27.06387697876665,
+  "champC_s0_4": {
+    "mean_pct": 86.48156374944469,
+    "sd_pp": 0.13746555705700578,
+    "clean_mean_pct": 95.13556198999737,
+    "tr_tau_best_med_pct": 14.571428571428571,
+    "params": 161481,
+    "flops": 66641443,
+    "val_accs_pct": [
+      86.38382940915149,
+      86.69480231008441,
+      86.42825410928477,
+      86.53931585961794,
+      86.36161705908485
+    ]
+  },
+  "no_fwdT_s0_4": {
+    "mean_pct": 86.70812972012439,
+    "sd_pp": 0.16740509712498544,
+    "clean_mean_pct": 95.23558831271387,
+    "diff_fwdT_minus_no_pp": -0.22656597067969528,
+    "se_pp": 0.06491176897469035,
+    "fwdT_wins_of_5": 0,
+    "tr_tau_best_med_pct": 23.142857142857142,
+    "verdict": "TIE inside \u00b10.25 pp (Forward-T - no_fwdT = -0.23 \u00b1 0.06 pp): STUDENT DECIDES (no_fwdT is simpler; Forward-T cuts >tau memorisation from 23.1% to 14.6%)",
+    "val_accs_pct": [
+      86.53931585961794,
+      86.8725011106175,
+      86.5171035095513,
+      86.78365171035095,
+      86.82807641048423
+    ]
+  },
+  "no_disk_s0_4": {
+    "mean_pct": 86.47712127943137,
+    "sd_pp": 0.16125003476571884,
+    "clean_mean_pct": 95.2619110292182,
+    "diff_disk_minus_no_pp": 0.00444247001332485,
+    "se_pp": 0.11269347751191458,
+    "disk_wins_of_5": 3,
+    "tr_tau_best_med_pct": 13.80952380952381,
+    "params": 158857,
+    "flops": 66616778,
+    "verdict": "DROP inner disk by X = 0.50 pp cost rule (disk - no_disk = +0.00 \u00b1 0.11 pp < +0.50 pp; removing saves 2,624 params and 24,665 FLOPs)",
+    "val_accs_pct": [
+      86.33940470901823,
+      86.31719235895157,
+      86.71701466015105,
+      86.49489115948468,
+      86.5171035095513
+    ]
+  },
+  "champA_no_fwdT_s0": {
+    "champA_val_pct": 86.93913816081742,
+    "champA_clean_pct": 95.47249276125297,
+    "champA_tr_tau_pct": 16.095238095238095,
+    "no_fwdT_val_pct": 87.16126166148378,
+    "no_fwdT_clean_pct": 95.57778362727034,
+    "no_fwdT_tr_tau_pct": 21.714285714285715,
+    "diff_no_minus_full_pp": 0.22212350066636022,
+    "clean_diff_pp": 0.10529086601737125,
+    "mcnemar_p": 0.47688215872526785
+  }
+}

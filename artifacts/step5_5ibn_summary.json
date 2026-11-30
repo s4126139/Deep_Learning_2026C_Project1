@@ -1,0 +1,60 @@
+{
+  "gpu_min_used": 84.9655609279,
+  "budget_min": 90.0,
+  "champC_s0_acc_pct": 86.38382940915149,
+  "champC_s0_tr_tau_pct": 12.285714285714286,
+  "champC_10s_tr_tau_med_pct": 15.19047619047619,
+  "passing_s0": [
+    "minixcep_bn",
+    "champC_bn",
+    "resnet20_w16_bn"
+  ],
+  "confirmed_5s": [
+    "minixcep_bn"
+  ],
+  "rows": [
+    {
+      "5I-BN Arch": "champC_bn",
+      "Val s0 (%)": 86.76143936028431,
+      "\u0394 vs ChampC s0": 0.37760995113282547,
+      "McNemar p": 0.21278579701152098,
+      "Clean s0 (%)": 95.60410634377467,
+      "tr_tau@best (%)": 14.571428571428571,
+      "Folded Params": 161481,
+      "FLOPs": 66641443,
+      ".keras (KB)": 733.66796875,
+      "GPU/s0 (m)": 9.110965696149984,
+      "Multi-Seed Result (vs ChampC)": "deferred after s0 (90m cap)"
+    },
+    {
+      "5I-BN Arch": "resnet20_w16_bn",
+      "Val s0 (%)": 86.60595290981786,
+      "\u0394 vs ChampC s0": 0.22212350066637043,
+      "McNemar p": 0.47688215872526785,
+      "Clean s0 (%)": 95.34087917873124,
+      "tr_tau@best (%)": 11.523809523809524,
+      "Folded Params": 274393,
+      "FLOPs": 82247955,
+      ".keras (KB)": 1287.8076171875,
+      "GPU/s0 (m)": 9.494659592283309,
+      "Multi-Seed Result (vs ChampC)": "deferred after s0 (90m cap)"
+    },
+    {
+      "5I-BN Arch": "minixcep_bn",
+      "Val s0 (%)": 86.82807641048423,
+      "\u0394 vs ChampC s0": 0.44424700133274087,
+      "McNemar p": 0.13038570384790601,
+      "Clean s0 (%)": 95.39352461173993,
+      "tr_tau@best (%)": 13.523809523809524,
+      "Folded Params": 99865,
+      "FLOPs": 47699923,
+      ".keras (KB)": 534.2763671875,
+      "GPU/s0 (m)": 14.471987319750012,
+      "Multi-Seed Result (vs ChampC)": "86.67 \u00b1 0.20% (+0.19 \u00b1 0.09 pp, n=5)"
+    }
+  ],
+  "untested": [
+    "champC_bn_s1..4 (90m cap reached at 85.0m; est 36.4m needed for 4 seeds)",
+    "resnet20_w16_bn_s1..4 (90m cap reached at 85.0m; est 38.0m needed for 4 seeds)"
+  ]
+}
