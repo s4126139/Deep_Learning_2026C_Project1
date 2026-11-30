@@ -358,6 +358,10 @@ Added items:
       - Against A-simple: +0.11 ± 0.07 pp, winning 8 of 10 seeds. This is under 2 SE, so it counts as a tie in accuracy, at 39% fewer parameters and without distillation.
       - The folded model in true FP32 flips 0 predictions on 9 seeds and 1 on seed 8.
       - It trains for 14 GPU minutes per run, so its Cell 1 cost on CPU is measured in 5G.
+    - **H2 on C-simple (`5b87faf`, verified by omp: 60 runs match):** 29 augmentation screens and 2 negative controls, at seeds 0 and 1.
+      - **Negative controls:** left–right flip −0.98 pp, 90° rotation −0.76 pp.
+      - **omp's correction:** adding an augmentation layer changes the random stream, so seed pairing does not hold for these screens. The base's seeds 0 and 1 sit 0.12 pp below C-simple's ten-seed mean, and the 29 screens gain +0.11 pp on average, which is this regression to the mean. Ranked against the ten-seed base mean (SE of a two-run mean about 0.085 pp), four screens stand clear: shot noise +0.37 pp, wedge mask +0.33 pp, FGSM +0.26 pp (training more than twice as long), and gamma +0.19 pp (marginal). H3 stacks only these.
+      - **Budget extension (omp, 1/12):** +170 GPU minutes for carrying the confirmed stack to `minixcep_bn_simple`: two seeds first, then ten seeds if the two-seed mean beats its ten-seed mean by at least 0.1 pp.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
