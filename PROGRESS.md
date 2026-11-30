@@ -321,7 +321,14 @@ Added items:
         - the squared input instead of the decompressed one: −0.36 pp;
         - no Forward-T: +0.16 pp, but memorisation 31.8% against 12.3%;
         - no inner disk: −0.04 pp with 2,624 fewer parameters.
-      - **Queued by omp:** `no_fwdT` and `no_disk` at five seeds, because both are inside the tie band at seed 0 and a simpler variant would win it.
+      - **Five-seed ablations and BN screens (`9cb518e`, verified by omp):**
+        - no Forward-T: +0.23 ± 0.06 pp over C, winning 5 of 5 seeds; memorisation rises from 14.6% to 23.1%;
+        - no inner disk: −0.00 ± 0.11 pp, with 2,624 fewer parameters;
+        - Mini-Xception with BN, folded for inference: 86.67 ± 0.20% at 99,865 parameters, against C +0.19 ± 0.09 pp and against no Forward-T −0.04 ± 0.11 pp; memorisation 13.5%; 13 GPU minutes per run;
+        - Champion C with BN, seed 0: 86.76%; ResNet-20 w16 with BN, seed 0: 86.61%;
+        - Champion A without Forward-T, seed 0: 87.16% against 86.94%.
+      - **The student's decision (30/11):** the base for H2–H4 and 5J is "C-simple", Champion C without Forward-T and without the inner disk (158,857 parameters), confirmed at ten seeds. Also run: Mini-Xception with BN without Forward-T and the inner disk (five seeds, then ten for the better of the two); Champion A without Forward-T and the inner disk (ten seeds). Champion C with BN gets no more seeds.
+      - **Finding for the report:** Forward-T lowers random-label memorisation but costs 0.23 pp of validation accuracy. Early stopping and EMA already keep the remaining memorisation from hurting.
 22. [ ] **5J: noise-handling methods not yet tried (the student, 30/11: "is there no way to handle the noise; did we miss any?").** Brief: `/tmp/neon-5j-brief.md`. Runs on Champion C after H2–H4, at most 150 GPU minutes. The keep rule is the augmentation rule: a ten-seed gain that is positive and larger than 2 SE.
     - **Already done:**
       - detection (line_ratio, τ, 5-fold confident learning);
