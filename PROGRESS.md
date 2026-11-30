@@ -353,6 +353,11 @@ Added items:
       - 5G part 2 recomputes every finalist's validation predictions on CPU in FP32 and reports the flips.
       - Step 6 reports test accuracy on CPU in FP32.
       - The report's reproducibility section states the TF32 default.
+    - **5I-Extra (`17c5939`, verified by omp: rows match their npz files, paired differences recomputed):** `minixcep_bn_simple` (Mini-Xception with BN, without Forward-T and the inner disk; 97,241 parameters after folding, 47.7M FLOPs, one model, no distillation) scores **87.08 ± 0.18%** over ten seeds (clean band 95.64%).
+      - Against C-simple: +0.38 ± 0.07 pp, winning 9 of 10 seeds.
+      - Against A-simple: +0.11 ± 0.07 pp, winning 8 of 10 seeds. This is under 2 SE, so it counts as a tie in accuracy, at 39% fewer parameters and without distillation.
+      - The folded model in true FP32 flips 0 predictions on 9 seeds and 1 on seed 8.
+      - It trains for 14 GPU minutes per run, so its Cell 1 cost on CPU is measured in 5G.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
