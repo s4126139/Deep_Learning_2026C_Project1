@@ -309,6 +309,18 @@ Added items:
     - **Neon's work:** port the code into `05_tune.ipynb`; run seeds 0–9 of both under the protocol; ablate the parts at seed 0 (no Forward-T, no inner disk, squared input instead).
     - **BatchNorm, at the student's request:** BN architectures on Champion C's recipe (its backbone with BN, ResNet-20 w16, a small mini-Xception), validated with PreciseBN. Memorisation is measured as training accuracy above τ at the selected epoch. A candidate BN model is folded into its convolutions before saving, so inference costs the same. At most 90 GPU minutes.
     - **Re-basing:** 5H stops after H1, and H2–H4 run on Champion C.
+    - **Result (`5c0099d`, verified by omp: 23 runs match, ten-seed figures and paired differences recomputed).**
+      - **Reproduction:** our seeds 0–4 differ from the autoresearch by −0.03 pp (Champion C) and +0.04 pp (Champion A).
+      - **Champion A** (161,481 parameters; Cell 1 trains 11 models): 86.82 ± 0.13% over ten seeds.
+        - Against `kd_autocorr`: +0.18 ± 0.07 pp, winning 8 of 10 seeds, at 1.79 times fewer parameters.
+        - Against `mem_w24_autocorr`: +0.41 ± 0.07 pp, winning 10 of 10 seeds.
+      - **Champion C** (one model): 86.45 ± 0.15%; −0.38 ± 0.06 pp from A, and +0.04 ± 0.08 pp over `mem_w24_autocorr`.
+      - **Memorisation:** training accuracy above τ at the selected epoch is about 15% for both champions, against about 21–23% for the 5G models.
+      - **Seed-0 ablations on C:**
+        - the squared input instead of the decompressed one: −0.36 pp;
+        - no Forward-T: +0.16 pp, but memorisation 31.8% against 12.3%;
+        - no inner disk: −0.04 pp with 2,624 fewer parameters.
+      - **Queued by omp:** `no_fwdT` and `no_disk` at five seeds, because both are inside the tie band at seed 0 and a simpler variant would win it.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
