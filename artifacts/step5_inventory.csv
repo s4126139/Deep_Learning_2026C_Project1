@@ -1,0 +1,251 @@
+Rung / Screen,Config,Runs,Params,Result (Val %),Highlights Insight,Report Section,Report Treatment
+5a_main_armB,grid_s3_w32_c2_armB,5,288457,"84.40 ± 0.19% (5s, clean 92.88%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_main_armC,grid_s3_w32_c2_armC,5,288457,"84.66 ± 0.21% (5s, clean 93.34%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_main_armD,grid_s3_w32_c2_armD,5,288457,"84.62 ± 0.22% (5s, clean 93.12%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_main_armE,grid_s3_w32_c2_armE,5,288457,"84.86 ± 0.39% (5s, clean 93.32%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_main_armF,grid_s3_w32_c2_armF,5,288457,"84.44 ± 0.30% (5s, clean 92.99%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_compact_armB,explore_res_s3_w16_armB,5,75545,"83.70 ± 0.35% (5s, clean 92.09%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_compact_armC,explore_res_s3_w16_armC,5,75545,"83.96 ± 0.54% (5s, clean 92.39%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_compact_armD,explore_res_s3_w16_armD,5,75545,"84.36 ± 0.32% (5s, clean 92.79%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_compact_armE,explore_res_s3_w16_armE,5,75545,"84.09 ± 0.22% (5s, clean 92.56%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_compact_armF,explore_res_s3_w16_armF,5,75545,"83.86 ± 0.25% (5s, clean 92.36%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5a_oof_fold,grid_s3_w32_c2_oof_fold0,5,288457,"83.91 ± 0.15% (5s, clean 92.19%)",Insight 4 (Noise & ceiling),Sec 6.3,Lead (arms B-F + OOF audit)
+5b_main_adamw_1e4,grid_s3_w32_c2_adamw_1e4,1,288457,"84.67% (s0, clean 93.42%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_adamw_1e3,grid_s3_w32_c2_adamw_1e3,1,288457,"84.43% (s0, clean 93.10%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_adamw_1e2,grid_s3_w32_c2_adamw_1e2,1,288457,"84.50% (s0, clean 92.97%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_cos60,grid_s3_w32_c2_cos60,1,288457,"84.92% (s0, clean 93.26%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_cos100,grid_s3_w32_c2_cos100,1,288457,"84.87% (s0, clean 93.60%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_rlrop,grid_s3_w32_c2_rlrop,1,288457,"84.83% (s0, clean 93.39%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_lr3e4,grid_s3_w32_c2_lr3e4,1,288457,"84.36% (s0, clean 92.63%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_lr3e3,grid_s3_w32_c2_lr3e3,5,288457,"85.08 ± 0.08% (5s, clean 93.51%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_ema99,grid_s3_w32_c2_ema99,5,288457,"85.69 ± 0.13% (5s, clean 94.05%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_ema995,grid_s3_w32_c2_ema995,5,288457,"85.69 ± 0.19% (5s, clean 94.08%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_ema995_const,grid_s3_w32_c2_ema995_const,5,288457,"85.37 ± 0.16% (5s, clean 93.62%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_swa,grid_s3_w32_c2_swa,5,288457,"84.79 ± 0.22% (5s, clean 93.42%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_long_const,grid_s3_w32_c2_long_const,1,288457,"84.50% (s0, clean 93.37%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_long_sched,grid_s3_w32_c2_long_sched,1,288457,"84.70% (s0, clean 93.02%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_sgd_005,grid_s3_w32_c2_sgd_005,5,288457,"72.35 ± 26.71% (5s, clean 79.17%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_sgd_010,grid_s3_w32_c2_sgd_010,1,288457,"29.63% (s0, clean 30.48%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_bs64,grid_s3_w32_c2_bs64,1,288457,"84.94% (s0, clean 93.29%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_main_bs256,grid_s3_w32_c2_bs256,1,288457,"84.83% (s0, clean 93.37%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_adamw_1e4,explore_res_s3_w16_adamw_1e4,1,75545,"84.18% (s0, clean 92.73%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_adamw_1e3,explore_res_s3_w16_adamw_1e3,1,75545,"84.72% (s0, clean 93.18%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_adamw_1e2,explore_res_s3_w16_adamw_1e2,5,75545,"84.22 ± 0.45% (5s, clean 92.80%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_cos80,explore_res_s3_w16_cos80,5,75545,"84.83 ± 0.14% (5s, clean 93.34%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_rlrop,explore_res_s3_w16_rlrop,5,75545,"84.54 ± 0.26% (5s, clean 93.11%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_lr3e4,explore_res_s3_w16_lr3e4,1,75545,"82.47% (s0, clean 90.84%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_lr3e3,explore_res_s3_w16_lr3e3,1,75545,"84.41% (s0, clean 93.02%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_ema995,explore_res_s3_w16_ema995,5,75545,"84.90 ± 0.14% (5s, clean 93.36%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_swa,explore_res_s3_w16_swa,5,75545,"84.18 ± 0.16% (5s, clean 92.59%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5b_compact_sgd_005,explore_res_s3_w16_sgd_005,1,75545,"51.00% (s0, clean 54.49%)",Insight 1 (Training recipe),Sec 5 & Sec 6.3,"Lead (optimiser, schedule, EMA vs SWA/SGD)"
+5c_main_drop02,grid_s3_w32_c2_drop02,1,288457,"85.50% (s0, clean 93.97%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_drop05,grid_s3_w32_c2_drop05,1,288457,"85.34% (s0, clean 93.76%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_sdrop01,grid_s3_w32_c2_sdrop01,1,288457,"85.70% (s0, clean 94.10%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_sdrop02,grid_s3_w32_c2_sdrop02,5,288457,"85.84 ± 0.22% (5s, clean 94.24%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_ls005,grid_s3_w32_c2_ls005,1,288457,"85.67% (s0, clean 94.16%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_ls010,grid_s3_w32_c2_ls010,5,288457,"85.64 ± 0.24% (5s, clean 94.09%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_mixup01,grid_s3_w32_c2_mixup01,1,288457,"85.72% (s0, clean 94.26%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_mixup02,grid_s3_w32_c2_mixup02,5,288457,"85.89 ± 0.12% (5s, clean 94.29%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_gce07,grid_s3_w32_c2_gce07,1,288457,"85.14% (s0, clean 93.55%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_sce,grid_s3_w32_c2_sce,1,288457,"85.38% (s0, clean 94.02%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_boot08,grid_s3_w32_c2_boot08,5,288457,"85.70 ± 0.25% (5s, clean 94.12%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_cutout_sym,grid_s3_w32_c2_cutout_sym,1,288457,"85.58% (s0, clean 94.13%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_radial_mask,grid_s3_w32_c2_radial_mask,5,288457,"86.14 ± 0.23% (5s, clean 94.58%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_gauss_noise,grid_s3_w32_c2_gauss_noise,1,288457,"85.63% (s0, clean 94.31%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_gamma_jit,grid_s3_w32_c2_gamma_jit,1,288457,"85.63% (s0, clean 94.00%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_rot3,grid_s3_w32_c2_rot3,1,288457,"85.72% (s0, clean 94.05%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_rot5,grid_s3_w32_c2_rot5,1,288457,"85.72% (s0, clean 94.18%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_combo_mixup02_radial_mask,grid_s3_w32_c2_combo_mixup02_radial_mask,5,288457,"86.23 ± 0.21% (5s, clean 94.79%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_main_combo_radial_mask_rot3,grid_s3_w32_c2_combo_radial_mask_rot3,5,288457,"85.97 ± 0.15% (5s, clean 94.57%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_drop02,explore_res_s3_w16_drop02,1,75545,"84.78% (s0, clean 93.50%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_sdrop01,explore_res_s3_w16_sdrop01,1,75545,"85.01% (s0, clean 93.55%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_mixup01,explore_res_s3_w16_mixup01,5,75545,"85.20 ± 0.18% (5s, clean 93.64%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_gce07,explore_res_s3_w16_gce07,1,75545,"84.07% (s0, clean 92.71%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_cutout_sym,explore_res_s3_w16_cutout_sym,1,75545,"85.01% (s0, clean 93.79%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_radial_mask,explore_res_s3_w16_radial_mask,1,75545,"85.12% (s0, clean 93.79%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_gamma_jit,explore_res_s3_w16_gamma_jit,5,75545,"85.07 ± 0.24% (5s, clean 93.57%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_rot3,explore_res_s3_w16_rot3,1,75545,"85.18% (s0, clean 93.76%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+5c_compact_combo_mixup02_radial_mask,explore_res_s3_w16_combo_mixup02_radial_mask,5,75545,"85.16 ± 0.42% (5s, clean 93.65%)",Insight 1 (Training recipe) & 4,Sec 5 & Sec 6.3,"Lead (Mixup+RadMask) / Brief (losses, dropout)"
+item18_inv_zerophase,grid_s3_w32_c2_inv_zerophase,1,288457,"85.27% (s0, clean 93.92%)",Insight 2 (Log decomp & autocorr),Sec 4 & Sec 6.3,Lead (autocorr vs zerophase/concat)
+item18_inv_autocorr,grid_s3_w32_c2_inv_autocorr,5,288457,"86.49 ± 0.17% (5s, clean 94.99%)",Insight 2 (Log decomp & autocorr),Sec 4 & Sec 6.3,Lead (autocorr vs zerophase/concat)
+item18_inv_concat,grid_s3_w32_c2_inv_concat,1,288745,"85.92% (s0, clean 94.58%)",Insight 2 (Log decomp & autocorr),Sec 4 & Sec 6.3,Lead (autocorr vs zerophase/concat)
+5d_mnv3_fe_full,mobilenetv3small_fe_full,1,5193,"63.35% (s0, clean 68.83%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (MobileNetV3Small, 1-line link)"
+5d_mnv3_fe_early,mobilenetv3small_fe_early,1,6409,"62.26% (s0, clean 67.75%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (MobileNetV3Small, 1-line link)"
+5d_mnv3_ft_2stage,mobilenetv3small_ft_2stage,1,897161,"80.32% (s0, clean 88.21%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (MobileNetV3Small, 1-line link)"
+5e_compact_kd_T1_s4_main10_T2,explore_res_s3_w16_kd_T1_s4_main10_T2,1,75545,"84.87% (s0, clean 93.45%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T1_s4_main10_T4,explore_res_s3_w16_kd_T1_s4_main10_T4,1,75545,"84.32% (s0, clean 93.00%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T2_5a_oof5_T2,explore_res_s3_w16_kd_T2_5a_oof5_T2,1,75545,"84.85% (s0, clean 93.13%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T2_5a_oof5_T4,explore_res_s3_w16_kd_T2_5a_oof5_T4,1,75545,"84.16% (s0, clean 92.58%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T3_s4_xcep5_T2,explore_res_s3_w16_kd_T3_s4_xcep5_T2,1,75545,"84.87% (s0, clean 93.31%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T3_s4_xcep5_T4,explore_res_s3_w16_kd_T3_s4_xcep5_T4,1,75545,"84.67% (s0, clean 93.05%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T4_s5_dual10_T2,explore_res_s3_w16_kd_T4_s5_dual10_T2,1,75545,"84.96% (s0, clean 93.71%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T4_s5_dual10_T4,explore_res_s3_w16_kd_T4_s5_dual10_T4,5,75545,"85.14 ± 0.14% (5s, clean 93.64%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T4_s5_dual10_T4_a05,explore_res_s3_w16_kd_T4_s5_dual10_T4_a05,1,75545,"85.10% (s0, clean 93.58%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T4_s5_dual10_T4_mix01,explore_res_s3_w16_kd_T4_s5_dual10_T4_mix01,5,75545,"85.09 ± 0.11% (5s, clean 93.58%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_compact_kd_T4_s5_dual10_T4_autocorr,explore_res_s3_w16_kd_T4_s5_dual10_T4_autocorr,1,75545,"84.90% (s0, clean 93.47%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T1_s4_main10_T2,grid_s3_w32_c2_kd_T1_s4_main10_T2,1,288457,"86.32% (s0, clean 94.81%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T1_s4_main10_T4,grid_s3_w32_c2_kd_T1_s4_main10_T4,1,288457,"85.98% (s0, clean 94.50%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T2_5a_oof5_T2,grid_s3_w32_c2_kd_T2_5a_oof5_T2,1,288457,"85.41% (s0, clean 93.84%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T2_5a_oof5_T4,grid_s3_w32_c2_kd_T2_5a_oof5_T4,1,288457,"85.34% (s0, clean 93.66%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T3_s4_xcep5_T2,grid_s3_w32_c2_kd_T3_s4_xcep5_T2,1,288457,"86.45% (s0, clean 94.76%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T3_s4_xcep5_T4,grid_s3_w32_c2_kd_T3_s4_xcep5_T4,1,288457,"85.83% (s0, clean 94.34%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T4_s5_dual10_T2,grid_s3_w32_c2_kd_T4_s5_dual10_T2,5,288457,"86.50 ± 0.17% (5s, clean 94.92%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T4_s5_dual10_T4,grid_s3_w32_c2_kd_T4_s5_dual10_T4,1,288457,"86.41% (s0, clean 94.79%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T4_s5_dual10_T2_mix02,grid_s3_w32_c2_kd_T4_s5_dual10_T2_mix02,1,288457,"86.47% (s0, clean 94.95%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T4_s5_dual10_T2_autocorr,grid_s3_w32_c2_kd_T4_s5_dual10_T2_autocorr,1,288457,"86.27% (s0, clean 94.92%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_kd_T4_s5_dual10_T2_a05_autocorr,grid_s3_w32_c2_kd_T4_s5_dual10_T2_a05_autocorr,5,288457,"86.54 ± 0.09% (5s, clean 95.14%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_born_again_gen2,grid_s3_w32_c2_born_again_gen2,5,288457,"86.60 ± 0.16% (5s, clean 95.16%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_main_born_again_gen3,grid_s3_w32_c2_born_again_gen3,1,288457,"86.58% (s0, clean 95.34%)",Insight 5 (Distillation),Sec 5 & Sec 6.3,"Supporting (T1-T4, born-again)"
+5e_shrink_compact_w12,compact_w12,1,42789,"84.30% (s0, clean 92.60%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_w20,compact_w20,5,117549,"85.71 ± 0.14% (5s, clean 94.07%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_w24,compact_w24,1,168801,"85.52% (s0, clean 94.00%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_crop24,compact_crop24,5,75545,"85.32 ± 0.20% (5s, clean 93.60%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_crop20,compact_crop20,1,75545,"84.90% (s0, clean 93.24%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_crop16,compact_crop16,1,75545,"84.70% (s0, clean 93.08%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_strided,compact_strided,1,75545,"84.63% (s0, clean 93.13%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_compact_se4,compact_se4,1,78373,"84.43% (s0, clean 92.92%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_main_w24,main_w24,5,162777,"86.10 ± 0.16% (5s, clean 94.72%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_main_crop24,main_crop24,1,288457,"85.78% (s0, clean 94.50%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_main_crop20,main_crop20,1,288457,"85.63% (s0, clean 94.08%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_main_crop16,main_crop16,1,288457,"85.72% (s0, clean 94.31%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5e_shrink_main_strided,main_strided,1,288457,"85.78% (s0, clean 94.16%)",Insight 8 (Shrinking & speed probes),Sec 6.3,"Brief (width/crop/stride/SE, 1-line link)"
+5f_dilated_s3,explore5f_dilated_s3,1,288457,"86.34% (s0, clean 95.10%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_nopool1_w24,explore5f_nopool1_w24,1,162777,"86.32% (s0, clean 94.95%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_bilin_pool,explore5f_bilin_pool,1,301801,"86.47% (s0, clean 95.08%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_dual_branch_w20,explore5f_dual_branch_w20,5,226649,"86.23 ± 0.27% (5s, clean 94.75%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_dual_branch_res16,explore5f_dual_branch_res16,1,151081,"86.07% (s0, clean 94.39%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_soup_uniform,grid_s3_w32_c2_autocorr_soup_uniform,1,288457,"86.76% (s0, clean 95.21%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_soup_greedy,grid_s3_w32_c2_autocorr_soup_greedy,1,288457,"86.96% (s0, clean 95.34%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_mem_comp_autocorr,explore5f_mem_comp_autocorr,1,75545,"85.67% (s0, clean 94.24%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_ens2_compact_dual,packaged_ens2_compact_dual,1,151090,"86.01% (s0, clean 94.52%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_ens3_compact_dual,packaged_ens3_compact_dual,1,226635,"86.01% (s0, clean 94.52%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_mem_w20_spec,explore5f_mem_w20_spec,5,113329,"85.93 ± 0.30% (5s, clean 94.38%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_mem_w20_autocorr,explore5f_mem_w20_autocorr,5,113329,"86.26 ± 0.23% (5s, clean 94.92%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_ens2_w20_dual,packaged_ens2_w20_dual,5,226658,"86.37 ± 0.10% (5s, clean 95.09%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_mem_w24_autocorr,explore5f_mem_w24_autocorr,1,162777,"86.58% (s0, clean 95.26%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_ens2_w24_dual,packaged_ens2_w24_dual,1,325554,"86.38% (s0, clean 95.05%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_ens2_main_dual,packaged_ens2_main_dual,5,576914,"86.55 ± 0.22% (5s, clean 95.20%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_polar_lin,explore5f_polar_lin,1,288457,"85.41% (s0, clean 94.02%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_polar_log,explore5f_polar_log,1,288457,"85.65% (s0, clean 94.26%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_center_zoom_only,explore5f_center_zoom_only,1,288457,"85.90% (s0, clean 94.34%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5f_center_zoom_dual,explore5f_center_zoom_dual,1,235577,"86.25% (s0, clean 94.74%)",Insight 10 (Exploration that did not pay),Sec 6.3,Brief (summary table + link)
+5g_kd_w20_autocorr,grid_s3_kd_w20_autocorr,1,113329,"86.18% (s0, clean 94.81%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_kd_w24_autocorr,grid_s3_kd_w24_autocorr,1,162777,"86.56% (s0, clean 95.08%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_kd_spec,grid_s3_w32_c2_kd_T4_s5_dual10_T2,5,288457,"86.32 ± 0.08% (5s, clean 94.82%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_kd_autocorr,grid_s3_w32_c2_kd_T4_s5_dual10_T2_a05_autocorr,5,288457,"86.75 ± 0.14% (5s, clean 95.21%)",Insight 2 & 5 (Autocorr + KD),Sec 6.3,Lead / Supporting (early ladder & gen-2)
+5g_born_again_gen2,grid_s3_w32_c2_born_again_gen2,5,288457,"86.65 ± 0.09% (5s, clean 95.18%)",Insight 2 & 5 (Autocorr + KD),Sec 6.3,Lead / Supporting (early ladder & gen-2)
+5g_main_w24,main_w24,5,162777,"86.24 ± 0.22% (5s, clean 94.57%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_mem_w24_autocorr,explore5f_mem_w24_autocorr,9,162777,"86.39 ± 0.20% (9s, clean 94.93%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_mem_w20_spec,explore5f_mem_w20_spec,5,113329,"85.97 ± 0.15% (5s, clean 94.28%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_mem_w20_autocorr,explore5f_mem_w20_autocorr,5,113329,"86.21 ± 0.10% (5s, clean 94.78%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_ens2_w20_dual,packaged_ens2_w20_dual,5,226658,"86.41 ± 0.21% (5s, clean 94.94%)",Insight 10 (Exploration / small votes),Sec 6.3,Brief (summary table + link)
+5g_compact_w20,compact_w20,5,117549,"85.65 ± 0.23% (5s, clean 94.15%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_compact_crop24,compact_crop24,5,75545,"85.27 ± 0.10% (5s, clean 93.75%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5g_mem_comp_autocorr,explore5f_mem_comp_autocorr,9,75545,"85.51 ± 0.08% (9s, clean 94.02%)",Insight 8 (Shrinking & speed probes),Sec 6.3,Brief (narrow autocorr/spec 10s)
+5h_h1_cos150,w24_autocorr_5h_cos150,2,162777,"86.31 ± 0.05% (2s, clean 94.88%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h1_cos300,w24_autocorr_5h_cos300,2,162777,"86.45 ± 0.06% (2s, clean 94.97%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_neg_hflip,w24_autocorr_5h_neg_hflip,1,162777,"84.65% (s0, clean 93.13%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_neg_rot90,w24_autocorr_5h_neg_rot90,1,162777,"84.30% (s0, clean 92.73%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_a_rot1,w24_autocorr_5h_a_rot1,2,162777,"86.52 ± 0.25% (2s, clean 94.96%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_b_rot3,w24_autocorr_5h_b_rot3,2,162777,"86.51 ± 0.11% (2s, clean 94.95%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_c_rot6,w24_autocorr_5h_c_rot6,2,162777,"86.32 ± 0.19% (2s, clean 94.84%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_d_scale3,w24_autocorr_5h_d_scale3,2,162777,"86.29 ± 0.19% (2s, clean 94.88%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_e_scale6,w24_autocorr_5h_e_scale6,2,162777,"86.32 ± 0.03% (2s, clean 94.93%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_f_radial_strong,w24_autocorr_5h_f_radial_strong,2,162777,"86.22 ± 0.02% (2s, clean 94.58%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_g_wedge_mask,w24_autocorr_5h_g_wedge_mask,2,162777,"86.35 ± 0.08% (2s, clean 95.12%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5h_h2_h_lowpass_cut,w24_autocorr_5h_h_lowpass_cut,1,162777,"86.63% (s0, clean 95.18%)",Insight 6 (Augmentation sweep),Sec 6.3,Supporting (H1 schedule & pre-rebase screens)
+5i_champC,champC_w34asym_linexp6ifft_disk3_fwdT,10,161481,"86.45 ± 0.15% (10s, clean 95.18%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5i_champA,champA_w34asym_linexp6ifft_disk3_fwdT_kdT4,10,161481,"86.82 ± 0.13% (10s, clean 95.49%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5i_ablate_no_fwdT,champC_ablate_no_fwdT,5,161481,"86.71 ± 0.17% (5s, clean 95.24%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5i_ablate_no_disk,champC_ablate_no_disk,5,158857,"86.48 ± 0.16% (5s, clean 95.26%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5i_ablate_autocorr_input,champC_ablate_autocorr_input,1,161481,"86.03% (s0, clean 94.89%)",Insight 2 & 7 (Decompression),Sec 6.3,Supporting
+5ibn_champC_bn,bn_folded_champC_bn,1,161481,"86.76% (s0, clean 95.60%)",Insight 3 (Final model vs BN alt),Sec 6.3,Lead (PreciseBN + folding vs CPU speed)
+5ibn_resnet20_w16_bn,bn_folded_resnet20_w16_bn,1,274393,"86.61% (s0, clean 95.34%)",Insight 3 (Final model vs BN alt),Sec 6.3,Lead (PreciseBN + folding vs CPU speed)
+5ibn_minixcep_bn,bn_folded_minixcep_bn,5,99865,"86.67 ± 0.20% (5s, clean 95.38%)",Insight 3 (Final model vs BN alt),Sec 6.3,Lead (PreciseBN + folding vs CPU speed)
+5i_ablate_champA_no_fwdT,champA_ablate_no_fwdT,1,161481,"87.16% (s0, clean 95.58%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5i_ablate_nodisk_nofwdT,champC_nodisk_nofwdT,10,158857,"86.70 ± 0.12% (10s, clean 95.25%)",Insight 2 & 7 (Decompression),Sec 6.3,Supporting
+5i_ext_champA_simple,champA_nodisk_nofwdT,10,158857,"86.97 ± 0.08% (10s, clean 95.56%)",Insight 2 & 7 (Decompression & AR repro),"Sec 4, Sec 6.3 & Sec 8","Supporting (repro, C/A-simple)"
+5ibn_minixcep_bn_simple,bn_folded_minixcep_bn_simple,10,97241,"87.08 ± 0.18% (10s, clean 95.64%)",Insight 3 (Final model vs BN alt),Sec 6.3,Lead (PreciseBN + folding vs CPU speed)
+5h_c_neg_hflip,champC_nodisk_nofwdT_neg_hflip,1,158857,"85.56% (s0, clean 94.00%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_neg_rot90,champC_nodisk_nofwdT_neg_rot90,1,158857,"85.78% (s0, clean 94.31%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_a_rot1,champC_nodisk_nofwdT_5h_a_rot1,2,158857,"86.78 ± 0.35% (2s, clean 95.29%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_b_rot3,champC_nodisk_nofwdT_5h_b_rot3,2,158857,"86.84 ± 0.02% (2s, clean 95.29%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_c_rot6,champC_nodisk_nofwdT_5h_c_rot6,2,158857,"86.68 ± 0.11% (2s, clean 95.39%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_d_scale3,champC_nodisk_nofwdT_5h_d_scale3,2,158857,"86.53 ± 0.08% (2s, clean 95.20%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_e_scale6,champC_nodisk_nofwdT_5h_e_scale6,2,158857,"86.56 ± 0.00% (2s, clean 95.22%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_f_radial_strong,champC_nodisk_nofwdT_5h_f_radial_strong,2,158857,"86.83 ± 0.03% (2s, clean 95.47%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_g_wedge_mask,champC_nodisk_nofwdT_5h_g_wedge_mask,2,158857,"87.03 ± 0.09% (2s, clean 95.58%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h_lowpass_cut,champC_nodisk_nofwdT_5h_h_lowpass_cut,2,158857,"86.78 ± 0.16% (2s, clean 95.33%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_i_cutout_sym,champC_nodisk_nofwdT_5h_i_cutout_sym,2,158857,"86.83 ± 0.31% (2s, clean 95.55%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_j_gamma_jit,champC_nodisk_nofwdT_5h_j_gamma_jit,2,158857,"86.88 ± 0.05% (2s, clean 95.35%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_k_gauss_noise,champC_nodisk_nofwdT_5h_k_gauss_noise,2,158857,"86.75 ± 0.08% (2s, clean 95.25%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_l_speckle,champC_nodisk_nofwdT_5h_l_speckle,2,158857,"86.42 ± 0.05% (2s, clean 94.96%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_m_shot_noise,champC_nodisk_nofwdT_5h_m_shot_noise,2,158857,"87.07 ± 0.00% (2s, clean 95.49%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_n_spec_blur,champC_nodisk_nofwdT_5h_n_spec_blur,2,158857,"86.57 ± 0.20% (2s, clean 95.09%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_o_radial_tilt,champC_nodisk_nofwdT_5h_o_radial_tilt,2,158857,"86.69 ± 0.06% (2s, clean 95.26%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_p_mixup04,champC_nodisk_nofwdT_5h_p_mixup04,2,158857,"86.82 ± 0.11% (2s, clean 95.25%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_q_cutmix_annulus,champC_nodisk_nofwdT_5h_q_cutmix_annulus,2,158857,"86.27 ± 0.22% (2s, clean 94.75%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_r_mixup_sameclass,champC_nodisk_nofwdT_5h_r_mixup_sameclass,2,158857,"86.33 ± 0.11% (2s, clean 94.96%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_s_manifold_mixup,champC_nodisk_nofwdT_5h_s_manifold_mixup,2,158857,"86.38 ± 0.09% (2s, clean 94.96%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_t_rep_aug,champC_nodisk_nofwdT_5h_t_rep_aug,2,158857,"86.84 ± 0.17% (2s, clean 95.47%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_u_rdrop_cons,champC_nodisk_nofwdT_5h_u_rdrop_cons,2,158857,"86.75 ± 0.14% (2s, clean 95.29%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_v_augmix,champC_nodisk_nofwdT_5h_v_augmix,2,158857,"86.63 ± 0.19% (2s, clean 95.13%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_w_fgsm_adv,champC_nodisk_nofwdT_5h_w_fgsm_adv,2,158857,"86.96 ± 0.28% (2s, clean 95.49%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x_band_aware,champC_nodisk_nofwdT_5h_x_band_aware,2,158857,"86.73 ± 0.11% (2s, clean 95.22%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x2_k2_rep_k2_fixed_steps,champC_nodisk_nofwdT_5h_x2_k2_rep_k2_fixed_steps,2,158857,"86.68 ± 0.11% (2s, clean 95.34%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x2_k4_rep_k4_fixed_steps,champC_nodisk_nofwdT_5h_x2_k4_rep_k4_fixed_steps,2,158857,"86.63 ± 0.03% (2s, clean 95.34%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x2_k8_rep_k8_fixed_steps,champC_nodisk_nofwdT_5h_x2_k8_rep_k8_fixed_steps,2,158857,"86.64 ± 0.05% (2s, clean 95.28%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x3_fk2x_fk_oversample_2x,champC_nodisk_nofwdT_5h_x3_fk2x_fk_oversample_2x,2,158857,"86.79 ± 0.11% (2s, clean 95.37%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_x3_fk3x_fk_oversample_3x,champC_nodisk_nofwdT_5h_x3_fk3x_fk_oversample_3x,2,158857,"86.48 ± 0.08% (2s, clean 94.99%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_g,champC_nodisk_nofwdT_h3_stack_m_g,2,158857,"86.86 ± 0.02% (2s, clean 95.42%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_j,champC_nodisk_nofwdT_h3_stack_m_j,2,158857,"86.92 ± 0.38% (2s, clean 95.49%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_b,champC_nodisk_nofwdT_h3_stack_m_b,2,158857,"87.05 ± 0.13% (2s, clean 95.47%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_t,champC_nodisk_nofwdT_h3_stack_m_t,2,158857,"86.69 ± 0.03% (2s, clean 95.29%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_f,champC_nodisk_nofwdT_h3_stack_m_f,2,158857,"86.79 ± 0.11% (2s, clean 95.17%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_stack_m_i,champC_nodisk_nofwdT_h3_stack_m_i,2,158857,"86.93 ± 0.02% (2s, clean 95.54%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_trivial_aug,champC_nodisk_nofwdT_h3_trivial_aug,2,158857,"87.03 ± 0.09% (2s, clean 95.53%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h3_ra_n2_mhigh,champC_nodisk_nofwdT_h3_ra_n2_mhigh,2,158857,"86.93 ± 0.20% (2s, clean 95.50%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_c_h4_h2_m,champC_nodisk_nofwdT_h2_m,8,158857,"86.85 ± 0.12% (8s, clean 95.41%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5h_a_h4_carry,champA_nodisk_nofwdT_h2_m,10,158857,"87.14 ± 0.11% (10s, clean 95.65%)",Insight 6 (Augmentation sweep & H4),Sec 5 & Sec 6.3,"Supporting (29 screens, RTM corr, shot_noise)"
+5j_coteach_fr10,champC_nodisk_nofwdT_h2_m_coteach_fr10,2,158857,"86.63 ± 0.13% (2s, clean 95.26%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_coteach_fr05,champC_nodisk_nofwdT_h2_m_coteach_fr05,2,158857,"86.84 ± 0.14% (2s, clean 95.33%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_dividemix_lite,champC_nodisk_nofwdT_h2_m_dividemix_lite,2,158857,"85.87 ± 0.06% (2s, clean 94.99%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_fwdT_fk_clean,champC_nodisk_nofwdT_h2_m_fwdT_fk_clean,2,158857,"86.89 ± 0.03% (2s, clean 95.43%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_fwdT_fk_plus_tau,champC_nodisk_nofwdT_h2_m_fwdT_fk_plus_tau,2,158857,"86.82 ± 0.11% (2s, clean 95.70%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_cleanG_drop187,champC_nodisk_nofwdT_h2_m_cleanG_drop187,2,158857,"86.68 ± 0.14% (2s, clean 95.16%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5ibn_minixcep_bn_simple_h4,bn_folded_minixcep_bn_simple_h4,2,97241,"86.94 ± 0.03% (2s, clean 95.49%)",Insight 3 (Final model vs BN alt),Sec 6.3,Lead (PreciseBN + folding vs CPU speed)
+5j_cleanG_relabel187,champC_nodisk_nofwdT_h2_m_cleanG_relabel187,2,158857,"86.78 ± 0.28% (2s, clean 95.45%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_apl_1_1,champC_nodisk_nofwdT_h2_m_apl_1_1,2,158857,"37.07 ± 36.19% (2s, clean 39.96%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5j_apl_1_01,champC_nodisk_nofwdT_h2_m_apl_1_01,2,158857,"85.95 ± 0.08% (2s, clean 94.31%)",Insight 4 (Noise handling & ceiling),Sec 6.3,"Lead (co-teaching, DivideMix, fk-FwdT, Arm G, APL)"
+5k_hp_lr_half,champC_nodisk_nofwdT_h2_m_hp_lr_half,2,158857,"86.79 ± 0.27% (2s, clean 95.26%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_lr_double,champC_nodisk_nofwdT_h2_m_hp_lr_double,2,158857,"86.81 ± 0.06% (2s, clean 95.34%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_wd_0,champC_nodisk_nofwdT_h2_m_hp_wd_0,2,158857,"86.84 ± 0.20% (2s, clean 95.31%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_wd_5e4,champC_nodisk_nofwdT_h2_m_hp_wd_5e4,2,158857,"86.92 ± 0.06% (2s, clean 95.37%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_ema_099,champC_nodisk_nofwdT_h2_m_hp_ema_099,2,158857,"87.06 ± 0.05% (2s, clean 95.54%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_ema_0997,champC_nodisk_nofwdT_h2_m_hp_ema_0997,2,158857,"87.07 ± 0.03% (2s, clean 95.54%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_bs_64,champC_nodisk_nofwdT_h2_m_hp_bs_64,2,158857,"87.03 ± 0.13% (2s, clean 95.60%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_bs_256,champC_nodisk_nofwdT_h2_m_hp_bs_256,2,158857,"80.26 ± 9.22% (2s, clean 88.18%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_ep_60,champC_nodisk_nofwdT_h2_m_hp_ep_60,2,158857,"86.91 ± 0.02% (2s, clean 95.39%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_hp_ep_150,champC_nodisk_nofwdT_h2_m_hp_ep_150,2,158857,"87.08 ± 0.14% (2s, clean 95.56%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_w16,champC_nodisk_nofwdT_h2_m_w16,2,35881,"86.04 ± 0.14% (2s, clean 94.55%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_w20,champC_nodisk_nofwdT_h2_m_w20,8,55649,"86.56 ± 0.12% (8s, clean 95.14%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_w24,champC_nodisk_nofwdT_h2_m_w24,2,79737,"86.52 ± 0.22% (2s, clean 94.91%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_w28,champC_nodisk_nofwdT_h2_m_w28,3,108145,"86.90 ± 0.09% (3s, clean 95.36%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_w40,champC_nodisk_nofwdT_h2_m_w40,2,219289,"86.77 ± 0.11% (2s, clean 95.45%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_act_gelu,champC_nodisk_nofwdT_h2_m_act_gelu,2,158857,"86.95 ± 0.08% (2s, clean 95.53%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_act_silu,champC_nodisk_nofwdT_h2_m_act_silu,2,158857,"87.11 ± 0.02% (2s, clean 95.74%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_kd_w20,champC_nodisk_nofwdT_h2_m_kd_w20,2,55649,"86.46 ± 0.02% (2s, clean 94.99%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5k_kd_w24,champC_nodisk_nofwdT_h2_m_kd_w24,10,79737,"86.80 ± 0.09% (10s, clean 95.26%)",Insight 9 (5K re-tuning & width curve),Sec 4 & Sec 6.3,Brief / Sec 4 width curve
+5ibn_minixcep_bn_simple_kd5k,bn_folded_minixcep_bn_simple_kd5k,2,97241,"87.14 ± 0.13% (2s, clean 95.66%)",Insight 9 (5K re-tuning),Sec 6.3,Brief (KD into minixcep)
+5k_kd1_w24_t4,5k_kd1_w24_t4,10,79737,"86.79 ± 0.16% (10s, clean 95.25%)",Insight 3 & 5 (Final 1-gen KD w=24),"Sec 4, Sec 5 & Sec 6.3",Lead (11-model Cell 1 finalist)
+5k_kd1_w24_csimple,5k_kd1_w24_csimple,2,79737,"86.83 ± 0.06% (2s, clean 95.28%)",Insight 3 & 5 (Final 1-gen KD w=24),"Sec 4, Sec 5 & Sec 6.3",Lead (11-model Cell 1 finalist)
+5g_reh_teacher_e60,5g_reh_teacher_e60,10,158857,"86.69 ± 0.24% (10s, clean 95.28%)",Insight 3 (Final model & fixed-ep rehearsal),"Sec 4, Sec 5 & Sec 6.3",Lead (selection-free final pipeline)
+5g_reh_kd1_w24,5g_reh_kd1_w24,5,79737,"86.70 ± 0.19% (5s, clean 95.34%)",Insight 3 (Final model & fixed-ep rehearsal),"Sec 4, Sec 5 & Sec 6.3",Lead (selection-free final pipeline)
+5h_tta5_inference,analytical / probe,0,0,TTA-5 on 4 models: -0.12 to -0.26 pp (~5x slower infer),Insight 6 (Augmentation),Sec 6.3,Brief (dropped)
+5h_route_tau_majority,analytical / probe,0,0,Route >tau to majority class: -0.01 pp (10s ChampA),Insight 4 (Noise ceiling),Sec 6.3,Lead / Brief note
+5f_item19_fk_ceiling,analytical / probe,0,0,25-model f/k ceiling: 34/87 >=0.70 opp vs 12/87 coin flips; bounds 89.3–90.6%,Insight 4 (Ceiling),Sec 6.3 & Sec 7,Lead (ceiling argument)
+5f_item19_assessed,analytical / probe,0,0,Phase retrieval / wavelet scattering / Radon: residual 0.197 / overlap 1.5–3.5px,Insight 10 (Exploration),Sec 6.3,"Brief (assessed, not run)"
+5h_assessed_ops,analytical / probe,0,0,Generative aug / elastic / AutoAugment / self-sup: spec constraints & symmetry,Insight 6 (Augmentation),Sec 6.3,"Brief (assessed, not run)"
+5e2_out_of_scope,analytical / probe,0,0,"int8 (Conv2D unsupported Keras 3.15), float16 (CPU slower), unstructured pruning",Insight 8 (Shrinking probes),Sec 6.3,Brief (measured/reasoned out)
+5g_part2_item5_xla,analytical / probe,0,0,"predict_fn bs in {256,1024,4502} x XLA: 0 flips; bs=1024 plain wins; XLA slower",Insight 3 (Deployment),Sec 5 & Sec 6.3,Lead (deployment rule)
+5g_reh_item4_e100,analytical / probe,0,0,"Skipped within 40 GPU min cap: Items 1-2 used 32.75m (remaining 7.25m), whereas 10 x 100-ep teachers + 2 students requires ~40.1m (total ~72.9m > 40.0m).",Insight 3 (Fixed-epoch),Sec 5 & Sec 6.3,Lead (budget note)
