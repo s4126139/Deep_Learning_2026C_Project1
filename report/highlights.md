@@ -575,11 +575,12 @@ regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
 
 ## Step 5: Regularise, tune, and shrink (Sections 4, 5, and 6.3; budget 3 pages for 6.3)
 
-Draft written by omp on 1/12 from `notebooks/05_tune.ipynb` and `artifacts/experiments.csv`
-(step 5 rows through 5J; every accuracy recomputed from the saved predictions at each stage
-review). The ranking is approved by omp under the student's 1/12 delegation; insight 3 and
-the 5K row are completed after 5K and 5G part 2. "Paired" compares the same seeds; "ten-seed"
-means seeds 0–9. All accuracies are on the 4,502 validation images.
+Written by omp on 1/12 from `notebooks/05_tune.ipynb` and `artifacts/experiments.csv` (every
+accuracy recomputed from the saved predictions at each stage review). The ranking is approved
+by omp under the student's 1/12 delegation. The fixed-epoch figures of insight 3 are completed
+by the rehearsal runs. "Paired" compares the same seeds; "ten-seed" means seeds 0–9. All
+accuracies are on the 4,502 validation images, read at each run's best validation epoch
+unless "fixed-epoch" is stated.
 
 ### Ranked insights
 
@@ -635,29 +636,51 @@ by understanding the data (Lead).**
 - *For the whole project.* Every finalist uses the decompressed autocorrelation input, as a
   fixed layer inside the saved model (no learned weights, no external code at inference).
 
-**3. The final model: chosen by the X rule among ten-seed ties (Lead; completed after 5K and
-5G part 2).**
+**3. The final model: half the parameters and twice the speed for a third of a point (Lead).**
 
-- *Ten-seed finalists so far.*
-  - `minixcep_bn_simple` (mini-Xception with BatchNorm, decompressed input; 97,241 parameters
-    after folding BN into the convolutions, 47.7 M FLOPs per image, one model in Cell 1):
-    87.08 ± 0.18%, clean band 95.64%; +2.64 ± 0.12 pp over the step 4 main model (10 of 10).
-  - A-simple + shot noise (plain convnet distilled from ten teachers; 158,857 parameters,
-    66.6 M FLOPs; Cell 1 trains 11 models): 87.14 ± 0.11%, clean band 95.65%.
-  - The two differ by +0.06 ± 0.06 pp (7 of 10 seeds), a tie well inside X = 0.5 pp.
-- *Rule (Decisions, 1/12).* Within X of the best ten-seed mean, the fewest trainable
-  parameters wins; parameter counts within 10% are decided by the interleaved CPU median.
-  Today it picks `minixcep_bn_simple` (39% fewer parameters). Per-run logs show it about 25%
-  slower per image on CPU (separable convolutions), so the rule and its cost are both stated.
-- *BatchNorm now works.* Step 4 found BN models 0.56–0.79 pp behind under its protocol. With
-  PreciseBN validation and this recipe, the BN mini-Xception beats the plain C-simple by
-  +0.38 ± 0.07 pp (9 of 10) at 39% fewer parameters. Folding BN into the preceding
-  convolution removes its inference cost; in true FP32 on CPU the folded and unfolded models
-  differ by at most 1.8e-6 in probability and flip 0 of 4,502 predictions on nine seeds and
-  1 on seed 8. The 1.8e-3 gap first seen came from TF32, on by default on this GPU.
-- *To complete.* 5K results; interleaved CPU and GPU timing over 21 rounds; CPU FP32
-  accuracy for every finalist; Cell 1's CPU training cost; the `predict_fn` batch size and
-  XLA result; the epoch count for the step 6 retrain on training plus validation.
+- *The model.* A plain CoordConv convnet of three stages at widths 24, 48, and 96 on the
+  decompressed autocorrelation input: 79,737 trainable parameters, 33.8 M FLOPs per image. It
+  is distilled in one generation from ten copies of the width-34 model (C-simple + shot
+  noise), so Cell 1 trains 11 models of one architecture family with one recipe.
+- *Candidates within X = 0.5 pp of the most accurate ten-seed mean* (CPU FP32 accuracy over
+  ten seeds; interleaved CPU median over 21 rounds, whole validation split; Cell 1 cost):
+  - A-simple + shot noise: 87.14 ± 0.11%; 158,857 parameters; 0.108 ms per image; 11 models,
+    about 74 CPU minutes;
+  - mini-Xception with BN, folded: 87.08 ± 0.18%; 97,241; 0.120 ms; 1 model, 22 minutes;
+  - C-simple + shot noise: 86.89 ± 0.13%; 158,857; 0.108 ms; 1 model, 9 minutes;
+  - width 24 distilled from the T4 teachers: 86.79 ± 0.16%; 79,737; 0.053 ms; 11 models, 68
+    minutes. From the C-simple teachers: 86.83% at two seeds (−0.03 pp paired, a tie).
+- *The choice (Decisions, 1/12).* The criteria were fixed before the timing existed: accuracy,
+  parameters, CPU time, Cell 1 cost, seed spread, inference-side complexity. Against the most
+  accurate candidate the final model has half the parameters and is 2.1 times faster on CPU,
+  for −0.35 ± 0.06 pp (0 of 10 seeds): 15.9 ± 2.5 validation images per run, 14.9 of them in
+  the clean band and spread over the classes. For one run of each on a new set of this size
+  the gap is 0.35 ± 0.32 pp, so the smaller model ties or wins about 13% of the time.
+- *Against earlier steps.* +2.35 pp over the step 4 main model (84.44% over ten seeds) with
+  3.6 times fewer parameters, and fewer parameters than the step 3 baseline convnet (94,697).
+- *Speed does not follow FLOPs.* The mini-Xception has 28% fewer FLOPs than the width-34
+  model but is 11% slower on CPU, 57% slower on GPU, and 70% slower at batch 1; its separable
+  convolutions cost more per operation. It is therefore dominated: slower than the most
+  accurate model, and larger and slower than the final one. The per-run timings logged during
+  GPU training were off by up to 3 times for one architecture, so only the interleaved
+  figures are used.
+- *The accuracy of record and its optimism.* Every figure above is read at the epoch with
+  the best validation accuracy. At one fixed epoch for all seeds the means are about 0.2 pp
+  lower (A-simple + shot noise 86.93%, mini-Xception 86.88%, C-simple + shot noise 86.69%,
+  width 24 from T4 86.61%, or 86.66% at the end of the schedule over six seeds); order and
+  gaps are unchanged. Step 6 trains on training plus validation and cannot stop on
+  validation, so the final pipeline is rehearsed with fixed epochs (teachers stopped at
+  epoch 60, student at the end of its 100-epoch schedule), and that fixed-epoch accuracy is
+  the estimate of test accuracy. Completed by the rehearsal runs.
+- *Deployment.* CPU FP32 and the GPU's default TF32 give ten-seed means within 0.007 pp over
+  193 models, with at most 3 of 4,502 predictions changed. `predict_fn` uses batch 1,024
+  without XLA: predictions are identical in every setting, larger batches are faster (0.058,
+  0.052, and 0.049 ms per image at batch 256, 1,024, and the whole split), and XLA is 35–52%
+  slower on plain models. Batch-1 latency on CPU: median 0.78 ms, 90th percentile 0.97 ms.
+- *BatchNorm, the alternative not chosen.* With PreciseBN validation and the step 5 recipe,
+  the BN mini-Xception beats the plain width-34 model by +0.38 ± 0.07 pp (9 of 10) where step
+  4 had BN models 0.56–0.79 pp behind. Folding BN into the convolutions is exact in FP32
+  (at most 1.8e-6 in probability; 0 or 1 of 4,502 predictions changed). It loses on speed.
 
 **4. Handling the label noise does not raise measured accuracy, and the reason sets the ceiling
 (Lead).**
@@ -701,11 +724,14 @@ by understanding the data (Lead).**
   - A second born-again generation adds +0.09 ± 0.11 pp, and distilling into the narrow
     autocorrelation models does not help (seed 0: −0.27 and −0.02 pp). Out-of-fold soft
     labels as the teacher lose (seed 0: 85.41% against 86.63% for the ensemble teacher).
+  - On the decompressed input at width 24, one generation of distillation from ten width-34
+    models gives 86.83–86.86% against 86.52% standalone (seeds 0 and 1); a second generation
+    (21 models in Cell 1) adds nothing (−0.01 ± 0.06 pp over ten seeds).
 - *Cost.* Cell 1 may use only the dataset, so a distilled model must train its ten teachers
   too: 11 models instead of 1 (ten teachers of about 1.6 GPU minutes each and a 3.9-minute
   student for A-simple + shot noise, against 14 minutes for `minixcep_bn_simple`).
-- *For the whole project.* Distillation stays a measured alternative; the rule weighs its
-  0.06 pp against parameters (insight 3).
+- *For the whole project.* Distillation is how the final model reaches the accuracy band
+  with half the parameters (insight 3); its cost is Cell 1's training time, not inference.
 
 **6. Augmentation: one survivor out of 29, after correcting for regression to the mean
 (Supporting).**
@@ -752,10 +778,15 @@ parts (Supporting).**
 - Out with measured reasons: int8 (Keras 3.15 does not quantise `Conv2D`), float16 (1.71
   times slower on this CPU), unstructured pruning (dense kernels give no speed-up).
 
-**9. Re-tuning on the new input (Brief; 5K, to complete).**
+**9. Re-tuning on the new input found nothing beyond screening noise (Brief; 5K).**
 
-- Learning rate, weight decay, EMA, batch size, and epochs one at a time; widths 16 to 40 as an
-  accuracy-against-parameters curve; GELU and SiLU; distillation into the small models.
+- Ten hyperparameter settings and two activations at two seeds each on C-simple + shot noise
+  (86.90%): the best are EMA 0.997 and 0.99, 150 epochs, batch 64, and SiLU at 87.03–87.11%;
+  batch 256 diverges on one seed. With about 20 screens and a standard error of 0.11 pp for a
+  two-seed mean, the largest gain expected by chance is about +0.2 pp, so none is confirmed.
+- Standalone widths: 16 (35,881 parameters) 86.04%; 20 (55,649) 86.56 ± 0.12% over eight
+  seeds; 24 (79,737) 86.52%; 28 (108,145) 86.90% over three seeds; 34 (158,857) 86.90%;
+  40 (219,289) 86.77%. Distilled width 20: 86.46%, below the X band.
 
 **10. Exploration that did not pay (Brief).**
 
@@ -769,10 +800,12 @@ parts (Supporting).**
 ### Order in the report
 
 - **Section 4, Model Architecture:** the final model (insight 3): the decompression and
-  autocorrelation layer (2), the architecture with its parameter table, BN folding and the
-  FP32 check. The step 4 capacity material is cut to make room (its rank stays in step 4).
+  autocorrelation layer (2), the three-stage architecture with its parameter table, and the
+  width curve that places it (9). The step 4 capacity material is cut to make room (its rank
+  stays in step 4).
 - **Section 5, Training Methodology:** the final recipe in one table with a one-line reason
-  per item (1, 6), distillation as the measured alternative (5), TF32 and the CPU FP32 rule.
+  per item (1, 6), the one-generation distillation and its Cell 1 cost (5), the fixed epochs
+  and the selection optimism (3), TF32 and the CPU FP32 rule.
 - **Section 6.3, step 5 (3 pages):**
   - the ladder from 84.48% to the finalists in one table (1, 2, 3);
   - the decompression evidence (2);

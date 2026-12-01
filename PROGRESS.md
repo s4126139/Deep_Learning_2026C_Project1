@@ -8,7 +8,7 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 5 — Regularise, tune and shrink. Stages 5A–5J are done and verified by omp; 5K (re-tuning on C-simple + shot noise) is running; 5G part 2 (interleaved timing, CPU FP32 accuracy, Cell 1 cost) follows on omp's go. Step 0 done 24/11; step 1 25/11; step 2 27/11; step 3 28/11; step 4's report passed omp's review 29/11 and is closed by omp under the 1/12 delegation.
+- **Current step:** 5 — Regularise, tune and shrink. All experiment stages (5A–5K, 5G part 2) are done and verified by omp, and the final model is chosen (Decisions, 1/12). Remaining in step 5: the fixed-epoch rehearsal of the final pipeline, closing the notebook, and the report phase. Step 0 done 24/11; step 1 25/11; step 2 27/11; step 3 28/11; step 4's report passed omp's review 29/11 and is closed by omp under the 1/12 delegation.
 - **Next:**
   1. Neon runs the fixed-epoch rehearsal of the final pipeline (ten C-simple + shot noise teachers, then the width-24 student; no early stopping) and finishes `05_tune.ipynb` (lever ledger, ceiling argument, figures, inventory); omp verifies.
   2. **Final model (omp for the student, Decisions 1/12):** the width-24 plain convnet (79,737 parameters, 0.053 ms per image on CPU) distilled in one generation from ten C-simple + shot noise models.
