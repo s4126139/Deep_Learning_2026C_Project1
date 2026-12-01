@@ -830,6 +830,114 @@ and 8 analyses, each mapped to an insight above) and the lever ledger
 `artifacts/step5_lever_ledger.csv` (169 rows with the reason for each lever that did not
 help); the notebook prints both. omp checked that every logged configuration appears.
 
-## Steps 6 and 7
+## Step 6: Final evaluation (Section 7; budget 2.5 pages)
 
-Added when each step's report phase starts.
+Written by omp on 1/12 from `notebooks/06_final.ipynb` (`7d36336`) and its artifacts. omp
+recomputed the test accuracy, the band counts, and the `f`/`k` confusions from the saved
+predictions, and reloaded the submitted file on CPU: 4,502 of 4,502 predictions match the
+saved ones. Ranking approved by omp under the student's 1/12 delegation. The timing figures
+are provisional until they are repeated on a machine with no other load.
+
+### Ranked insights
+
+**1. Test accuracy is 86.38%, as expected before the test was opened (Lead).**
+
+- *Protocol.* The frozen pipeline (ten width-34 teachers at 60 epochs, the width-24 student at
+  100 epochs, seed 0) was trained on the 25,498 training and validation images. An
+  expectation was committed before the test split was read (`02436e6`): centre 87.0%, 95%
+  interval 85.9% to 88.1%. The test split was then scored once, on CPU in 32-bit precision,
+  through `predict_fn`.
+- *Result.* 3,889 of 4,502 correct: **86.38%**, 95% Wilson interval 85.35% to 87.35%, inside
+  the recorded interval and 0.31 pp below the validation rehearsal (86.69 ± 0.18%).
+- *Where the difference lies.* Clean band 95.41% on test against 95.33% on validation; above
+  τ 14.01% against 13.28% (both at chance); transition band 48.01% against 53.72%. Weighting
+  the validation band accuracies by the test band counts (3,793 clean, 502 transition, 207
+  above τ, against 3,799, 465, and 238) predicts 86.92%, so the band mix favours the test by
+  +0.22 pp and the accuracy within bands costs −0.54 pp, nearly all in the transition band.
+  The test transition band also lies nearer τ (34.5% of it above a `line_ratio` of 2.50
+  against 31.4%), where more labels are random.
+- *Interpretation.* The clean-band agreement shows no sign that step 5's many comparisons
+  overfitted the validation split. The gap is in the band whose labels are partly random.
+- *Limits.* One run on one test set: the 0.2 to 0.4 pp expected from 21% more training
+  images cannot be seen or ruled out (clean band +0.08 pp). The instructor set may have a
+  different band mix; with the same noise the expected accuracy is 86% to 87%.
+
+**2. What the errors are (Lead).**
+
+- 613 errors: 178 above τ (of 207 images, where no model can beat chance), 261 in the
+  transition band, and 174 in the clean band.
+- Of the 174 clean errors, 71 are confusions between `f` and `k` (36 one way, 35 the other),
+  40.8%; 19 of the 24 most confident clean errors are of this kind.
+- Clean-band recall is 95.5% to 99.1% for seven classes, and 88.4% and 88.2% for `f` and `k`.
+- This is the profile the validation rehearsal showed (177 clean errors, 62 `f`/`k`), and it
+  matches step 5's diagnosis that many `f`/`k` errors are confident disagreements with the
+  label.
+- Figures: the confusion matrix, band accuracy against validation, and a gallery of the most
+  confident clean errors.
+
+**3. Efficiency of the submitted file (Lead for the efficiency goal).**
+
+- 79,737 trainable parameters (79,740 in total), 33,755,898 FLOPs per image, 359.3 KB.
+- `predict_fn` on the whole test split (batch 1,024, no XLA), median of 21 runs after a
+  warm-up: 0.040 ms per image on CPU (180 ms for 4,502 images; first call 257 ms) and
+  0.012 ms on GPU (55 ms; first call 1.4 s, which includes GPU start-up).
+- Batch-1 latency over 1,000 calls: median 0.76 ms and 90th percentile 0.95 ms on CPU; 0.53
+  and 0.72 ms on GPU.
+- Hardware: Intel Core i9-14900HX, RTX 4070 Laptop GPU, TensorFlow 2.21.0, Keras 3.15.1.
+- Cell 1 trained the 11 networks in 23.4 GPU minutes.
+
+**4. Reproducibility of training: identical under identical conditions, comparable otherwise
+(Supporting; Section 8).**
+
+- The self-contained Cell 1 code, run on the training split, reproduced the step 5 rehearsal
+  exactly: 4,502 of 4,502 validation predictions for a teacher and for the student.
+- A change of 1.2e-10 in one normalisation constant (adapting it on all training images
+  instead of the first 4,096 clean ones) changed 292 teacher and 252 student predictions by
+  the end of training, with accuracy inside the seed spread (86.67% and 86.52% against 86.65%
+  and 86.96%).
+- Consequence: Cell 1 on another machine gives a comparable model, not the same weights. The
+  `Normalization` layer is numerically the identity here, because the input transform
+  already returns zero-mean, unit-RMS images; it is kept so that the saved architecture is
+  the one that was validated.
+
+**5. Robustness to small changes of the input (Supporting).**
+
+- On validation, five rehearsal students: Gaussian noise of standard deviation 0.02 costs
+  0.14 ± 0.12 pp and 0.05 costs 0.84 ± 0.19 pp; brightness scaled by −5% and +5% costs 0.16
+  and 0.02 pp.
+- A stress test: shifting the image by one pixel costs 20.4 pp (left or right) and 34.7 pp
+  (up or down). The fixed transform assumes the zero-frequency pixel at (16, 16), which holds
+  for all 30,000 images (Section 2.1). The model depends on that convention.
+
+**6. Calibration: correct labels, under-confident probabilities (Brief).**
+
+- Mean confidence 73.5% against 86.4% accuracy; expected calibration error 14.0% over 15
+  bins. Mixup and the softened distillation targets train the network toward spread-out
+  probabilities. The predicted label is unaffected; the probabilities would need rescaling
+  before any other use.
+
+**7. Fit on the training data (Brief).**
+
+- 90.39% on the 25,498 training and validation images: 98.41% clean, 56.26% transition,
+  23.52% above τ (chance 11.1%), so the final model memorised few random labels.
+
+### Order in the report
+
+- **Section 7.1, Final accuracy:** the protocol and the recorded expectation, the validation
+  figure (86.69 ± 0.18%, fixed epochs) and the test figure with its interval, and one table
+  of band accuracies on validation and test with the decomposition (1, 7).
+- **Section 7.2, Error analysis:** the confusion matrix, the `f`/`k` share, per-class clean
+  recall, and a small gallery of confident errors (2).
+- **Section 7.3, Efficiency:** one table for the submitted file with hardware and procedure
+  (3).
+- **Section 7.4, Robustness and calibration:** one small table and two sentences (5, 6).
+- **Section 8:** insight 4, with the limits of insight 1.
+
+### Tried in the notebook, mentioned briefly (step 6)
+
+- The equivalence check of Cell 1 against the rehearsal, and the two `Normalization` variants.
+- The 16-image `predict_fn` contract check and the safe-mode reload in a fresh process.
+
+## Step 7
+
+Added when its report phase starts.

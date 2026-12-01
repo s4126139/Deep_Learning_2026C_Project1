@@ -8,12 +8,11 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 5 — Regularise, tune and shrink. All experiment stages (5A–5K, 5G part 2), Task A fixed-epoch rehearsal (`5g_reh_teacher_e60`, `5g_reh_kd1_w24`), and Task B notebook closing (`notebooks/05_tune.ipynb`) are built, executed top-to-bottom (`P1_RESUME=1`), and pushed; awaiting `omp` verification before Step 5 report phase. Step 0 done 24/11; step 1 25/11; step 2 27/11; step 3 28/11; step 4's report passed omp's review 29/11 and is closed by omp under the 1/12 delegation.
+- **Current step:** 6 — Final evaluation. The final model is trained and saved (`s4126139_project1_model.keras`, 79,737 parameters) and the test split was scored once: **86.38%** (3,889 of 4,502; 95% Wilson interval 85.35–87.35%), inside the interval recorded beforehand. omp verified the build (1/12). Step 5's experiments are closed; its report sections were rewritten by omp and await six caption edits by Neon. Steps 0–4 are done.
 - **Next:**
-  1. `omp` verifies Task A (`5g_reh_teacher_e60`, `5g_reh_kd1_w24`) and Task B (`05_tune.ipynb` closing tables, ceiling, figures, inventory), then briefs Neon for the Step 5 report phase.
-  2. **Final model (omp for the student, Decisions 1/12):** the width-24 plain convnet (79,737 parameters, 0.053 ms per image on CPU) distilled in one generation from ten C-simple + shot noise models. Rehearsal gate passed at `86.69 ± 0.18%` CPU FP32 (`86.70 ± 0.19%` GPU TF32) over 5 seeds at fixed epoch 100.
-  3. Step 5 report phase: omp ranks the step 5 insights in `report/highlights.md`; Neon drafts Section 6.3, updates Sections 4 and 5 for the final model, and writes `explainer/step-5.html`; omp reviews.
-  4. Step 6 (2–3/12), step 7 (4–6/12), buffer 7–9/12. The student reviews the final PDF and reduced notebook (about 5/12) and submits on Canvas.
+  1. Neon (brief `/tmp/neon-step6-report-brief.md`): the leftover step 5 items (captions, `explainer/step-5.html`), Section 7 from `report/highlights.md` (step 6), the report's run count (853), `explainer/step-6.html`, and the Models generator for step 6 rows; the timing of item 7 is repeated once the machine has no other load.
+  2. omp reviews, then briefs step 7: the reduced notebook from the Cell 1 text of `06_final.ipynb`, both execution paths from a fresh kernel (Cell 1 → 3 on CPU in a clean environment), Sections 1, 8, and 9, the AI-use statement, the page check, the tag, and the consistency check.
+  3. The student reviews the final PDF and reduced notebook (about 5/12), makes the repository public at the deadline, and submits on Canvas. Buffer 7–9/12.
   - **Explainer:** light scope until submission (Decisions, 1/12): step 5 and step 6 pages and the Models page data. The second clarity review of the 32 widgets waits until after submission.
   - **Models page** (`bfc0822`, fixes `97a4453`): its data is regenerated from the committed CSV after 5K and 5G are committed.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
@@ -424,6 +423,18 @@ Added items:
 7. **Efficiency of the submitted file:** parameters, FLOPs, file size; `predict_fn` on the whole split on CPU and GPU (median of 21 runs after warm-up, first call separate); batch-1 latency (median and 90th percentile over 1,000 calls); hardware and versions.
 8. **Robustness, on validation with the rehearsal models** (so the test split stays single-use): mild noise, a one-pixel shift, and a brightness change.
 9. Commit the model file (a `.gitignore` exception), inventory table, figures; omp reviews, writes the step 6 insights, and briefs Section 7 and `explainer/step-6.html`. Cell 1's full CPU run from a fresh kernel is step 7's clean-environment check.
+
+**Result (`02436e6`, `7d36336`; verified by omp 1/12).**
+
+- **Cell 1 text and equivalence:** the self-contained training cell reproduces the rehearsal exactly on the training split (4,502 of 4,502 validation predictions for teacher seed 0 and for student seed 0). Adapting `Normalization` on all training images instead of the first 4,096 clean ones moves its mean by 1.2e-10 and changes 292 teacher and 252 student predictions by the end of training, with accuracy inside the seed spread; the final run adapts on all 25,498 images (omp's decision: nothing is left to match bit for bit, and this is the rule the report states).
+- **Final model:** ten teachers (60 epochs) and the student (100 epochs, seed 0) on 25,498 images in 23.4 GPU minutes. File 367,889 bytes, SHA-256 `b121be5e…`, 79,737 trainable parameters, no training-only layer, safe-mode reload passes.
+- **Expectation committed before the test** (`02436e6`): 87.0%, interval 85.9–88.1%.
+- **Test, once, CPU FP32:** 86.38% (3,889 of 4,502), Wilson interval 85.35–87.35%. Clean band 95.41% (3,793 images; validation rehearsal 95.33%), transition 48.01% (502 images; 53.72%), above τ 14.01% (207 images; 13.28%). The band mix favours the test by +0.22 pp and within-band accuracy costs −0.54 pp, nearly all in the transition band. 174 clean errors, 71 of them `f`↔`k`.
+- **omp's checks:** the expectation commit holds no test output and precedes the evaluation commit; accuracy, band counts, and `f`/`k` confusions recomputed from the saved predictions; the submitted file reloaded on CPU gives the same 4,502 predictions; the 842 earlier CSV rows are unchanged at string level (five optional `test_*` columns added; 853 rows).
+- **Efficiency of the file (provisional: the student's MySQL Workbench held about 70% of one core):** CPU 0.040 ms per image (first call 257 ms), batch-1 median 0.76 ms and 90th percentile 0.95 ms; GPU 0.012 ms per image, batch-1 0.53 and 0.72 ms.
+- **Robustness on validation:** noise σ 0.02 costs 0.14 pp and σ 0.05 costs 0.84 pp; brightness ±5% costs at most 0.16 pp; a one-pixel shift (a stress test: it moves the zero-frequency pixel) costs 20 to 35 pp.
+- **Calibration:** mean confidence 73.5% against 86.4% accuracy (ECE 14.0%); labels unaffected.
+- **To fix downstream:** `report/report.ipynb` pins the run count at 842 and the Models generator stops on rows without validation fields; both are in the next brief.
 
 **Done when:** the final model file and the numbers for the report exist.
 
