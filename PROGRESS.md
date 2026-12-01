@@ -368,6 +368,13 @@ Added items:
       - **A-simple + shot noise:** 87.15% after 7 seeds, +0.18 pp over A-simple's ten-seed mean (about 4 SE). Seeds 7–9 follow.
       - **Test-time augmentation** over five rotations lowers accuracy on all four models (−0.12 to −0.26 pp) and is dropped.
       - **Next:** shot noise carried to `minixcep_bn_simple`, then 5J and 5K on C-simple + shot noise.
+    - **Carry-over and 5J (`d408fa9`, verified by omp: 30 rows match).**
+      - **A-simple + shot noise is adopted:** 87.14 ± 0.11% over ten seeds, +0.18 pp (about 4.4 SE unpaired), the highest ten-seed mean so far.
+      - **`minixcep_bn_simple` + shot noise:** 86.94% at two seeds, under the 87.18% gate, so it stops there; shot noise does not help this model.
+      - **5J:** none of the five noise-handling families beats C-simple + shot noise (86.90%).
+        - Within 0.1 pp: `f`↔`k` Forward-T −0.00 pp; co-teaching at 5% −0.06 pp; `f`↔`k` Forward-T plus τ −0.08 pp, which raises clean-band accuracy to 95.70% and lowers memorisation to 14.9%; relabelling the 187 `f`↔`k` images −0.11 pp.
+        - Clearly worse: dropping those images −0.21 pp; co-teaching at 10% −0.27 pp; APL −0.95 pp, and its 1:1 setting diverges; reduced DivideMix −1.02 pp.
+      - **Finding for the report:** DivideMix's two-component mixture on per-sample loss, with no τ, flags 100% of the 1,050 training images above τ, 59% of the transition band, 7–8% of the clean band, and 58–64% of the 187 `f`↔`k` flags. This independently confirms the step 2 noise bands.
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
