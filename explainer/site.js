@@ -6594,6 +6594,15 @@
     return `paired ${pd.n} seeds: ${pd.meanA.toFixed(2)}% → ${pd.meanB.toFixed(2)}% (${diffStr}${extra})`;
   }
 
+  // Morph clauses for the Stage 5I to 5K parts that the ResNet-20 and mini-Xception backbones can carry.
+  function mStage5iClauses(A, B) {
+    const ch = [];
+    if (A.inputTransform.label !== B.inputTransform.label) ch.push(`swaps ${A.inputTransform.label} for ${B.inputTransform.label}`);
+    if (A.bnFolded !== B.bnFolded) ch.push(B.bnFolded ? "folds BatchNorm into the convolutions before saving" : "keeps BatchNorm layers in the saved model");
+    if (A.hasDisk !== B.hasDisk) ch.push(B.hasDisk ? "adds a fixed inner-disk branch (InnerDiskExtract, frozen PCA projection, Dense 32)" : "removes the fixed inner-disk branch (InnerDiskExtract, frozen PCA projection, Dense 32)");
+    return ch;
+  }
+
   // Extract a structural specification directly from an architecture's parsed Keras layers.
   function mArchSpec(arch) {
     const layers = arch.layers || [];
@@ -6636,6 +6645,7 @@
     const reszL = layers.find(l => l.cls === "Resizing");
     const invL = layers.find(l => l.cls === "InverseSpectrum2D");
     const polL = layers.find(l => l.cls === "PolarHalfPlane2D");
+    const sinvL = layers.find(l => l.cls === "SpectralInverse2D");
 
     let inputTransform = { kind: "raw", label: "raw 32×32 spectrum" };
     if (polL) {
@@ -6643,6 +6653,9 @@
       inputTransform = { kind: "polar", logRadius: logR, label: logR ? "PolarHalfPlane2D (16×64 log-radius)" : "PolarHalfPlane2D (16×64 linear-radius)" };
     } else if (hasEarlyConcat && invL) {
       inputTransform = { kind: "inv_concat", label: "2-channel spectrum + sq-inv concatenation" };
+    } else if (sinvL) {
+      const mode = (sinvL.meta && sinvL.meta.mode) || "lin_exp_ifft";
+      inputTransform = { kind: "sinv", mode, label: mode === "lin_exp_ifft" ? "SpectralInverse2D (expm1(6x) + inverse FFT)" : "SpectralInverse2D (sq-inv)" };
     } else if (invL) {
       const mode = (invL.meta && invL.meta.mode) || "autocorr";
       inputTransform = { kind: "inv", mode, label: mode === "autocorr" ? "InverseSpectrum2D (sq-inv)" : "InverseSpectrum2D (zero-phase)" };
@@ -6661,7 +6674,12 @@
       inputTransform = { kind: "log1p", scale: sc, label: sc === 10 ? "Log1pTransform (10x)" : "Log1pTransform (1x)" };
     }
 
-    const spec = { family, inShape, normScope, coords, coordsLayer, inputTransform };
+    // Stage 5I to 5K parts that any backbone family can carry.
+    const hasDisk = layers.some(l => l.cls === "InnerDiskExtract");
+    const bnFolded = arch.id.startsWith("5ibn_");
+    const actL = layers.find(l => (l.cls === "Conv2D" && l.meta && l.meta.activation) || l.cls === "Activation");
+    const activation = actL && actL.meta && actL.meta.activation ? actL.meta.activation : "relu";
+    const spec = { family, inShape, normScope, coords, coordsLayer, inputTransform, hasDisk, bnFolded, activation };
 
     if (family === "dense") {
       const denses = layers.filter(l => l.cls === "Dense");
@@ -6791,14 +6809,16 @@
       if (spec.hasSE) parts.push("SE");
       parts.push(`CNN (${spec.stageWidths.join("-")})`);
       if (spec.inputTransform.kind !== "raw") parts.push(`with ${spec.inputTransform.label}`);
+      if (spec.hasDisk) parts.push("and a fixed inner-disk branch");
       if (spec.head !== "GAP") parts.push(`+ ${spec.head} head`);
       return parts.join(" ");
     }
+    const extra5i = (spec.inputTransform.kind === "sinv" ? ` on ${spec.inputTransform.label}` : "") + (spec.hasDisk ? " with a fixed inner-disk branch" : "");
     if (spec.family === "resnet20") {
-      return `${spec.preact ? "pre-activation " : ""}CIFAR ResNet-20 (${spec.stageWidths.join("-")}, 9 BN blocks)`;
+      return `${spec.preact ? "pre-activation " : ""}CIFAR ResNet-20 (${spec.stageWidths.join("-")}, ${spec.bnFolded ? "9 residual blocks, BN folded" : "9 BN blocks"})${extra5i}`;
     }
     if (spec.family === "xception") {
-      return `mini-Xception (${spec.stageWidths.join("-")} depthwise-separable blocks)`;
+      return `mini-Xception (${spec.stageWidths.join("-")} depthwise-separable blocks${spec.bnFolded ? ", BN folded" : ""})${extra5i}`;
     }
     if (spec.family === "convnext") {
       return "micro ConvNeXt (7×7 depthwise convolutions + LayerNorm)";
@@ -6914,6 +6934,8 @@
         else ch.push(`replaces ${A.stageNorm} with ${B.stageNorm}`);
       }
       if (A.hasSE !== B.hasSE) ch.push(B.hasSE ? "adds Squeeze-and-Excitation channel gating" : "removes Squeeze-and-Excitation gating");
+      if (A.activation !== B.activation) ch.push(`switches the convolution activations from ${A.activation} to ${B.activation}`);
+      if (A.hasDisk !== B.hasDisk) ch.push(B.hasDisk ? "adds a fixed inner-disk branch (InnerDiskExtract, frozen PCA projection, Dense 32) beside the convolutions" : "removes the fixed inner-disk branch (InnerDiskExtract, frozen PCA projection, Dense 32)");
       // 8. Head
       if (A.head !== B.head) ch.push(`replaces the ${A.head} head with ${B.head}`);
 
@@ -6926,10 +6948,14 @@
       if (A.baseWidth !== B.baseWidth) {
         ch.push(`${B.baseWidth > A.baseWidth ? "widens" : "narrows"} CIFAR ResNet-20 channels from ${A.stageWidths.join("-")} to ${B.stageWidths.join("-")} across all 9 residual blocks`);
       }
-      core = mJoinClauses(ch);
+      mStage5iClauses(A, B).forEach(c => ch.push(c));
+      core = ch.length ? mJoinClauses(ch) : `Keeps the CIFAR ResNet-20 layers of ${prevArch.id}`;
     } else if (A.family === "xception" && B.family === "xception") {
       const wA = A.stageWidths.join("-"), wB = B.stageWidths.join("-");
-      core = `${B.stageWidths[0] >= A.stageWidths[0] ? "Widens" : "Narrows"} mini-Xception separable residual widths from ${wA} to ${wB}`;
+      const ch = [];
+      if (wA !== wB) ch.push(`${B.stageWidths[0] >= A.stageWidths[0] ? "widens" : "narrows"} mini-Xception separable residual widths from ${wA} to ${wB}`);
+      mStage5iClauses(A, B).forEach(c => ch.push(c));
+      core = ch.length ? mJoinClauses(ch) : `Keeps the mini-Xception layers of ${prevArch.id}`;
     } else if (A.family === "pretrained" && B.family === "pretrained") {
       const ch = [];
       if (A.subLayers !== B.subLayers) {
@@ -8056,11 +8082,11 @@
   }
 
   /* ---------------------------------------------------------------------
-     WIDGET 4: STAGE 5G FINALISTS SIDE BY SIDE AT ONE SHARED GEOMETRIC SCALE
+     WIDGET 4: FINAL MODEL AND ITS CANDIDATES SIDE BY SIDE AT ONE SHARED GEOMETRIC SCALE
      --------------------------------------------------------------------- */
   function initModelsFinalists(root) {
     const D = window.MODELS_DATA;
-    if (!D || !D.finalists5g) return;
+    if (!D || !D.finalCandidates || !D.finalModel) return;
     const archById = {};
     D.architectures.forEach(a => { archById[a.id] = a; });
 
@@ -8069,64 +8095,46 @@
     const openBtn = root.querySelector("[data-mf-open-player]");
     const resetBtn = root.querySelector(".btn-reset");
 
-    const S = { view: "all-acc", selKey: "mem_w20_autocorr" };
+    // Row 1 is the final model (fixed-epoch rehearsal); the rest is the Stage 5G part 2 comparison table.
+    const FM = D.finalModel;
+    const ROWS = [Object.assign({ isFinal: true, withinX: true, isTop: false }, FM)]
+      .concat(D.finalCandidates.map(c => Object.assign({ isFinal: false }, c)));
+    const S = { view: "all-acc", selKey: FM.key };
 
     function visibleList() {
-      let list = D.finalists5g.slice();
+      let list = ROWS.slice();
       if (S.view === "within-x") list = list.filter(f => f.withinX);
       if (S.view === "single-cell1") list = list.filter(f => f.cell1Models === 1);
-      if (S.view === "all-params") list.sort((a, b) => a.trainableParams - b.trainableParams);
+      if (S.view === "all-params") list.sort((a, b) => a.trainableParams - b.trainableParams || b.meanPct - a.meanPct);
       else list.sort((a, b) => b.meanPct - a.meanPct || a.trainableParams - b.trainableParams);
       return list;
     }
 
-    // Draw a finalist's 3D slab silhouette at one STRICTLY SHARED spatial and channel scale.
-    function drawSharedSilhouette(parent, fin, x0, cy) {
-      const arch = archById[fin.archId];
-      const isEns = arch && arch.diagramKind === "ensemble";
-      const isRes = arch && arch.diagramKind === "residual";
-      const hasInv = fin.input.toLowerCase().includes("sq-inv") || fin.input.toLowerCase().includes("dual");
-      const hasCrop = fin.input.includes("24x24");
-      // Determine stage base width (16, 20, 24, or 32) from params
-      let baseW = 32;
-      if (fin.trainableParams < 90000) baseW = 16;
-      else if (fin.trainableParams < 130000 || isEns) baseW = 20;
-      else if (fin.trainableParams < 200000) baseW = 24;
-
-      const drawChain = (yCenter, sc, invFlag, cropFlag) => {
-        const s0 = cropFlag ? 24 : 32;
-        const stages = [
-          { sh: [s0, s0, 1], kind: invFlag ? "transform" : (cropFlag ? "transform" : "input") },
-          { sh: [s0, s0, baseW], kind: "conv", res: isRes },
-          { sh: [s0 / 2, s0 / 2, baseW * 2], kind: "conv", res: isRes },
-          { sh: [s0 / 4, s0 / 4, baseW * 4], kind: "conv", res: isRes },
-          { sh: [9], kind: "dense" }
-        ];
-        let cx = x0 + 18;
-        stages.forEach((st, si) => {
-          const b = mDrawSlab3D(parent, cx, yCenter, st.sh, st.kind, { scale: sc, linearThick: true });
-          if (st.res) {
-            mSvgEl("path", {
-              d: `M${(b.left - 3).toFixed(1)},${(yCenter - 2).toFixed(1)} Q${cx.toFixed(1)},${(b.top - 7).toFixed(1)} ${(b.right + 3).toFixed(1)},${(yCenter - 2).toFixed(1)}`,
-              fill: "none", stroke: "#1e6b43", "stroke-width": "1.5"
-            }, parent);
-          }
-          const stepW = (b.right - b.left) + (si === 3 ? 20 : 18);
-          cx += stepW;
-        });
-        return cx;
-      };
-
-      if (isEns) {
-        // Two parallel width-20 towers converging to green Average dot!
-        const end1 = drawChain(cy - 13, 0.34, false, false);
-        drawChain(cy + 13, 0.34, true, false);
-        const ax = Math.min(542, end1 + 8);
-        mSvgEl("circle", { cx: ax, cy, r: 9, fill: "#e8f6ee", stroke: "#1e6b43", "stroke-width": "1.6" }, parent);
-        mSvgEl("text", { x: ax, y: cy + 3.8, "text-anchor": "middle", class: "m-plus-txt" }, parent).textContent = "μ";
-      } else {
-        drawChain(cy, 0.56, hasInv, hasCrop);
-      }
+    // Draw a model's 3D slab silhouette at one STRICTLY SHARED spatial and channel scale,
+    // straight from its diagram steps (input transform, every convolution step, softmax).
+    function drawSharedSilhouette(parent, f, x0, cy) {
+      const arch = archById[f.archId];
+      if (!arch) return;
+      const steps = arch.visualSteps.filter(s => s.branch === "main" || s.branch === "top");
+      const tf = steps.find(s => s.kind === "transform" && s.outShape.length === 3);
+      const chain = [{ sh: tf ? tf.outShape : [32, 32, 1], kind: "transform" }]
+        .concat(steps.filter(s => s.kind === "conv").map(s => ({ sh: s.outShape, kind: "conv", res: !!s.hasSkip })))
+        .concat([{ sh: [9], kind: "dense" }]);
+      const sc = 0.56;
+      let left = x0 + 6;
+      chain.forEach(st => {
+        const dims = mSlabDims(st.sh, sc, { linearThick: true });
+        const w = dims.is1D ? 52 * sc : dims.faceW + Math.max(5, dims.thick);
+        const cx = left + w / 2;
+        const b = mDrawSlab3D(parent, cx, cy, st.sh, st.kind, { scale: sc, linearThick: true });
+        if (st.res) {
+          mSvgEl("path", {
+            d: `M${(b.left - 3).toFixed(1)},${(cy - 2).toFixed(1)} Q${cx.toFixed(1)},${(b.top - 7).toFixed(1)} ${(b.right + 3).toFixed(1)},${(cy - 2).toFixed(1)}`,
+            fill: "none", stroke: "#1e6b43", "stroke-width": "1.5"
+          }, parent);
+        }
+        left += w + 13;
+      });
     }
 
     function render() {
@@ -8142,12 +8150,12 @@
       svg.setAttribute("width", String(W));
       svg.setAttribute("height", String(H));
       svg.innerHTML = "";
-      mSvgEl("title", {}, svg).textContent = "Eleven Stage 5G finalists drawn to one shared 3D slab scale";
+      mSvgEl("title", {}, svg).textContent = "The final model and its candidates drawn to one shared 3D slab scale";
 
       // Column headers
-      mSvgEl("text", { x: 14, y: 20, class: "mf-head" }, svg).textContent = "Finalist (plain name & run key)";
+      mSvgEl("text", { x: 14, y: 20, class: "mf-head" }, svg).textContent = "Model (short name & run key)";
       mSvgEl("text", { x: 268, y: 20, class: "mf-head" }, svg).textContent = "Architecture to one shared 3D scale (H×W & width)";
-      mSvgEl("text", { x: 590, y: 20, class: "mf-head" }, svg).textContent = "10-seed val accuracy (85–87%)";
+      mSvgEl("text", { x: 590, y: 20, class: "mf-head" }, svg).textContent = "Val accuracy (86–87.5%)";
       mSvgEl("text", { x: 786, y: 20, class: "mf-head" }, svg).textContent = "Params & Cell 1";
 
       list.forEach((f, i) => {
@@ -8163,18 +8171,18 @@
         }, svg);
 
         mSvgEl("rect", { x: 8, y: y + 3, width: W - 16, height: rowH - 6, rx: 8, class: "mf-row-bg" }, g);
-        mSvgEl("text", { x: 18, y: y + 25, class: "mf-name" }, g).textContent = f.plainName;
-        mSvgEl("text", { x: 18, y: y + 44, class: "mf-key" }, g).textContent = f.key + " · " + f.input;
+        mSvgEl("text", { x: 18, y: y + 25, class: "mf-name" }, g).textContent = f.shortName;
+        mSvgEl("text", { x: 18, y: y + 44, class: "mf-key" }, g).textContent = f.key + " · " + f.nSeeds + " seeds";
 
         drawSharedSilhouette(g, f, 266, cy);
 
-        // Accuracy bar (85.0% -> 87.0%)
+        // Accuracy bar (86.0% -> 87.5%)
         const bx = 590, bw = 112;
-        const frac = Math.max(0.05, Math.min(1, (f.meanPct - 85.0) / 2.0));
+        const frac = Math.max(0.05, Math.min(1, (f.meanPct - 86.0) / 1.5));
         mSvgEl("rect", { x: bx, y: y + 15, width: bw, height: 11, rx: 3, class: "mf-acc-track" }, g);
         mSvgEl("rect", { x: bx, y: y + 15, width: (bw * frac).toFixed(1), height: 11, rx: 3, class: "mf-acc-bar" + (f.withinX ? " is-top" : "") }, g);
         mSvgEl("text", { x: bx, y: y + 43, class: "mf-val" }, g).textContent = `${f.meanPct.toFixed(2)} ± ${f.sdPct.toFixed(2)}%`;
-        const diffStr = f.isTop ? "top" : `${f.diffVsTopPp.toFixed(2)} pp`;
+        const diffStr = f.isFinal ? "fixed ep." : (f.isTop ? "top" : mFmtSignedPp(f.diffVsTopPp));
         mSvgEl("text", { x: bx + 118, y: y + 25, class: "mf-sub" }, g).textContent = diffStr;
 
         // Params & Cell 1 pill
@@ -8184,26 +8192,28 @@
         const pillTxtCls = f.withinX ? "mf-xpill-txt" : "mf-c1pill-txt";
         mSvgEl("rect", { x: 786, y: y + 32, width: 112, height: 18, rx: 9, class: pillCls }, g);
         mSvgEl("text", { x: 842, y: y + 45, "text-anchor": "middle", class: pillTxtCls }, g).textContent =
-          (f.isXPick ? "X-pick · " : (f.withinX ? "≤X · " : "")) + c1Txt;
+          (f.isFinal ? "Final · " : (f.withinX ? "≤X · " : "")) + c1Txt;
       });
 
-      const sel = D.finalists5g.find(f => f.key === S.selKey) || list[0];
+      const sel = ROWS.find(f => f.key === S.selKey) || list[0];
       if (sel) {
-        const xNote = sel.isTop
-          ? "Most accurate 10-seed finalist."
-          : (sel.isXPick
-            ? `Inside X = 0.50 pp (${sel.diffVsTopPp.toFixed(2)} pp from top): the X-rule pick by trainable parameters.`
+        const top = ROWS.find(f => f.isTop);
+        const xNote = sel.isFinal
+          ? `The final model: the submitted pipeline run with fixed epochs and no early stopping (${sel.nTeachers} teachers stopped at epoch ${sel.teacherStopEpoch}, then the student for ${sel.studentEpochs} epochs). Its accuracy is therefore not selected on validation, unlike the other rows; the same network distilled with early stopping is the row ${mEsc(sel.tenSeedSameNetworkKeys.join(" and "))}.`
+          : (sel.isTop
+            ? "Most accurate ten-seed model."
             : (sel.withinX
-              ? `Inside X = 0.50 pp (${sel.diffVsTopPp.toFixed(2)} pp from top).`
-              : `${sel.diffVsTopPp.toFixed(2)} pp below top (outside X = 0.50 pp, kept for the efficiency frontier).`));
-        setNotice(root, `<b>${mEsc(sel.plainName)} (<code>${mEsc(sel.key)}</code>):</b> <b>${sel.meanPct.toFixed(2)}% ± ${sel.sdPct.toFixed(2)}</b> over ${sel.nSeeds} seeds, <b>${mFmtInt(sel.trainableParams)}</b> trainable parameters, ${mFmtFlops(sel.flopsPerImage)} FLOPs, logged CPU ${mFmtCpu(sel.cpuMsMed)}, Cell 1 trains <b>${sel.cell1Models}</b> model(s). ${xNote}`);
+              ? `Inside X = 0.50 pp (${mFmtSignedPp(sel.diffVsTopPp)} from ${mEsc(top.shortName)}).`
+              : `Context only: ${sel.nSeeds} seeds, so it is not a ten-seed candidate (${mFmtSignedPp(sel.diffVsTopPp)} from the top, unpaired).`));
+        setNotice(root, `<b>${mEsc(sel.plainName)} (<code>${mEsc(sel.key)}</code>):</b> <b>${sel.meanPct.toFixed(2)}% ± ${sel.sdPct.toFixed(2)}</b> over ${sel.nSeeds} seeds, <b>${mFmtInt(sel.trainableParams)}</b> trainable parameters, ${mFmtFlops(sel.flopsPerImage)} FLOPs, interleaved CPU ${sel.cpuInterleavedMs.toFixed(3)} ms/img, Cell 1 trains <b>${sel.cell1Models}</b> model(s). ${mEsc(sel.description)}. ${xNote}`);
       }
 
       // Full comparison table inside Explain more
-      let th = '<div class="table-wrap"><table><tr><th>Finalist</th><th>Input</th><th class="num">10-seed val acc</th><th class="num">vs Top</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Logged CPU</th><th class="num">Cell 1 models</th></tr>';
-      D.finalists5g.forEach(f => {
+      let th = '<div class="table-wrap"><table><tr><th>Model</th><th>Run groups</th><th class="num">Seeds</th><th class="num">Val acc</th><th class="num">vs Top</th><th class="num">Trainable params</th><th class="num">FLOPs</th><th class="num">Interleaved CPU</th><th class="num">Cell 1 models</th></tr>';
+      ROWS.forEach(f => {
         const hl = f.key === S.selKey ? ' class="hl-row"' : "";
-        th += `<tr${hl}><td>${mEsc(f.plainName)} (<code>${mEsc(f.key)}</code>)</td><td>${mEsc(f.input)}</td><td class="num">${f.meanPct.toFixed(2)}% ± ${f.sdPct.toFixed(2)}</td><td class="num">${f.isTop ? "0.00 pp" : f.diffVsTopPp.toFixed(2) + " pp"}</td><td class="num">${mFmtInt(f.trainableParams)}</td><td class="num">${mFmtFlops(f.flopsPerImage)}</td><td class="num">${mFmtCpu(f.cpuMsMed)}</td><td class="num">${f.cell1Models}</td></tr>`;
+        const groups = f.configKeys.map(k => `<code>${mEsc(k)}</code>`).join(", ");
+        th += `<tr${hl}><td>${mEsc(f.plainName)}</td><td>${groups}</td><td class="num">${f.nSeeds}</td><td class="num">${f.meanPct.toFixed(2)}% ± ${f.sdPct.toFixed(2)}</td><td class="num">${f.isTop ? "0.00 pp" : mFmtSignedPp(f.diffVsTopPp)}</td><td class="num">${mFmtInt(f.trainableParams)}</td><td class="num">${mFmtFlops(f.flopsPerImage)}</td><td class="num">${f.cpuInterleavedMs.toFixed(3)} ms/img</td><td class="num">${f.cell1Models}</td></tr>`;
       });
       th += "</table></div>";
       tableBox.innerHTML = th;
@@ -8220,18 +8230,18 @@
     });
     if (openBtn) {
       openBtn.addEventListener("click", () => {
-        const sel = D.finalists5g.find(f => f.key === S.selKey);
+        const sel = ROWS.find(f => f.key === S.selKey);
         if (sel && window.ModelsPageAPI) {
           window.ModelsPageAPI.loadArchitecture(sel.archId, { animateMorph: false, scroll: true });
         }
       });
     }
-    if (resetBtn) resetBtn.addEventListener("click", () => { S.view = "all-acc"; S.selKey = "mem_w20_autocorr"; render(); });
+    if (resetBtn) resetBtn.addEventListener("click", () => { S.view = "all-acc"; S.selKey = FM.key; render(); });
     render();
   }
 
   /* ---------------------------------------------------------------------
-     EXPERIMENT TIMELINE HYDRATOR (ALL 96 ARCHITECTURES IN EXPERIMENT ORDER)
+     EXPERIMENT TIMELINE HYDRATOR (EVERY ARCHITECTURE IN EXPERIMENT ORDER)
      --------------------------------------------------------------------- */
   function initModelsTimeline() {
     const D = window.MODELS_DATA;
@@ -8606,26 +8616,60 @@
         decisionText: "Paired at seed 0 against the 5C tuned main model (86.49%), polar resampling lost 0.84 to 1.09 pp and centre-zoom lost 0.24 to 0.60 pp, confirming Cartesian 32×32 convolutions remain best."
       }));
 
-      // 5G summary card
+      // 5G part 1 card (the eleven earlier finalists; Stages 5H to 5K came after it)
       const topFin = D.finalists5g[0];
       const xFin = D.finalists5g.find(f => f.isXPick);
       s5Late.appendChild(makeFamilyCard({
-        title: "Stage 5G · Ten-seed finalist confirmation (Part 1 done, Part 2 timing pending)",
+        title: "Stage 5G part 1 · Ten-seed confirmation of the Stage 5E and 5F finalists",
         purpose: "Confirm eleven diverse finalists across ten paired seeds (0 to 9), screen narrow-model distillation, and measure Cell 1 self-contained training cost.",
         changed: "No new layer graph: extends the top eleven Stage 5E/5F architectures to 10 seeds and screens distillation into mem_w20_autocorr (−0.27 pp paired at seed 0) and mem_w24_autocorr (−0.02 pp paired at seed 0), both failing the +0.25 pp gate.",
-        decision: "finalist",
-        decisionText: `Top 10-seed accuracy is ${topFin.plainName} (${topFin.key}, ${topFin.meanPct.toFixed(2)}% ± ${topFin.sdPct.toFixed(2)}, 11 Cell 1 models). By trainable parameters within X = 0.50 pp, ${xFin.plainName} (${xFin.key}, ${xFin.meanPct.toFixed(2)}% ± ${xFin.sdPct.toFixed(2)}, ${mFmtInt(xFin.trainableParams)} params, 1 Cell 1 model) is the current pick. Compare all eleven to one scale in Lab 4 below.`
+        decision: "carried",
+        decisionText: `Top 10-seed accuracy at this point was ${mEsc(topFin.plainName)} (${mEsc(topFin.key)}, ${topFin.meanPct.toFixed(2)}% ± ${topFin.sdPct.toFixed(2)}, 11 Cell 1 models), and ${mEsc(xFin.plainName)} (${mEsc(xFin.key)}, ${xFin.meanPct.toFixed(2)}% ± ${xFin.sdPct.toFixed(2)}, ${mFmtInt(xFin.trainableParams)} params, 1 Cell 1 model) was the smallest model within X = 0.50 pp of it. Stages 5H to 5K below then moved to the decompressed input, and the final model was chosen from their candidates (Lab 4).`
       }));
 
-      // 5H in progress card
-      s5Late.appendChild(makeFamilyCard({
-        title: "Stage 5H · Longer cosine schedules and complete augmentation sweep",
-        purpose: "Test 150-epoch and 300-epoch cosine schedules plus 21 single spectrum-safe augmentations (including ±1°, ±3°, and ±6° rotations), greedy stacking, RandAugment, and TrivialAugment before Stage 5G Part 2 interleaved CPU timing.",
-        changed: "Training-only augmentation layers (stripped before saving .keras) on the unchanged 162,777-parameter mem_w24_autocorr architecture; any recipe passing +0.25 pp is confirmed across ten seeds on mem_w24_autocorr, mem_w20_autocorr, and kd_autocorr.",
-        chipHtml: '<span class="chip doing">in progress</span>',
-        decision: "inprogress",
-        decisionText: "Currently running on the GPU. Re-running explainer/tools/build_models_data.py after Stage 5H finishes will automatically add every new run to this page."
-      }));
+      // Stages 5H to 5K and the 5G rehearsal: one card per stage, straight from models-data.js
+      (D.stage5late || []).forEach(card => {
+        let cfgHtml = `<details><summary>All ${card.nConfigs} run groups of this stage (${card.nRuns} runs)</summary><div class="table-wrap"><table><tr><th>Run group</th><th>Part</th><th>Network</th><th class="num">Val acc</th><th class="num">Params</th></tr>`;
+        card.configs.forEach(c => {
+          const a = byId[c.archId];
+          cfgHtml += `<tr><td><code>${mEsc(c.configKey)}</code></td><td>${mEsc(c.stageTag)}</td><td>${mEsc(a ? a.plainName : c.archId)}</td><td class="num">${mEsc(mFmtAcc(c))}</td><td class="num">${mFmtInt(c.trainableParams)}</td></tr>`;
+        });
+        cfgHtml += "</table></div></details>";
+        s5Late.appendChild(makeFamilyCard({
+          title: card.title,
+          purpose: card.purpose,
+          changed: card.changed,
+          spotlightId: card.spotlightId,
+          spotlightPrevId: card.spotlightPrevId,
+          ids: card.archIds,
+          extraHtml: cfgHtml,
+          decision: card.decision,
+          decisionText: mEsc(card.decisionText)
+        }));
+      });
+
+      // Final model card
+      const fm = D.finalModel;
+      const topCand = (D.finalCandidates || []).find(c => c.isTop);
+      if (fm && topCand && byId[fm.archId] && byId[fm.teacher.archId]) {
+        const fmRow = (lbl, key, st, hl) =>
+          `<tr${hl ? ' class="hl-row"' : ""}><td>${lbl}</td><td><code>${mEsc(key)}</code></td><td class="num">${mEsc(mFmtAcc(st))}</td><td class="num">${mFmtInt(st.trainableParams)}</td><td class="num">${mFmtFlops(st.flopsPerImage)}</td></tr>`;
+        const fmHtml = '<div class="table-wrap"><table><tr><th>Part of the pipeline</th><th>Run group</th><th class="num">Val acc</th><th class="num">Trainable params</th><th class="num">FLOPs</th></tr>' +
+          fmRow(`${fm.nTeachers} teachers (${mEsc(byId[fm.teacher.archId].plainName)}), each stopped at epoch ${fm.teacherStopEpoch}`, fm.teacherKey, fm.teacher, false) +
+          fmRow(`Student, the saved final model (${fm.studentEpochs} epochs)`, fm.key, fm, true) +
+          "</table></div>";
+        s5Late.appendChild(makeFamilyCard({
+          title: fm.plainName,
+          purpose: fm.description + ".",
+          changed: "No new layer graph: the width-24 network of Stage 5K, trained by knowledge distillation (T = 2, α = 0.5) from the ten teachers, with every model trained for a fixed number of epochs instead of early stopping on validation.",
+          spotlightId: fm.archId,
+          spotlightPrevId: fm.teacher.archId,
+          extraHtml: fmHtml,
+          chipHtml: '<span class="m-dec m-dec-kept">Final model</span>',
+          decision: "kept",
+          decisionText: `Chosen among the ten-seed candidates within X = 0.50 pp of the most accurate one (${mEsc(topCand.plainName)}, ${topCand.meanPct.toFixed(2)}%): it has ${mFmtInt(fm.trainableParams)} trainable parameters against ${mFmtInt(topCand.trainableParams)} and an interleaved CPU time of ${fm.cpuInterleavedMs.toFixed(3)} ms per image against ${topCand.cpuInterleavedMs.toFixed(3)} ms. Cell 1 trains ${fm.cell1Models} models (${fm.nTeachers} teachers and the student). Compare it with every candidate in Lab 4 below.`
+        }));
+      }
     }
   }
 

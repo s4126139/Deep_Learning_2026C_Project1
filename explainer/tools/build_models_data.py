@@ -5,6 +5,10 @@ Reads:
   - models/*.keras (or the main checkout's models/ when running in a git worktree)
     via zipfile + json + h5py, without importing TensorFlow
   - artifacts/step5_finalists_10seed.json (exact 10-seed finalist run groupings)
+  - artifacts/step5_5g_part2_timing_fp32.json (Stage 5G part 2 candidate table: Cell 1
+    model counts and interleaved CPU medians; every accuracy is still recomputed
+    from the CSV and cross-checked against this file)
+  - artifacts/step5_5g_rehearsal_summary.json (which run group is the final model)
 
 Groups runs into distinct canonical architectures (ignoring seeds and layers that
 are active only during training), verifies weight counts against total_params in
@@ -34,6 +38,8 @@ import h5py
 ROOT = Path(__file__).resolve().parents[2]
 CSV_PATH = ROOT / "artifacts" / "experiments.csv"
 FINALISTS_JSON = ROOT / "artifacts" / "step5_finalists_10seed.json"
+PART2_JSON = ROOT / "artifacts" / "step5_5g_part2_timing_fp32.json"
+REHEARSAL_JSON = ROOT / "artifacts" / "step5_5g_rehearsal_summary.json"
 OUT_JS = ROOT / "explainer" / "models-data.js"
 
 # Local models/ first; fall back to the main checkout when run inside a worktree.
@@ -116,16 +122,49 @@ def broadcast_shape(shapes: list[tuple[int, ...]]) -> tuple[int, ...]:
     return tuple(out)
 
 
+def fusable_activations(layers: list[dict[str, Any]]) -> dict[str, str]:
+    """Map each standalone Activation layer to the linear conv/dense layer it completes.
+
+    Conv2D(linear) -> Activation("relu") computes exactly the same function as
+    Conv2D(activation="relu"). Step 5 builders that can insert BatchNorm between the
+    two (and fold it away before saving) write the first form, later builders write
+    the second, so both forms must land in one architecture.
+    """
+    consumers: Counter[str] = Counter()
+    for layer in layers:
+        for src, _ in get_inbounds(layer):
+            consumers[src] += 1
+    by_name = {l["name"]: l for l in layers}
+    out: dict[str, str] = {}
+    for layer in layers:
+        if layer["class_name"] != "Activation":
+            continue
+        inb = get_inbounds(layer)
+        if len(inb) != 1:
+            continue
+        src = by_name[inb[0][0]]
+        if (
+            src["class_name"] in ("Conv2D", "SeparableConv2D", "Dense")
+            and src["config"].get("activation", "linear") == "linear"
+            and consumers[src["name"]] == 1
+        ):
+            out[layer["name"]] = src["name"]
+    return out
+
+
 def canonical_signature(model_cfg: dict[str, Any]) -> tuple[Any, ...]:
     """Build a canonical inference-graph signature ignoring names & training-only layers."""
     layers = model_cfg["config"]["layers"]
     skip_map: dict[str, str] = {}
     kept: list[dict[str, Any]] = []
+    fused_act = fusable_activations(layers)
+    by_name = {l["name"]: l for l in layers}
+    act_override = {src: by_name[act]["config"]["activation"] for act, src in fused_act.items()}
     for layer in layers:
         cn = layer["class_name"]
         nm = layer["name"]
         inb = [s for s, _ in get_inbounds(layer)]
-        if cn in TRAIN_ONLY_LAYERS:
+        if cn in TRAIN_ONLY_LAYERS or nm in fused_act:
             assert len(inb) == 1, f"Training-only layer {nm} has {len(inb)} inputs"
             src = inb[0]
             while src in skip_map:
@@ -185,9 +224,13 @@ def canonical_signature(model_cfg: dict[str, Any]) -> tuple[Any, ...]:
                 "pad_r",
                 "pad_theta",
                 "interpolation",
+                "exp_k",
+                "per_img_l2",
+                "radius",
             ):
                 if k in c:
-                    spec.append((k, freeze(c[k])))
+                    v = act_override[layer["name"]] if k == "activation" and layer["name"] in act_override else c[k]
+                    spec.append((k, freeze(v)))
             sig.append((cn, tuple(resolved), tuple(spec)))
     return tuple(sig)
 
@@ -218,6 +261,8 @@ def layer_kind(cls: str) -> str:
         "Log1pTransform",
         "HalfPlaneSlice",
         "CenterCrop2D",
+        "SpectralInverse2D",
+        "InnerDiskExtract",
         "PolarHalfPlane2D",
         "CircularAnglePad2D",
         "ZeroPadding2D",
@@ -280,6 +325,12 @@ def extract_layer_meta(layer: dict[str, Any]) -> dict[str, Any]:
         meta["logRadius"] = bool(c.get("log_radius", False))
     elif cn == "InverseSpectrum2D":
         meta["mode"] = c.get("mode", "autocorr")
+    elif cn == "SpectralInverse2D":
+        meta["mode"] = c.get("mode", "lin_exp_ifft")
+        meta["expK"] = float(c.get("exp_k", 6.0))
+        meta["perImgL2"] = bool(c.get("per_img_l2", True))
+    elif cn == "InnerDiskExtract":
+        meta["radius"] = float(c.get("radius", 8.0))
     elif cn == "CenterCrop2D":
         meta["cropSize"] = int(c["crop_size"])
     elif cn == "PolarHalfPlane2D":
@@ -395,6 +446,23 @@ def parse_functional_graph(
             elif cn == "HalfPlaneSlice":
                 h, w, ch0 = in_shapes[0]
                 out_shape = (h // 2 + 1, w, ch0)
+            elif cn == "SpectralInverse2D":
+                # Reads channel 0 only and returns one channel (out[..., None]).
+                h, w, _ = in_shapes[0]
+                out_shape = (h, w, 1)
+            elif cn == "InnerDiskExtract":
+                # Same mask as the layer's build(): r <= radius, upper half-plane plus
+                # the left half of the centre row (one pixel of each symmetric pair).
+                h, w, ch0 = in_shapes[0]
+                rad = float(c.get("radius", 8.0))
+                n_pix = sum(
+                    1
+                    for yy in range(h)
+                    for xx in range(w)
+                    if math.sqrt((yy - h // 2) ** 2 + (xx - w // 2) ** 2) <= rad
+                    and (yy < h // 2 or (yy == h // 2 and xx <= w // 2))
+                )
+                out_shape = (n_pix * ch0,)
             elif cn == "CenterCrop2D":
                 cs = int(c["crop_size"])
                 out_shape = (cs, cs, in_shapes[0][2])
@@ -491,6 +559,8 @@ def parse_functional_graph(
             rec["subLayerCount"] = sub_total_layers
             rec["subTrainableCount"] = sub_trainable_layers
             rec["subLayers"] = sub_layers_parsed
+        if cn == "InnerDiskExtract":
+            rec["meta"]["nPixels"] = out_shape[0] // in_shapes[0][2]
         kept_records.append(rec)
 
     name_to_idx = {r["name"]: i for i, r in enumerate(kept_records)}
@@ -754,6 +824,18 @@ def build_visual_steps(
             steps.append(s)
         return steps
 
+    # 3b. Step 5 stages 5I to 5K: fixed inner-disk branch, BN-folded backbones, and
+    #     convnets whose activation is a separate layer after each convolution.
+    #     (diagram_kind keeps naming the backbone family, so the disk branch is detected by its layer.)
+    if any(l["cls"] == "InnerDiskExtract" for l in layers):
+        return _disk_branch_steps(layers, arch_id)
+    if (
+        diagram_kind in ("linear_cnn", "xception", "residual")
+        and _conv_act_pairs(layers)
+        and not any(l["cls"] == "BatchNormalization" for l in layers)
+    ):
+        return _condense_chain(layers, layers, arch_id, "main")
+
     # 4. Deep residual / Xception / ConvNeXt / SE / BN-2x2 models: group into clean blocks
     #    while keeping simple <= 14-layer models completely layer-by-layer!
     if len(layers) <= 14 and diagram_kind not in ("residual", "xception", "convnext"):
@@ -1010,6 +1092,226 @@ def build_visual_steps(
     return steps
 
 
+ACT_NAMES = {"relu": "ReLU", "gelu": "GELU", "silu": "SiLU", "softmax": "softmax", "sigmoid": "sigmoid", "tanh": "tanh"}
+
+
+def _conv_act_pairs(layers: list[dict[str, Any]]) -> dict[int, int]:
+    """Map conv layer idx -> idx of the standalone Activation layer that completes it."""
+    consumers: Counter[int] = Counter(p for l in layers for p in l["inbounds"])
+    pairs: dict[int, int] = {}
+    for l in layers:
+        if l["cls"] != "Activation" or len(l["inbounds"]) != 1:
+            continue
+        src = layers[l["inbounds"][0]]
+        if src["cls"] in ("Conv2D", "SeparableConv2D") and "activation" not in src["meta"] and consumers[src["idx"]] == 1:
+            pairs[src["idx"]] = l["idx"]
+    return pairs
+
+
+def _fused_conv_step(conv: dict[str, Any], act: dict[str, Any]) -> dict[str, Any]:
+    """One diagram step for Conv2D(linear) followed by its own Activation layer."""
+    s = _single_layer_step(conv)
+    act_name = ACT_NAMES.get(act["meta"]["activation"], act["meta"]["activation"])
+    assert s["detail"].endswith(" with ReLU activation."), s["detail"]
+    s["detail"] = s["detail"][: -len(" with ReLU activation.")] + f", followed by a separate {act_name} Activation layer (drawn as one step)."
+    s["params"] = conv["params"] + act["params"]
+    s["outShape"] = act["outShape"]
+    return s
+
+
+def _condense_chain(
+    chain: list[dict[str, Any]],
+    layers: list[dict[str, Any]],
+    arch_id: str,
+    branch: str,
+) -> list[dict[str, Any]]:
+    """Diagram steps for one path of a Stage 5I to 5K model (every layer counted once).
+
+    `chain` is the path's layers in graph order; `layers` is the whole model (needed to
+    pair each linear convolution with its standalone Activation layer).
+    """
+    pairs = _conv_act_pairs(layers)
+    act_of = {c: a for c, a in pairs.items()}
+    fused_acts = set(pairs.values())
+    folded_bn = arch_id.startswith("5ibn_")
+    fold_note = " BatchNorm was folded into the convolution weights before saving, so no BatchNorm layer remains." if folded_bn else ""
+
+    n_front = 0
+    while n_front < len(chain) and chain[n_front]["kind"] in ("input", "transform"):
+        n_front += 1
+    n_tail = len(chain)
+    while n_tail > n_front and chain[n_tail - 1]["kind"] in ("head_pool", "dense"):
+        n_tail -= 1
+    front, body, tail = chain[:n_front], chain[n_front:n_tail], chain[n_tail:]
+
+    steps: list[dict[str, Any]] = [_single_layer_step(l) for l in front]
+
+    def plain_steps(seq: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        out = []
+        for x in seq:
+            if x["idx"] in fused_acts:
+                continue
+            if x["idx"] in act_of:
+                out.append(_fused_conv_step(x, layers[act_of[x["idx"]]]))
+            else:
+                out.append(_single_layer_step(x))
+        return out
+
+    def res_of(x: dict[str, Any]) -> tuple[int, int]:
+        return (x["outShape"][0], x["outShape"][1])
+
+    add_pos = [i for i, x in enumerate(body) if x["cls"] == "Add"]
+    if not add_pos:
+        steps.extend(plain_steps(body))
+    elif any(x["cls"] == "SeparableConv2D" for x in body):
+        # Mini-Xception: plain stem convolutions, then one step per separable residual block.
+        first_sep = next(i for i, x in enumerate(body) if x["cls"] == "SeparableConv2D")
+        steps.extend(plain_steps(body[:first_sep]))
+        cur: list[dict[str, Any]] = []
+        blk_idx = 0
+        rest = body[first_sep:]
+        for j, x in enumerate(rest):
+            cur.append(x)
+            is_add = x["cls"] == "Add"
+            next_is_act = j + 1 < len(rest) and rest[j + 1]["cls"] == "Activation" and rest[j + 1]["inbounds"] == [x["idx"]]
+            closes = (is_add and not next_is_act) or (
+                x["cls"] == "Activation" and len(cur) >= 2 and cur[-2]["cls"] == "Add"
+            )
+            if not closes:
+                continue
+            blk_idx += 1
+            n_sep = sum(1 for y in cur if y["cls"] == "SeparableConv2D")
+            pools = [y for y in cur if y["cls"] == "MaxPooling2D"]
+            projs = [y for y in cur if y["cls"] == "Conv2D" and y["meta"]["kernel"] == [1, 1]]
+            assert len(projs) == 1 and len(cur) == n_sep + len(pools) + 1 + sum(1 for y in cur if y["cls"] in ("Add", "Activation")), (
+                f"Unexpected separable block layout in {arch_id}: {[y['cls'] for y in cur]}"
+            )
+            c_out = cur[-1]["outShape"][-1]
+            proj_stride = (projs[0]["meta"].get("strides") or [1, 1])[0]
+            if pools:
+                p = pools[0]["meta"]
+                down = f"a {p['pool'][0]}x{p['pool'][1]} stride-{p['strides'][0]} MaxPool on the main path and a 1x1 stride-{proj_stride} convolution on the skip path"
+            else:
+                down = "no pooling on the main path and a 1x1 convolution on the skip path"
+            steps.append(
+                {
+                    "label": f"SepConv block {blk_idx} + skip ({c_out})",
+                    "short": f"SepRes {blk_idx} ({c_out})",
+                    "cls": "SeparableResBlock",
+                    "kind": "conv",
+                    "outShape": cur[-1]["outShape"],
+                    "params": sum(y["params"] for y in cur),
+                    "detail": f"{n_sep} depthwise-separable 3x3 convolutions ({c_out} channels) with {down}; the two paths are added and passed through ReLU.{fold_note}",
+                    "branch": "main",
+                    "skipFrom": None,
+                    "hasSkip": True,
+                    "hasBN": False,
+                }
+            )
+            cur = []
+        assert not cur, f"Layers left over after the last separable block in {arch_id}: {[y['cls'] for y in cur]}"
+    else:
+        # CIFAR-style residual stack: stem, then one step per spatial resolution.
+        first_add = body[add_pos[0]]
+        stem_last_idx = min(first_add["inbounds"])
+        stem = [x for x in body if x["idx"] <= stem_last_idx]
+        steps.extend(plain_steps(stem))
+        groups: list[list[dict[str, Any]]] = []
+        cur = []
+        for x in body[len(stem):]:
+            if cur and x["cls"] == "Conv2D" and res_of(x) != res_of(cur[-1]) and x["inbounds"] == [cur[-1]["idx"]]:
+                groups.append(cur)
+                cur = []
+            cur.append(x)
+        if cur:
+            groups.append(cur)
+        for gi, grp in enumerate(groups, 1):
+            n_adds = sum(1 for y in grp if y["cls"] == "Add")
+            n_conv3 = sum(1 for y in grp if y["cls"] == "Conv2D" and y["meta"]["kernel"] == [3, 3])
+            projs = [y for y in grp if y["cls"] == "Conv2D" and y["meta"]["kernel"] == [1, 1]]
+            assert n_adds >= 1 and n_conv3 == 2 * n_adds, f"Unexpected residual stage layout in {arch_id}"
+            h_out, w_out, c_out = grp[-1]["outShape"]
+            proj_txt = ""
+            if projs:
+                st = (projs[0]["meta"].get("strides") or [1, 1])[0]
+                proj_txt = f"; the first block halves the resolution with stride-{st} convolutions and a 1x1 stride-{st} skip projection" if st > 1 else "; the first block uses a 1x1 skip projection"
+            steps.append(
+                {
+                    "label": f"Stage {gi}: {n_adds} residual blocks ({c_out})",
+                    "short": f"Stage {gi} ({n_adds}xRes {c_out})",
+                    "cls": "ResidualStage",
+                    "kind": "conv",
+                    "outShape": grp[-1]["outShape"],
+                    "params": sum(y["params"] for y in grp),
+                    "detail": f"{n_adds} residual blocks ({n_conv3} 3x3 convolutions, {len(grp)} layers) at {h_out}x{w_out}x{c_out} with skip additions{proj_txt}.{fold_note}",
+                    "branch": "main",
+                    "skipFrom": None,
+                    "hasSkip": True,
+                    "hasBN": False,
+                }
+            )
+
+    steps.extend(_single_layer_step(l) for l in tail)
+    for s in steps:
+        s["branch"] = branch
+    return steps
+
+
+def _disk_branch_steps(layers: list[dict[str, Any]], arch_id: str) -> list[dict[str, Any]]:
+    """Champion-style models: a convolutional path on the inverse-FFT input (top track)
+    beside a fixed inner-disk frequency branch (bottom track), concatenated before softmax."""
+    concat_idx = next(i for i, l in enumerate(layers) if l["cls"] == "Concatenate")
+    c_in = layers[concat_idx]["inbounds"]
+    assert len(c_in) == 2 and layers[0]["cls"] == "InputLayer", f"Unexpected disk-branch layout in {arch_id}"
+
+    def ancestors(start_idx: int) -> set[int]:
+        seen = {start_idx}
+        stack = [start_idx]
+        while stack:
+            u = stack.pop()
+            for p in layers[u]["inbounds"]:
+                if p != 0 and p not in seen:
+                    seen.add(p)
+                    stack.append(p)
+        return seen
+
+    sets = [ancestors(c_in[0]), ancestors(c_in[1])]
+    assert not (sets[0] & sets[1]), f"Disk branch and conv path share layers in {arch_id}"
+    disk_i = next(i for i, s in enumerate(sets) if any(layers[j]["cls"] == "InnerDiskExtract" for j in s))
+    disk_set, main_set = sets[disk_i], sets[1 - disk_i]
+    assert len(disk_set) + len(main_set) + 1 + (len(layers) - concat_idx) == len(layers), (
+        f"Layers outside both branches in {arch_id}"
+    )
+
+    steps: list[dict[str, Any]] = [{**_single_layer_step(layers[0]), "branch": "shared"}]
+    steps.extend(_condense_chain([layers[i] for i in sorted(main_set)], layers, arch_id, "top"))
+    for i in sorted(disk_set):
+        l = layers[i]
+        s = _single_layer_step(l)
+        if l["cls"] == "Dense" and not l["trainable"]:
+            n_in = l["inShape"][0]
+            s["label"] = f"Frozen PCA projection ({n_in} to {l['meta']['units']})"
+            s["short"] = f"PCA {l['meta']['units']}"
+            s["detail"] = (
+                f"Fixed Dense layer ({l['params']:,} non-trainable weights): standardises the {n_in} disk pixels and projects them onto "
+                f"{l['meta']['units']} principal components fitted once on clean-band training images; never updated by gradient descent."
+            )
+            s["frozen"] = True
+        elif l["cls"] == "Dense":
+            s["label"] = f"Disk Dense {l['meta']['units']} ({l['meta'].get('activation', 'linear')})"
+            s["short"] = f"Disk D{l['meta']['units']}"
+        s["branch"] = "bottom"
+        steps.append(s)
+    for i in range(concat_idx, len(layers)):
+        s = _single_layer_step(layers[i])
+        if layers[i]["cls"] == "Concatenate":
+            a, b = (layers[j]["outShape"][-1] for j in c_in)
+            s["detail"] = f"Concatenates the {a} pooled convolution features with the {b} inner-disk features into one {a + b}-vector."
+        s["branch"] = "merge"
+        steps.append(s)
+    return steps
+
+
 def _summarize_stage_block(grp: list[dict[str, Any]], stage_idx: int) -> dict[str, Any]:
     has_skip = any(x["cls"] == "Add" for x in grp)
     has_se = any(x["cls"] == "Multiply" for x in grp)
@@ -1096,6 +1398,47 @@ def _single_layer_step(l: dict[str, Any]) -> dict[str, Any]:
             if mode == "autocorr"
             else "Fixed in-model 2-D inverse FFT of the raw magnitude (zero-phase inverse), zero trainable weights."
         )
+    elif cn == "SpectralInverse2D":
+        mode = m.get("mode", "lin_exp_ifft")
+        k_s = f"{m.get('expK', 6.0):g}"
+        l2_s = ", then divides each image by its root-mean-square value (per-image L2 normalisation)" if m.get("perImgL2", True) else ""
+        if mode == "lin_exp_ifft":
+            label = f"SpectralInverse2D (expm1({k_s}x) + iFFT)"
+            short = "Decomp. + iFFT"
+            detail = (
+                f"Fixed in-model transform with zero weights: undoes the log compression of the stored spectrum with expm1({k_s}x), "
+                "zeroes the DC pixel (16, 16), applies a 2-D inverse FFT to reach lag space (the autocorrelation if the decompressed values are a power spectrum)"
+                f"{l2_s}."
+            )
+        elif mode == "lin_exp":
+            label = f"SpectralInverse2D (expm1({k_s}x), no iFFT)"
+            short = "Decompress"
+            detail = (
+                f"Fixed in-model transform with zero weights: undoes the log compression with expm1({k_s}x) and zeroes the DC pixel (16, 16), "
+                f"staying in the frequency domain (no inverse FFT){l2_s}."
+            )
+        elif mode == "autocorr":
+            label = "SpectralInverse2D (sq-inv)"
+            short = "Sq-Inv FFT"
+            detail = (
+                "Fixed in-model 2-D inverse FFT of the squared input (autocorrelation if raw magnitudes) with zero weights; "
+                f"no decompression and the DC pixel is kept{l2_s}."
+            )
+        else:
+            assert mode == "sq_only", f"Unknown SpectralInverse2D mode: {mode}"
+            label = "SpectralInverse2D (x², no iFFT)"
+            short = "Square"
+            detail = (
+                "Fixed in-model transform with zero weights: squares the input and zeroes the DC pixel (16, 16), "
+                f"staying in the frequency domain (no inverse FFT){l2_s}."
+            )
+    elif cn == "InnerDiskExtract":
+        label = f"InnerDiskExtract (r ≤ {m['radius']:g})"
+        short = "Inner disk"
+        detail = (
+            f"Fixed gather with zero weights: keeps the {m['nPixels']} unique pixels within radius {m['radius']:g} of the Fourier origin (16, 16), "
+            "one from each point-symmetric pair, as a flat vector."
+        )
     elif cn == "CenterCrop2D":
         cs = m["cropSize"]
         label = f"CenterCrop2D ({cs}x{cs})"
@@ -1147,7 +1490,8 @@ def _single_layer_step(l: dict[str, Any]) -> dict[str, Any]:
         ext_s = (" " + ",".join(extra)) if extra else ""
         label = f"Conv2D {k[0]}x{k[1]} ({f}{ext_s})"
         short = f"Conv {f}" + (f" d{d[0]}" if d else (f" s{st[0]}" if st else ""))
-        detail = f"{f} learned {k[0]}x{k[1]} filters ({pad} padding" + (f", dilation {d[0]}" if d else "") + (f", stride {st[0]}" if st else "") + ") with ReLU activation."
+        act_s = ACT_NAMES.get(m.get("activation", "relu"), m.get("activation", "relu"))
+        detail = f"{f} learned {k[0]}x{k[1]} filters ({pad} padding" + (f", dilation {d[0]}" if d else "") + (f", stride {st[0]}" if st else "") + f") with {act_s} activation."
     elif cn == "MaxPooling2D":
         p = m["pool"]
         label = f"MaxPooling2D ({p[0]}x{p[1]})"
@@ -1247,7 +1591,17 @@ def classify_stage(step: int, first_key: str) -> tuple[str, str]:
         return "step5_explore", "Step 5 · Stage 5F Exploration"
     if first_key.startswith("5g_"):
         return "step5_finalists", "Step 5 · Stage 5G Finalists"
-    return "step5_5h", "Step 5 · Stage 5H Augmentation Sweep"
+    if first_key.startswith("5h_"):
+        return "step5_5h", "Step 5 · Stage 5H Augmentation Sweep"
+    if first_key.startswith("5ibn_"):
+        return "step5_5ibn", "Step 5 · Stage 5I-BN BatchNorm Backbones (Folded)"
+    if first_key.startswith("5i_"):
+        return "step5_5i", "Step 5 · Stage 5I Decompressed-Input Champions"
+    if first_key.startswith("5j_"):
+        return "step5_5j", "Step 5 · Stage 5J Noise Handling"
+    if first_key.startswith("5k_"):
+        return "step5_5k", "Step 5 · Stage 5K Width and Activation Re-Tuning"
+    raise ValueError(f"No stage defined for step {step} run group: {first_key}")
 
 
 # Curated plain names, purposes, changes, and decisions grounded in PROGRESS.md,
@@ -2124,6 +2478,123 @@ CURATED_META: dict[str, dict[str, str]] = {
         "decision": "dropped",
         "decisionReason": "Scored 86.25% at seed 0 (-0.24 pp paired at seed 0 vs 5C tuned main 86.49%), confirming the remaining f/k errors are label overlap rather than resolution.",
     },
+    "5i_champC": {
+        "plainName": "Champion C / A network (decompressed input + inner-disk branch)",
+        "purpose": "Reproduce the autoresearch champions under the project protocol: feed the convnet the decompressed, inverse-transformed spectrum and add a small fixed branch that reads the central frequencies directly.",
+        "changed": "Replaces InverseSpectrum2D with SpectralInverse2D (expm1(6x), DC removed, per-image L2, inverse FFT), uses widths 34-34-68-68-136 with one Stage 3 convolution, and concatenates a frozen PCA-72 projection of the 99 inner-disk pixels (plus a 32-unit Dense layer) to the pooled features.",
+        "baseId": "5f_mem_w24_autocorr",
+        "baseContext": "the width-24 squared-input model of Stage 5F",
+        "decision": "carried",
+        "decisionReason": "Champion C (one model) scored 86.45% ± 0.15 and Champion A (the same network distilled, 11 models in Cell 1) 86.82% ± 0.13 over ten seeds; the ablations then removed the inner disk and Forward-T, giving the simpler network that every later stage uses.",
+    },
+    "5i_ablate_no_disk": {
+        "plainName": "C-simple network (width-34 plain CoordConv on decompressed input)",
+        "purpose": "Test whether the inner-disk branch earns its 2,624 trainable weights, and serve as the settled base for Stages 5H (H2 to H4), 5J, and 5K.",
+        "changed": "Removes the whole inner-disk branch (SpectralInverse2D, InnerDiskExtract, frozen PCA projection, Dense 32, Concatenate), leaving one plain path: SpectralInverse2D, Normalization, AddCoords2D, five 3x3 convolutions (34-34-68-68-136), GAP, softmax.",
+        "baseId": "5i_champC",
+        "baseContext": "Champion C with its inner-disk branch",
+        "decision": "kept",
+        "decisionReason": "Without the disk it tied Champion C over five seeds; without Forward-T as well (C-simple) it reached 86.70% ± 0.12 over ten seeds, and with shot-noise augmentation and distillation (A-simple + shot noise) 87.14% ± 0.11, the most accurate ten-seed model. Ten of these networks are the teachers of the final model. Runs saved with a separate Activation layer and runs saved with the activation inside Conv2D compute the same function and are grouped here.",
+    },
+    "5i_ablate_autocorr_input": {
+        "plainName": "Champion C with the squared input instead of decompression",
+        "purpose": "Isolate how much of Champion C's accuracy comes from the expm1(6x) decompression rather than from the rest of the recipe.",
+        "changed": "Switches both SpectralInverse2D layers to the earlier squared input (inverse FFT of x² on the convolution path, x² with DC removed on the disk branch) with no per-image L2 normalisation.",
+        "baseId": "5i_champC",
+        "baseContext": "Champion C with the decompressed input",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.03% at seed 0, 0.36 pp below Champion C at the same seed (86.38%), so the decompressed input stays.",
+    },
+    "5ibn_resnet20_w16_bn": {
+        "plainName": "ResNet-20 (width 16) on Champion C's recipe, BN folded",
+        "purpose": "Check whether a BatchNorm ResNet-20 stops memorising random labels once it trains with Champion C's input, augmentation, and Forward-T loss.",
+        "changed": "Swaps the five-convolution backbone for a CIFAR ResNet-20 (9 residual blocks, widths 16-32-64) trained with BatchNorm and PreciseBN; BatchNorm is folded into the convolutions before saving, so the saved model has none.",
+        "baseId": "5i_champC",
+        "baseContext": "Champion C's plain five-convolution backbone",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.61% at seed 0 with 274,393 trainable parameters, no better than the 161,481-parameter Champion C, so it received no further seeds.",
+    },
+    "5ibn_minixcep_bn": {
+        "plainName": "Mini-Xception on Champion C's recipe, BN folded",
+        "purpose": "Check whether a small depthwise-separable network with BatchNorm matches Champion C at fewer parameters.",
+        "changed": "Swaps the backbone for two stem convolutions and three separable residual blocks (48-96-160) trained with BatchNorm and PreciseBN, keeping the inner-disk branch; BatchNorm is folded into the convolutions before saving.",
+        "baseId": "5i_champC",
+        "baseContext": "Champion C's plain five-convolution backbone",
+        "decision": "carried",
+        "decisionReason": "Scored 86.67% ± 0.20 over five seeds at 99,865 trainable parameters (+0.19 pp against Champion C), so the variant without the disk and Forward-T was run next.",
+    },
+    "5ibn_minixcep_bn_simple": {
+        "plainName": "Mini-Xception, BN folded (no inner disk, no Forward-T)",
+        "purpose": "Give the mini-Xception the same simplification as C-simple and confirm it over ten seeds.",
+        "changed": "Removes the inner-disk branch from the BN-folded mini-Xception: two stem convolutions, three separable residual blocks (48-96-160), GAP, softmax.",
+        "baseId": "5ibn_minixcep_bn",
+        "baseContext": "the mini-Xception with the inner-disk branch",
+        "decision": "finalist",
+        "decisionReason": "Scored 87.08% ± 0.18 over ten seeds as one undistilled model with 97,241 parameters, a tie with the most accurate candidate; it was not chosen because its interleaved CPU time is the slowest of the candidates (0.120 ms per image).",
+    },
+    "5k_w16": {
+        "plainName": "C-simple at width 16",
+        "purpose": "Lowest point of the Stage 5K width curve on the decompressed input.",
+        "changed": "Narrows C-simple from widths 34-68-136 to 16-32-64 (35,881 parameters).",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple at width 34",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.04% over two seeds, too far below the width-34 base.",
+    },
+    "5k_w20": {
+        "plainName": "C-simple at width 20",
+        "purpose": "Test whether width 20 stays within X = 0.50 pp of the most accurate model.",
+        "changed": "Narrows C-simple to widths 20-40-80 (55,649 parameters).",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple at width 34",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.56% ± 0.12 over eight seeds and 86.46% when distilled (two seeds), which cannot reach the 86.64% bar.",
+    },
+    "5k_w24": {
+        "plainName": "Final model network: width-24 plain CoordConv on decompressed input",
+        "purpose": "Find the smallest plain convnet that stays within X = 0.50 pp of the most accurate ten-seed model once it is distilled.",
+        "changed": "Narrows C-simple to widths 24-24-48-48-96 (79,737 trainable parameters, 33.8M FLOPs); the layers are otherwise identical.",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple at width 34",
+        "decision": "kept",
+        "decisionReason": "Final model. Standalone it scored 86.52% (two seeds); distilled it reached 86.80% ± 0.09 and 86.79% ± 0.16 over ten seeds, inside the X band at half the parameters of the most accurate candidate. The submitted pipeline (5g_reh_kd1_w24: one generation of distillation from ten width-34 teachers, fixed epochs, no early stopping) scored 86.70% ± 0.19 over five seeds.",
+    },
+    "5k_w28": {
+        "plainName": "C-simple at width 28",
+        "purpose": "Middle point of the Stage 5K width curve.",
+        "changed": "Narrows C-simple to widths 28-56-112 (108,145 parameters).",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple at width 34",
+        "decision": "reference",
+        "decisionReason": "Scored 86.90% ± 0.09 over three seeds as one undistilled model; kept as context in the final comparison because it was not run at ten seeds.",
+    },
+    "5k_w40": {
+        "plainName": "C-simple at width 40",
+        "purpose": "Check whether the decompressed input rewards more width than 34.",
+        "changed": "Widens C-simple to widths 40-80-160 (219,289 parameters).",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple at width 34",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.77% over two seeds, no gain over width 34 at 38% more parameters.",
+    },
+    "5k_act_gelu": {
+        "plainName": "C-simple with GELU activations",
+        "purpose": "Screen GELU against ReLU on the decompressed input.",
+        "changed": "Replaces ReLU with GELU in all five convolutions; layers and parameter count are unchanged.",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple with ReLU",
+        "decision": "dropped",
+        "decisionReason": "Scored 86.95% over two seeds, inside the screening noise of about 0.2 pp around the base (86.90%), so ReLU stays.",
+    },
+    "5k_act_silu": {
+        "plainName": "C-simple with SiLU activations",
+        "purpose": "Screen SiLU against ReLU on the decompressed input.",
+        "changed": "Replaces ReLU with SiLU in all five convolutions; layers and parameter count are unchanged.",
+        "baseId": "5i_ablate_no_disk",
+        "baseContext": "C-simple with ReLU",
+        "decision": "dropped",
+        "decisionReason": "Scored 87.11% over two seeds (+0.21 pp unpaired), the size of the largest gain expected by chance across about 20 two-seed screens; recorded as screening noise, not confirmed.",
+    },
 }
 
 
@@ -2216,9 +2687,39 @@ def variant_stage_tag(step: int, key: str) -> str:
         if "soup" in key:
             return "5F · Model soup"
         return "5F · Exploration"
+    if key.startswith("5g_reh_"):
+        return "5G · Fixed-epoch rehearsal"
     if key.startswith("5g_"):
         return "5G · Finalist confirmation"
-    return "5H · Augmentation sweep"
+    if key.startswith("5h_"):
+        if key.startswith("5h_h1_"):
+            return "5H · H1 schedule"
+        if "_h4_" in key:
+            return "5H · H4 ten-seed confirmation"
+        if "_h3_" in key:
+            return "5H · H3 stacks and policies"
+        if "_neg_" in key:
+            return "5H · Negative control"
+        return "5H · H2 single augmentation"
+    if key.startswith("5ibn_"):
+        return "5I-BN · BatchNorm backbone"
+    if key.startswith("5i_"):
+        if key.startswith("5i_ablate_"):
+            return "5I · Ablation"
+        if key.startswith("5i_ext_"):
+            return "5I-Extra · Settled base"
+        return "5I · Champion reproduction"
+    if key.startswith("5j_"):
+        return "5J · Noise handling"
+    if key.startswith("5k_"):
+        if "_kd" in key:
+            return "5K · Distillation"
+        if key.startswith("5k_hp_"):
+            return "5K · Hyperparameter"
+        if key.startswith("5k_act_"):
+            return "5K · Activation"
+        return "5K · Width curve"
+    raise ValueError(f"No stage tag defined for step {step} run group: {key}")
 
 
 def main() -> None:
@@ -2584,6 +3085,238 @@ def main() -> None:
         ],
     }
 
+    # Stages 5H to 5K and the 5G rehearsal: one card per stage, driven by run-group prefix.
+    def multi_stat(keys: list[str]) -> dict[str, Any]:
+        sub = [r for r in rows if int(r["step"]) == 5 and r["rung_or_screen"] in keys]
+        assert sub, f"Missing step 5 run groups {keys}"
+        assert len({int(r["seed"]) for r in sub}) == len(sub), f"Duplicate seeds across {keys}"
+        assert len({(r["trainable_params"], r["flops_per_image"]) for r in sub}) == 1, f"Mixed networks across {keys}"
+        aids = {arch_by_config_key[(5, k)] for k in keys}
+        assert len(aids) == 1, f"Run groups {keys} span several architectures: {aids}"
+        return {
+            "configKeys": keys,
+            "archId": aids.pop(),
+            "trainableParams": int(sub[0]["trainable_params"]),
+            "totalParams": int(sub[0]["total_params"]),
+            "flopsPerImage": int(sub[0]["flops_per_image"]),
+            **compute_acc_stats(sub),
+        }
+
+    def stage_configs(prefixes: tuple[str, ...]) -> list[dict[str, Any]]:
+        seen: dict[str, list[dict[str, str]]] = {}
+        for r in rows:
+            k = r["rung_or_screen"]
+            if int(r["step"]) == 5 and k.startswith(prefixes):
+                seen.setdefault(k, []).append(r)
+        return [
+            {
+                "configKey": k,
+                "stageTag": variant_stage_tag(5, k),
+                "archId": arch_by_config_key[(5, k)],
+                "trainableParams": int(g[0]["trainable_params"]),
+                "hypothesis": g[0]["hypothesis"],
+                **compute_acc_stats(g),
+            }
+            for k, g in seen.items()
+        ]
+
+    def fmt(st: dict[str, Any]) -> str:
+        if st["nSeeds"] >= 3:
+            return f"{st['meanPct']:.2f}% ± {st['sdPct']:.2f} over {st['nSeeds']} seeds"
+        return f"{st['meanPct']:.2f}% over {st['nSeeds']} seed{'s' if st['nSeeds'] > 1 else ''}"
+
+    part2 = json.loads(PART2_JSON.read_text(encoding="utf-8"))
+    rehearsal = json.loads(REHEARSAL_JSON.read_text(encoding="utf-8"))
+
+    # Final comparison table of Stage 5G part 2. Accuracies are recomputed from the CSV;
+    # the JSON supplies only Cell 1 model counts and interleaved CPU medians.
+    CAND_RUNS: dict[str, tuple[list[str], str, str]] = {
+        "champA_nodisk_nofwdT_5h": (["5h_a_h4_carry"], "A-simple + shot noise (width 34, distilled)", "C-simple network distilled from the ten Stage 5E dual-domain teachers, trained with shot-noise augmentation"),
+        "minixcep_bn_simple": (["5ibn_minixcep_bn_simple"], "Mini-Xception, BN folded", "One undistilled depthwise-separable model; BatchNorm folded into the convolutions before saving"),
+        "champA_nodisk_nofwdT": (["5i_ext_champA_simple"], "A-simple (width 34, distilled)", "C-simple network distilled from the ten Stage 5E dual-domain teachers"),
+        "champC_nodisk_nofwdT_5h": (["5h_c_m_shot_noise", "5h_c_h4_h2_m"], "C-simple + shot noise (width 34)", "One undistilled width-34 plain CoordConv model trained with shot-noise augmentation; ten of these are the final model's teachers"),
+        "champA": (["5i_champA"], "Champion A (inner disk, Forward-T, distilled)", "Width-34 network with the inner-disk branch, Forward-T loss, and distillation"),
+        "5k_kd_w24": (["5k_kd_w24"], "Width 24, distilled from A-simple (two generations)", "Final model network distilled from ten A-simple models, which were themselves distilled"),
+        "5k_kd1_w24_t4": (["5k_kd1_w24_t4"], "Width 24, distilled from the Stage 5E teachers (one generation)", "Final model network distilled in one generation from the ten Stage 5E dual-domain teachers"),
+        "champC_nodisk_nofwdT": (["5i_ablate_nodisk_nofwdT"], "C-simple (width 34)", "One undistilled width-34 plain CoordConv model on the decompressed input"),
+        "5k_w28_3s": (["5k_w28"], "Width 28 standalone (three seeds)", "One undistilled width-28 model; context only because it was not run at ten seeds"),
+    }
+    # Row labels short enough for the 250 px name column of Lab 4.
+    CAND_SHORT = {
+        "champA_nodisk_nofwdT_5h": "A-simple + shot noise (w34, KD)",
+        "minixcep_bn_simple": "Mini-Xception, BN folded",
+        "champA_nodisk_nofwdT": "A-simple (w34, KD)",
+        "champC_nodisk_nofwdT_5h": "C-simple + shot noise (w34)",
+        "champA": "Champion A (disk, Fwd-T, KD)",
+        "5k_kd_w24": "Width 24, KD from A-simple",
+        "5k_kd1_w24_t4": "Width 24, KD from 5E teachers",
+        "champC_nodisk_nofwdT": "C-simple (w34)",
+        "5k_w28_3s": "Width 28 standalone",
+    }
+    final_candidates: list[dict[str, Any]] = []
+    table_keys = [row["Model"] for row in part2["comparison_table_rows"]]
+    assert sorted(table_keys) == sorted(CAND_RUNS), f"Stage 5G part 2 table changed: {table_keys}"
+    for row in part2["comparison_table_rows"]:
+        ckey = row["Model"]
+        keys, pname, pdesc = CAND_RUNS[ckey]
+        st = multi_stat(keys)
+        audit = part2["fp32_audit"][ckey]
+        assert st["nSeeds"] == audit["n_seeds"], f"Seed count mismatch on candidate {ckey}"
+        assert math.isclose(st["meanPct"], audit["gpu_tf32_mean_pct"], rel_tol=0.0, abs_tol=1e-9), (
+            f"Candidate mean mismatch on {ckey}: {st['meanPct']} vs {audit['gpu_tf32_mean_pct']}"
+        )
+        assert st["trainableParams"] == int(row["Params (folded)"]), f"Parameter mismatch on candidate {ckey}"
+        assert st["flopsPerImage"] == int(row["FLOPs"]), f"FLOPs mismatch on candidate {ckey}"
+        final_candidates.append(
+            {
+                "key": ckey,
+                "plainName": pname,
+                "shortName": CAND_SHORT[ckey],
+                "description": pdesc,
+                "isCandidate": row["Status"].startswith("Candidate"),
+                "cell1Models": int(row["Cell 1 Models"]),
+                "cpuInterleavedMs": float(row["CPU med (ms/img)"]),
+                **st,
+            }
+        )
+    final_candidates.sort(key=lambda x: (-x["meanPct"], x["trainableParams"]))
+    top_cand = max((c for c in final_candidates if c["nSeeds"] == 10), key=lambda x: x["meanPct"])
+    assert top_cand["key"] == part2["top_cpu_fp32_key"], "Most accurate ten-seed candidate differs from Stage 5G part 2"
+    for c in final_candidates:
+        c["diffVsTopPp"] = c["meanPct"] - top_cand["meanPct"]
+        c["isTop"] = c["key"] == top_cand["key"]
+        c["withinX"] = c["nSeeds"] == 10 and -c["diffVsTopPp"] <= 0.50
+        assert c["withinX"] == c["isCandidate"], f"X-band status of {c['key']} differs from Stage 5G part 2"
+
+    # The final model: the fixed-epoch rehearsal of the submitted pipeline.
+    fspec = rehearsal["final_model_spec"]
+    final_st = multi_stat([fspec["student_config"]])
+    teacher_st = multi_stat([fspec["teacher_config"]])
+    assert final_st["trainableParams"] == int(fspec["student_params"]), "Final model parameter count mismatch"
+    assert final_st["flopsPerImage"] == int(fspec["student_flops"]), "Final model FLOPs mismatch"
+    assert final_st["nSeeds"] == int(rehearsal["student_kd1_w24"]["n_seeds"]), "Final model seed count mismatch"
+    assert math.isclose(final_st["meanPct"], rehearsal["student_kd1_w24"]["gpu_mean_pct"], rel_tol=0.0, abs_tol=1e-9), (
+        "Final model rehearsal mean differs from the CSV"
+    )
+    assert math.isclose(teacher_st["meanPct"], rehearsal["teachers_e60"]["indiv_gpu_mean_pct"], rel_tol=0.0, abs_tol=1e-9), (
+        "Rehearsal teacher mean differs from the CSV"
+    )
+    n_teachers = teacher_st["nSeeds"]
+    same_net = [c for c in final_candidates if c["archId"] == final_st["archId"] and c["nSeeds"] == 10]
+    assert same_net, "No ten-seed candidate shares the final model's network"
+    final_model = {
+        "key": fspec["student_config"],
+        "plainName": "Final model: width-24 plain CoordConv, distilled from ten width-34 teachers",
+        "shortName": "Final model (width 24, distilled)",
+        "description": (
+            f"Width-24 plain CoordConv convnet on the decompressed inverse-transform input, distilled in one generation from "
+            f"{n_teachers} width-34 C-simple + shot noise teachers; fixed epochs, no early stopping"
+        ),
+        "teacherKey": fspec["teacher_config"],
+        "teacher": teacher_st,
+        "nTeachers": n_teachers,
+        "cell1Models": n_teachers + 1,
+        "teacherStopEpoch": int(fspec["teacher_stop_epoch"]),
+        "studentEpochs": int(fspec["student_epochs"]),
+        "predictBatchSize": int(fspec["predict_fn_batch_size"]),
+        "tenSeedSameNetworkKeys": [c["key"] for c in same_net],
+        "cpuInterleavedMs": min(c["cpuInterleavedMs"] for c in same_net),
+        "diffVsTopPp": final_st["meanPct"] - top_cand["meanPct"],
+        **final_st,
+    }
+    arch_by_id[final_st["archId"]]["isFinalModel"] = True
+
+    c_simple = next(c for c in final_candidates if c["key"] == "champC_nodisk_nofwdT")
+    c_shot = next(c for c in final_candidates if c["key"] == "champC_nodisk_nofwdT_5h")
+    a_shot = top_cand
+    xcep = next(c for c in final_candidates if c["key"] == "minixcep_bn_simple")
+    kd1 = next(c for c in final_candidates if c["key"] == "5k_kd1_w24_t4")
+    champ_c, champ_a = cfg_stat(5, "5i_champC"), cfg_stat(5, "5i_champA")
+    w24_base = fin_by_key["mem_w24_autocorr"]
+
+    def stage_card(sid: str, prefixes: tuple[str, ...], stage_ids: tuple[str, ...], **text: Any) -> dict[str, Any]:
+        cfgs = stage_configs(prefixes)
+        assert cfgs, f"No runs for stage card {sid}"
+        return {
+            "id": sid,
+            "archIds": [a["id"] for a in architectures if a["stage"] in stage_ids],
+            "nConfigs": len(cfgs),
+            "nRuns": sum(c["nSeeds"] for c in cfgs),
+            "configs": cfgs,
+            **text,
+        }
+
+    stage5late = [
+        stage_card(
+            "5i", ("5i_", "5ibn_"), ("step5_5i", "step5_5ibn"),
+            title="Stage 5I · Decompressed input, the champions, and their ablations",
+            purpose="Reproduce two models found by a separate automated search: the stored spectra are log-compressed, so undoing the compression inside the model before the inverse FFT gives the convolutions a cleaner input. Then test which parts of those models are needed, and whether BatchNorm backbones work on the same recipe.",
+            changed="Adds SpectralInverse2D (expm1(6x), DC removed, per-image L2, inverse FFT) in place of InverseSpectrum2D, an optional fixed inner-disk branch (InnerDiskExtract and a frozen PCA projection), and BatchNorm ResNet-20 and mini-Xception backbones saved with BatchNorm folded into the convolutions.",
+            spotlightId="5i_champC",
+            spotlightPrevId="5f_mem_w24_autocorr",
+            decision="carried",
+            decisionText=(
+                f"Champion C scored {fmt(champ_c)} and Champion A (distilled) {fmt(champ_a)}. Removing the inner-disk branch and the Forward-T loss gave C-simple "
+                f"({c_simple['trainableParams']:,} parameters, {fmt(c_simple)}), the base for every later stage. The BN-folded mini-Xception without the disk reached {fmt(xcep)} "
+                f"with {xcep['trainableParams']:,} parameters as one undistilled model."
+            ),
+        ),
+        stage_card(
+            "5h", ("5h_",), ("step5_5h",),
+            title="Stage 5H · Longer schedules and the complete augmentation sweep",
+            purpose="Test longer cosine schedules and every spectrum-safe augmentation family (rotations, radial scaling, masks, noise, mixing, repeated views, policies), with a left-right flip and a 90° rotation as negative controls.",
+            changed="No inference layer changes: every augmentation is a training-only layer stripped before saving. H1 ran on the width-24 squared-input model; H2 to H4 were re-based on C-simple once Stage 5I had settled it.",
+            spotlightId="5i_ablate_no_disk",
+            spotlightPrevId="5f_mem_w24_autocorr",
+            decision="kept",
+            decisionText=(
+                f"Shot noise on the power spectrum was the only augmentation confirmed at ten seeds: C-simple + shot noise scored {fmt(c_shot)} and the distilled A-simple + shot noise {fmt(a_shot)}, "
+                f"the most accurate ten-seed model. Stacks, RandAugment, and TrivialAugment added nothing beyond shot noise, and both negative controls lowered accuracy as Step 1 predicted. "
+                f"For comparison, the earlier width-24 squared-input model scored {fmt(w24_base)}."
+            ),
+        ),
+        stage_card(
+            "5j", ("5j_",), ("step5_5j",),
+            title="Stage 5J · Noise-handling methods not yet tried",
+            purpose="Screen the remaining label-noise families on C-simple + shot noise: co-teaching, a reduced DivideMix, a class-dependent Forward-T for the f and k pair, dropping or relabelling 187 flagged f and k images, and the Active-Passive loss.",
+            changed="No inference layer changes: only the loss, the sample selection, or the training labels differ.",
+            decision="dropped",
+            decisionText=f"None of the five families beat C-simple + shot noise ({c_shot['meanPct']:.2f}% over ten seeds) at two seeds, so the training recipe stayed as it was.",
+        ),
+        stage_card(
+            "5k", ("5k_",), ("step5_5k",),
+            title="Stage 5K · Re-tuning, the width curve, and distillation into width 24",
+            purpose="Re-tune C-simple on the decompressed input (learning rate, weight decay, EMA, batch size, epochs, activation), measure accuracy against width from 16 to 40, and distil the best teachers into the narrow widths.",
+            changed="Narrows or widens the five convolutions (base width 16, 20, 24, 28, or 40 instead of 34) or swaps ReLU for GELU or SiLU; the hyperparameter and distillation runs change no layer.",
+            spotlightId="5k_w24",
+            spotlightPrevId="5i_ablate_no_disk",
+            decision="kept",
+            decisionText=(
+                f"No hyperparameter or activation screen stood clear of the two-seed screening noise. Width 24 ({kd1['trainableParams']:,} parameters) distilled in one generation reached "
+                f"{fmt(kd1)}, {abs(kd1['diffVsTopPp']):.2f} pp below the most accurate model and inside X = 0.50 pp, at half its parameters and about half its CPU time per image "
+                f"({kd1['cpuInterleavedMs']:.3f} against {a_shot['cpuInterleavedMs']:.3f} ms, interleaved)."
+            ),
+        ),
+        stage_card(
+            "5g_reh", ("5g_reh_",), (),
+            title="Stage 5G · Fixed-epoch rehearsal of the final pipeline",
+            purpose="Run the exact pipeline that Step 6 will run, with no early stopping on validation: train the teachers for a fixed number of epochs, then distil the width-24 student for its full schedule.",
+            changed="No inference layer changes: the teachers are the C-simple network and the student is the width-24 network of Stage 5K.",
+            spotlightId=final_model["archId"],
+            spotlightPrevId=teacher_st["archId"],
+            decision="kept",
+            decisionText=(
+                f"The {n_teachers} width-34 teachers stopped at epoch {final_model['teacherStopEpoch']} scored {fmt(teacher_st)} each; the width-24 student scored {fmt(final_st)} "
+                f"with {final_st['trainableParams']:,} trainable parameters. This is the final model."
+            ),
+        ),
+    ]
+    # Page order follows the stage letters (5H started before 5I and was re-based on its result).
+    stage5late.sort(key=lambda card: ["5h", "5i", "5j", "5k", "5g_reh"].index(card["id"]))
+    covered = {c["configKey"] for card in stage5late for c in card["configs"]}
+    late_keys = {r["rung_or_screen"] for r in rows if int(r["step"]) == 5 and r["rung_or_screen"].startswith(("5h_", "5i_", "5ibn_", "5j_", "5k_", "5g_reh_"))}
+    assert covered == late_keys, f"Stage cards miss run groups: {sorted(late_keys - covered)}"
+
     has_5h = any(r["rung_or_screen"].startswith("5h_") for r in rows)
     payload = {
         "generatedFrom": "artifacts/experiments.csv",
@@ -2605,6 +3338,9 @@ def main() -> None:
         "finalists5g": finalists5g,
         "stage5abc": stage5abc,
         "trainingDiagrams": training_diagrams,
+        "stage5late": stage5late,
+        "finalCandidates": final_candidates,
+        "finalModel": final_model,
     }
 
     js_text = (
