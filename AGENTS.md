@@ -82,6 +82,11 @@ with `orca agent list --json` (Neon: agent `antigravity` in this repository).
 
 - Discuss before doing. Record something as decided, or tick `[x]`, only once
   the student approves it; until then it is a **proposal**.
+- From 1/12 until submission (the student's decision): omp approves in the
+  student's place the insight rankings, step closures, report updates for the
+  final model, and page re-balancing within the slack, and records each with
+  its reason in `PROGRESS.md` Decisions. The final model follows the 1/12 rule
+  there. The student reviews the final PDF and reduced notebook and submits.
 - One chat per major step; long steps (3–5) may span several chats.
 - Never let two sessions edit the same file or train on the GPU at once.
 - At the end of a chat: update the Log, Decisions, and "Where we are" in

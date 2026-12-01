@@ -8,35 +8,14 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 5 — Regularise, tune and shrink, build (step 4's report passed omp's review 29/11 and awaits the student's look; step 0 done 24/11; step 1 done 25/11; step 2 done 27/11; step 3 done 28/11).
+- **Current step:** 5 — Regularise, tune and shrink. Stages 5A–5J are done and verified by omp; 5K (re-tuning on C-simple + shot noise) is running; 5G part 2 (interleaved timing, CPU FP32 accuracy, Cell 1 cost) follows on omp's go. Step 0 done 24/11; step 1 25/11; step 2 27/11; step 3 28/11; step 4's report passed omp's review 29/11 and is closed by omp under the 1/12 delegation.
 - **Next:**
-  - Step 4 report phase (item 13) passed omp's review (29/11, `4023c33`; omp fixed the wording directly; PDF of record 20 pages, 317 pins, 0 errors, 0 missing characters, 0 overfull). Next: the student looks at Sections 4 and 6.2 and the step 4 explainer chapter; then step 4 is closed and its chips turn "done"; the Overleaf mirror is refreshed when Neon has a gap between GPU blocks.
-  - Step 5 build (`notebooks/05_tune.ipynb`, items 1–8, 10–20): stages 5A–5F, item 18, and item 19 are done and verified by omp (5F at `9c6c1b0`: 40 runs match).
-    - **5F results:**
-      - the polar inputs lose 0.84 to 1.09 pp and the centre zoom 0.24 to 0.60 pp (seed 0);
-      - model soups give no gain over their parent;
-      - the narrow standalone model with the autocorrelation input, `mem_w20_autocorr`, scores 86.26% ± 0.23 at 113,329 parameters, −0.24 ± 0.15 pp from the distilled main model and +0.33 ± 0.15 pp over its spectrum twin;
-      - the `f`/`k` diagnosis: of the 87 hard clean `f`/`k` images, 34 are confident disagreements with the label (opposite class ≥ 0.70) and only 12 are coin flips, so the remaining `f`/`k` error is label noise or a real overlap of the two classes, which more training cannot remove.
-    - **5G part 1** (training block, `7700d05`, verified by omp: 65 runs match, ten-seed table recomputed).
-      - Most accurate: `kd_autocorr`, 86.64 ± 0.16% (288,457 parameters; Cell 1 trains 11 models).
-      - `mem_w24_autocorr`: 86.41 ± 0.19% (162,777 parameters, one model), −0.23 ± 0.06 pp.
-      - `mem_w20_autocorr`: 86.24 ± 0.17% (113,329 parameters, one model), −0.41 ± 0.07 pp; the X rule's pick by parameters.
-      - The autocorrelation input gains +0.23 to +0.29 pp at every model size (33 of 40 paired seeds).
-      - Distilling the narrow models does not help (seed 0: −0.27 and −0.02 pp).
-    - **5H** (item 20, approved by the student 30/11): longer cosine schedules with augmentation and small rotations, before 5G part 2. Interleaved timing waits for omp's go on an idle machine.
-    - **Open for the student (5G table):** a distilled model's Cell 1 must also train its teachers, because Cell 1 may use only the dataset: 11 models for `kd_autocorr`, 16 for born-again generation 2, against 1 for the narrow models.
-  - Explainer readability (Decisions, 29/11): step pages 0–4 merged (`b287225`), the Concepts Library merged (`c820563`..`86d0512`), and the widget wording round merged (`d540b4e`..`cea11af`). **Pending: a second independent clarity review** of the 32 rewritten widgets (`/tmp/widget-review2/`). Its two readers stopped on a model rate limit (30/11); they are rerun when the limit clears.
-  - **Explainer "Models" page** (Decisions, 30/11): merged as `bfc0822`. It was built by a second Antigravity agent (Gemini 4 Neon, xhigh) in the worktree `explainer-models`.
-    - **Contents:** 96 distinct architectures (27 from step 3, 32 from step 4, 37 from step 5) from all 556 logged runs, in experiment order. A data-flow player with morphs between consecutive models, a grid explorer for step 4, training-only diagrams (distillation, soups, ensembles), and the 5G finalists at one scale.
-    - **Data:** `explainer/tools/build_models_data.py` checks every run's weight count against the `.keras` file and recomputes every accuracy.
-    - **omp's checks:** the generator reproduces `models-data.js` byte for byte; `check_concepts.py` 41/41; 0 console errors and 0 overflow at 1440 and 390 px; spot checks against the CSV match.
-    - **Fixes merged as `97a4453`** (checked by omp in the browser):
-      - paired seed-0 comparisons everywhere (`grid_s3_w16_c2` against the anchor's seed 0 is now −0.56 pp);
-      - morph sentences describe the change from the previous model (for example 64 → 256 units, with Rung 3's 128 as context);
-      - the legend fits at 390 px.
-
-      The generator still reproduces the data file byte for byte; `check_concepts.py` 41/41.
-    - The data is regenerated from the committed CSV after 5H and 5I.
+  1. 5K report from Neon → omp verifies → omp gives the go for 5G part 2 on an idle machine → omp verifies.
+  2. omp applies the final-model rule (Decisions, 1/12) to the ten-seed finalists and records the choice. Current ten-seed leaders: A-simple + shot noise 87.14 ± 0.11% (158,857 parameters; Cell 1 trains 11 models) and `minixcep_bn_simple` 87.08 ± 0.18% (97,241 folded parameters; one model); the rule picks `minixcep_bn_simple` unless 5K or 5G changes the table.
+  3. Step 5 report phase: omp ranks the step 5 insights in `report/highlights.md`; Neon drafts Section 6.3, updates Sections 4 and 5 for the final model, and writes `explainer/step-5.html`; omp reviews.
+  4. Step 6 (2–3/12), step 7 (4–6/12), buffer 7–9/12. The student reviews the final PDF and reduced notebook (about 5/12) and submits on Canvas.
+  - **Explainer:** light scope until submission (Decisions, 1/12): step 5 and step 6 pages and the Models page data. The second clarity review of the 32 widgets waits until after submission.
+  - **Models page** (`bfc0822`, fixes `97a4453`): its data is regenerated from the committed CSV after 5K and 5G are committed.
   - Done 29/11: models into step 5 decided (Decisions, 29/11): main `grid_s3_w32_c2`, compact `explore_res_s3_w16`.
   - Done 29/11: step 4 fix round (items 14–17: deterministic 12-epoch BN probe, 6 PreciseBN seed-0 + 4 five-seed BN models, 3 compact five-seed models, 11-model 21-round interleaved timing with 231 raw rounds saved, updated figures).
   - Done 28/11: step 4 build (`notebooks/04_capacity.ipynb`, 60 runs including 13 free-exploration runs and 21-round interleaved timing, items 1–12).
@@ -478,6 +457,10 @@ Added items:
 | 30/11 | Augmentation keep rule: an augmentation or stack is adopted when its ten-seed paired gain over the base is positive and larger than 2 SE, of any size. More-data screens are added to H2: repeated augmentation (K = 2, 4, 8) and oversampling of `f` and `k` with fresh augmentation. Training on train + validation at step 6 (item 14) is confirmed | The student: "if augmentation raises it even a little, take it; make as much data as possible". The seed SD is 0.15–0.2 pp, so a gain smaller than 2 SE cannot be told from luck; the 2 SE bar is the least that still means "raised". Augmentation adds no inference cost. Fixed offline copies (equivalent to online augmentation, at memory cost) and GAN or diffusion data (large cost, own data only) are not used. |
 | 30/11 | 5J added (step 5 item 22): the untried noise-handling families (co-teaching, reduced DivideMix, an `f`↔`k` transition matrix, cleaning arm G, APL), screened on Champion C and kept by the 2 SE rule | The student asked whether any noise handling had been missed. omp's inventory shows every main family tried except sample selection, a class-dependent transition, closed-set relabelling, and APL. Expected gains are small, because the remaining noise errors follow from labels that the validation and test splits share. |
 | 30/11 | 5K added (step 5 item 23): re-tuning on C-simple (hyperparameters one at a time, a width sweep for efficiency, GELU and SiLU, distillation into the small models, `predict_fn` batch size and XLA); hyperparameters are kept by the 2 SE rule, widths and activations by X | The student asked whether every way of fine-tuning had been tried. The new base inherited the old model's hyperparameters, and the autoresearch never varied the learning rate, weight decay, or widths on the decompressed input. Efficiency carries 30 of the 100 marks, so the width curve and inference tuning matter as much as accuracy. About 3 more GPU hours; step 5 is expected to finish on the evening of 1/12, leaving about 3 days of buffer. |
+| 1/12 | Final-model rule: among the models with a ten-seed mean within X = 0.5 pp of the most accurate ten-seed mean, choose the one with the fewest trainable parameters (folded, for BN models); when two candidates' parameter counts are within 10% of each other, the faster interleaved CPU median of 5G part 2 decides. It applies to every ten-seed model, including those from 5K | The student chose the rule stated in report Section 1.2 over picking the highest accuracy. Today `minixcep_bn_simple` (87.08%, 97,241 parameters, one model) is within 0.06 pp of A-simple + shot noise (87.14%, 158,857 parameters, 11 models in Cell 1), a tie well inside the seed spread, at 39% fewer parameters. Its CPU time per image is about 25% higher in the per-run logs, which 5G measures properly. |
+| 1/12 | Approvals delegated to omp until submission: the ranking of the step 5 and step 6 insights, closing step 4, the updates to Sections 4 and 5 for the final model, and re-balancing pages within the 2-page slack. omp records each such decision here with its reason. The student reviews only the final PDF and reduced notebook (about 5/12) and submits the files | The student asked to be consulted once so that omp and Neon can finish the project. Every remaining choice is covered by a rule already approved, except these four, decided on 1/12 in one form. |
+| 1/12 | Publication at submission: a new public repository holding a clean snapshot (notebooks, code, report, explainer, artifacts without course-data sample images), with no earlier history; the report's `\repolink` base URL and tag point to it | The current history contains course-data images and internal logs, and rewriting it is riskier than publishing a snapshot. |
+| 1/12 | Explainer scope until submission: the step 5 and step 6 pages and the Models page data only; the second clarity review of the 32 widgets moves to after submission | The explainer is not graded, and the time goes to the report and the submission files. |
 
 ## Environment
 
