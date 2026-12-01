@@ -1,0 +1,223 @@
+{
+  "model_path": "s4126139_project1_model.keras",
+  "model_sha256": "b121be5e11e92be8470f71c5442d19070a07c5cd9b72f2c8ab7c71cce71ab0ac",
+  "file_size_bytes": 367889,
+  "train_split_mode": "train_val",
+  "n_fit": 25498,
+  "student_params": {
+    "trainable_params": 79737,
+    "non_trainable_params": 3,
+    "total_params": 79740
+  },
+  "student_flops": 33755898,
+  "student_layers": [
+    "InputLayer",
+    "SpectralInverse2D",
+    "Normalization",
+    "AddCoords2D",
+    "Conv2D",
+    "Conv2D",
+    "MaxPooling2D",
+    "Conv2D",
+    "Conv2D",
+    "MaxPooling2D",
+    "Conv2D",
+    "GlobalAveragePooling2D",
+    "Dense"
+  ],
+  "norm_inv_weights": [
+    3.769412906806657e-11,
+    1.0,
+    0
+  ],
+  "teacher_arch_stats": {
+    "params": {
+      "trainable_params": 158857,
+      "non_trainable_params": 3,
+      "total_params": 158860
+    },
+    "flops": 66616778,
+    "keras_size_bytes": 684360
+  },
+  "cell2_safe_mode_check": {
+    "passed": true,
+    "trainable_params": 79737,
+    "non_trainable_params": 3,
+    "layers": [
+      "InputLayer",
+      "SpectralInverse2D",
+      "Normalization",
+      "AddCoords2D",
+      "Conv2D",
+      "Conv2D",
+      "MaxPooling2D",
+      "Conv2D",
+      "Conv2D",
+      "MaxPooling2D",
+      "Conv2D",
+      "GlobalAveragePooling2D",
+      "Dense"
+    ],
+    "pred16": [
+      "f",
+      "d",
+      "c",
+      "k",
+      "f",
+      "h",
+      "a",
+      "h",
+      "e",
+      "c",
+      "h",
+      "h",
+      "c",
+      "h",
+      "d",
+      "h"
+    ],
+    "dtype": "<U1",
+    "shape": [
+      16
+    ]
+  },
+  "trainval_fit_info_only": {
+    "overall_acc": 0.9038748137108793,
+    "overall_correct": 23047,
+    "overall_total": 25498,
+    "overall_loss": 0.42027212671628544,
+    "bands": {
+      "clean": {
+        "correct": 21301,
+        "total": 21645,
+        "acc": 0.9841071841071841
+      },
+      "transition": {
+        "correct": 1443,
+        "total": 2565,
+        "acc": 0.5625730994152047
+      },
+      "streak": {
+        "correct": 303,
+        "total": 1288,
+        "acc": 0.23524844720496896
+      }
+    }
+  },
+  "teacher_logs": [
+    {
+      "seed": 0,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.0,
+      "final_train_loss": 0.6876
+    },
+    {
+      "seed": 1,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.6,
+      "final_train_loss": 0.6895
+    },
+    {
+      "seed": 2,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.6,
+      "final_train_loss": 0.7018
+    },
+    {
+      "seed": 3,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 127.8,
+      "final_train_loss": 0.689
+    },
+    {
+      "seed": 4,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.6,
+      "final_train_loss": 0.6972
+    },
+    {
+      "seed": 5,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.0,
+      "final_train_loss": 0.6927
+    },
+    {
+      "seed": 6,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 126.0,
+      "final_train_loss": 0.6889
+    },
+    {
+      "seed": 7,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 127.2,
+      "final_train_loss": 0.6842
+    },
+    {
+      "seed": 8,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 127.2,
+      "final_train_loss": 0.6941
+    },
+    {
+      "seed": 9,
+      "width": 34,
+      "stop_epoch": 60,
+      "train_time_s": 127.2,
+      "final_train_loss": 0.6885
+    }
+  ],
+  "student_log": {
+    "seed": 0,
+    "width": 24,
+    "stop_epoch": 100,
+    "train_time_s": 139.2
+  },
+  "timing_summary": {
+    "teachers_total_s": 1267.2,
+    "teachers_total_min": 21.12,
+    "student_s": 139.2,
+    "student_min": 2.32,
+    "cell1_total_s": 1406.4,
+    "cell1_total_min": 23.44
+  },
+  "equivalence_check_item3": {
+    "clean4096_norm_adapt": {
+      "teacher_s0_match": 4502,
+      "teacher_s0_total": 4502,
+      "teacher_s0_acc_pct": 86.65037760995114,
+      "teacher_s0_ref_acc_pct": 86.65037760995114,
+      "teacher_s0_gpu_min": 1.73,
+      "student_s0_match": 4502,
+      "student_s0_total": 4502,
+      "student_s0_acc_pct": 86.96135051088405,
+      "student_s0_ref_acc_pct": 86.96135051088405,
+      "student_s0_gpu_min": 1.89,
+      "norm_inv_mean": 1.6007106751203537e-10,
+      "norm_inv_variance": 1.0
+    },
+    "all20996_norm_adapt": {
+      "teacher_s0_match": 4210,
+      "teacher_s0_diffs": 292,
+      "teacher_s0_acc_pct": 86.67258996001777,
+      "student_s0_match": 4250,
+      "student_s0_diffs": 252,
+      "student_s0_acc_pct": 86.5171035095513,
+      "norm_inv_mean": 4.4534570475818214e-11,
+      "norm_inv_variance": 1.0,
+      "mean_diff": 1.1553649703621716e-10
+    }
+  },
+  "hardware": "NVIDIA GeForce RTX 4070 Laptop GPU | Intel(R) Core(TM) i9-14900HX",
+  "tf_version": "2.21.0",
+  "keras_version": "3.15.1"
+}

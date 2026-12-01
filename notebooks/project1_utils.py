@@ -85,6 +85,11 @@ EXPERIMENT_COLUMNS = [
     "keras_version",
     "dataset_sha256_prefix",
     "split_sha256_prefix",
+    "test_acc",
+    "test_correct",
+    "test_total",
+    "test_loss",
+    "test_macro_f1",
     "notes",
 ]
 
@@ -795,12 +800,16 @@ def log_run(
     config: str,
     hypothesis: str,
     seed: int,
-    y_val: np.ndarray,
-    val_preds: np.ndarray,
-    val_loss: float,
-    train_acc: float,
-    train_loss: float,
-    band_masks_val: dict[str, np.ndarray],
+    y_val: np.ndarray | None = None,
+    val_preds: np.ndarray | None = None,
+    val_loss: float | None = None,
+    train_acc: float | None = None,
+    train_loss: float | None = None,
+    band_masks_val: dict[str, np.ndarray] | None = None,
+    y_test: np.ndarray | None = None,
+    test_preds: np.ndarray | None = None,
+    test_loss: float | None = None,
+    band_masks_test: dict[str, np.ndarray] | None = None,
     params: dict[str, int],
     flops_per_image: int,
     keras_size_bytes: int,
@@ -808,8 +817,8 @@ def log_run(
     best_epoch: int,
     epochs_run: int,
     train_time_s: float,
-    gpu_bench: dict[str, float],
-    cpu_bench: dict[str, float],
+    gpu_bench: dict[str, float] | None = None,
+    cpu_bench: dict[str, float] | None = None,
     predict_fn_mode: str,
     infer_batch_size: int,
     hardware: str,
@@ -823,16 +832,39 @@ def log_run(
     runs_dir: Path = RUNS_DIR,
 ) -> dict[str, Any]:
     """Append one full-precision row to experiments.csv and save artifacts/runs/<run_id>.npz."""
-    y_val_i = np.asarray(y_val, dtype=np.int64)
-    vp_u8 = np.asarray(val_preds, dtype=np.uint8)
-    assert len(y_val_i) == len(vp_u8) == 4502, f"Expected 4,502 val predictions, got {len(vp_u8)}"
+    val_correct = val_total = val_acc = val_macro_f1 = train_val_gap = None
+    test_correct = test_total = test_acc = test_macro_f1 = None
+    bands: dict[str, dict[str, Any]] | None = None
+    vp_u8: np.ndarray | None = None
+    tp_u8: np.ndarray | None = None
 
-    val_correct = int(np.sum(y_val_i == vp_u8))
-    val_total = int(len(y_val_i))
-    val_acc = float(val_correct / val_total)
-    val_macro_f1 = float(f1_score(y_val_i, vp_u8, average="macro"))
-    bands = per_band_accuracy(y_val_i, vp_u8, band_masks_val)
+    if val_preds is not None:
+        assert y_val is not None and band_masks_val is not None
+        y_val_i = np.asarray(y_val, dtype=np.int64)
+        vp_u8 = np.asarray(val_preds, dtype=np.uint8)
+        assert len(y_val_i) == len(vp_u8) == 4502, f"Expected 4,502 val predictions, got {len(vp_u8)}"
+        val_correct = int(np.sum(y_val_i == vp_u8))
+        val_total = int(len(y_val_i))
+        val_acc = float(val_correct / val_total)
+        val_macro_f1 = float(f1_score(y_val_i, vp_u8, average="macro"))
+        bands = per_band_accuracy(y_val_i, vp_u8, band_masks_val)
+        if train_acc is not None:
+            train_val_gap = float(train_acc - val_acc)
 
+    if test_preds is not None:
+        assert y_test is not None and band_masks_test is not None
+        y_test_i = np.asarray(y_test, dtype=np.int64)
+        tp_u8 = np.asarray(test_preds, dtype=np.uint8)
+        assert len(y_test_i) == len(tp_u8) == 4502, f"Expected 4,502 test predictions, got {len(tp_u8)}"
+        test_correct = int(np.sum(y_test_i == tp_u8))
+        test_total = int(len(y_test_i))
+        test_acc = float(test_correct / test_total)
+        test_macro_f1 = float(f1_score(y_test_i, tp_u8, average="macro"))
+        if bands is None:
+            bands = per_band_accuracy(y_test_i, tp_u8, band_masks_test)
+
+    gb = gpu_bench or {}
+    cb = cpu_bench or {}
     row: dict[str, Any] = {
         "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "run_id": run_id,
@@ -845,20 +877,20 @@ def log_run(
         "val_acc": val_acc,
         "val_correct": val_correct,
         "val_total": val_total,
-        "val_loss": float(val_loss),
-        "train_acc": float(train_acc),
-        "train_loss": float(train_loss),
-        "train_val_acc_gap": float(train_acc - val_acc),
+        "val_loss": None if val_loss is None else float(val_loss),
+        "train_acc": None if train_acc is None else float(train_acc),
+        "train_loss": None if train_loss is None else float(train_loss),
+        "train_val_acc_gap": train_val_gap,
         "val_macro_f1": val_macro_f1,
-        "band_clean_correct": bands["clean"]["correct"],
-        "band_clean_total": bands["clean"]["total"],
-        "band_clean_acc": bands["clean"]["acc"],
-        "band_trans_correct": bands["transition"]["correct"],
-        "band_trans_total": bands["transition"]["total"],
-        "band_trans_acc": bands["transition"]["acc"],
-        "band_streak_correct": bands["streak"]["correct"],
-        "band_streak_total": bands["streak"]["total"],
-        "band_streak_acc": bands["streak"]["acc"],
+        "band_clean_correct": None if bands is None else bands["clean"]["correct"],
+        "band_clean_total": None if bands is None else bands["clean"]["total"],
+        "band_clean_acc": None if bands is None else bands["clean"]["acc"],
+        "band_trans_correct": None if bands is None else bands["transition"]["correct"],
+        "band_trans_total": None if bands is None else bands["transition"]["total"],
+        "band_trans_acc": None if bands is None else bands["transition"]["acc"],
+        "band_streak_correct": None if bands is None else bands["streak"]["correct"],
+        "band_streak_total": None if bands is None else bands["streak"]["total"],
+        "band_streak_acc": None if bands is None else bands["streak"]["acc"],
         "trainable_params": int(params["trainable_params"]),
         "non_trainable_params": int(params["non_trainable_params"]),
         "total_params": int(params["total_params"]),
@@ -868,12 +900,12 @@ def log_run(
         "best_epoch": int(best_epoch),
         "epochs_run": int(epochs_run),
         "train_time_s": float(train_time_s),
-        "infer_gpu_ms_per_img": float(gpu_bench["infer_gpu_ms_per_img"]),
-        "infer_gpu_b1_p50_ms": float(gpu_bench["infer_gpu_b1_p50_ms"]),
-        "infer_gpu_b1_p90_ms": float(gpu_bench["infer_gpu_b1_p90_ms"]),
-        "infer_cpu_ms_per_img": float(cpu_bench["infer_cpu_ms_per_img"]),
-        "infer_cpu_b1_p50_ms": float(cpu_bench["infer_cpu_b1_p50_ms"]),
-        "infer_cpu_b1_p90_ms": float(cpu_bench["infer_cpu_b1_p90_ms"]),
+        "infer_gpu_ms_per_img": gb.get("infer_gpu_ms_per_img"),
+        "infer_gpu_b1_p50_ms": gb.get("infer_gpu_b1_p50_ms"),
+        "infer_gpu_b1_p90_ms": gb.get("infer_gpu_b1_p90_ms"),
+        "infer_cpu_ms_per_img": cb.get("infer_cpu_ms_per_img"),
+        "infer_cpu_b1_p50_ms": cb.get("infer_cpu_b1_p50_ms"),
+        "infer_cpu_b1_p90_ms": cb.get("infer_cpu_b1_p90_ms"),
         "predict_fn_mode": predict_fn_mode,
         "infer_batch_size": int(infer_batch_size),
         "hardware": hardware,
@@ -881,10 +913,27 @@ def log_run(
         "keras_version": keras_version,
         "dataset_sha256_prefix": dataset_sha_prefix,
         "split_sha256_prefix": split_sha_prefix,
+        "test_acc": test_acc,
+        "test_correct": test_correct,
+        "test_total": test_total,
+        "test_loss": None if test_loss is None else float(test_loss),
+        "test_macro_f1": test_macro_f1,
         "notes": notes,
     }
 
     csv_path.parent.mkdir(parents=True, exist_ok=True)
+    # Upgrade CSV header in-place if new columns (e.g. Step 6 test_* fields) were added.
+    if csv_path.exists() and csv_path.stat().st_size > 0:
+        with open(csv_path, encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            existing_fields = list(reader.fieldnames or [])
+            if existing_fields != EXPERIMENT_COLUMNS:
+                existing_rows = list(reader)
+                with open(csv_path, "w", encoding="utf-8", newline="") as wfh:
+                    w = csv.DictWriter(wfh, fieldnames=EXPERIMENT_COLUMNS)
+                    w.writeheader()
+                    for er in existing_rows:
+                        w.writerow({k: er.get(k, "") for k in EXPERIMENT_COLUMNS})
     write_header = not csv_path.exists() or csv_path.stat().st_size == 0
     with open(csv_path, "a", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=EXPERIMENT_COLUMNS)
@@ -895,12 +944,15 @@ def log_run(
     runs_dir.mkdir(parents=True, exist_ok=True)
     hist = history or {}
     npz_payload: dict[str, Any] = {
-        "val_preds": vp_u8,
         "history_loss": np.asarray(hist.get("loss", []), dtype=np.float64),
         "history_accuracy": np.asarray(hist.get("accuracy", []), dtype=np.float64),
         "history_val_loss": np.asarray(hist.get("val_loss", []), dtype=np.float64),
         "history_val_accuracy": np.asarray(hist.get("val_accuracy", []), dtype=np.float64),
     }
+    if vp_u8 is not None:
+        npz_payload["val_preds"] = vp_u8
+    if tp_u8 is not None:
+        npz_payload["test_preds"] = tp_u8
     for k, v in hist.items():
         npz_payload[f"history_{k}"] = np.asarray(v, dtype=np.float64)
     np.savez_compressed(runs_dir / f"{run_id}.npz", **npz_payload)
