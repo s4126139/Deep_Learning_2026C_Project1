@@ -3,8 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 5 · Regularise, Tune, and Shrink (Planned) — COSC3007 Project 1</title>
+<title>Step 5 · Regularise, Tune, and Shrink — COSC3007 Project 1</title>
 <link rel="stylesheet" href="site.css">
+<style>
+/* Step 5 labs only: every rule is scoped to #lab-spectral or #lab-pareto-s5. */
+#lab-spectral .s5s-kgroup { flex: 2 1 260px; }
+#lab-spectral .btn.active code, #lab-pareto-s5 .btn.active code { background: transparent; color: inherit; }
+#lab-spectral .s5s-plot { padding: 12px 12px 8px; }
+#lab-spectral .s5s-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+#lab-spectral .s5s-panel { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#lab-spectral .s5s-ph { font-size: .84rem; font-weight: 600; color: var(--ink); text-align: left; line-height: 1.3; min-height: 2.6em; }
+#lab-spectral .s5s-num { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: var(--train); color: #fff; font-size: .78rem; margin-right: 3px; }
+#lab-spectral canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: crosshair; touch-action: manipulation; }
+#lab-spectral .s5s-bar { height: 9px; border-radius: 3px; border: 1px solid var(--line); }
+#lab-spectral .s5s-scale { display: flex; justify-content: space-between; font-size: .76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#lab-spectral .s5s-scale-note { font-size: .74rem; color: var(--muted); line-height: 1.3; }
+#lab-spectral .s5s-probe { margin: 8px 0 0; font-size: .84rem; color: var(--ink); font-variant-numeric: tabular-nums; max-width: none; }
+#lab-spectral .s5s-probe b { color: var(--train); }
+#lab-spectral .s5s-kpis { margin-top: 10px; }
+#lab-spectral .s5s-nn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 4px 0 0; background: var(--surface); }
+#lab-spectral .s5s-nn-title { font-size: .82rem; font-weight: 600; color: var(--muted); margin: 0 0 4px; max-width: none; }
+#lab-spectral .s5s-nn-row { display: grid; grid-template-columns: minmax(150px, 19em) 1fr 4.2em; gap: 10px; align-items: center; font-size: .86rem; padding: 2px 4px; border-radius: 5px; }
+#lab-spectral .s5s-nn-row b { text-align: right; font-variant-numeric: tabular-nums; }
+#lab-spectral .s5s-nn-track { position: relative; height: 10px; background: #fff; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+#lab-spectral .s5s-nn-track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--test-bd); }
+#lab-spectral .s5s-nn-row.on { background: var(--train-bg); outline: 1px solid var(--train-bd); }
+#lab-spectral .s5s-nn-row.on .s5s-nn-track i { background: var(--train); }
+#lab-spectral .s5s-nn-row.on b { color: var(--train); }
+#lab-spectral .s5s-nn-note { font-size: .82rem; color: var(--muted); margin: 4px 0 0; max-width: none; }
+#lab-spectral .widget-readout table, #lab-pareto-s5 .widget-readout table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+#lab-spectral .widget-readout th, #lab-spectral .widget-readout td,
+#lab-pareto-s5 .widget-readout th, #lab-pareto-s5 .widget-readout td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+#lab-spectral .widget-readout th:first-child, #lab-spectral .widget-readout td:first-child,
+#lab-pareto-s5 .widget-readout th:first-child, #lab-pareto-s5 .widget-readout td:first-child { text-align: left; }
+#lab-spectral .widget-readout tr.on td, #lab-pareto-s5 .widget-readout tr.on td { background: var(--train-bg); font-weight: 700; }
+#lab-spectral .widget-readout p, #lab-pareto-s5 .widget-readout p { margin: 6px 0 0; }
+@media (max-width: 600px) {
+  #lab-spectral .s5s-nn-row { grid-template-columns: 1fr 4.2em; }
+  #lab-spectral .s5s-nn-track { display: none; }
+}
+
+#lab-pareto-s5 .s5p-axes { margin: 0; flex: 1 1 100%; }
+#lab-pareto-s5 .s5p-svg .s5p-band { fill: var(--val-chart); fill-opacity: .18; }
+#lab-pareto-s5 .s5p-svg .s5p-edge { stroke: var(--val); stroke-width: 1.6; }
+#lab-pareto-s5 .s5p-svg .s5p-edge-low { stroke-dasharray: 5 3; }
+#lab-pareto-s5 .s5p-svg .s5p-t-band { fill: var(--val); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+#lab-pareto-s5 .s5p-svg .s5p-err { stroke: #9aa3b2; stroke-width: 1.3; }
+#lab-pareto-s5 .s5p-svg .s5p-err-in { stroke: var(--done); }
+#lab-pareto-s5 .s5p-svg .s5p-hit { fill: transparent; }
+#lab-pareto-s5 .s5p-svg .s5p-mk { fill: #fff; stroke: #7a8396; stroke-width: 1.8; }
+#lab-pareto-s5 .s5p-svg .s5p-mk-in { fill: var(--done); stroke: #fff; stroke-width: 1.4; }
+#lab-pareto-s5 .s5p-svg .s5p-mk-ctx { fill: #fff; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 2.5 1.8; }
+#lab-pareto-s5 .s5p-svg .s5p-mk-star { fill: var(--train); stroke: #fff; stroke-width: 1.2; }
+#lab-pareto-s5 .s5p-svg .s5p-winring { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+#lab-pareto-s5 .s5p-svg .s5p-selring { fill: none; stroke: var(--train); stroke-width: 2; stroke-dasharray: 3 2; }
+#lab-pareto-s5 .s5p-svg .s5p-lab { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+#lab-pareto-s5 .s5p-svg .s5p-lab-b { font-weight: 700; }
+#lab-pareto-s5 .s5p-svg .s5p-lab-out { fill: var(--muted); }
+#lab-pareto-s5 .s5p-svg .s5p-lead { stroke: #9aa3b2; stroke-width: 1; }
+#lab-pareto-s5 .s5p-svg .s5p-pt { cursor: pointer; }
+#lab-pareto-s5 .s5p-svg .s5p-pt:focus { outline: none; }
+#lab-pareto-s5 .s5p-svg .s5p-pt:focus-visible .s5p-hit { stroke: var(--focus); stroke-width: 2; }
+#lab-pareto-s5 .s5p-legend .s5p-k { fill: #fff; stroke: #7a8396; stroke-width: 1.6; }
+#lab-pareto-s5 .s5p-legend .s5p-k-in { fill: var(--done); stroke: var(--done); }
+#lab-pareto-s5 .s5p-legend .s5p-k-ctx { stroke: var(--muted); stroke-dasharray: 2.5 1.8; }
+#lab-pareto-s5 .s5p-legend .s5p-k-star { fill: var(--train); }
+#lab-pareto-s5 .s5p-legend .s5p-k-win { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+#lab-pareto-s5 .s5p-strip { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 10px 0 0; background: var(--surface); }
+#lab-pareto-s5 .s5p-strip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+#lab-pareto-s5 .s5p-strip-head .widget-controls { margin: 4px 0; }
+#lab-pareto-s5 .s5p-strip-title { font-size: .88rem; font-weight: 700; margin: 0; max-width: none; }
+#lab-pareto-s5 .s5p-strip-note { font-size: .86rem; margin: 6px 0 0; max-width: none; }
+#lab-pareto-s5 .s5p-ssvg .s5p-bar-plain { fill: var(--train); }
+#lab-pareto-s5 .s5p-ssvg .s5p-bar-xla { fill: var(--noise); }
+#lab-pareto-s5 .s5p-ssvg .s5p-bar-served { stroke: var(--ink); stroke-width: 2; }
+#lab-pareto-s5 .s5p-ssvg .s5p-ghost { stroke: var(--ink); stroke-width: 2; }
+#lab-pareto-s5 .s5p-ssvg .s5p-val { fill: var(--ink); font-weight: 600; }
+#lab-pareto-s5 .s5p-ssvg .s5p-ratio { fill: var(--noise); font-weight: 700; }
+#lab-pareto-s5 .s5p-ssvg .s5p-grp { fill: var(--ink); font-weight: 700; }
+#lab-pareto-s5 .s5p-ssvg rect { transition: width .35s ease; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -29,77 +107,1196 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
-      <span>Step 5 of 7 · Planned 30 Nov – 3 Dec 2026 · Book §6.7 + cited methods</span>
-      <span class="chip todo">not started</span>
+      <span>Step 5 of 7 · 30 November – 1 December 2026 · Book §6.7 + cited methods</span>
+      <span class="chip doing">in progress</span>
     </div>
-    <h1>Regularise, Tune, and Shrink (Planned Preview)</h1>
-    <p class="hero-question">Which single-change improvements boost validation accuracy, and what is the smallest, fastest model that sits best on the Pareto front?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds (all items planned — decisions open)</p>
+    <h1>Regularise, Tune, and Shrink</h1>
+    <p class="hero-question">How did we raise validation accuracy from 84.48% to 86.79% (86.69% fixed-epoch rehearsal) while shrinking the network by 3.6× to 79,737 parameters, and why did every specialised label-noise trick fail to beat simple regularisation?</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>This step tuned how the network learns, how the images enter the network, and how small we can make the final model. The biggest jump came from undoing the log compression on each spectrum and running an inverse Fourier transform inside the model, turning faint rings into sharp central patterns. Clean training habits (AdamW, cosine decay, weight averaging, Mixup, outer radial masking, and shot noise) added another large gain, while specialised noisy-label tricks failed because early stopping and Mixup already protect clean boundaries. Finally, distilling ten width-34 teachers into one width-24 student cut the model to 79,737 parameters and doubled CPU speed for a 0.35-point accuracy trade-off.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the key numbers</summary>
       <ul>
-        <li>Run controlled <b>ablations</b> (BatchNorm, residuals, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, half-plane/central-crop ideas) using built-in Keras layers only.</li>
-        <li>Test regularisation (dropout, weight decay, safe Step 1 augmentations), hyperparameters, and the <b>5-seed cleaning arms A–F</b> plus model-based label-error review.</li>
-        <li>Compare scratch architectures against an ImageNet-pretrained backbone on the same split, sweep model size, and pick one configuration by the <a class="term" href="concepts/pareto-front.html" data-term="concept-pareto">Pareto rule</a>.</li>
+        <li><b>665 controlled runs, +2.31 pp at 3.6× fewer params:</b> Starting from Step 4's main model (<code>grid_s3_w32_c2</code>, <b>288,457</b> params, <b>84.48% ± 0.11</b> 5-seed), Step 5 raised best-epoch accuracy to <b>87.14% ± 0.11</b> on peak <code>A-simple + shot noise</code> (158,857 params) and selected the one-generation distilled width-24 student (<b>79,737</b> params, <b>33,755,898</b> FLOPs, <b>86.79% ± 0.17</b> best-epoch CPU FP32; <b>86.69% ± 0.18</b> fixed-epoch rehearsal).</li>
+        <li><b>Two levers did nearly all the work:</b> (1) training recipe (AdamW + warmup cosine + EMA + Mixup + outer radial mask + symmetric shot noise) added <b>+1.94 pp</b> cumulatively; (2) in-model spectral decompression <code>expm1(6X)</code> + shifted <code>ifft2</code> autocorrelation lifted untrained 1-NN from <b>65.70%</b> to <b>82.52%</b> and cut needed model capacity nearly fourfold.</li>
+        <li><b>Ten noise-handling families failed to clear +0.25 pp:</b> Weighting, dropping, robust losses (GCE, SCE, APL, bootstrapping, label smoothing), Co-teaching, DivideMix-lite, Forward-T, confident learning, and above-<code>τ</code> routing all failed. Pooling 25 tuned models fixes the empirical ceiling at <b>89.26%–90.59%</b> (<b>89.79%</b> discounting confident disagreements), and the final student averages <b>598.8</b> errors (206.4 above <code>τ</code>, 215.2 transition, 177.2 clean with 62.2 <code>f↔k</code> swaps).</li>
+        <li><b>Final deployment &amp; rehearsal:</b> Serving <code>predict_fn</code> at <b>batch 1,024 without XLA</b> runs in <b>0.0518 ms/img</b> CPU (<b>0.0490</b> whole-split; XLA is 44%–59% slower on <code>w=24</code> and 6.2–7.5× slower on Mini-Xception). Rehearsing the full 11-model fixed-epoch pipeline (10 teachers at epoch 60, 1 student at epoch 100) takes <b>23.6 GPU min</b> (<b>63.1 CPU est min</b>) and reaches <b>86.69% ± 0.18</b> CPU FP32 with only 2 of 22,510 predictions flipping from GPU TF32.</li>
       </ul>
-    </div>
+    </details>
   </section>
 
-  <h2 class="section-head">Words You'll Meet</h2>
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
+  <h2 class="section-head" data-toc="Words you'll meet" data-level="basic">Words You'll Meet</h2>
   <div class="terms-grid">
-    <a class="term-chip" href="concepts/pareto-front.html">
-      <b>Pareto front</b>
-      <span>Non-dominated models trading off validation accuracy, trainable params, and inference speed.</span>
+    <a class="term-chip" href="concepts/fourier-transform.html">
+      <b>Spectral decompression &amp; IFFT</b>
+      <span>Inverting log compression with <code>expm1(6X)</code> and applying <code>ifft2</code> turns wide radial rings into sharp autocorrelation peaks.</span>
     </a>
-    <a class="term-chip" href="concepts/label-smoothing.html">
-      <b>Label smoothing</b>
-      <span>Softening 1/0 targets (e.g., 0.1) tested in cleaning Arms D and E.</span>
+    <a class="term-chip" href="concepts/adam-optimisers.html">
+      <b>AdamW, cosine decay &amp; EMA</b>
+      <span>Decoupled weight decay, 5-epoch warmup cosine schedule, and exponential moving average of weights stabilise late updates under label noise.</span>
     </a>
     <a class="term-chip" href="concepts/data-augmentation.html">
-      <b>Safe augmentations</b>
-      <span>Only Step 1's candidates (small rotation about (16, 16), zoom, mild noise)—measured, never assumed.</span>
+      <b>Mixup, radial mask &amp; shot noise</b>
+      <span>Domain-matched regularisers: blending image pairs, masking outer frequency rings, and adding symmetric Poisson-like variance.</span>
     </a>
-    <a class="term-chip" href="concepts/seed-variance.html">
-      <b>5-seed repeats</b>
-      <span>Close calls (&lt; ≈1 pp) run across 5 fixed seeds so seed variance never fools us.</span>
+    <a class="term-chip" href="concepts/label-noise.html">
+      <b>Empirical Bayes ceiling &amp; f/k swaps</b>
+      <span>Above-<code>τ</code> labels are pure chance; 25-model consensus bounds achievable accuracy around 89.26%–90.59%, with clean <code>f↔k</code> ambiguity.</span>
+    </a>
+    <a class="term-chip" href="concepts/pareto-front.html">
+      <b>One-generation distillation &amp; X-gate</b>
+      <span>Soft targets from 10 epoch-60 teachers lift a 79.7k student back inside the <code>X = 0.50 pp</code> Pareto tolerance band.</span>
+    </a>
+    <a class="term-chip" href="concepts/params-flops-latency.html">
+      <b>Batching, XLA &amp; CPU FP32 parity</b>
+      <span>Measured CPU speed beats FLOP counts: plain <code>w=24</code> at batch 1,024 without XLA is 2.3× faster than lower-FLOP Mini-Xception.</span>
     </a>
   </div>
+  <details class="names-key">
+    <summary>Model names used on this page</summary>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Plain name</th><th>Run name</th><th>What it is</th></tr>
+        <tr><td>The final model (rehearsal)</td><td><code>5g_reh_kd1_w24</code> / <code>5k_kd1_w24_csimple</code></td><td>Width-24 plain CoordConv on <code>expm1(6X)</code> autocorrelation (79,737 params), distilled in one generation from 10 epoch-60 <code>C-simple + shot</code> teachers.</td></tr>
+        <tr><td>The 1-gen T4 width-24 match</td><td><code>5k_kd1_w24_t4</code></td><td>Same width-24 student distilled in one generation from the ten-model <code>T4</code> pool (10-seed CPU FP32: 86.79% ± 0.17, 0.0525 ms/img CPU).</td></tr>
+        <tr><td>The 2-gen width-24 student</td><td><code>5k_kd_w24</code></td><td>Width-24 student distilled from 10 <code>A-simple</code> teachers (21-model chain; 86.80% ± 0.09, dropped for Cell 1 complexity).</td></tr>
+        <tr><td>The accuracy peak</td><td><code>champA_nodisk_nofwdT_5h</code> (<code>A-simple + shot</code>)</td><td>Width-34 plain CoordConv (158,857 params) with <code>T4</code> distillation and shot noise (10-seed CPU FP32: 87.14% ± 0.11, 0.1080 ms/img CPU).</td></tr>
+        <tr><td>The standalone teacher</td><td><code>champC_nodisk_nofwdT_5h</code> (<code>C-simple + shot</code>)</td><td>Width-34 plain CoordConv (158,857 params) without distillation (86.89% ± 0.13 best-epoch; 86.69% at fixed epoch 60; 10-teacher ensemble 87.23%).</td></tr>
+        <tr><td>The BatchNorm alternative</td><td><code>minixcep_bn_simple</code></td><td>Depthwise separable Mini-Xception with PreciseBN (97,241 folded params, 47.7M FLOPs, 87.08% ± 0.18, slowest at 0.1198 ms/img CPU).</td></tr>
+      </table>
+    </div>
+    <p>Every width-<code>w</code> plain CoordConv network has three stages of channels <code>(w, 2w, 4w)</code> with <code>(2, 2, 1)</code> convolutions per stage after <code>SpectralInverse2D</code>, in-model <code>Normalization</code>, and <code>AddCoords2D</code>.</p>
+  </details>
 
-  <h2 class="section-head">Planned Experiment Tracks</h2>
+  <!-- 3. IDEA CARDS -->
+  <h2 class="section-head">Key Results &amp; Evidence</h2>
+
+  <article class="idea-card" id="idea-ladder" data-toc="From 84.48% to 86.79% step by step" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step5_ladder.png" alt="Step 5 experimental ladder showing validation accuracy climbing from 84.48 percent in Step 4 through AdamW cosine warmup, EMA 0.99, Mixup plus outer radial mask, squared autocorrelation, expm1(6X) decompression, shot noise, and final width-24 distillation">
+        <figcaption>Step 5 progression rung by rung: training-recipe regularisation and in-model spectral decompression account for almost the entire +2.31 pp gain while shrinking parameters 3.6×.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>1. Clean regularisation and physical decompression drove the whole gain</h3>
+      <p class="idea-point">Two families of changes moved accuracy from <b>84.48%</b> to <b>87.14%</b> peak (<b>86.79%</b> best-epoch / <b>86.69%</b> fixed-epoch on our tiny 79.7k student): a smooth training recipe and inverting the spectrum's log compression inside the model.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Read the ladder left to right: the steepest climb happens in the first four rungs (AdamW + cosine warmup, EMA 0.99, Mixup + outer radial mask, and <code>ifft2</code> autocorrelation), followed by <code>expm1(6X)</code> decompression and shot noise before compressing into width 24.</p>
+      <p class="try-link"><a href="models.html#step-5">See every Step 5 architecture on the Models page →</a></p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Stage</th><th>Change</th><th class="num">Params</th><th class="num">Val acc (SD)</th><th class="num">Paired gain (pp)</th></tr>
+            <tr><td>Step 4</td><td>Main CoordConv on raw spectra (5s)</td><td class="num">288,457</td><td class="num">84.48% ± 0.11</td><td class="num">Baseline</td></tr>
+            <tr><td>5B.1</td><td>+ AdamW (wd <code>1e-4</code>) + 5-ep warmup cosine (<code>3e-3</code>)</td><td class="num">288,457</td><td class="num">85.08% ± 0.08</td><td class="num">+0.60 ± 0.06</td></tr>
+            <tr><td>5B.2</td><td>+ EMA weight averaging (<code>0.99</code>) (<a href="references.html#ref-polyak1992">Polyak &amp; Juditsky, 1992</a>)</td><td class="num">288,457</td><td class="num">85.69% ± 0.13</td><td class="num">+0.61 ± 0.07</td></tr>
+            <tr><td>5C</td><td>+ Mixup (<code>0.2</code>) + outer radial mask (<a href="references.html#ref-zhang2018mixup">Zhang et al., 2018</a>; <a href="references.html#ref-park2019">Park et al., 2019</a>)</td><td class="num">288,457</td><td class="num">86.23% ± 0.21</td><td class="num">+0.54 ± 0.13</td></tr>
+            <tr><td>Item 18</td><td>+ Squared autocorrelation (<code>ifft2</code>)</td><td class="num">288,457</td><td class="num">86.49% ± 0.17</td><td class="num">+0.26 ± 0.05</td></tr>
+            <tr><td>5I-Abl</td><td><code>C-simple</code>: <code>expm1(6X)</code> + <code>ifft2</code>, width 34 (10s CPU)</td><td class="num">158,857</td><td class="num">86.71% ± 0.12</td><td class="num">+0.26 vs ChampC</td></tr>
+            <tr><td>5H</td><td><code>C-simple + shot noise</code> (10s CPU)</td><td class="num">158,857</td><td class="num">86.89% ± 0.13</td><td class="num">+0.19 ± 0.07</td></tr>
+            <tr><td>5H-Peak</td><td><code>A-simple + shot noise</code> (T4 KD, 10s CPU)</td><td class="num">158,857</td><td class="num">87.14% ± 0.11</td><td class="num">+0.18 ± 0.05</td></tr>
+            <tr class="hl-row"><td><b>5K-KD1</b></td><td><b>Width 24 1-gen KD (T4, best-ep, 10s CPU)</b></td><td class="num"><b>79,737</b></td><td class="num"><b>86.79% ± 0.17</b></td><td class="num">−0.35 ± 0.06 vs Peak</td></tr>
+            <tr class="hl-row"><td><b>5G-Reh</b></td><td><b>Final w=24 1-gen KD (CS teachers, fixed-ep, 5s CPU)</b></td><td class="num"><b>79,737</b></td><td class="num"><b>86.69% ± 0.18</b></td><td class="num">Deployment estimate</td></tr>
+          </table>
+        </div>
+        <p>By contrast, SGD collapsed on 1 of 5 seeds (72.35% ± 26.71), SWA (<a href="references.html#ref-izmailov2018">Izmailov et al., 2018</a>) trailed EMA (84.79% vs 85.69%), and generic spatial augmentations (RandAugment, <a href="references.html#ref-cubuk2020">Cubuk et al., 2020</a>; TrivialAugment, <a href="references.html#ref-muller2021">Müller &amp; Hutter, 2021</a>; CutMix, <a href="references.html#ref-yun2019">Yun et al., 2019</a>; Cutout, <a href="references.html#ref-devries2017">DeVries &amp; Taylor, 2017</a>; 5-crop TTA) all hurt accuracy by <b>−0.12 to −0.26 pp</b>.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card" id="idea-physics" data-toc="Why expm1(6X) + ifft2 changes everything" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step5_width_curve.png" alt="Stage 5K width sweep from width 16 to width 40 on decompressed autocorrelation input showing standalone peak at width 28 and distillation lifting width 24 from 86.52 percent into the 0.50 pp candidate band">
+        <figcaption>Stage 5K width sweep on decompressed autocorrelation (<code>w=16</code> to <code>w=40</code>): standalone accuracy peaks at <code>w=28</code> (86.90%), while one-generation distillation lifts <code>w=24</code> from 86.52% cleanly into the candidate band.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>2. Undoing log compression makes the physics legible to tiny 3 × 3 filters</h3>
+      <p class="idea-point">The raw arrays are log-compressed Fourier magnitude spectra (<a href="references.html#ref-gonzalez2018">Gonzalez &amp; Woods, 2018</a>). Zeroing the central pixel, applying <code>expm1(6X)</code>, running a shifted <code>ifft2</code>, and L2-normalising inside <code>SpectralInverse2D</code> jumps untrained 1-NN accuracy from <b>65.70%</b> to <b>82.52%</b> without learning a single weight.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Follow the blue standalone curve: after decompression, accuracy already saturates at width 28 (108k params) instead of Step 4's 288k. The red vertical arrow at 79.7k shows knowledge distillation recovering the entire 0.39 pp compression dip at width 24.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
+        <p>Under cosine 1-NN from the 20,996 training images to the 4,502 validation images (zero learned parameters), removing DC at <code>(16, 16)</code> scores <b>65.70%</b> (<b>71.41%</b> clean), naive squaring <code>X²</code> reaches <b>80.43%</b>, and <code>expm1(6X)</code> hits <b>82.52%</b> (<b>90.81%</b> clean). By Parseval's theorem, applying shifted <code>ifft2</code> preserves exact 1-NN accuracy (<b>82.52%</b>) while concentrating delocalised concentric rings into sharp central autocorrelation peaks where <code>3 × 3</code> convolutions excel.</p>
+        <p><b>Provenance &amp; simplification:</b> A bounded exploration session (40 GPU runs outside the step workflow; disclosed in Step 7) first surfaced <code>expm1(6X)</code> alongside an inner-disk PCA-72 branch and Forward-T. Reproducing and ablating each piece cleanly in <code>notebooks/05_tune.ipynb</code> showed dropping both PCA-72 and Forward-T (<code>C-simple</code>) saved 2,624 parameters and <i>beat</i> the complex version by <b>+0.26 ± 0.06 pp</b> (<b>86.71%</b> vs <b>86.45%</b> over 10 seeds). One-generation Hinton distillation (<a href="references.html#ref-hinton2015">Hinton et al., 2015</a>; <code>T = 2.0, α = 0.5</code>) then lifted standalone <code>w=24</code> (86.52%) to <b>86.79%</b> (<code>T4</code>) and <b>86.83%</b> (<code>C-simple + shot</code> teachers), while born-again self-distillation (<a href="references.html#ref-furlanello2018">Furlanello et al., 2018</a>) saturated by generation 2 (86.60% vs 86.58%).</p>
+      </details>
+    </div>
+  </article>
+
+  <section class="widget-card" id="lab-spectral" data-toc="Lab: expm1(kX) and ifft2 transform" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 1 · Spectral Decompression &amp; Autocorrelation Explorer</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">A synthetic 32 × 32 spectrum, built by this page (an example, not a project image), passes through the fixed steps of <code>SpectralInverse2D</code>: zero the DC pixel at <code>(16, 16)</code>, undo the log compression with <code>expm1(kX)</code>, take the shifted inverse 2-D Fourier transform, and scale to unit RMS. It answers why the decompressed autocorrelation, not the stored log spectrum, is the input that small 3 × 3 kernels read best.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Pick a pattern, then drag <b>k</b> or press <b>Play</b> to sweep it from 0 to 8: panel 2 regains contrast and panel 3 grows structure around its centre.</li>
+        <li>Turn <b>Zero DC pixel</b> off to see the DC term add a flat offset to every autocorrelation pixel; turn <b>L2 normalise</b> off to see the raw numbers the network would receive.</li>
+        <li>Hover or tap a pixel, or focus the panels and use the arrow keys: the probe marks the same grid position in all three panels and lists its values. <i>More controls</i> holds the project's settings.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (8)</summary>
+        <dl>
+          <dt>Stored spectrum <code>X</code></dt><dd>Each pixel is a Fourier power value squeezed by a log curve. In this example <code>X = log1p(P) / 6</code>, clipped to [0, 1], where <code>P</code> is the power and the centre is zero frequency.</dd>
+          <dt>DC pixel <code>(16, 16)</code></dt><dd>The zero-frequency term: it measures only the image's overall brightness, so its value carries no pattern.</dd>
+          <dt><code>expm1(kX)</code></dt><dd><code>e<sup>kX</sup> − 1</code>, the inverse of <code>log1p</code>. In this example <code>k = 6</code> recovers <code>P</code> exactly. <code>k = 0</code> shows <code>X</code> itself, the limit of <code>expm1(kX) / k</code>.</dd>
+          <dt>Shifted <code>ifft2</code></dt><dd>Roll the centre to the corner, apply the 2-D inverse fast Fourier transform, roll back. The inverse transform of a power spectrum is the autocorrelation of the underlying image (Wiener–Khinchin theorem).</dd>
+          <dt>Autocorrelation, lag</dt><dd>How strongly the image matches a copy of itself shifted by a lag <code>(dx, dy)</code>. The centre pixel (lag 0) equals the total power, the same for any shape.</dd>
+          <dt>L2 normalise</dt><dd>Divide the map by its root mean square (RMS), which is its L2 norm divided by 32, so every image reaches the network at the same scale.</dd>
+          <dt>Energy share</dt><dd>The sum of squared values in a region divided by the sum over the whole map.</dd>
+          <dt>Untrained cosine 1-NN, Parseval</dt><dd>Each validation image takes the label of its most similar training image (cosine similarity), with no learned weights. Parseval's theorem: the Fourier transform keeps inner products up to a constant, so 1-NN is identical before and after <code>ifft2</code>.</dd>
+        </dl>
+      </details>
+    </div>
+    <div class="widget-controls" role="group" aria-label="Pattern">
+      <span class="s2-row-label">Pattern (example):</span>
+      <button type="button" class="btn" data-s5s-pat="rings" aria-pressed="true">Concentric rings (clean)</button>
+      <button type="button" class="btn" data-s5s-pat="grating" aria-pressed="false">Two-orientation grating (f vs k style)</button>
+      <button type="button" class="btn" data-s5s-pat="streak" aria-pressed="false">Heavy streak noise (&gt; τ)</button>
+    </div>
+    <div class="widget-controls">
+      <div class="control-group s5s-kgroup">
+        <label for="s5s-k"><span>Decompression exponent <code>k</code> in <code>expm1(kX)</code>:</span> <span data-s5s-out="k">6.0</span></label>
+        <input id="s5s-k" type="range" min="0" max="8" step="0.5" value="6" data-s5s="k">
+      </div>
+      <button type="button" class="btn" data-s5s-play aria-pressed="false">Play</button>
+      <button type="button" class="btn" data-s5s-toggle="dc" aria-pressed="true">Zero DC pixel (16, 16)</button>
+      <button type="button" class="btn" data-s5s-toggle="l2" aria-pressed="true">L2 normalise</button>
+    </div>
+    <details class="w-more">
+      <summary>More controls</summary>
+      <div class="widget-controls" role="group" aria-label="Decompression presets">
+        <span class="s2-row-label">Presets:</span>
+        <button type="button" class="btn" data-s5s-preset="raw">Raw log (k = 0)</button>
+        <button type="button" class="btn" data-s5s-preset="sq">Squared X² mode</button>
+        <button type="button" class="btn" data-s5s-preset="proj">Project setting: expm1(6X)</button>
+      </div>
+    </details>
+    <div class="s2-plot s5s-plot" tabindex="0" aria-label="Three linked 32 by 32 panels: stored log spectrum, decompressed spectrum, and its shifted inverse FFT autocorrelation. Hover or tap a pixel, or use the arrow keys to move the probe; Home returns it to the default ring pixel.">
+      <div class="s5s-panels">
+        <figure class="s5s-panel">
+          <figcaption class="s5s-ph"><span class="s5s-num">1</span> Stored spectrum <code>X</code></figcaption>
+          <canvas data-s5s-cv="0" width="256" height="256" role="img" aria-label="Stored log-compressed spectrum"></canvas>
+          <div class="s5s-bar" data-s5s-bar="0"></div>
+          <div class="s5s-scale"><span data-s5s-lo="0">0</span><span data-s5s-hi="0">1</span></div>
+        </figure>
+        <figure class="s5s-panel">
+          <figcaption class="s5s-ph"><span class="s5s-num">2</span> <span data-s5s-title="1">Decompressed <code>expm1(6X)</code></span></figcaption>
+          <canvas data-s5s-cv="1" width="256" height="256" role="img" aria-label="Decompressed spectrum"></canvas>
+          <div class="s5s-bar" data-s5s-bar="1"></div>
+          <div class="s5s-scale"><span data-s5s-lo="1">0</span><span data-s5s-hi="1">1</span></div>
+        </figure>
+        <figure class="s5s-panel">
+          <figcaption class="s5s-ph"><span class="s5s-num">3</span> Shifted <code>ifft2</code>: autocorrelation</figcaption>
+          <canvas data-s5s-cv="2" width="256" height="256" role="img" aria-label="Autocorrelation map"></canvas>
+          <div class="s5s-bar" data-s5s-bar="2"></div>
+          <div class="s5s-scale"><span data-s5s-lo="2">−1</span><span>0</span><span data-s5s-hi="2">1</span></div>
+          <div class="s5s-scale-note" data-s5s-note="2"></div>
+        </figure>
+      </div>
+      <p class="s5s-probe" data-s5s-probe></p>
+    </div>
+    <p class="w-legend"><span><i class="sw" style="--c:#fcfdbf;border:1px solid #c9ccd3"></i>bright to dark: high to low value (panels 1 and 2, each scaled to its own range)</span><span><i class="sw" style="--c:#e66101"></i>positive and <i class="sw" style="--c:#5e3c99"></i>negative autocorrelation (panel 3, colour scale ±40% of the centre value, centre pixel clipped)</span><span><i class="sw box" style="--c:#2bb5a8"></i>DC pixel, zeroed</span><span><i class="sw box dotted" style="--c:var(--ink)"></i>central 7 × 7 window</span><span><i class="sw ring" style="--c:var(--train)"></i>probe</span><span>Example data: synthetic spectra, fixed random seed, one per pattern.</span></p>
+    <div class="s4-kpis s5s-kpis">
+      <div class="s4-kpi s4-kpi-train"><span class="s4-kpi-l">Central 7 × 7 share of panel 3</span><b data-s5s-kpi="c7">–</b><span class="s4-kpi-n" data-s5s-kpin="c7"></span></div>
+      <div class="s4-kpi s4-kpi-pbn"><span class="s4-kpi-l">Contrast in panel 2</span><b data-s5s-kpi="dr">–</b><span class="s4-kpi-n" data-s5s-kpin="dr"></span></div>
+      <div class="s4-kpi s4-kpi-tau"><span class="s4-kpi-l">Strongest off-centre peak</span><b data-s5s-kpi="sec">–</b><span class="s4-kpi-n" data-s5s-kpin="sec"></span></div>
+      <div class="s4-kpi s4-kpi-ema"><span class="s4-kpi-l" data-s5s-kpil="pat">Pattern check</span><b data-s5s-kpi="pat">–</b><span class="s4-kpi-n" data-s5s-kpin="pat"></span></div>
+    </div>
+    <div class="s5s-nn" role="group" aria-label="Measured untrained cosine 1-NN accuracy on the 4,502 validation images">
+      <p class="s5s-nn-title">Project measurement (real data): untrained cosine 1-NN, 20,996 training images → 4,502 validation images, DC removed</p>
+      <div class="s5s-nn-row" data-s5s-nn="raw"><span class="s5s-nn-l">Raw log <code>X</code> (k = 0)</span><span class="s5s-nn-track"><i style="width:65.70%"></i></span><b>65.70%</b></div>
+      <div class="s5s-nn-row" data-s5s-nn="sq"><span class="s5s-nn-l">Squared input <code>X²</code></span><span class="s5s-nn-track"><i style="width:80.43%"></i></span><b>80.43%</b></div>
+      <div class="s5s-nn-row" data-s5s-nn="proj"><span class="s5s-nn-l"><code>expm1(6X)</code>, before or after <code>ifft2</code></span><span class="s5s-nn-track"><i style="width:82.52%"></i></span><b>82.52%</b></div>
+      <p class="s5s-nn-note" data-s5s-nnnote></p>
+    </div>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> At <code>k = 0</code> the stored spectrum already shows a clear ring. Before you move the slider: will its autocorrelation show the ring's structure, or mostly one bright centre pixel? And as <code>k</code> rises, where does that centre pixel's energy go?</p>
+      <p>The table sweeps the selected pattern through every setting, with the toggles as they are now. The centre pixel equals the total power, so its share is energy that carries no shape; the 48 pixels around it hold the structure a few stacked 3 × 3 kernels can reach.</p>
+      <div class="widget-readout"></div>
+      <p class="takeaway"><b>Takeaway:</b> On the log scale every feature sits within a few tenths of the noise floor, so the inverse transform sees an almost flat spectrum and returns one shape-free spike. Undoing the compression restores the contrast of rings, spots and streaks, and moves energy from that spike into structure within a few pixels of the centre. Zeroing DC removes a flat offset that carries no pattern, and RMS scaling keeps the numbers the same size for every image without changing any shape.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> this fixed, parameter-free layer raised untrained 1-NN from 65.70% to 82.52% on real data, and every Step 5 finalist uses it inside the saved model. Limits: the factor 6 was inferred from the stored range, not documented, and the mechanism shown here is an interpretation on synthetic examples; the measured gain is the evidence (<a href="references.html#ref-gonzalez2018">Gonzalez &amp; Woods, 2018</a>, on Fourier spectra).</p>
+    </details>
+  </section>
+
+  <article class="idea-card" id="idea-noise" data-toc="Why 10 noise methods failed and where the ceiling sits" data-level="deeper">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step5_fk_ceiling.png" alt="25-model ensemble consensus on the 87 hard clean f and k validation images showing both genuine label ambiguity and high-confidence opposite-class disagreements beside their nearest neighbours">
+        <figcaption>25-model consensus on the 87 hard clean <code>f/k</code> validation images (plus 5-fold OOF audit in <code>step5_oof_audit.png</code>): the empirical ceiling sits at 89.26%–90.59%, and clean <code>f↔k</code> swaps are the dominant remaining clean-band error.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>3. Ten noise-handling methods failed to beat regularisation, and 25 models pin the ceiling</h3>
+      <p class="idea-point">None of the ten label-noise or sample-weighting methods beat simple EMA + Mixup + radial mask by the <b>+0.25 pp</b> gate. Early stopping plus Mixup already shields clean boundaries, and above-<code>τ</code> images contain zero recoverable class signal.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Left panel: histogram of the 25-model ensemble's confidence on the 87 hardest clean <code>f/k</code> validation images (21 exceed 0.85 probability for the opposite label). Right panel: each orange-bordered image looks nearly indistinguishable from its green-bordered nearest neighbour of the opposite class.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
+        <p>We screened ten distinct noise-handling families across Stages 5A, 5C, 5H, and 5J: training-band dropping/weighting (Arms B–F; best Arm E <b>84.86%</b>, failed 5-seed gate), label smoothing (<a href="references.html#ref-szegedy2016">Szegedy et al., 2016</a>) and bootstrapping (<a href="references.html#ref-reed2015">Reed et al., 2015</a>; 85.70%), generalised and symmetric cross-entropy (<a href="references.html#ref-zhang2018gce">Z. Zhang &amp; Sabuncu, 2018</a>, 85.14%; <a href="references.html#ref-wang2019sce">Wang et al., 2019</a>, 85.38%), normalized active-passive loss (<a href="references.html#ref-ma2020apl">Ma et al., 2020</a>, 85.95%), Co-teaching (<a href="references.html#ref-han2018">Han et al., 2018</a>, 86.84%), DivideMix-lite (<a href="references.html#ref-li2020">Li et al., 2020</a>, 85.87%), class/band Forward-T (<a href="references.html#ref-patrini2017">Patrini et al., 2017</a>, 86.89%), out-of-fold confident learning drop/relabel (<a href="references.html#ref-northcutt2021confident">Northcutt et al., 2021</a>, 86.78%), and majority-class routing above <code>τ</code> (86.82%, −0.01 pp).</p>
+        <p><b>Independent validation of Step 2's cut-offs:</b> At epoch 30, DivideMix's unsupervised loss-based two-component GMM flagged <b>6.9%</b> of clean-band, <b>58.7%</b> of transition-band, and <b>100.0%</b> of above-<code>τ</code> training images as noisy, matching our geometric <code>line_ratio</code> bands without using frequency features. Across 25 tuned models, the empirical ceiling is <b>90.59%</b> (noise-free upper bound), <b>89.79%</b> (discounting 36 clean images with ≥ 0.80 opposite-class consensus), and <b>89.26%</b> (discounting all 60 unanimously missed clean images).</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card" id="idea-tradeoff" data-toc="Half the size, double the speed, for 16 images" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step5_acc_vs_cpu.png" alt="Step 5 ten-seed models plotting CPU FP32 validation accuracy against 21-round interleaved CPU latency, showing final width-24 KD1 at 0.0525 ms per image inside the X equals 0.50 pp band and Mini-Xception as the slowest candidate">
+        <figcaption>Ten-seed CPU FP32 accuracy vs 21-round interleaved CPU latency (see also <code>step5_acc_vs_params.png</code>): final <code>w=24</code> sits at the top-left Pareto corner, 2.1× faster than peak <code>A-simple + shot</code> and 2.3× faster than Mini-Xception.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>4. The final model: half the parameters and 2.1× faster CPU for 0.35 pp</h3>
+      <p class="idea-point">Inside the <b>X = 0.50 pp</b> candidate band (86.64%–87.14%), the width-24 plain CoordConv student (<b>79,737</b> params) distilled in one generation from ten <code>C-simple + shot</code> teachers cuts parameters by <b>50%</b> and doubles CPU speed (<b>2.1×</b>) relative to peak <code>A-simple + shot</code>, trading just <b>16</b> of 4,502 validation images.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Top-left is best (higher accuracy, lower CPU time). All four width-34 models stack near <code>0.108 ms/img</code>, lower-FLOP Mini-Xception sits farthest right at <code>0.1198 ms/img</code>, and our width-24 student sits alone on the far left at <code>0.0525 ms/img</code> (<code>0.0518</code> at batch 1,024).</p>
+      <details class="idea-numbers" open>
+        <summary>Show the numbers</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Candidate</th><th class="num">CPU FP32 (SD)</th><th class="num">vs Peak (pp)</th><th class="num">Params</th><th class="num">CPU ms [IQR]</th><th class="num">Cell 1 cost</th></tr>
+            <tr><td><code>A-simple + shot</code> (peak)</td><td class="num">87.14% ± 0.11</td><td class="num">0.00 (ref)</td><td class="num">158,857</td><td class="num">0.1080 [0.0069]</td><td class="num">11m (20.5g/74c)</td></tr>
+            <tr><td><code>minixcep_bn_simple</code> (BN)</td><td class="num">87.08% ± 0.18</td><td class="num">−0.06 ± 0.06</td><td class="num">97,241</td><td class="num">0.1198 [0.0074]</td><td class="num">1m (14.2g/22c)</td></tr>
+            <tr><td><code>A-simple</code></td><td class="num">86.96% ± 0.08</td><td class="num">−0.18 ± 0.05</td><td class="num">158,857</td><td class="num">0.1091 [0.0054]</td><td class="num">11m (19.8g/72c)</td></tr>
+            <tr><td><code>C-simple + shot</code></td><td class="num">86.89% ± 0.13</td><td class="num">−0.25 ± 0.04</td><td class="num">158,857</td><td class="num">0.1082 [0.0033]</td><td class="num">1m (3.0g/9c)</td></tr>
+            <tr><td><code>2g KD w24</code> (21 models)</td><td class="num">86.80% ± 0.09</td><td class="num">−0.34 ± 0.03</td><td class="num">79,737</td><td class="num">0.0536 [0.0021]</td><td class="num">21m (50.6g/157c)</td></tr>
+            <tr class="hl-row"><td><b><code>1g KD w24 (T4)</code> (10s best-ep)</b></td><td class="num"><b>86.79% ± 0.17</b></td><td class="num"><b>−0.35 ± 0.06</b></td><td class="num"><b>79,737</b></td><td class="num"><b>0.0525 [0.0019]</b></td><td class="num">11m (19.0g/68c)</td></tr>
+            <tr class="hl-row"><td><b>FINAL <code>w=24</code> (CS reh, 5s fix)</b></td><td class="num"><b>86.69% ± 0.18</b></td><td class="num">−0.45 unp (fix)</td><td class="num"><b>79,737</b></td><td class="num"><b>0.0525 [0.0019]</b></td><td class="num"><b>11m (23.6g/63c)</b></td></tr>
+          </table>
+        </div>
+        <p><b>Inference tuning (42 configs, 0 class flips):</b> On CPU, raising <code>predict_fn</code> batch size from 256 to <b>1,024</b> cuts <code>w=24</code> latency by <b>11%</b> (<code>0.0584 → 0.0518 ms/img</code>; whole-split <code>0.0490</code>), whereas enabling XLA slowed <code>w=24</code> by <b>44%–59%</b> and Mini-Xception by <b>6.2–7.5×</b>. Earlier deployment probes confirmed float16 CPU ran <b>1.56× slower</b>, int8 TFLite left Conv2D unquantised, and MobileNetV3Small (<a href="references.html#ref-howard2019">Howard et al., 2019</a>) trailed heavily at 63.35% / 80.32%.</p>
+      </details>
+    </div>
+  </article>
+
+  <section class="widget-card" id="lab-pareto-s5" data-toc="Lab: Step 5 Pareto and CPU speed" data-level="try">
+    <div class="widget-head">
+      <h3>Lab 2 · Step 5 Pareto Frontier &amp; Predict Batch/XLA Explorer</h3>
+      <button type="button" class="btn-reset">Reset</button>
+    </div>
+    <p class="w-what">Every Step 5 finalist, plotted as validation accuracy (CPU FP32, mean of ten seeds at each run's best epoch) against one cost, left being cheaper. It answers whether the width-24 student is the right final model under the project's rule: models within <code>X</code> of the most accurate one compete, and the cheapest of them wins. The strip below the chart checks the serving choice for <code>predict_fn</code>: batch size and XLA.</p>
+    <div class="w-how">
+      <p class="w-how-title">How to use</p>
+      <ol>
+        <li>Drag <b>Tolerance X</b>: the yellow band below <code>A-simple + shot</code> (87.14%) grows, and the black ring jumps to the cheapest ten-seed model inside it.</li>
+        <li>Switch the <b>cost axis</b>; the winner can change. Click a marker, or tab to it and press Enter, to list its numbers below the chart.</li>
+        <li>In the speed check, switch between <b>Plain FP32</b> and <b>XLA</b> to compare the same <code>predict_fn</code> at three batch sizes.</li>
+      </ol>
+      <details class="w-terms">
+        <summary>Words used here (8)</summary>
+        <dl>
+          <dt>Ten-seed accuracy</dt><dd>Mean ± SD (standard deviation) over seeds 0 to 9, scored in CPU FP32 on the 4,502 validation images, each run at the epoch early stopping kept.</dd>
+          <dt>Tolerance <code>X</code>, band</dt><dd>Models whose mean lies at most <code>X</code> percentage points (pp) below the most accurate mean count as equally accurate. The project rule is <code>X = 0.50 pp</code>.</dd>
+          <dt>Black ring</dt><dd>The cheapest ten-seed model inside the band on the active axis. Exact ties (equal parameter counts) go to the lower Cell 1 GPU time.</dd>
+          <dt>Context markers</dt><dd><code>w28 standalone</code> has only three seeds, and the FINAL star is the deployed recipe scored over five seeds at fixed epochs, so neither can take the ring.</dd>
+          <dt>CPU and GPU latency, IQR</dt><dd><code>predict_fn</code> time per image on the whole validation split, median of 21 interleaved rounds (GPU: RTX 4070). The IQR is the spread of the middle half of the rounds; the bar has that length, centred on the median.</dd>
+          <dt>Cell 1 cost</dt><dd>Models trained in Cell 1 of the reduced notebook (teachers plus student), with measured GPU minutes and estimated CPU minutes.</dd>
+          <dt>KD, 1g, 2g, T4</dt><dd>Knowledge distillation: a student learns from the averaged soft predictions of teachers (<a href="references.html#ref-hinton2015">Hinton et al., 2015</a>). 1g: one generation from ten teachers (the T4 pool); 2g: a two-generation chain, 21 models in total.</dd>
+          <dt>XLA, class flip</dt><dd>XLA compiles the graph (<code>jit_compile=True</code>). A class flip is an image whose predicted class changes between two settings.</dd>
+        </dl>
+      </details>
+    </div>
+    <div class="widget-controls">
+      <div class="control-group">
+        <label for="s5p-tol"><span>Tolerance <code>X</code>, how far below 87.14% still counts as equally accurate:</span> <span data-s5p-out="tol">0.50 pp</span></label>
+        <input id="s5p-tol" type="range" min="0" max="0.6" step="0.05" value="0.5" data-s5p="tol">
+      </div>
+      <div class="widget-controls s5p-axes" role="group" aria-label="Cost axis">
+        <span class="s2-row-label">Cost axis:</span>
+        <button type="button" class="btn" data-s5p-axis="params" aria-pressed="true">Trainable params</button>
+        <button type="button" class="btn" data-s5p-axis="cpu" aria-pressed="false">CPU latency (ms/img)</button>
+        <button type="button" class="btn" data-s5p-axis="gpu" aria-pressed="false">GPU latency (ms/img)</button>
+        <button type="button" class="btn" data-s5p-axis="c1" aria-pressed="false">Cell 1 GPU min</button>
+      </div>
+    </div>
+    <details class="w-more">
+      <summary>More controls</summary>
+      <div class="widget-controls" role="group" aria-label="Tolerance presets">
+        <span class="s2-row-label">Presets:</span>
+        <button type="button" class="btn" data-s5p-x="0">X = 0.00 pp (peak only)</button>
+        <button type="button" class="btn" data-s5p-x="0.3">X = 0.30 pp (before width 24 enters)</button>
+        <button type="button" class="btn" data-s5p-x="0.5">Project rule (X = 0.50 pp)</button>
+        <button type="button" class="btn" data-s5p-x="0.6">X = 0.60 pp (all ten-seed models)</button>
+      </div>
+    </details>
+    <div class="s2-plot s5p-plot" tabindex="0" aria-label="Step 5 finalists: ten-seed validation accuracy against the chosen cost. Tab to a model and press Enter to inspect it; left and right arrows step along the cost axis.">
+      <svg class="s5p-svg" role="img" aria-label="Scatter of the Step 5 finalists, validation accuracy against trainable parameters, CPU latency, GPU latency, or Cell 1 GPU minutes, with the tolerance band below the most accurate model and the cheapest ten-seed model inside it ringed"></svg>
+    </div>
+    <div class="s4x-legend s5p-legend" aria-hidden="true">
+      <span>Family:</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5" class="s5p-k"/></svg>plain width 34</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><rect x="2" y="2" width="10" height="10" class="s5p-k"/></svg>width-24 student</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 1.5 L13 12 L1 12 Z" class="s5p-k"/></svg>Mini-Xception (BN)</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5" class="s5p-k s5p-k-in"/></svg>filled: inside the band</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" class="s5p-k s5p-k-ctx"/></svg>context, 3 seeds</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><path d="M7 0.8 L8.6 5.2 L13.3 5.3 L9.6 8.2 L10.9 12.7 L7 10.1 L3.1 12.7 L4.4 8.2 L0.7 5.3 L5.4 5.2 Z" class="s5p-k-star"/></svg>FINAL, 5 seeds, fixed epochs</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="3.5" class="s5p-k s5p-k-in"/><circle cx="7" cy="7" r="6" class="s5p-k-win"/></svg>black ring: cheapest inside the band</span>
+      <span><svg viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--train)" stroke-width="1.6" stroke-dasharray="2 1.5"/></svg>dotted ring: the model you clicked</span>
+      <span>Vertical bars: ±1 SD over seeds. Horizontal bars on the latency axes: IQR. Points with equal cost are nudged sideways a few pixels so each stays clickable.</span>
+    </div>
+    <div class="s5p-strip">
+      <div class="s5p-strip-head">
+        <p class="s5p-strip-title">CPU <code>predict_fn</code> batch and XLA speed check (separate sweep, 7 models × 6 settings)</p>
+        <div class="widget-controls" role="group" aria-label="Compilation mode">
+          <button type="button" class="btn" data-s5p-mode="plain" aria-pressed="true">Plain FP32</button>
+          <button type="button" class="btn" data-s5p-mode="xla" aria-pressed="false">XLA (jit_compile=True)</button>
+        </div>
+      </div>
+      <div class="s2-plot s5p-sbox">
+        <svg class="s5p-ssvg" role="img" aria-label="CPU time per image of predict_fn for the width-24 student and Mini-Xception at batch 256, batch 1,024, and the whole 4,502-image split, without or with XLA"></svg>
+      </div>
+      <p class="s5p-strip-note" aria-live="polite"></p>
+    </div>
+    <p class="w-notice" aria-live="polite"><span class="w-notice-label">What to notice:</span> <span class="w-notice-text"></span></p>
+    <details class="w-explain">
+      <summary>Explain more</summary>
+      <p class="predict-prompt"><b>Predict:</b> At the project's <code>X = 0.50 pp</code> the band holds eight ten-seed models. Which is cheapest by parameters, and does the answer change when cost means GPU time or Cell 1 training time?</p>
+      <div class="widget-readout"></div>
+      <p class="takeaway"><b>Takeaway:</b> On parameters and on CPU time the width-24 students win as soon as <code>X</code> reaches 0.34 pp (0.35 on the slider), and between the two, one-generation distillation needs 19.0 GPU minutes of Cell 1 against 50.6. On GPU the two-generation student is 0.0004 ms faster, far inside the timing IQR, and on Cell 1 time alone the standalone width-34 <code>C-simple</code> models win. The axis matters, so the project fixed it in advance: CPU time ranks speed because the grader's hardware is unknown and the CPU is the slower case.</p>
+      <p class="w-why"><b>Why this matters for the project:</b> this is the final-model decision of 1 December: the width-24 student has half the parameters of the most accurate model (79,737 against 158,857) and runs 2.1 times faster on CPU (0.0525 against 0.1080 ms per image) for 0.35 pp, which is 16 of 4,502 validation images. It is served at batch 1,024 without XLA, which bounds memory on a large instructor set; FLOPs do not predict CPU speed here (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>).</p>
+    </details>
+  </section>
+
+  <article class="idea-card" id="idea-rehearsal" data-toc="Fixed-epoch rehearsal for Step 6" data-level="deeper">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step5_rehearsal_curve.png" alt="Fixed-epoch rehearsal trajectory for five width-24 students showing a flat 0.05 pp plateau across epochs 91 to 100 and per-class clean-band recall showing f at 90.5 percent and k at 89.8 percent">
+        <figcaption>Fixed-epoch rehearsal of the exact 11-model Cell 1 pipeline (5 student seeds): epochs 91–100 span just 0.05 pp, and clean-band recall is 95.5%–98.5% on seven classes versus 90.5% on <code>f</code> and 89.8% on <code>k</code>.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>5. Rehearsing fixed-epoch training removes +0.19 pp of selection optimism</h3>
+      <p class="idea-point">Because Step 6 retrains on combined train + validation without a validation stop signal, every model needs fixed epochs. Across 19 EarlyStopping configurations, best-epoch selection adds a median <b>+0.19 pp</b> optimism; our fixed-epoch rehearsal confirms a flat <b>86.69% ± 0.18</b> plateau with near-exact GPU/CPU parity.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Panel (a): all five student curves flatten cleanly by epoch 90, so stopping at epoch 100 carries almost no timing risk. Panel (b): clean-band recalls exceed 95.5% on seven classes, leaving <code>f</code> (90.5%) and <code>k</code> (89.8%) as the main remaining clean error source.</p>
+      <details class="idea-numbers">
+        <summary>Show the numbers</summary>
+        <p><b>Exact Cell 1 rehearsal (<code>5g_reh_kd1_w24</code>):</b> Ten epoch-60 <code>C-simple + shot</code> teachers average <b>86.69% ± 0.24</b> individually and <b>87.23%</b> as an ensemble probability average on validation. Five 100-epoch width-24 students average <b>86.69% ± 0.18</b> on CPU FP32 (<b>86.70%</b> GPU TF32; only <b>2 of 22,510</b> predictions differ between GPU TF32 and CPU FP32, and across all audited ten-seed finalists GPU and CPU means agree within <b>0.007 pp</b>).</p>
+        <p><b>Error budget on the 4,502 validation images:</b> The five rehearsal students average <b>598.8</b> errors: <b>206.4</b> above <code>τ</code> (matching uniform chance on 238 images), <b>215.2</b> in the noisy transition zone, and <b>177.2</b> in the clean band (95.33% clean accuracy), of which <b>62.2</b> are <code>f↔k</code> swaps. Training all 11 models on 20,996 images takes <b>23.6 GPU min</b> (<b>63.1 CPU est min</b>), scaling to <b>28.7 GPU min</b> (<b>76.6 CPU est min</b>) on Step 6's 25,498 train + validation images.</p>
+        <details>
+          <summary>Other lower-ranked Stage 5 explorations (Insights 7–10 in <code>notebooks/05_tune.ipynb</code>)</summary>
+          <ul>
+            <li><b>5K HP &amp; activation screens (10 HP runs + GELU/SiLU):</b> Two-seed screens for LR, WD, EMA, epochs, GELU (<a href="references.html#ref-hendrycks2016">Hendrycks &amp; Gimpel, 2016</a>), and SiLU (<a href="references.html#ref-elfwing2018">Elfwing et al., 2018</a>; 87.11% 2s) all stayed within ≤ +0.20 pp null screening noise across ~20 trials (SE ≈ 0.11 pp).</li>
+            <li><b>Alternative architectures &amp; soups:</b> Greedy model soup (<a href="references.html#ref-wortsman2022">Wortsman et al., 2022</a>) scored 86.96% (1s); 2-model ensembles 86.37%–86.55% at 2× cost; dilated conv, bilinear pooling, polar inputs, center-zoom, and dual-branch nets all trailed; phase-retrieval/Radon methods were excluded by the 0.197 residual check.</li>
+          </ul>
+        </details>
+      </details>
+    </div>
+  </article>
+
+  <!-- 5. WHY NOT...? -->
+  <h2 class="section-head" data-toc="Why not the alternatives?" data-level="deeper">Why Not the Alternatives?</h2>
   <div class="compare-grid">
     <article class="compare-card">
-      <h3>Architecture &amp; efficiency ablations (planned)</h3>
-      <p>Test one change at a time: BatchNorm, residual shortcuts, <code>SeparableConv2D</code>, <code>GlobalAveragePooling2D</code>, and domain ideas from Step 1 (514-pixel independent half-plane or 16×16 / 20×20 central crop). Avoid <code>Lambda</code> layers because Keras 3 <code>safe_mode</code> blocks them on load.</p>
-      <p class="try-link"><a href="models.html#step-5">See these models on the Models page →</a></p>
+      <h3>Accuracy peak vs final student</h3>
+      <div class="compare-chosen"><b>Chosen:</b> One-gen distilled <code>w=24</code> plain CoordConv (79,737 params, 0.0525 ms/img CPU, 86.79% best / 86.69% fixed).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Peak <code>A-simple + shot noise</code> (158,857 params, 0.1080 ms/img CPU, 87.14%).</div>
+      <p class="compare-why">Inside the 0.50 pp Pareto band, our student halves parameters and runs 2.1× faster on CPU for just 0.35 pp (16 images out of 4,502), with one uniform architecture and input pipeline in Cell 1.</p>
     </article>
     <article class="compare-card">
-      <h3>Regularisation, cleaning &amp; tuning (planned)</h3>
-      <p>Test dropout, weight decay, safe augmentations, AdamW, cosine LR schedule, batch size, and run the 5-seed paired cleaning arms A–F (adopt cleaning only if mean gain &gt; 2 SE and ≥ 0.5 pp; ties keep arm A) plus out-of-fold confident-learning review (Northcutt et al., 2021).</p>
+      <h3>Depthwise separable Mini-Xception</h3>
+      <div class="compare-chosen"><b>Chosen:</b> Plain BN-free 3 × 3 CoordConv (<code>w=24</code>, 33.8M FLOPs, 0.0525 ms/img CPU).</div>
+      <div class="compare-rejected"><b>Rejected:</b> <code>minixcep_bn_simple</code> (97,241 folded params, 47.7M FLOPs, 87.08%, 0.1198 ms/img CPU).</div>
+      <p class="compare-why">Despite fewer FLOPs than width-34 models, memory-bandwidth-bound depthwise convolutions make Mini-Xception the slowest candidate on both CPU (2.3× slower than <code>w=24</code>) and GPU (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>), plus it requires PreciseBN and folding.</p>
     </article>
     <article class="compare-card">
-      <h3>Alternative approach (planned)</h3>
-      <p>Compare from-scratch models vs an ImageNet-pretrained backbone (feature extraction and fine-tuning, cited and timed on the exact same split, keeping <code>preprocess_input</code> inside the model).</p>
-    </article>
-    <article class="compare-card">
-      <h3>Shrinking for the efficiency rank (planned)</h3>
-      <p>Sweep width/depth to plot accuracy vs trainable parameters and inference time, and optionally test knowledge distillation (large teacher → tiny student) or in-model <code>keras.ops.fft2</code> features.</p>
+      <h3>Two-generation distillation chain</h3>
+      <div class="compare-chosen"><b>Chosen:</b> One-generation KD from 10 epoch-60 <code>C-simple + shot</code> teachers (11 models, 23.6 GPU min).</div>
+      <div class="compare-rejected"><b>Rejected:</b> Two-generation KD from 10 <code>A-simple</code> teachers (21 models, 50.6 GPU min, 86.80%).</div>
+      <p class="compare-why">One-generation distillation matches two-generation accuracy within 0.01 pp (86.79%–86.83% vs 86.80%) while cutting Cell 1 training time and code complexity in half.</p>
     </article>
   </div>
 
-  <div class="open-note"><b>Open decisions settled by Step 5 evidence:</b> cleaning arm A–F winner, final architecture, training schedule, and Pareto selection margin <i>X</i>.</div>
+  <!-- 6. COMMON MISTAKES -->
+  <section class="mistakes-box" id="mistakes" data-toc="Mistakes caught" data-level="basic">
+    <h3>Common Mistakes Caught &amp; Avoided in Step 5</h3>
+    <ul>
+      <li><b>Two-seed paired regression-to-the-mean in Stage 5H:</b> Pairing 29 augmentation screens against two shared baseline seeds (<code>s0</code>, <code>s1</code>) inflated apparent gains because the two-seed <code>shot_noise</code> run (87.07%) sat +0.37 pp above the true baseline distribution. Switching to unpaired comparisons against the full 10-seed mean fixed the ranking and left only <code>SymmetricShotNoise</code> promoted (+0.19 pp over 10 seeds).</li>
+      <li><b>Assuming XLA or fewer FLOPs speeds up CPU inference:</b> Benchmarking 42 batch-size/XLA configurations proved XLA slows CPU inference by 44%–59% on <code>w=24</code> and 6.2–7.5× on Mini-Xception, while plain <code>batch_size=1,024</code> without XLA is 11% faster than batch 256 with zero prediction flips.</li>
+      <li><b>Reporting best-epoch EarlyStopping accuracy as Step 6's deployment expectation:</b> Across 19 ten-seed runs, EarlyStopping adds a median +0.19 pp optimism over fixed epochs. Running the full fixed-epoch rehearsal (<code>5g_reh_kd1_w24</code>) verified both the unbiased expectation (86.69% ± 0.18) and the flat epoch 91–100 plateau (0.05 pp).</li>
+    </ul>
+  </section>
 
+  <!-- 7. WORKED EXAMPLE & QUIZ -->
+  <h2 class="section-head" data-toc="Worked example and quiz" data-level="check">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example</h3>
+    <p><b>Question:</b> <code>A-simple + shot noise</code> reaches <code>87.14%</code> CPU FP32 over 10 seeds, while one-generation distilled <code>w=24</code> reaches <code>86.79%</code> best-epoch (a gap of <code>−0.35 pp</code>, 0 of 10 seeds ahead). On the 4,502-image validation split, how many images is that gap, and why did we still select <code>w=24</code>?</p>
+    <p><b>Reasoning:</b> Multiplying <code>0.0035 × 4,502 ≈ 16 images</code> (compare that against the 579 images the peak model itself still misses, or 13.3% of the headroom below the 89.79% empirical ceiling). Under our Pareto rule, every ten-seed candidate within <code>X = 0.50 pp</code> of the peak (at or above <code>86.64%</code>) qualifies. Inside that band, <code>w=24</code> cuts trainable parameters in half (<code>79,737</code> vs <code>158,857</code>), runs <b>2.1× faster on CPU</b> (<code>0.0525</code> vs <code>0.1080 ms/img</code>), and trains cleanly from one architecture in Cell 1.</p>
+  </div>
+
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Zeroing the constant DC pixel (16, 16) and applying expm1(6X) approximates linear Fourier power before shifted ifft2 converts delocalised radial rings into compact autocorrelation peaks near the origin. Even without any learned weights, cosine 1-NN jumps from 65.70% to 82.52%.">
+      <p class="quiz-q">1. Why did adding the parameter-free <code>SpectralInverse2D</code> layer lift accuracy while cutting needed model size nearly fourfold?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because it adds 200,000 hidden parameters that memorise noisy streak patterns.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because undoing log compression with <code>expm1(6X)</code> and applying <code>ifft2</code> converts faint global rings into localised autocorrelation peaks that small 3 × 3 filters read directly.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because it discards the noisy validation images before computing accuracy.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Across 10 noise-handling families (weighting, dropping, GCE, SCE, APL, bootstrapping, label smoothing, Co-teaching, DivideMix-lite, Forward-T, confident learning, and >tau routing), none cleared the +0.25 pp gate because early stopping plus Mixup already protect clean boundaries and random labels above tau contain zero class information.">
+      <p class="quiz-q">2. Why did ten specialised label-noise methods all fail to beat our clean-regularised baseline?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">Because EMA + Mixup + radial masking with early stopping already prevents memorisation from distorting clean boundaries, and above-<code>τ</code> labels carry zero class signal.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because the dataset actually contains no label noise once spectra are decompressed.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because all ten methods were only trained for one epoch.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Although Mini-Xception has 28% fewer FLOPs than C-simple (47.7M vs 66.2M), depthwise separable convolutions are memory-bandwidth bound on x86 CPUs, making Mini-Xception the slowest finalist at 0.1198 ms/img (2.3x slower than w=24) and 6.2-7.5x slower under XLA.">
+      <p class="quiz-q">3. Why was <code>minixcep_bn_simple</code> rejected despite reaching <code>87.08%</code> with fewer FLOPs than width-34 plain models?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because Keras cannot save depthwise separable convolutions in <code>.keras</code> format.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because it fell outside the <code>X = 0.50 pp</code> accuracy gate.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because memory-bandwidth-bound depthwise convolutions made it the slowest finalist on both CPU (2.3× slower than <code>w=24</code>) and GPU, confirming FLOPs do not equal latency.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 8. WHERE IN THE REPO + PREV/NEXT -->
   <div class="repo-strip">
-    <b>Where Step 5 will live (planned):</b> <code>notebooks/05*.ipynb</code> · <code>artifacts/experiments.csv</code> · <code>artifacts/figures/</code> · <code>report/report.ipynb</code> (Model Architecture, Training Methodology, Experiments &amp; Results).
+    <b>Where Step 5 lives in the repo:</b> <code>notebooks/05_tune.ipynb</code> (665 runs + 5G CPU FP32 audit + rehearsal + 242-config inventory) · <code>artifacts/experiments.csv</code> · <code>artifacts/step5_*.json</code> &amp; <code>step5_inventory.csv</code> · <code>artifacts/figures/step5_*.png</code> · <code>report/report.ipynb</code> (Sections 4, 5 &amp; 6.3).
   </div>
 
   <nav class="pager" aria-label="Chapter pagination">
-    <a href="step-4.html">← Previous: Step 4 · Scale Up</a>
+    <a href="step-4.html">← Previous: Step 4 · Scale Up Until It Overfits</a>
     <a href="step-6.html">Next: Step 6 · Final Evaluation →</a>
   </nav>
 </main>
 
 <script src="site.js"></script>
+<script>
+/* Step 5 labs, self-contained (no libraries): Lab 1 #lab-spectral, Lab 2 #lab-pareto-s5.
+   Each lab keeps one state object S; every panel, readout and sentence is derived from it. */
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  const fmtInt = v => Math.round(v).toLocaleString("en-US");
+  const pct = (v, d) => (100 * v).toFixed(d === undefined ? 0 : d) + "%";
+  // Three significant figures; exponent form outside [0.001, 100000)
+  function sig3(v) {
+    if (!isFinite(v)) return "n/a";
+    const a = Math.abs(v);
+    if (a === 0) return "0";
+    if (a >= 1e5 || a < 1e-3) return v.toExponential(2).replace("e+", "e").replace("-", "−");
+    return v.toLocaleString("en-US", { maximumSignificantDigits: 3 }).replace("-", "−");
+  }
+  function press(btns, isOn) {
+    btns.forEach(b => {
+      const on = !!isOn(b);
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  function setNotice(root, html) {
+    const out = root.querySelector(".w-notice-text");
+    if (out) out.innerHTML = html;
+  }
+  function observe(node, fn) {
+    if (typeof ResizeObserver === "function") {
+      let last = -1;
+      new ResizeObserver(() => {
+        const w = Math.round(node.clientWidth);
+        if (w !== last) { last = w; fn(); }
+      }).observe(node);
+    }
+  }
+  function hexRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  // 256-entry colour table from evenly spaced hex stops
+  function ramp(stops) {
+    const rgb = stops.map(hexRgb), out = [];
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (rgb.length - 1), a = Math.min(rgb.length - 2, Math.floor(t)), f = t - a;
+      const c = rgb[a].map((v, j) => Math.round(v + (rgb[a + 1][j] - v) * f));
+      out.push("rgb(" + c.join(",") + ")");
+    }
+    return out;
+  }
+  const MAGMA = ["#000004", "#1c1044", "#4f127b", "#812581", "#b5367a", "#e55064", "#fb8761", "#fec287", "#fcfdbf"];
+  const PUOR = ["#5e3c99", "#b2abd2", "#f7f7f7", "#fdb863", "#e66101"];
+  const SEQ = ramp(MAGMA), DIV = ramp(PUOR);
+  const gradCss = stops => "linear-gradient(to right, " + stops.join(", ") + ")";
+
+  /* =====================================================================
+     LAB 1: synthetic spectrum -> zero DC -> expm1(kX) -> shifted ifft2 -> RMS scaling
+     ===================================================================== */
+  function initSpectral(root) {
+    const N = 32, C = 16, DCI = C * N + C;
+    const kSlider = root.querySelector('[data-s5s="k"]');
+    const kOut = root.querySelector('[data-s5s-out="k"]');
+    const playBtn = root.querySelector("[data-s5s-play]");
+    const patBtns = Array.from(root.querySelectorAll("[data-s5s-pat]"));
+    const togBtns = Array.from(root.querySelectorAll("[data-s5s-toggle]"));
+    const presetBtns = Array.from(root.querySelectorAll("[data-s5s-preset]"));
+    const resetBtn = root.querySelector(".widget-head .btn-reset");
+    const plot = root.querySelector(".s5s-plot");
+    const cvs = [0, 1, 2].map(i => root.querySelector('[data-s5s-cv="' + i + '"]'));
+    const probeOut = root.querySelector("[data-s5s-probe]");
+    const readout = root.querySelector(".widget-readout");
+    const q = s => root.querySelector(s);
+    const BASE = { pat: "rings", k: 6, mode: "exp", dc: true, l2: true, probe: [16, 25] };
+    const S = { pat: BASE.pat, k: BASE.k, mode: BASE.mode, dc: BASE.dc, l2: BASE.l2, probe: BASE.probe.slice() };
+    let timer = null, resumable = false;
+
+    q('[data-s5s-bar="0"]').style.background = gradCss(MAGMA);
+    q('[data-s5s-bar="1"]').style.background = gradCss(MAGMA);
+    q('[data-s5s-bar="2"]').style.background = gradCss(PUOR);
+
+    // ---- Example spectra: power P(u, v) = smooth floor + pattern, times symmetric speckle; X = log1p(P) / 6 ----
+    const PAT = {
+      rings: { name: "Concentric rings", seed: 11, check: "Ring share of panel 2", where: "pixels within 1.5 px of radius 9" },
+      grating: { name: "Two-orientation grating", seed: 23, check: "Spot share of panel 2", where: "pixels within 1.5 px of the four grating spots" },
+      streak: { name: "Heavy streak noise", seed: 37, check: "Streak share of panel 2", where: "pixels within 1.5 px of the diagonal streak" }
+    };
+    const SPOTS = [[6, 0], [6 * Math.cos(Math.PI / 3), 6 * Math.sin(Math.PI / 3)]];
+    function lcg(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+    const gs = (d, s) => Math.exp(-d * d / (2 * s * s));
+    function makeX(kind) {
+      const rnd = lcg(PAT[kind].seed), X = new Float64Array(N * N), noise = new Float64Array(N * N), region = new Uint8Array(N * N);
+      // Speckle mirrored through the centre, so the spectrum stays centrosymmetric like a real image's
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const a = i * N + j, b = ((2 * C - i) & 31) * N + ((2 * C - j) & 31);
+        if (b < a) { noise[a] = noise[b]; continue; }
+        let g = 0;
+        for (let r = 0; r < 4; r++) g -= Math.log(1 - rnd());
+        noise[a] = g / 4;
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const dy = i - C, dx = j - C, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+        let p = 5 / (1 + (r / 4) * (r / 4)) + 0.4, inR = false;
+        if (kind === "rings") {
+          p += 60 * gs(r - 9, 1.0) * (1 + 0.3 * Math.cos(2 * th));
+          inR = Math.abs(r - 9) <= 1.5;
+        } else if (kind === "grating") {
+          p += 14 * gs(r - 10, 1.0);
+          [[SPOTS[0], 160], [SPOTS[1], 45]].forEach(([s, A]) => {
+            const d1 = Math.hypot(dx - s[0], dy - s[1]), d2 = Math.hypot(dx + s[0], dy + s[1]);
+            p += A * (gs(d1, 0.8) + gs(d2, 0.8));
+            if (Math.min(d1, d2) <= 1.5) inR = true;
+          });
+        } else {
+          const d = Math.abs(-Math.SQRT1_2 * dx + Math.SQRT1_2 * dy);
+          p += 260 * gs(d, 0.7) / (1 + r / 6) + 12 * gs(r - 9, 1.0);
+          inR = d <= 1.5;
+        }
+        const a = i * N + j;
+        X[a] = Math.min(1, Math.log1p(p * noise[a]) / 6);
+        region[a] = inR && a !== DCI ? 1 : 0;
+      }
+      X[DCI] = Math.min(1, Math.log1p(400) / 6);
+      return { X, region };
+    }
+    const DATA = {};
+    Object.keys(PAT).forEach(k => { DATA[k] = makeX(k); });
+
+    // ---- Exact radix-2 FFT (in place); inverse divides by n, like keras.ops.ifft2 ----
+    function fft1(re, im, inv) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = (inv ? 2 : -2) * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+        for (let i = 0; i < n; i += len) {
+          let cr = 1, ci = 0;
+          for (let k = 0; k < h; k++) {
+            const a = i + k, b = a + h;
+            const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+            re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+            const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+          }
+        }
+      }
+      if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+    }
+    // roll(-16) -> ifft2 -> roll(+16), real part (for N = 32 a roll by 16 is its own inverse)
+    function ifft2Shifted(F) {
+      const re = new Float64Array(N * N), im = new Float64Array(N * N), rr = new Float64Array(N), ii = new Float64Array(N);
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) re[((i + C) & 31) * N + ((j + C) & 31)] = F[i * N + j];
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) { rr[j] = re[i * N + j]; ii[j] = im[i * N + j]; }
+        fft1(rr, ii, true);
+        for (let j = 0; j < N; j++) { re[i * N + j] = rr[j]; im[i * N + j] = ii[j]; }
+      }
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) { rr[i] = re[i * N + j]; ii[i] = im[i * N + j]; }
+        fft1(rr, ii, true);
+        for (let i = 0; i < N; i++) { re[i * N + j] = rr[i]; im[i * N + j] = ii[i]; }
+      }
+      const out = new Float64Array(N * N);
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) out[((i + C) & 31) * N + ((j + C) & 31)] = re[i * N + j];
+      return out;
+    }
+    // One pass of SpectralInverse2D under a setting {mode, k, dc, l2}
+    function run(pat, cfg) {
+      const X = DATA[pat].X, D = new Float64Array(N * N);
+      for (let a = 0; a < N * N; a++) {
+        const x = X[a];
+        D[a] = cfg.mode === "sq" ? x * x : cfg.k === 0 ? x : Math.expm1(cfg.k * x);
+      }
+      if (cfg.dc) D[DCI] = 0;
+      const A = ifft2Shifted(D);
+      let ss = 0;
+      for (let a = 0; a < N * N; a++) ss += A[a] * A[a];
+      const rms = Math.sqrt(ss / (N * N) + 1e-8);
+      const out = new Float64Array(N * N);
+      for (let a = 0; a < N * N; a++) out[a] = cfg.l2 ? A[a] / rms : A[a];
+      return { D, out, m: measure(pat, D, out) };
+    }
+    function measure(pat, D, out) {
+      let tot = 0, c1 = 0, c7 = 0, sec = 0;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const v = out[i * N + j], e = v * v;
+        tot += e;
+        const di = Math.abs(i - C), dj = Math.abs(j - C);
+        if (di <= 3 && dj <= 3) { c7 += e; if (!di && !dj) c1 = e; }
+        if (di > 2 || dj > 2) sec = Math.max(sec, v);
+      }
+      const vals = [];
+      let mx = 0, sum = 0, reg = 0;
+      const region = DATA[pat].region;
+      for (let a = 0; a < N * N; a++) {
+        if (a === DCI) continue;
+        vals.push(D[a]);
+        mx = Math.max(mx, D[a]);
+        sum += D[a];
+        if (region[a]) reg += D[a];
+      }
+      vals.sort((x, y) => x - y);
+      const med = vals[vals.length >> 1];
+      return { c7: c7 / tot, c1: c1 / tot, cn: (c7 - c1) / tot, dr: mx / med, sec: sec / out[DCI], reg: reg / sum, dcRatio: D[DCI] / mx };
+    }
+
+    const CLIP = 0.4; // panel 3 colour scale: ±40% of the centre value, so off-centre structure stays visible
+    const cfgNow = () => ({ mode: S.mode, k: S.k, dc: S.dc, l2: S.l2 });
+    const fmtK = k => (Number.isInteger(k) ? String(k) : k.toFixed(1));
+    const setLabel = cfg => (cfg.mode === "sq" ? "X²" : cfg.k === 0 ? "X (k = 0)" : "expm1(" + fmtK(cfg.k) + "X)");
+    const nnKey = cfg => (cfg.mode === "sq" ? "sq" : cfg.k === 0 ? "raw" : cfg.k === 6 ? "proj" : null);
+
+    function drawPanel(cv, vals, which, scaleMax) {
+      const css = cv.clientWidth || 160, dpr = window.devicePixelRatio || 1;
+      const cell = Math.max(4, Math.ceil(css * dpr / N)), size = cell * N;
+      if (cv.width !== size) { cv.width = size; cv.height = size; }
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const v = vals[i * N + j];
+        let idx;
+        if (which === 2) idx = Math.round((Math.max(-1, Math.min(1, v / scaleMax)) + 1) / 2 * 255);
+        else idx = Math.round(Math.max(0, Math.min(1, v / scaleMax)) * 255);
+        ctx.fillStyle = which === 2 ? DIV[idx] : SEQ[idx];
+        ctx.fillRect(j * cell, i * cell, cell, cell);
+      }
+      const box = (i0, j0, n, stroke, w, dash) => {
+        ctx.save();
+        ctx.lineWidth = w * dpr;
+        ctx.strokeStyle = stroke;
+        if (dash) ctx.setLineDash(dash.map(d => d * dpr));
+        ctx.strokeRect(j0 * cell + ctx.lineWidth / 2, i0 * cell + ctx.lineWidth / 2, n * cell - ctx.lineWidth, n * cell - ctx.lineWidth);
+        ctx.restore();
+      };
+      if (which === 1 && S.dc) box(C, C, 1, "#2bb5a8", 2);
+      if (which === 2) box(C - 3, C - 3, 7, "#1b202b", 1.4, [3, 2.5]);
+      const [pi, pj] = S.probe;
+      ctx.save();
+      ctx.lineWidth = 3.2 * dpr; ctx.strokeStyle = "#fff";
+      ctx.strokeRect(pj * cell - dpr, pi * cell - dpr, cell + 2 * dpr, cell + 2 * dpr);
+      ctx.lineWidth = 1.6 * dpr; ctx.strokeStyle = "#005ab5";
+      ctx.strokeRect(pj * cell - dpr, pi * cell - dpr, cell + 2 * dpr, cell + 2 * dpr);
+      ctx.restore();
+    }
+
+    let cur = null;
+    function drawAll() {
+      drawPanel(cvs[0], DATA[S.pat].X, 0, 1);
+      drawPanel(cvs[1], cur.D, 1, cur.max2);
+      drawPanel(cvs[2], cur.out, 2, cur.cen);
+    }
+    function render() {
+      const cfg = cfgNow();
+      cur = run(S.pat, cfg);
+      const m = cur.m;
+      // Controls
+      kSlider.value = String(S.k);
+      kOut.textContent = S.mode === "sq" ? "off (X² mode)" : S.k.toFixed(1);
+      press(patBtns, b => b.dataset.s5sPat === S.pat);
+      press(togBtns, b => S[b.dataset.s5sToggle]);
+      press(presetBtns, b => {
+        const p = b.dataset.s5sPreset;
+        return p === "sq" ? S.mode === "sq" : S.mode === "exp" && S.k === (p === "raw" ? 0 : 6);
+      });
+      q('[data-s5s-title="1"]').innerHTML = S.mode === "sq" ? "Squared <code>X²</code>" : S.k === 0 ? "Not decompressed: <code>X</code> (k = 0)" : "Decompressed <code>expm1(" + fmtK(S.k) + "X)</code>";
+      // Panels: 1 fixed [0, 1]; 2 scaled to its own maximum; 3 scaled to ±CLIP of its centre value (the maximum)
+      let max2 = 0;
+      for (let a = 0; a < N * N; a++) max2 = Math.max(max2, cur.D[a]);
+      const cen = Math.abs(cur.out[DCI]) || 1;
+      cur.max2 = max2 || 1;
+      cur.cen = CLIP * cen;
+      drawAll();
+      q('[data-s5s-hi="1"]').textContent = sig3(max2) + (S.dc ? "" : " (DC)");
+      const unit = S.l2 ? " RMS" : "";
+      q('[data-s5s-lo="2"]').textContent = sig3(-CLIP * cen);
+      q('[data-s5s-hi="2"]').textContent = sig3(CLIP * cen);
+      q('[data-s5s-note="2"]').textContent = (S.l2 ? "RMS units" : "raw units") + "; centre " + sig3(cen) + ", clipped";
+      cvs[0].setAttribute("aria-label", "Panel 1, stored example spectrum X, values 0 to 1, DC pixel at the centre");
+      cvs[1].setAttribute("aria-label", "Panel 2, " + setLabel(cfg) + ", brightest non-DC pixel " + sig3(m.dr) + " times the median");
+      cvs[2].setAttribute("aria-label", "Panel 3, autocorrelation, centre " + sig3(cur.out[DCI]) + unit + ", central 7 by 7 window holds " + pct(m.c7) + " of the energy");
+      // KPIs
+      q('[data-s5s-kpi="c7"]').textContent = pct(m.c7);
+      q('[data-s5s-kpin="c7"]').textContent = "centre pixel " + pct(m.c1) + " (no shape), its 48 neighbours " + pct(m.cn);
+      q('[data-s5s-kpi="dr"]').textContent = sig3(m.dr) + "×";
+      q('[data-s5s-kpin="dr"]').textContent = "brightest pixel over the median, DC excluded" + (S.dc ? "" : "; kept DC is " + sig3(m.dcRatio) + "× the brightest");
+      q('[data-s5s-kpi="sec"]').textContent = pct(m.sec);
+      q('[data-s5s-kpin="sec"]').textContent = "of the centre value, outside the central 5 × 5";
+      q('[data-s5s-kpil="pat"]').textContent = PAT[S.pat].check;
+      q('[data-s5s-kpi="pat"]').textContent = pct(m.reg);
+      q('[data-s5s-kpin="pat"]').textContent = PAT[S.pat].where + ", DC excluded";
+      // 1-NN rows
+      const key = nnKey(cfg);
+      root.querySelectorAll("[data-s5s-nn]").forEach(r => r.classList.toggle("on", r.dataset.s5sNn === key));
+      q("[data-s5s-nnnote]").innerHTML = key
+        ? (S.dc ? "The highlighted row is the project's measurement for this setting on the real images." : "The highlighted row was measured with DC removed; keeping DC was not measured.") +
+          " L2 scaling cannot change it: cosine similarity ignores scale."
+        : "<code>k = " + fmtK(S.k) + "</code> was not measured: the project measured only the raw input, <code>X²</code>, and <code>k = 6</code>.";
+      renderProbe();
+      renderNotice();
+      renderTable();
+    }
+
+    function renderProbe() {
+      const [i, j] = S.probe, a = i * N + j, X = DATA[S.pat].X;
+      const u = j - C, v = i - C, sgn = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+      const dVal = a === DCI && S.dc ? "zeroed (DC)" : sig3(cur.D[a]);
+      probeOut.innerHTML = "<b>Probe</b> row " + i + ", column " + j + " (frequency " + sgn(u) + ", " + sgn(v) + " in panels 1 and 2; lag dx " + sgn(u) + ", dy " + sgn(v) + " in panel 3): " +
+        "<code>X</code> = " + X[a].toFixed(3) + " · " + setLabel(cfgNow()) + " = " + dVal + " · autocorrelation = " + sig3(cur.out[a]) + (S.l2 ? " RMS" : "") +
+        " (" + (cur.out[a] / cur.out[DCI] * 100).toFixed(1).replace("-", "−") + "% of the centre)";
+    }
+
+    function renderNotice() {
+      const m = cur.m;
+      const raw = run(S.pat, { mode: "exp", k: 0, dc: S.dc, l2: S.l2 }).m;
+      let s;
+      if (S.mode === "sq") {
+        s = "Squaring the stored values is a partial decompression: the brightest pixel is " + sig3(m.dr) + "× the median (" + sig3(raw.dr) + "× on the log scale), and the shape-free centre pixel falls from " + pct(raw.c1) + " to " + pct(m.c1) + " of the autocorrelation energy. On the real images this input scored <b>80.43%</b> untrained 1-NN.";
+      } else if (S.k === 0) {
+        s = "On the log scale the brightest pixel is only " + sig3(m.dr) + "× the median one, so the spectrum is nearly flat and its inverse transform is one spike: the centre pixel alone holds <b>" + pct(m.c1) + "</b> of the energy and says nothing about shape. On the real images this input scored <b>65.70%</b> untrained 1-NN.";
+      } else {
+        s = "<code>expm1(" + fmtK(S.k) + "X)</code> stretches the contrast to " + sig3(m.dr) + "× (" + sig3(raw.dr) + "× at k = 0), and the shape-free centre pixel drops from " + pct(raw.c1) + " to <b>" + pct(m.c1) + "</b> of the autocorrelation energy, while its 48 neighbours hold " + pct(m.cn) + ".";
+        if (S.k === 6) s += " In this example k = 6 undoes <code>log1p(P) / 6</code> exactly, so panel 2 is the linear power; on the real images this setting scored <b>82.52%</b> untrained 1-NN, the same after <code>ifft2</code> (Parseval).";
+        else if (S.k > 6) s += " Beyond k = 6 the values are over-expanded: the few brightest pixels, speckle included, take over panel 2.";
+        else s += " The project did not measure this k; it measured k = 0, <code>X²</code> and k = 6.";
+      }
+      if (S.pat === "grating") s += " The weaker orientation shows as off-centre fringe peaks: the strongest reaches " + pct(m.sec) + " of the centre (" + pct(raw.sec) + " at k = 0).";
+      if (S.pat === "streak") s += " The streak now holds " + pct(m.reg) + " of panel 2 (" + pct(raw.reg) + " at k = 0) and becomes a bar across panel 3, at right angles to the streak; in the project, images above τ carry random labels, so no input transform recovers their class.";
+      if (!S.dc) {
+        const alt = run(S.pat, { mode: S.mode, k: S.k, dc: true, l2: S.l2 }).m;
+        s += " With DC kept, every autocorrelation pixel gains the same offset (the DC value divided by 1,024), and the central 7 × 7 share moves from " + pct(alt.c7) + " to " + pct(m.c7) + ".";
+      }
+      if (!S.l2) {
+        const ends = [0, 8].map(k => Math.abs(run(S.pat, { mode: "exp", k, dc: S.dc, l2: false }).out[DCI]));
+        s += " Without L2 scaling the centre value is " + sig3(cur.out[DCI]) + " raw units and grows " + sig3(ends[1] / ends[0]) + "-fold from k = 0 to k = 8; with it, every map has RMS 1 and the shapes are unchanged.";
+      }
+      setNotice(root, s);
+    }
+
+    function renderTable() {
+      const rows = [{ mode: "exp", k: 0 }, { mode: "sq", k: S.k }, { mode: "exp", k: 2 }, { mode: "exp", k: 4 }, { mode: "exp", k: 6 }, { mode: "exp", k: 8 }];
+      if (S.mode === "exp" && [0, 2, 4, 6, 8].indexOf(S.k) < 0) rows.splice(rows.findIndex(r => r.mode === "exp" && r.k > S.k), 0, { mode: "exp", k: S.k });
+      const NN = { raw: "65.70%", sq: "80.43%", proj: "82.52%" };
+      let h = "<table><tr><th>Setting (" + PAT[S.pat].name.toLowerCase() + ", DC " + (S.dc ? "zeroed" : "kept") + ")</th><th>Centre pixel</th><th>48 neighbours</th><th>7 × 7 total</th><th>Contrast</th><th>Off-centre peak</th><th>" + PAT[S.pat].check.replace(" of panel 2", "") + "</th><th>Project 1-NN</th></tr>";
+      rows.forEach(r => {
+        const cfg = { mode: r.mode, k: r.k, dc: S.dc, l2: true }, m = run(S.pat, cfg).m;
+        const on = r.mode === S.mode && (r.mode === "sq" || r.k === S.k);
+        const key = nnKey(cfg);
+        h += "<tr" + (on ? ' class="on"' : "") + "><td><code>" + setLabel(cfg) + "</code></td><td>" + pct(m.c1) + "</td><td>" + pct(m.cn) + "</td><td>" + pct(m.c7) + "</td><td>" + sig3(m.dr) + "×</td><td>" + pct(m.sec) + "</td><td>" + pct(m.reg) + "</td><td>" + (key && S.dc ? NN[key] : "not measured") + "</td></tr>";
+      });
+      h += "</table><p>Shares are of the squared autocorrelation (energy); scaling cannot change them, so the L2 toggle does not affect this table. Contrast and pattern share are read from panel 2.</p>";
+      readout.innerHTML = h;
+    }
+
+    const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function stop(paused) {
+      resumable = !!paused && S.k < 8;
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = "Play";
+      playBtn.setAttribute("aria-pressed", "false");
+      playBtn.classList.remove("active");
+    }
+    function play() {
+      if (timer) { stop(true); return; }
+      // A fresh Play sweeps from k = 0; after Pause it resumes where it stopped
+      if (!resumable || S.mode !== "exp") S.k = 0;
+      S.mode = "exp";
+      render();
+      playBtn.textContent = "Pause";
+      playBtn.setAttribute("aria-pressed", "true");
+      playBtn.classList.add("active");
+      timer = setInterval(() => {
+        S.k = Math.min(8, S.k + 0.5);
+        render();
+        if (S.k >= 8) stop();
+      }, reduceMotion() ? 900 : 450);
+    }
+
+    kSlider.addEventListener("input", () => { stop(); S.mode = "exp"; S.k = parseFloat(kSlider.value); render(); });
+    playBtn.addEventListener("click", play);
+    patBtns.forEach(b => b.addEventListener("click", () => { S.pat = b.dataset.s5sPat; render(); }));
+    togBtns.forEach(b => b.addEventListener("click", () => { const k = b.dataset.s5sToggle; S[k] = !S[k]; render(); }));
+    presetBtns.forEach(b => b.addEventListener("click", () => {
+      stop();
+      const p = b.dataset.s5sPreset;
+      if (p === "sq") S.mode = "sq";
+      else { S.mode = "exp"; S.k = p === "raw" ? 0 : 6; }
+      render();
+    }));
+    resetBtn.addEventListener("click", () => {
+      stop();
+      Object.assign(S, { pat: BASE.pat, k: BASE.k, mode: BASE.mode, dc: BASE.dc, l2: BASE.l2, probe: BASE.probe.slice() });
+      render();
+    });
+    // Probe: hover or tap a pixel in any panel; arrow keys on the focused panel area
+    cvs.forEach(cv => {
+      const at = ev => {
+        const r = cv.getBoundingClientRect();
+        const j = Math.floor((ev.clientX - r.left) / r.width * N), i = Math.floor((ev.clientY - r.top) / r.height * N);
+        if (i < 0 || j < 0 || i >= N || j >= N || (i === S.probe[0] && j === S.probe[1])) return;
+        S.probe = [i, j];
+        drawAll();
+        renderProbe();
+      };
+      cv.addEventListener("pointermove", at);
+      cv.addEventListener("pointerdown", at);
+    });
+    plot.addEventListener("keydown", ev => {
+      if (ev.target !== plot) return;
+      const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[ev.key];
+      if (mv) {
+        ev.preventDefault();
+        S.probe = [Math.max(0, Math.min(N - 1, S.probe[0] + mv[0])), Math.max(0, Math.min(N - 1, S.probe[1] + mv[1]))];
+        drawAll();
+        renderProbe();
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        S.probe = BASE.probe.slice();
+        drawAll();
+        renderProbe();
+      }
+    });
+    observe(plot, () => { if (cur) drawAll(); });
+    root.s5sState = S;
+    render();
+  }
+
+  /* =====================================================================
+     LAB 2: Step 5 finalists, tolerance band, cost axes, predict_fn batch and XLA strip
+     ===================================================================== */
+  // Ten-seed CPU FP32 best-epoch accuracy unless noted; latencies are 21-round interleaved medians on the
+  // whole validation split (artifacts/step5_5g_part2_timing_fp32.json); Cell 1 = models, GPU min, CPU est min.
+  const MODELS = [
+    { id: "peak", name: "A-simple + shot", acc: 87.14, sd: 0.11, params: 158857, cpu: 0.1080, iqr: 0.0069, gpu: 0.0220, giqr: 0.0052, c1m: 11, c1g: 20.5, c1c: 74, fam: "plain34", seeds: "10 (best-ep)", elig: true },
+    { id: "mx", name: "minixcep_bn_simple", acc: 87.08, sd: 0.18, params: 97241, cpu: 0.1198, iqr: 0.0074, gpu: 0.0346, giqr: 0.0061, c1m: 1, c1g: 14.2, c1c: 22, fam: "minixcep", seeds: "10 (best-ep)", elig: true },
+    { id: "as", name: "A-simple", acc: 86.96, sd: 0.08, params: 158857, cpu: 0.1091, iqr: 0.0054, gpu: 0.0217, giqr: 0.0054, c1m: 11, c1g: 19.8, c1c: 72, fam: "plain34", seeds: "10 (best-ep)", elig: true },
+    { id: "csh", name: "C-simple + shot", acc: 86.89, sd: 0.13, params: 158857, cpu: 0.1082, iqr: 0.0033, gpu: 0.0223, giqr: 0.0040, c1m: 1, c1g: 3.0, c1c: 9, fam: "plain34", seeds: "10 (best-ep)", elig: true },
+    { id: "chA", name: "Champion A", acc: 86.82, sd: 0.13, params: 161481, cpu: 0.1072, iqr: 0.0026, gpu: 0.0221, giqr: 0.0044, c1m: 11, c1g: 20.2, c1c: 74, fam: "plain34", seeds: "10 (best-ep)", elig: true },
+    { id: "kd2", name: "2g KD w24", acc: 86.80, sd: 0.09, params: 79737, cpu: 0.0536, iqr: 0.0021, gpu: 0.0152, giqr: 0.0034, c1m: 21, c1g: 50.6, c1c: 157, fam: "w24", seeds: "10 (best-ep)", elig: true },
+    { id: "kd1", name: "1g KD w24 (T4)", acc: 86.79, sd: 0.17, params: 79737, cpu: 0.0525, iqr: 0.0019, gpu: 0.0157, giqr: 0.0035, c1m: 11, c1g: 19.0, c1c: 68, fam: "w24", seeds: "10 (best-ep)", elig: true },
+    { id: "cs", name: "C-simple", acc: 86.71, sd: 0.12, params: 158857, cpu: 0.1063, iqr: 0.0067, gpu: 0.0218, giqr: 0.0044, c1m: 1, c1g: 2.9, c1c: 7, fam: "plain34", seeds: "10 (best-ep)", elig: true },
+    { id: "w28", name: "w28 standalone (3s ctx)", acc: 86.89, sd: 0.10, params: 108145, cpu: 0.0772, iqr: 0.0034, gpu: 0.0157, giqr: 0.0030, c1m: 1, c1g: 2.2, c1c: 6, fam: "context", seeds: "3 (ctx only)", elig: false },
+    { id: "fin", name: "FINAL w24 (CS rehearsal, fixed-ep)", acc: 86.69, sd: 0.18, params: 79737, cpu: 0.0525, iqr: 0.0019, gpu: 0.0157, giqr: 0.0035, c1m: 11, c1g: 23.6, c1c: 63, fam: "final", seeds: "5 (fixed-ep)", elig: false }
+  ];
+  const SHORT = { peak: "A-simple + shot", mx: "Mini-Xception BN", as: "A-simple", csh: "C-simple + shot", chA: "Champion A", kd2: "2g KD w24", kd1: "1g KD w24 (T4)", cs: "C-simple", w28: "w28 (3 seeds)", fin: "FINAL w24" };
+  const SEED_TXT = { "10 (best-ep)": "10 seeds, best epoch", "3 (ctx only)": "3 seeds, context only", "5 (fixed-ep)": "5 seeds at fixed epochs" };
+  // predict_fn sweep on CPU (item 5 of 5G part 2): steady median ms per image; 0 class flips in all 42 settings
+  const SPEED = [
+    { id: "w24", name: "w = 24 student (1g KD)", plain: [0.0583533596180254, 0.051829205684323296, 0.04899131319183473], xla: [0.09292510972968653, 0.08034635828549881, 0.07040220213503097] },
+    { id: "mx", name: "Mini-Xception BN", plain: [0.12983485650878232, 0.13466041026190537, 0.1311418685034943], xla: [0.810634441139414, 0.9324518422901185, 0.9807177896480083] }
+  ];
+  const BATCH = ["batch 256", "batch 1,024", "whole split (4,502)"];
+
+  function initParetoS5(root) {
+    const host = root.querySelector(".s5p-plot");
+    const svg = host.querySelector("svg");
+    const sHost = root.querySelector(".s5p-sbox");
+    const ssvg = sHost.querySelector("svg");
+    const sNote = root.querySelector(".s5p-strip-note");
+    const readout = root.querySelector(".widget-readout");
+    const slider = root.querySelector('[data-s5p="tol"]');
+    const tolOut = root.querySelector('[data-s5p-out="tol"]');
+    const axisBtns = Array.from(root.querySelectorAll("[data-s5p-axis]"));
+    const presetBtns = Array.from(root.querySelectorAll("[data-s5p-x]"));
+    const modeBtns = Array.from(root.querySelectorAll("[data-s5p-mode]"));
+    const resetBtn = root.querySelector(".widget-head .btn-reset");
+    const PEAK = MODELS[0];
+    const byId = id => MODELS.find(m => m.id === id);
+    const AX = {
+      params: { name: "trainable parameters", log: false, lo: 70000, hi: 172000, ticks: [80000, 100000, 120000, 140000, 160000], tick: v => v / 1000 + "k", get: m => m.params, fmt: m => fmtInt(m.params), iqr: null },
+      cpu: { name: "CPU latency (ms per image)", log: false, lo: 0.044, hi: 0.128, ticks: [0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12], tick: v => v.toFixed(2), get: m => m.cpu, fmt: m => m.cpu.toFixed(4) + " ms", iqr: m => m.iqr },
+      gpu: { name: "GPU latency (ms per image, RTX 4070)", log: false, lo: 0.011, hi: 0.040, ticks: [0.015, 0.02, 0.025, 0.03, 0.035, 0.04], tick: v => v.toFixed(3), get: m => m.gpu, fmt: m => m.gpu.toFixed(4) + " ms", iqr: m => m.giqr },
+      c1: { name: "Cell 1 training time (GPU minutes, log scale)", log: true, lo: 1.6, hi: 75, ticks: [2, 5, 10, 20, 50], tick: v => String(v), get: m => m.c1g, fmt: m => m.c1g.toFixed(1) + " GPU min", iqr: null }
+    };
+    const A_LO = 86.45, A_HI = 87.32;
+    const BASE = { axis: "params", tol: 0.5, sel: null, mode: "plain" };
+    const S = { axis: BASE.axis, tol: BASE.tol, sel: BASE.sel, mode: BASE.mode };
+    let lastPts = [];
+
+    const seedTxt = m => SEED_TXT[m.seeds];
+    const inBand = m => m.acc >= PEAK.acc - S.tol - 1e-9;
+    // Cheapest eligible model on the axis; exact ties go to the lower Cell 1 GPU time
+    function ranked(axis) {
+      const g = AX[axis].get;
+      return MODELS.filter(m => m.elig && inBand(m)).sort((a, b) => g(a) - g(b) || a.c1g - b.c1g);
+    }
+    const winner = axis => ranked(axis)[0];
+
+    function renderSvg() {
+      const ax = AX[S.axis];
+      const W = Math.max(620, Math.floor(host.clientWidth)), H = 392;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.textContent = "";
+      const L = 68, R = W - 18, T = 24, B = H - 46;
+      const tx = v => (ax.log ? Math.log(v) : v), xs = v => L + (tx(v) - tx(ax.lo)) / (tx(ax.hi) - tx(ax.lo)) * (R - L);
+      const ys = a => B - (a - A_LO) / (A_HI - A_LO) * (B - T);
+      // Band
+      const yTop = ys(PEAK.acc), yLow = ys(PEAK.acc - S.tol);
+      el("rect", { x: L, y: yTop, width: R - L, height: Math.max(0, yLow - yTop), class: "s5p-band" }, svg);
+      // Grid and axes
+      for (let a = 86.5; a <= 87.3001; a += 0.1) {
+        el("line", { x1: L, x2: R, y1: ys(a), y2: ys(a), class: "s2-grid" }, svg);
+        el("text", { x: L - 6, y: ys(a) + 4, "text-anchor": "end" }, svg, a.toFixed(1) + "%");
+      }
+      ax.ticks.forEach(v => {
+        el("line", { x1: xs(v), x2: xs(v), y1: T, y2: B, class: "s2-grid" }, svg);
+        el("text", { x: xs(v), y: B + 16, "text-anchor": "middle" }, svg, ax.tick(v));
+      });
+      el("line", { x1: L, x2: R, y1: B, y2: B, class: "s2-axis" }, svg);
+      el("line", { x1: L, x2: L, y1: T, y2: B, class: "s2-axis" }, svg);
+      el("text", { x: (L + R) / 2, y: H - 10, "text-anchor": "middle", class: "s2-title" }, svg, ax.name + " (left is cheaper)");
+      el("text", { x: 14, y: (T + B) / 2, "text-anchor": "middle", class: "s2-title", transform: "rotate(-90 14 " + (T + B) / 2 + ")" }, svg, "validation accuracy");
+      el("line", { x1: L, x2: R, y1: yTop, y2: yTop, class: "s5p-edge" }, svg);
+      if (S.tol > 0) el("line", { x1: L, x2: R, y1: yLow, y2: yLow, class: "s5p-edge s5p-edge-low" }, svg);
+      const bandTxt = S.tol > 0 ? "band " + (PEAK.acc - S.tol).toFixed(2) + "% to 87.14% (X = " + S.tol.toFixed(2) + " pp)" : "X = 0: only the peak counts";
+      el("text", { x: R, y: 13, "text-anchor": "end", class: "s5p-t-band" }, svg, bandTxt);
+
+      // Points, nudged sideways where two markers would coincide
+      const win = winner(S.axis);
+      const pts = MODELS.map(m => ({ m, cx: xs(ax.get(m)), cy: ys(m.acc) }));
+      for (let a = 0; a < pts.length; a++) for (let b = 0; b < a; b++) {
+        if (Math.abs(pts[a].cx - pts[b].cx) < 8 && Math.abs(pts[a].cy - pts[b].cy) < 8) { pts[b].cx -= 5; pts[a].cx += 5; }
+      }
+      // Error bars: accuracy SD vertical; IQR horizontal on the latency axes
+      pts.forEach(p => {
+        const cls = "s5p-err" + (p.m.elig && inBand(p.m) ? " s5p-err-in" : "");
+        el("line", { x1: p.cx, x2: p.cx, y1: ys(p.m.acc - p.m.sd), y2: ys(p.m.acc + p.m.sd), class: cls }, svg);
+        if (ax.iqr) {
+          const v = ax.get(p.m), h = ax.iqr(p.m) / 2, off = p.cx - xs(v);
+          el("line", { x1: xs(v - h) + off, x2: xs(v + h) + off, y1: p.cy, y2: p.cy, class: cls }, svg);
+        }
+      });
+      // Labels: greedy placement around each marker, avoiding markers and earlier labels
+      const blocks = pts.map(p => ({ x: p.cx - 8, y: p.cy - 8, w: 16, h: 16 }));
+      const order = pts.slice().sort((a, b) => (b.m === win) - (a.m === win) || (b.m.id === S.sel) - (a.m.id === S.sel) || b.m.acc - a.m.acc);
+      const overlap = (r, s) => Math.max(0, Math.min(r.x + r.w, s.x + s.w) - Math.max(r.x, s.x)) * Math.max(0, Math.min(r.y + r.h, s.y + s.h) - Math.max(r.y, s.y));
+      order.forEach(p => {
+        const text = SHORT[p.m.id], bold = p.m === win || p.m.id === S.sel || p.m.id === "fin";
+        const w = text.length * (bold ? 6.6 : 6.1) + 2, h = 13;
+        let best = null;
+        [11, 24, 38].forEach((d, ring) => {
+          [[d, 0, "start"], [-d, 0, "end"], [0, -d, "middle"], [0, d, "middle"], [d * 0.8, -d * 0.8, "start"], [d * 0.8, d * 0.8, "start"], [-d * 0.8, -d * 0.8, "end"], [-d * 0.8, d * 0.8, "end"]].forEach(([dx, dy, anc]) => {
+            const lx = p.cx + dx, ly = p.cy + dy + 4;
+            const x0 = anc === "start" ? lx : anc === "end" ? lx - w : lx - w / 2;
+            const r = { x: x0, y: ly - 10, w, h };
+            let cost = ring * 40 + (dy !== 0 && dx === 0 ? 4 : 0);
+            if (r.x < L + 2 || r.x + r.w > R - 2 || r.y < T || r.y + r.h > B - 2) cost += 1e5;
+            blocks.forEach(bk => { cost += overlap(r, bk) * 10; });
+            // A label must sit nearer its own marker than any other marker, or it reads as the wrong model's
+            const dist = (px, py) => Math.hypot(Math.max(r.x - px, 0, px - r.x - r.w), Math.max(r.y - py, 0, py - r.y - r.h));
+            const own = dist(p.cx, p.cy);
+            pts.forEach(o => { if (o !== p && dist(o.cx, o.cy) < own + 3) cost += 600; });
+            if (!best || cost < best.cost) best = { cost, lx, ly, anc, r, ring };
+          });
+        });
+        p.lab = { text, bold, x: best.lx, y: best.ly, anc: best.anc, lead: best.ring > 0 };
+        blocks.push(best.r);
+      });
+      // Markers and labels
+      pts.forEach(p => {
+        const m = p.m, isIn = m.elig && inBand(m), isWin = m === win, isSel = m.id === S.sel;
+        if (p.lab.lead) el("line", { x1: p.cx, y1: p.cy, x2: p.lab.x, y2: p.lab.y - 4, class: "s5p-lead" }, svg);
+        const g = el("g", { class: "s5p-pt", tabindex: 0, role: "button", "data-id": m.id, "aria-pressed": String(isSel),
+          "aria-label": m.name + ": " + m.acc.toFixed(2) + "% ± " + m.sd.toFixed(2) + ", " + ax.fmt(m) + (isWin ? ", cheapest inside the band" : "") + (m.elig ? "" : ", context only") }, svg);
+        el("circle", { cx: p.cx, cy: p.cy, r: 12, class: "s5p-hit" }, g);
+        if (isSel) el("circle", { cx: p.cx, cy: p.cy, r: 11.5, class: "s5p-selring" }, g);
+        if (isWin) el("circle", { cx: p.cx, cy: p.cy, r: 10, class: "s5p-winring" }, g);
+        const x = p.cx, y = p.cy, r = 5.2, cls = "s5p-mk" + (isIn ? " s5p-mk-in" : "");
+        if (m.fam === "w24") el("rect", { x: x - r * 0.85, y: y - r * 0.85, width: r * 1.7, height: r * 1.7, class: cls }, g);
+        else if (m.fam === "minixcep") el("path", { d: "M" + x + "," + (y - r * 1.15) + " L" + (x + r * 1.1) + "," + (y + r * 0.8) + " L" + (x - r * 1.1) + "," + (y + r * 0.8) + " Z", class: cls }, g);
+        else if (m.fam === "context") el("path", { d: "M" + x + "," + (y - r * 1.2) + " L" + (x + r * 1.2) + "," + y + " L" + x + "," + (y + r * 1.2) + " L" + (x - r * 1.2) + "," + y + " Z", class: "s5p-mk s5p-mk-ctx" }, g);
+        else if (m.fam === "final") {
+          let d = "";
+          for (let k = 0; k < 10; k++) {
+            const rr = k % 2 ? 3.2 : 7.4, an = -Math.PI / 2 + k * Math.PI / 5;
+            d += (k ? " L" : "M") + (x + rr * Math.cos(an)).toFixed(1) + "," + (y + rr * Math.sin(an)).toFixed(1);
+          }
+          el("path", { d: d + " Z", class: "s5p-mk-star" }, g);
+        } else el("circle", { cx: x, cy: y, r, class: cls }, g);
+        el("text", { x: p.lab.x.toFixed(1), y: p.lab.y.toFixed(1), "text-anchor": p.lab.anc, class: "s5p-lab" + (p.lab.bold ? " s5p-lab-b" : "") + (isIn || !m.elig ? "" : " s5p-lab-out") }, g, p.lab.text);
+      });
+      lastPts = pts;
+    }
+
+    function renderStrip() {
+      const W = Math.max(560, Math.floor(sHost.clientWidth)), rowH = 18, gap = 5;
+      const H = 10 + SPEED.length * (18 + 3 * (rowH + gap) + 12);
+      ssvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      ssvg.setAttribute("width", W);
+      ssvg.setAttribute("height", H);
+      ssvg.textContent = "";
+      const L = 150, R = W - 150;
+      const vals = SPEED.reduce((a, s) => a.concat(s[S.mode]), []);
+      const vmax = Math.max.apply(null, vals) * 1.04;
+      const xs = v => L + v / vmax * (R - L);
+      let y = 10;
+      SPEED.forEach(s => {
+        el("text", { x: 8, y: y + 12, class: "s5p-grp" }, ssvg, s.name);
+        y += 18;
+        s[S.mode].forEach((v, k) => {
+          const served = s.id === "w24" && k === 1 && S.mode === "plain";
+          el("text", { x: L - 8, y: y + 13, "text-anchor": "end" }, ssvg, BATCH[k] + (served ? " (served)" : ""));
+          el("rect", { x: L, y, width: Math.max(1, xs(v) - L), height: rowH, rx: 3, class: (S.mode === "plain" ? "s5p-bar-plain" : "s5p-bar-xla") + (served ? " s5p-bar-served" : "") }, ssvg);
+          const t = el("text", { x: xs(v) + 6, y: y + 13, class: "s5p-val" }, ssvg, v.toFixed(4) + " ms");
+          if (S.mode === "xla") {
+            const p = s.plain[k], r = v / p;
+            el("line", { x1: xs(p), x2: xs(p), y1: y - 3, y2: y + rowH + 3, class: "s5p-ghost" }, ssvg);
+            el("tspan", { class: "s5p-ratio", dx: 8 }, t, r < 2 ? "+" + Math.round((r - 1) * 100) + "%" : "×" + r.toFixed(2));
+          }
+          y += rowH + gap;
+        });
+        y += 12;
+      });
+      const w = SPEED[0], mx = SPEED[1];
+      if (S.mode === "plain") {
+        sNote.innerHTML = "Plain FP32: larger batches help the width-24 student, from " + w.plain[0].toFixed(4) + " ms at batch 256 to <b>" + w.plain[1].toFixed(4) + " ms at batch 1,024</b> (" +
+          Math.round((1 - w.plain[1] / w.plain[0]) * 100) + "% less) and " + w.plain[2].toFixed(4) + " ms for the whole split; Mini-Xception stays near " + mx.plain[0].toFixed(3) + " ms at every batch. " +
+          "Predictions are identical: <b>0 class flips</b> across all 42 timed settings. This sweep ran apart from the 21-round interleaved timing in the scatter, so absolute values differ slightly (Mini-Xception: " + mx.plain[0].toFixed(4) + " here, 0.1198 interleaved).";
+      } else {
+        const rw = w.xla.map((v, k) => v / w.plain[k]), rm = mx.xla.map((v, k) => v / mx.plain[k]);
+        sNote.innerHTML = "XLA (<code>jit_compile=True</code>) makes every setting slower: the width-24 student by <b>" + Math.round((Math.min.apply(null, rw) - 1) * 100) + "% to " + Math.round((Math.max.apply(null, rw) - 1) * 100) +
+          "%</b> and Mini-Xception by <b>" + Math.min.apply(null, rm).toFixed(1) + " to " + Math.max.apply(null, rm).toFixed(1) + " times</b>. The black tick marks the plain time at the same batch. Still <b>0 class flips</b> in all 42 settings, so the choice is about speed alone.";
+      }
+    }
+
+    function renderText() {
+      const ax = AX[S.axis], list = ranked(S.axis), win = list[0], run2 = list[1];
+      const axName = ax.name.replace(/ \(.*\)$/, "");
+      tolOut.textContent = S.tol.toFixed(2) + " pp";
+      slider.value = String(S.tol);
+      press(axisBtns, b => b.dataset.s5pAxis === S.axis);
+      press(presetBtns, b => Math.abs(parseFloat(b.dataset.s5pX) - S.tol) < 1e-9);
+      press(modeBtns, b => b.dataset.s5pMode === S.mode);
+      let s = "At <code>X = " + S.tol.toFixed(2) + " pp</code> the band holds " + list.length + " ten-seed model" + (list.length > 1 ? "s" : "") + "; the cheapest by " + axName + " is <b>" + win.name + "</b> (" + ax.fmt(win) + ", " + win.acc.toFixed(2) + "%)";
+      if (win !== PEAK) {
+        const r = ax.get(PEAK) / ax.get(win);
+        s += ": the peak <code>A-simple + shot</code> costs " + (r >= 1.05 ? r.toFixed(2) + " times as much" : "about the same") + " on this axis for " + (PEAK.acc - win.acc).toFixed(2) + " pp more accuracy.";
+      } else s += ".";
+      if (run2) {
+        const g = ax.get;
+        if (g(run2) === g(win)) s += " It ties <code>" + run2.name + "</code> exactly, and the tie goes to the lower Cell 1 time (" + win.c1g.toFixed(1) + " against " + run2.c1g.toFixed(1) + " GPU minutes).";
+        else if (ax.iqr && g(run2) - g(win) < Math.max(ax.iqr(win), ax.iqr(run2))) s += " The runner-up <code>" + run2.name + "</code> (" + ax.fmt(run2) + ") lies within the larger of their IQRs, so this timing alone cannot separate them.";
+      }
+      if (S.axis === "c1" && win.c1m === 1) s += " Cheapest to train means one standalone model, but it is not the cheapest to run: on parameters and CPU time the width-24 students win from X = 0.34 pp.";
+      if (S.axis === "gpu" && win.id === "kd2") s += " The project ranks speed on CPU, the slower case, because the grader's hardware is unknown.";
+      if (win.id === "kd1" && inBand(byId("fin"))) s += " The FINAL star is the deployed recipe of the same architecture: ten <code>C-simple + shot</code> teachers, fixed epochs, 86.69% over five seeds.";
+      if (S.sel && S.sel !== win.id) {
+        const m = byId(S.sel);
+        s += " Selected: <b>" + m.name + "</b>, " + m.acc.toFixed(2) + "% (" + (m.acc - PEAK.acc).toFixed(2).replace("-", "−") + " pp), " + ax.fmt(m) + (m.elig ? (inBand(m) ? ", inside the band." : ", outside the band.") : ", " + seedTxt(m) + ".");
+      }
+      setNotice(root, s);
+      // Readout: the band ranked on the active axis, then the selected (or winning) model's full numbers
+      let h = "<table><tr><th>Inside the band, cheapest first</th><th>Accuracy (SD)</th><th>vs peak</th><th>" + axName + "</th></tr>";
+      list.forEach(m => {
+        h += "<tr" + (m === win ? ' class="on"' : "") + "><td>" + m.name + "</td><td>" + m.acc.toFixed(2) + "% ± " + m.sd.toFixed(2) + "</td><td>" + (m === PEAK ? "ref" : "−" + (PEAK.acc - m.acc).toFixed(2) + " pp") + "</td><td>" + ax.fmt(m) + "</td></tr>";
+      });
+      h += "</table>";
+      const m = byId(S.sel) || win;
+      h += "<p><b>" + m.name + "</b> (" + seedTxt(m) + "): " + m.acc.toFixed(2) + "% ± " + m.sd.toFixed(2) + "; " + fmtInt(m.params) + " trainable parameters; CPU " + m.cpu.toFixed(4) + " ms per image [IQR " + m.iqr.toFixed(4) + "]; GPU " + m.gpu.toFixed(4) + " ms [IQR " + m.giqr.toFixed(4) + "]; Cell 1: " + m.c1m + " model" + (m.c1m > 1 ? "s" : "") + ", " + m.c1g.toFixed(1) + " GPU min, " + m.c1c + " CPU min (estimate).</p>";
+      readout.innerHTML = h;
+    }
+
+    function render() { renderText(); renderSvg(); renderStrip(); }
+
+    slider.addEventListener("input", () => { S.tol = Math.round(parseFloat(slider.value) * 100) / 100; render(); });
+    axisBtns.forEach(b => b.addEventListener("click", () => { S.axis = b.dataset.s5pAxis; render(); }));
+    presetBtns.forEach(b => b.addEventListener("click", () => { S.tol = parseFloat(b.dataset.s5pX); render(); }));
+    modeBtns.forEach(b => b.addEventListener("click", () => { S.mode = b.dataset.s5pMode; renderText(); renderStrip(); }));
+    resetBtn.addEventListener("click", () => { Object.assign(S, BASE); render(); });
+    const select = id => {
+      S.sel = S.sel === id ? null : id;
+      renderText();
+      renderSvg();
+      const g = svg.querySelector('[data-id="' + id + '"]');
+      if (g) g.focus();
+    };
+    svg.addEventListener("click", ev => {
+      const g = ev.target.closest && ev.target.closest(".s5p-pt");
+      if (g) select(g.getAttribute("data-id"));
+    });
+    host.addEventListener("keydown", ev => {
+      const g = ev.target.closest && ev.target.closest(".s5p-pt");
+      if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); select(g.getAttribute("data-id")); return; }
+      // Left and right step the selection along the cost axis
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+        ev.preventDefault();
+        const order = lastPts.slice().sort((a, b) => a.cx - b.cx || b.cy - a.cy).map(p => p.m.id);
+        const curId = S.sel || (g && g.getAttribute("data-id")) || winner(S.axis).id;
+        let i = order.indexOf(curId) + (ev.key === "ArrowRight" ? 1 : -1);
+        i = Math.max(0, Math.min(order.length - 1, i));
+        S.sel = null;
+        select(order[i]);
+      }
+    });
+    observe(host, renderSvg);
+    observe(sHost, renderStrip);
+    root.s5pState = S;
+    root.s5pWinner = winner;
+    render();
+  }
+
+  // Runs after site.js has built the page outline, so the panels measure their final width
+  document.addEventListener("DOMContentLoaded", () => {
+    const a = document.getElementById("lab-spectral");
+    const b = document.getElementById("lab-pareto-s5");
+    if (a) initSpectral(a);
+    if (b) initParetoS5(b);
+  });
+})();
+</script>
 </body>
 </html>

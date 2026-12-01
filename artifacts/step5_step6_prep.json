@@ -1,5 +1,5 @@
 {
-  "retrain_split": "train + val (20,996 + 4,502 = 25,498 images, ~200 steps/epoch at batch 128; test 4,500 untouched)",
+  "retrain_split": "train + val (20,996 + 4,502 = 25,498 images, ~200 steps/epoch at batch 128; test 4,502 untouched)",
   "teachers": {
     "architecture": "C-simple (3-stage plain CoordConv w=34 -> 68 -> 136 -> GAP -> 9, expm1(6X)+L2+IRFFT2D autocorr, 158,857 params)",
     "count_and_seeds": "10 models, seeds 0..9",
@@ -12,7 +12,7 @@
     "normalization": "Normalization(axis=None) adapted inside model on train+val post-inverse tensor",
     "distillation": "Hinton et al. (2015) T=2.0, alpha=0.5 blended targets on 25,498 train+val images from 10 epoch-60 teacher probabilities",
     "augmentation_and_schedule": "Same shot noise + outer radial mask + Mixup(0.2); full fixed 100 epochs (100-ep cosine, AdamW wd=1e-4, EMA 0.993); aug stripped before saving .keras",
-    "predict_fn": "compiled tf.function, batch_size=1024, jit_compile=False (0.0525 ms/img @ bs=256 / 0.0490 @ bs=1,024 on CPU)",
+    "predict_fn": "compiled tf.function, batch_size=1024, jit_compile=False (0.0518 ms/img @ bs=1,024, 0.0490 whole-split @ bs=4,502, 0.0584 @ bs=256 in Item 5; 0.0525 21r interleaved @ bs=256 on CPU)",
     "expected_test_accuracy": "86.69 \u00b1 0.18% CPU FP32 baseline rehearsal (+0.2\u20130.4 pp expected from +4,502 train images)",
     "cost_estimate": "23.6 min GPU / 63.1 min (1.05 h) CPU est (at 165 steps/ep; train+val adds ~21% steps/ep -> ~28.6m GPU / ~76.3m CPU)"
   }

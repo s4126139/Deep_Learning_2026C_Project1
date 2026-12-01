@@ -1461,7 +1461,7 @@
     "Stage":"5E.2-Out",
     "Lever":"float16 inference on x86 CPU",
     "Target":"Half-precision CPU throughput",
-    "Result":"1.50x SLOWER CPU latency",
+    "Result":"1.56x SLOWER CPU latency",
     "Size \/ Secondary":"measured probe",
     "Adopted":false,
     "Evidence \/ Reason":"This x86 CPU lacks native FP16 GEMM, so float16 execution emulates\/casts and runs 1.71x slower than float32."
@@ -1515,7 +1515,7 @@
     "Stage":"5G-Part2 \/ 5K.5",
     "Lever":"predict_fn tuning: batch_size=1,024 without XLA (jit_compile=False)",
     "Target":"CPU inference latency & exact FP32 parity",
-    "Result":"0.052 -> 0.049 ms\/img vs 0.058 at bs=256 (0 flips)",
+    "Result":"0.0518 @ bs=1,024 (whole-split 0.0490 @ bs=4,502) vs 0.0584 @ bs=256 (0 flips)",
     "Size \/ Secondary":"XLA +35-52% slower (Conv2D), 6.2-7.5x slower (SeparableConv2D)",
     "Adopted":true,
     "Evidence \/ Reason":"Zero flips across all 42 (model, jit, bs) configs; bs=1,024 plain TF avoids XLA CPU regressions while bounding memory on large private instructor splits."
