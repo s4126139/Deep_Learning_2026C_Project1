@@ -938,6 +938,58 @@ are provisional until they are repeated on a machine with no other load.
 - The equivalence check of Cell 1 against the rehearsal, and the two `Normalization` variants.
 - The 16-image `predict_fn` contract check and the safe-mode reload in a fresh process.
 
-## Step 7
+## Step 7: Submission (Sections 1, 8, and 9; budget 1.5 + 1.5 + 0.5 pages)
 
-Added when its report phase starts.
+Written by omp on 1/12; approved by omp under the student's 1/12 delegation. The AI-use
+statement of Section 9 is the student's own declaration and is confirmed by the student at
+the final review.
+
+### Section 1, Objective and Approach (final form)
+
+- The summary of the solution in one paragraph: a 79,737-parameter convolutional network on a
+  decompressed, inverse-transformed input, distilled from ten larger copies; 86.69 ± 0.18% on
+  validation at fixed epochs and 86.38% on the held-out test split; 0.040 ms per image on CPU.
+- The selection rule as it was applied: candidates within X = 0.5 pp of the most accurate
+  ten-seed mean, then a choice by criteria fixed before the timings (accuracy, parameters,
+  CPU time, Cell 1 cost, seed spread, inference complexity). The text of Section 1.2 must
+  describe steps 5 and 6 as they happened, without "(proposal)".
+
+### Section 8, Reflection and Reproducibility, ranked
+
+**1. Limits of the result (Lead).** Accuracy is bounded by the labels, not the model: about
+10% of labels are random and the `f`/`k` pair carries confident disagreements, so 86% to 87%
+sits about 2 to 3 pp under the ceiling of Section 6.3. One test evaluation has a ±1 pp
+interval. The decompression constant is inferred, not documented. The model depends on the
+centring of the spectrum (the one-pixel stress test). Timings hold for one machine.
+
+**2. What reproduces, and how exactly (Lead).** Seeds 0 to 9 for teachers and seed 0 for the
+student; deterministic operations; the split rebuilt from SHA-256 keys and asserted by
+digest; versions listed. On the same machine Cell 1 reproduces the submitted model; a change
+of 1.2e-10 in one constant changes about 6% of final predictions at unchanged accuracy, so
+other hardware gives a comparable model (step 6 insight 4). GPU training used TF32; final
+figures are CPU 32-bit. The versions on which Cell 2 and Cell 1 were run, and the fallback
+that reads only the weights when a different Keras cannot parse the saved configuration.
+
+**3. Key insights (Supporting).** Understanding the data paid more than capacity: the
+decompressed input and the noise bands. The training method gave more than any architecture
+change. Comparisons need a measured noise level: seed variance, broken seed pairing, and
+best-epoch optimism each changed a conclusion. Size and speed came from distillation, not
+from a cleverer block.
+
+**4. Possible improvements (Supporting).** A labelled audit of `f`/`k` with knowledge of how
+the data were generated; fewer or cheaper teachers to shorten Cell 1; temperature scaling if
+probabilities are used; input centring estimated by the model if uncentred data were possible.
+
+**5. Cost of Cell 1 (Brief).** Eleven networks; the measured CPU time from the fresh-kernel
+run, and the GPU time.
+
+### Section 9, Sources and Acknowledgements
+
+- External code: none copied; every method from outside the course book is cited where used.
+- Pretrained weights: MobileNetV3Small (ImageNet) was tried and is not in the final model.
+- AI tools, stated plainly: which agents were used and for what (planning and review;
+  running experiments and drafting; explainer figures outside the submission), that they
+  wrote most of the code and drafted the text, which decisions the student made and which
+  were delegated on 1 December under rules the student had set, the exploratory session of
+  Section 6.3, and that every reported number is recomputed by the report notebook from
+  logged runs.
