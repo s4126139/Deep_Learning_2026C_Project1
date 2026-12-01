@@ -40,6 +40,8 @@ CSV_PATH = ROOT / "artifacts" / "experiments.csv"
 FINALISTS_JSON = ROOT / "artifacts" / "step5_finalists_10seed.json"
 PART2_JSON = ROOT / "artifacts" / "step5_5g_part2_timing_fp32.json"
 REHEARSAL_JSON = ROOT / "artifacts" / "step5_5g_rehearsal_summary.json"
+STEP6_EVAL_JSON = ROOT / "artifacts" / "step6_test_eval.json"
+STEP6_TRAIN_JSON = ROOT / "artifacts" / "step6_train_summary.json"
 OUT_JS = ROOT / "explainer" / "models-data.js"
 
 # Local models/ first; fall back to the main checkout when run inside a worktree.
@@ -62,6 +64,10 @@ TRAIN_ONLY_LAYERS = {
 
 def find_keras_path(run_id: str, step: int) -> Path | None:
     """Locate the saved .keras archive for a logged run."""
+    if step == 6 and run_id == "s6_final_student_w24_s0":
+        submitted = ROOT / "s4126139_project1_model.keras"
+        if submitted.is_file():
+            return submitted
     candidates = (f"{run_id}.keras", f"step{step}_{run_id}.keras")
     for base in MODEL_DIRS:
         if not base.is_dir():
@@ -195,6 +201,11 @@ def canonical_signature(model_cfg: dict[str, Any]) -> tuple[Any, ...]:
             channels = tuple(c.get("channels") or ("u", "v", "r"))
             scale = float(c.get("scale") if c.get("scale") is not None else 16.0)
             sig.append((cn, tuple(resolved), (("channels", channels), ("scale", scale))))
+        elif cn == "SpectralInverse2D":
+            mode = str(c.get("mode") or "lin_exp_ifft")
+            exp_k = float(c.get("exp_k") if c.get("exp_k") is not None else 6.0)
+            per_img_l2 = bool(c.get("per_img_l2") if c.get("per_img_l2") is not None else True)
+            sig.append((cn, tuple(resolved), (("mode", mode), ("exp_k", exp_k), ("per_img_l2", per_img_l2))))
         else:
             spec = []
             for k in (
@@ -2599,7 +2610,67 @@ CURATED_META: dict[str, dict[str, str]] = {
 
 
 def compute_acc_stats(rows: list[dict[str, str]]) -> dict[str, Any]:
-    """Recompute every accuracy strictly from integer val_correct / val_total in float64."""
+    """Recompute every accuracy strictly from integer counts in float64.
+
+    Validation rows (Steps 3-5) enforce strict checks on val_correct / val_total,
+    band counts, and infer_cpu_ms_per_img. Step 6 rows carry no validation fields
+    (validation is inside the 25,498-image training set): the final student enforces
+    strict checks on test_correct / test_total, and the ten teachers are marked
+    training-only.
+    """
+    has_val = [r.get("val_correct", "") != "" for r in rows]
+    if not any(has_val):
+        assert all(int(r["step"]) == 6 for r in rows), "Non-Step-6 rows missing validation fields"
+        assert all(r.get("val_acc", "") == "" and r.get("val_total", "") == "" for r in rows)
+        has_test = [r.get("test_correct", "") != "" for r in rows]
+        train_times = [float(r["train_time_s"]) for r in rows]
+        if all(has_test):
+            assert len(rows) == 1, f"Expected single test-evaluated Step 6 student, got {len(rows)}"
+            r = rows[0]
+            tc = int(float(r["test_correct"]))
+            tt = int(float(r["test_total"]))
+            t_acc = tc / tt
+            assert math.isclose(t_acc, float(r["test_acc"]), rel_tol=0.0, abs_tol=1e-9), (
+                f"test_acc mismatch on {r['run_id']}: {t_acc} vs {r['test_acc']}"
+            )
+            bc_c, bc_t = int(float(r["band_clean_correct"])), int(float(r["band_clean_total"]))
+            bt_c, bt_t = int(float(r["band_streak_correct"])), int(float(r["band_streak_total"]))
+            cpu_ms = float(r["infer_cpu_ms_per_img"])
+            return {
+                "evalSplit": "test",
+                "nSeeds": 1,
+                "meanPct": None,
+                "sdPct": None,
+                "seed0Pct": None,
+                "bySeed": {},
+                "testPct": t_acc * 100.0,
+                "testCorrect": tc,
+                "testTotal": tt,
+                "testMacroF1": float(r["test_macro_f1"]),
+                "testLoss": float(r["test_loss"]),
+                "cleanTestPct": (bc_c / bc_t) * 100.0,
+                "tauTestPct": (bt_c / bt_t) * 100.0,
+                "cpuMsMed": cpu_ms,
+                "cpuMsMin": cpu_ms,
+                "cpuMsMax": cpu_ms,
+                "trainTimeTotalS": sum(train_times),
+            }
+        assert not any(has_test), "Mixed test/train-only rows in Step 6 group"
+        assert all(r.get("test_acc", "") == "" for r in rows)
+        return {
+            "evalSplit": "train_only",
+            "nSeeds": len(rows),
+            "meanPct": None,
+            "sdPct": None,
+            "seed0Pct": None,
+            "bySeed": {},
+            "cpuMsMed": None,
+            "cpuMsMin": None,
+            "cpuMsMax": None,
+            "trainTimeTotalS": sum(train_times),
+        }
+
+    assert all(has_val), "Mixed validation and non-validation rows in one run group"
     accs_pct = []
     clean_pcts = []
     tau_pcts = []
@@ -2609,8 +2680,8 @@ def compute_acc_stats(rows: list[dict[str, str]]) -> dict[str, Any]:
     by_seed: dict[str, float] = {}
     seeds_unique = len({int(r["seed"]) for r in rows}) == len(rows)
     for r in rows:
-        vc = int(r["val_correct"])
-        vt = int(r["val_total"])
+        vc = int(float(r["val_correct"]))
+        vt = int(float(r["val_total"]))
         acc = vc / vt
         csv_acc = float(r["val_acc"])
         assert math.isclose(acc, csv_acc, rel_tol=0.0, abs_tol=1e-9), (
@@ -2622,8 +2693,8 @@ def compute_acc_stats(rows: list[dict[str, str]]) -> dict[str, Any]:
             by_seed[str(int(r["seed"]))] = pct
         tot_c += vc
         tot_n += vt
-        bc_c, bc_t = int(r["band_clean_correct"]), int(r["band_clean_total"])
-        bt_c, bt_t = int(r["band_streak_correct"]), int(r["band_streak_total"])
+        bc_c, bc_t = int(float(r["band_clean_correct"])), int(float(r["band_clean_total"]))
+        bt_c, bt_t = int(float(r["band_streak_correct"])), int(float(r["band_streak_total"]))
         clean_pcts.append((bc_c / bc_t) * 100.0)
         tau_pcts.append((bt_c / bt_t) * 100.0)
         cpu_vals.append(float(r["infer_cpu_ms_per_img"]))
@@ -2635,6 +2706,7 @@ def compute_acc_stats(rows: list[dict[str, str]]) -> dict[str, Any]:
     mean_pct = sum(accs_pct) / n
     sd_pct = statistics.stdev(accs_pct) if n >= 2 else None
     return {
+        "evalSplit": "val",
         "nSeeds": n,
         "meanPct": mean_pct,
         "sdPct": sd_pct,
@@ -2719,18 +2791,24 @@ def variant_stage_tag(step: int, key: str) -> str:
         if key.startswith("5k_act_"):
             return "5K · Activation"
         return "5K · Width curve"
+    if step == 6:
+        if key == "6_final_student":
+            return "Step 6 · Final deployed model (test)"
+        if key == "6_final_teacher":
+            return "Step 6 · Final teachers (train+val only)"
     raise ValueError(f"No stage tag defined for step {step} run group: {key}")
 
 
 def main() -> None:
     with CSV_PATH.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    rows.sort(key=lambda r: r["timestamp"])
+    rows.sort(key=lambda r: (r["timestamp"], r["run_id"]))
 
     missing_keras: list[dict[str, Any]] = []
     by_sig: dict[Any, list[dict[str, Any]]] = {}
     sig_order: list[Any] = []
     parsed_graphs: dict[Any, dict[str, Any]] = {}
+    sig_by_rung: dict[tuple[int, str], Any] = {}
 
     for row in rows:
         step = int(row["step"])
@@ -2739,6 +2817,19 @@ def main() -> None:
         csv_train = int(row["trainable_params"])
         csv_nontrain = int(row["non_trainable_params"])
         assert csv_train + csv_nontrain == csv_total, f"Param sum error on {rid}"
+
+        # Ephemeral Step 6 training-only teachers share the exact architecture of 5g_reh_teacher_e60.
+        if step == 6 and row["rung_or_screen"] == "6_final_teacher":
+            ref_sig = sig_by_rung[(5, "5g_reh_teacher_e60")]
+            ref_row = by_sig[ref_sig][0]
+            assert (
+                csv_train == int(ref_row["trainable_params"])
+                and csv_total == int(ref_row["total_params"])
+                and int(row["flops_per_image"]) == int(ref_row["flops_per_image"])
+            ), f"Step 6 teacher {rid} params/FLOPs disagree with 5g_reh_teacher_e60"
+            by_sig[ref_sig].append(row)
+            sig_by_rung[(step, row["rung_or_screen"])] = ref_sig
+            continue
 
         kpath = find_keras_path(rid, step)
         if kpath is None:
@@ -2781,6 +2872,7 @@ def main() -> None:
                         "sampleKeras": kpath.name,
                     }
         by_sig[sig].append(row)
+        sig_by_rung.setdefault((step, row["rung_or_screen"]), sig)
 
     # Assemble canonical architecture records in exact first-run timestamp order.
     architectures: list[dict[str, Any]] = []
@@ -2826,8 +2918,8 @@ def main() -> None:
         # Primary stats: the introducing configuration.
         primary_var = variants[0]
         # Best variant on this exact architecture: prefer multi-seed (>= 5 seeds)
-        # confirmed runs so a 1-seed screen or greedy soup never overshadows a 5/10-seed run.
-        valid_vars = [v for v in variants if "shuffle" not in v["configKey"]]
+        # confirmed validation runs so a 1-seed screen, greedy soup, or non-val Step 6 run never dominates.
+        valid_vars = [v for v in variants if "shuffle" not in v["configKey"] and v["meanPct"] is not None]
         multi_vars = [v for v in valid_vars if v["nSeeds"] >= 5]
         best_var = max(multi_vars or valid_vars, key=lambda v: v["meanPct"])
 
@@ -3204,6 +3296,53 @@ def main() -> None:
     n_teachers = teacher_st["nSeeds"]
     same_net = [c for c in final_candidates if c["archId"] == final_st["archId"] and c["nSeeds"] == 10]
     assert same_net, "No ten-seed candidate shares the final model's network"
+    # Attach Step 6 deployed student (test accuracy) and its 10 training-only teachers when present.
+    s6_stu_rows = [r for r in rows if int(r["step"]) == 6 and r["rung_or_screen"] == "6_final_student"]
+    s6_tch_rows = [r for r in rows if int(r["step"]) == 6 and r["rung_or_screen"] == "6_final_teacher"]
+    step6_final: dict[str, Any] | None = None
+    if s6_stu_rows and s6_tch_rows:
+        s6_stu_st = compute_acc_stats(s6_stu_rows)
+        s6_tch_st = compute_acc_stats(s6_tch_rows)
+        assert s6_stu_st["evalSplit"] == "test" and s6_tch_st["evalSplit"] == "train_only"
+        assert arch_by_config_key[(6, "6_final_student")] == final_st["archId"]
+        assert arch_by_config_key[(6, "6_final_teacher")] == teacher_st["archId"]
+        if STEP6_EVAL_JSON.is_file():
+            s6_ev = json.loads(STEP6_EVAL_JSON.read_text(encoding="utf-8"))
+            assert s6_stu_st["testCorrect"] == int(s6_ev["test_correct"])
+            assert math.isclose(s6_stu_st["testPct"], float(s6_ev["test_acc_pct"]), rel_tol=0.0, abs_tol=1e-9)
+            wilson_lo = float(s6_ev["wilson_95_low_pct"])
+            wilson_hi = float(s6_ev["wilson_95_high_pct"])
+        else:
+            wilson_lo = wilson_hi = None
+        cell1_gpu_min = (s6_stu_st["trainTimeTotalS"] + s6_tch_st["trainTimeTotalS"]) / 60.0
+        if STEP6_TRAIN_JSON.is_file():
+            s6_tr = json.loads(STEP6_TRAIN_JSON.read_text(encoding="utf-8"))
+            cell1_gpu_min = float(s6_tr["timing_summary"]["cell1_total_min"])
+        step6_final = {
+            "modelFile": "s4126139_project1_model.keras",
+            "fitImages": 25498,
+            "cell1GpuMin": cell1_gpu_min,
+            "student": {
+                "configKey": "6_final_student",
+                "runId": s6_stu_rows[0]["run_id"],
+                "archId": arch_by_config_key[(6, "6_final_student")],
+                "trainableParams": int(s6_stu_rows[0]["trainable_params"]),
+                "totalParams": int(s6_stu_rows[0]["total_params"]),
+                "flopsPerImage": int(s6_stu_rows[0]["flops_per_image"]),
+                "wilsonLowPct": wilson_lo,
+                "wilsonHighPct": wilson_hi,
+                **s6_stu_st,
+            },
+            "teachers": {
+                "configKey": "6_final_teacher",
+                "archId": arch_by_config_key[(6, "6_final_teacher")],
+                "trainableParams": int(s6_tch_rows[0]["trainable_params"]),
+                "totalParams": int(s6_tch_rows[0]["total_params"]),
+                "flopsPerImage": int(s6_tch_rows[0]["flops_per_image"]),
+                **s6_tch_st,
+            },
+        }
+
     final_model = {
         "key": fspec["student_config"],
         "plainName": "Final model: width-24 plain CoordConv, distilled from ten width-34 teachers",
@@ -3222,6 +3361,7 @@ def main() -> None:
         "tenSeedSameNetworkKeys": [c["key"] for c in same_net],
         "cpuInterleavedMs": min(c["cpuInterleavedMs"] for c in same_net),
         "diffVsTopPp": final_st["meanPct"] - top_cand["meanPct"],
+        "step6": step6_final,
         **final_st,
     }
     arch_by_id[final_st["archId"]]["isFinalModel"] = True

@@ -112,13 +112,13 @@
   <section class="hero">
     <div class="hero-kicker">
       <span>Step 5 of 7 · 30 November – 1 December 2026 · Book §6.7 + cited methods</span>
-      <span class="chip doing">in progress</span>
+      <span class="chip done">done</span>
     </div>
     <h1>Regularise, Tune, and Shrink</h1>
     <p class="hero-question">How did we raise validation accuracy from 84.48% to 86.79% (86.69% fixed-epoch rehearsal) while shrinking the network by 3.6× to 79,737 parameters, and why did every specialised label-noise trick fail to beat simple regularisation?</p>
     <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
       <p class="tldr-title">In plain words</p>
-      <p>This step tuned how the network learns, how the images enter the network, and how small we can make the final model. The biggest jump came from undoing the log compression on each spectrum and running an inverse Fourier transform inside the model, turning faint rings into sharp central patterns. Clean training habits (AdamW, cosine decay, weight averaging, Mixup, outer radial masking, and shot noise) added another large gain, while specialised noisy-label tricks failed because early stopping and Mixup already protect clean boundaries. Finally, distilling ten width-34 teachers into one width-24 student cut the model to 79,737 parameters and doubled CPU speed for a 0.35-point accuracy trade-off.</p>
+      <p>This step tuned how the network learns, how the images enter the network, and how small we can make the final model. The biggest jump came from undoing the log compression on each spectrum and running an inverse Fourier transform inside the model, turning faint rings into sharp central patterns. Clean training habits (AdamW, cosine decay, weight averaging, Mixup, outer radial masking, and shot noise) added another large gain, while specialised noisy-label tricks failed because validation and test carry the same random labels above τ and none beat the regularised baseline. Finally, distilling ten width-34 teachers into one width-24 student cut the model to 79,737 parameters and doubled CPU speed for a 0.35-point accuracy trade-off.</p>
     </div>
     <details class="tldr">
       <summary>In 30 seconds: the key numbers</summary>
@@ -340,7 +340,7 @@
     </div>
     <div class="idea-body">
       <h3>3. Ten noise-handling methods failed to beat regularisation, and 25 models pin the ceiling</h3>
-      <p class="idea-point">None of the ten label-noise or sample-weighting methods beat simple EMA + Mixup + radial mask by the <b>+0.25 pp</b> gate. Early stopping plus Mixup already shields clean boundaries, and above-<code>τ</code> images contain zero recoverable class signal.</p>
+      <p class="idea-point">None of the ten label-noise or sample-weighting methods passed its gate against the regularised baseline. Validation and test share the same noise distribution, above-<code>τ</code> labels carry zero recoverable class signal, and most remaining clean <code>f/k</code> errors are label disagreements.</p>
       <p class="idea-look"><span class="look-label">What to look at in the figure</span>Left panel: histogram of the 25-model ensemble's confidence on the 87 hardest clean <code>f/k</code> validation images (21 exceed 0.85 probability for the opposite label). Right panel: each orange-bordered image looks nearly indistinguishable from its green-bordered nearest neighbour of the opposite class.</p>
       <details class="idea-numbers">
         <summary>Show the numbers</summary>
@@ -385,7 +385,7 @@
       <h3>Lab 2 · Step 5 Pareto Frontier &amp; Predict Batch/XLA Explorer</h3>
       <button type="button" class="btn-reset">Reset</button>
     </div>
-    <p class="w-what">Every Step 5 finalist, plotted as validation accuracy (CPU FP32, mean of ten seeds at each run's best epoch) against one cost, left being cheaper. It answers whether the width-24 student is the right final model under the project's rule: models within <code>X</code> of the most accurate one compete, and the cheapest of them wins. The strip below the chart checks the serving choice for <code>predict_fn</code>: batch size and XLA.</p>
+    <p class="w-what">Every Step 5 finalist, plotted as validation accuracy (CPU FP32, mean of ten seeds at each run's best epoch) against one cost, left being cheaper. Within the <code>X = 0.50 pp</code> tolerance band, the final model was chosen by comparing six criteria fixed before timing: accuracy, trainable parameters, CPU time, Cell 1 cost, seed spread, and inference complexity (the black ring highlights the lowest single-axis cost inside the band). The strip below checks the serving choice for <code>predict_fn</code>: batch size and XLA.</p>
     <div class="w-how">
       <p class="w-how-title">How to use</p>
       <ol>
@@ -464,7 +464,7 @@
       <p class="predict-prompt"><b>Predict:</b> At the project's <code>X = 0.50 pp</code> the band holds eight ten-seed models. Which is cheapest by parameters, and does the answer change when cost means GPU time or Cell 1 training time?</p>
       <div class="widget-readout"></div>
       <p class="takeaway"><b>Takeaway:</b> On parameters and on CPU time the width-24 students win as soon as <code>X</code> reaches 0.34 pp (0.35 on the slider), and between the two, one-generation distillation needs 19.0 GPU minutes of Cell 1 against 50.6. On GPU the two-generation student is 0.0004 ms faster, far inside the timing IQR, and on Cell 1 time alone the standalone width-34 <code>C-simple</code> models win. The axis matters, so the project fixed it in advance: CPU time ranks speed because the grader's hardware is unknown and the CPU is the slower case.</p>
-      <p class="w-why"><b>Why this matters for the project:</b> this is the final-model decision of 1 December: the width-24 student has half the parameters of the most accurate model (79,737 against 158,857) and runs 2.1 times faster on CPU (0.0525 against 0.1080 ms per image) for 0.35 pp, which is 16 of 4,502 validation images. It is served at batch 1,024 without XLA, which bounds memory on a large instructor set; FLOPs do not predict CPU speed here (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>).</p>
+      <p class="w-why"><b>Why this matters for the project:</b> within the <code>X = 0.50 pp</code> band, the final choice on 1 December weighed six pre-fixed criteria (accuracy, trainable parameters, CPU time, Cell 1 cost, seed spread, and inference complexity): the width-24 student has half the parameters of the most accurate model (79,737 against 158,857) and runs 2.1 times faster on CPU (0.0525 against 0.1080 ms per image) for 0.35 pp, which is 16 of 4,502 validation images, with one uniform architecture in Cell 1. It is served at batch 1,024 without XLA, which bounds memory on a large instructor set; FLOPs do not predict CPU speed here (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>).</p>
     </details>
   </section>
 
@@ -507,7 +507,7 @@
       <h3>Depthwise separable Mini-Xception</h3>
       <div class="compare-chosen"><b>Chosen:</b> Plain BN-free 3 × 3 CoordConv (<code>w=24</code>, 33.8M FLOPs, 0.0525 ms/img CPU).</div>
       <div class="compare-rejected"><b>Rejected:</b> <code>minixcep_bn_simple</code> (97,241 folded params, 47.7M FLOPs, 87.08%, 0.1198 ms/img CPU).</div>
-      <p class="compare-why">Despite fewer FLOPs than width-34 models, memory-bandwidth-bound depthwise convolutions make Mini-Xception the slowest candidate on both CPU (2.3× slower than <code>w=24</code>) and GPU (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>), plus it requires PreciseBN and folding.</p>
+      <p class="compare-why">Despite 28% fewer FLOPs than width-34 models, Mini-Xception measured slowest on both CPU (0.1198 ms/img, 2.3× slower than <code>w=24</code>) and GPU (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>), plus it requires PreciseBN validation and folding.</p>
     </article>
     <article class="compare-card">
       <h3>Two-generation distillation chain</h3>
@@ -521,7 +521,7 @@
   <section class="mistakes-box" id="mistakes" data-toc="Mistakes caught" data-level="basic">
     <h3>Common Mistakes Caught &amp; Avoided in Step 5</h3>
     <ul>
-      <li><b>Two-seed paired regression-to-the-mean in Stage 5H:</b> Pairing 29 augmentation screens against two shared baseline seeds (<code>s0</code>, <code>s1</code>) inflated apparent gains because the two-seed <code>shot_noise</code> run (87.07%) sat +0.37 pp above the true baseline distribution. Switching to unpaired comparisons against the full 10-seed mean fixed the ranking and left only <code>SymmetricShotNoise</code> promoted (+0.19 pp over 10 seeds).</li>
+      <li><b>Broken seed pairing in the 29-augmentation sweep (Stage 5H):</b> Adding a random augmentation layer changes the random number stream, so seed pairing against the base no longer holds, and the base's seeds 0 and 1 happened to lie <b>0.12 pp</b> below its ten-seed mean (86.71%). That made the 29 two-seed screens average +0.11 pp higher than they really were. Re-ranking against the full ten-seed base mean isolated four standouts, and ten-seed confirmation promoted only <code>SymmetricShotNoise</code> (+0.19 ± 0.07 pp on C-simple, +0.18 ± 0.05 pp on A-simple).</li>
       <li><b>Assuming XLA or fewer FLOPs speeds up CPU inference:</b> Benchmarking 42 batch-size/XLA configurations proved XLA slows CPU inference by 44%–59% on <code>w=24</code> and 6.2–7.5× on Mini-Xception, while plain <code>batch_size=1,024</code> without XLA is 11% faster than batch 256 with zero prediction flips.</li>
       <li><b>Reporting best-epoch EarlyStopping accuracy as Step 6's deployment expectation:</b> Across 19 ten-seed runs, EarlyStopping adds a median +0.19 pp optimism over fixed epochs. Running the full fixed-epoch rehearsal (<code>5g_reh_kd1_w24</code>) verified both the unbiased expectation (86.69% ± 0.18) and the flat epoch 91–100 plateau (0.05 pp).</li>
     </ul>
@@ -532,7 +532,7 @@
   <div class="worked-example">
     <h3>Worked Example</h3>
     <p><b>Question:</b> <code>A-simple + shot noise</code> reaches <code>87.14%</code> CPU FP32 over 10 seeds, while one-generation distilled <code>w=24</code> reaches <code>86.79%</code> best-epoch (a gap of <code>−0.35 pp</code>, 0 of 10 seeds ahead). On the 4,502-image validation split, how many images is that gap, and why did we still select <code>w=24</code>?</p>
-    <p><b>Reasoning:</b> Multiplying <code>0.0035 × 4,502 ≈ 16 images</code> (compare that against the 579 images the peak model itself still misses, or 13.3% of the headroom below the 89.79% empirical ceiling). Under our Pareto rule, every ten-seed candidate within <code>X = 0.50 pp</code> of the peak (at or above <code>86.64%</code>) qualifies. Inside that band, <code>w=24</code> cuts trainable parameters in half (<code>79,737</code> vs <code>158,857</code>), runs <b>2.1× faster on CPU</b> (<code>0.0525</code> vs <code>0.1080 ms/img</code>), and trains cleanly from one architecture in Cell 1.</p>
+    <p><b>Reasoning:</b> Multiplying <code>0.0035 × 4,502 ≈ 16 images</code> per run. The gap is real, since no seed reverses it, yet it is small beside the <b>±1.04 pp</b> binomial sampling uncertainty of a single 4,502-image test set. Every ten-seed candidate within <code>X = 0.50 pp</code> of the peak (at or above <code>86.64%</code>) qualified for the final decision table, which compared six criteria fixed before timing: accuracy, trainable parameters, CPU latency, Cell 1 cost, seed spread, and inference complexity. Inside that band, <code>w=24</code> cuts trainable parameters in half (<code>79,737</code> vs <code>158,857</code>), runs <b>2.1× faster on CPU</b> (<code>0.0525</code> vs <code>0.1080 ms/img</code>), and trains cleanly from one architecture family in Cell 1.</p>
   </div>
 
   <div class="quiz-group">
@@ -546,22 +546,22 @@
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>
 
-    <div class="quiz-item" data-explain="Across 10 noise-handling families (weighting, dropping, GCE, SCE, APL, bootstrapping, label smoothing, Co-teaching, DivideMix-lite, Forward-T, confident learning, and >tau routing), none cleared the +0.25 pp gate because early stopping plus Mixup already protect clean boundaries and random labels above tau contain zero class information.">
+    <div class="quiz-item" data-explain="Across 10 noise-handling families (weighting, dropping, GCE, SCE, APL, bootstrapping, label smoothing, Co-teaching, DivideMix-lite, Forward-T, confident learning, and >tau routing), none passed its gate because validation and test carry the same noise, random labels above tau contain zero class signal, and most remaining clean f/k errors are label disagreements.">
       <p class="quiz-q">2. Why did ten specialised label-noise methods all fail to beat our clean-regularised baseline?</p>
       <div class="quiz-options">
-        <button type="button" class="quiz-opt" data-correct="true">Because EMA + Mixup + radial masking with early stopping already prevents memorisation from distorting clean boundaries, and above-<code>τ</code> labels carry zero class signal.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because validation and test share the same noise, above-<code>τ</code> labels carry zero class signal, and none of the ten methods improved accuracy on the remaining clean errors.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because the dataset actually contains no label noise once spectra are decompressed.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because all ten methods were only trained for one epoch.</button>
       </div>
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>
 
-    <div class="quiz-item" data-explain="Although Mini-Xception has 28% fewer FLOPs than C-simple (47.7M vs 66.2M), depthwise separable convolutions are memory-bandwidth bound on x86 CPUs, making Mini-Xception the slowest finalist at 0.1198 ms/img (2.3x slower than w=24) and 6.2-7.5x slower under XLA.">
+    <div class="quiz-item" data-explain="Although Mini-Xception has 28% fewer FLOPs than width-34 models (47.7M vs 66.2M), it measured slowest among all candidates on both CPU (0.1198 ms/img, 2.3x slower than w=24) and GPU (0.0346 ms/img), and 6.2-7.5x slower under XLA, confirming that FLOPs do not predict measured latency.">
       <p class="quiz-q">3. Why was <code>minixcep_bn_simple</code> rejected despite reaching <code>87.08%</code> with fewer FLOPs than width-34 plain models?</p>
       <div class="quiz-options">
         <button type="button" class="quiz-opt" data-correct="false">Because Keras cannot save depthwise separable convolutions in <code>.keras</code> format.</button>
         <button type="button" class="quiz-opt" data-correct="false">Because it fell outside the <code>X = 0.50 pp</code> accuracy gate.</button>
-        <button type="button" class="quiz-opt" data-correct="true">Because memory-bandwidth-bound depthwise convolutions made it the slowest finalist on both CPU (2.3× slower than <code>w=24</code>) and GPU, confirming FLOPs do not equal latency.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because it measured slowest on both CPU (2.3× slower than <code>w=24</code>) and GPU despite fewer FLOPs, confirming that fewer operations do not guarantee lower latency.</button>
       </div>
       <div class="quiz-feedback" aria-live="polite"></div>
     </div>

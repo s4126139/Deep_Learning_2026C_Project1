@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 6 · Final Evaluation (Planned) — COSC3007 Project 1</title>
+<title>Step 6 · Final Evaluation — COSC3007 Project 1</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -29,56 +29,223 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
+  <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">
-      <span>Step 6 of 7 · Planned 3–5 December 2026 · End of Book §6.7</span>
-      <span class="chip todo">not started</span>
+      <span>Step 6 of 7 · 1 December 2026 · Book §6.7 + cited evaluation methods</span>
+      <span class="chip done">done</span>
     </div>
-    <h1>Final Evaluation (Planned Preview)</h1>
-    <p class="hero-question">How well does our frozen final model perform on the untouched 4,502-image test split, where does it fail, and how fast is it on CPU and GPU?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds (planned — test split remains locked)</p>
+    <h1>Final Training &amp; Single Test Evaluation</h1>
+    <p class="hero-question">Does our frozen 79,737-parameter model hold up when we retrain on all 25,498 training and validation images and unlock the 4,502-image test split exactly once?</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>We trained the frozen final pipeline (ten width-34 teachers for 60 epochs, then one width-24 student for 100 epochs) on the 25,498 training and validation images together, committed our expected test accuracy before opening the test split, and scored the held-out 4,502 test images once on CPU in full 32-bit precision. The submitted file <code>s4126139_project1_model.keras</code> scored <b>86.38%</b> (3,889 of 4,502 correct), squarely inside the pre-registered 85.9% to 88.1% interval, with clean-band accuracy slightly above validation (95.41% vs 95.33%). The model fits in 359.3 KB, runs 4,502 images in 180 ms on CPU, resists Gaussian noise and brightness shifts, and shows monotonic under-confidence from Mixup and softened distillation targets.</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the key numbers</summary>
       <ul>
-        <li>Freeze the winning Step 5 configuration (and decide whether to retrain on <span class="tag tag-train">Train</span> + <span class="tag tag-val">Val</span>).</li>
-        <li>Unlock <span class="tag tag-test">🔒 Test (4,502 images)</span> and score it <b>exactly once</b>, followed by confusion-matrix and per-band error analysis.</li>
-        <li>Benchmark <code>predict_fn</code> inference on CPU &amp; GPU, time Cell 1 training on CPU, and save <code>s4126139_project1_model.keras</code>.</li>
+        <li><b>Pre-registered before opening test:</b> Expected test accuracy committed in <code>artifacts/step6_expectation.json</code> (commit <code>02436e6</code>) at <b>87.0%</b>, 95% interval <b>[85.9%, 88.1%]</b> (combining binomial sampling on 4,502 images, five-seed spread, and the uncertain gain from 21% more training data).</li>
+        <li><b>Single CPU FP32 test result:</b> <b>3,889 / 4,502 = 86.38%</b> (95% Wilson CI <b>[85.35%, 87.35%]</b>, macro-F1 <b>0.8643</b>, loss <b>0.4966</b>) — <b>inside</b> the recorded interval and −0.31 pp below the five-seed fixed-epoch validation rehearsal (<b>86.69% ± 0.18</b>).</li>
+        <li><b>Band split &amp; errors:</b> <b>613</b> test errors = <b>178</b> above <code>τ</code> (out of 207 images, 14.01%, at chance), <b>261</b> in transition (out of 502, 48.01%), and <b>174</b> in clean (out of 3,793, <b>95.41%</b>). Confusions between <code>f</code> and <code>k</code> account for <b>71 of 174</b> clean errors (<b>40.8%</b>: 36 <code>f→k</code>, 35 <code>k→f</code>) and <b>19 of the 24</b> most confident clean errors.</li>
+        <li><b>Footprint &amp; speed (provisional):</b> <b>79,737</b> trainable parameters (<b>79,740</b> total), <b>33,755,898</b> FLOPs/image, <b>359.3 KB</b> (367,889 B). Whole-split <code>predict_fn</code> (batch 1,024, no XLA): <b>0.0399 [IQR 0.0013] ms/img</b> CPU (180 ms total; batch-1 0.765 / 0.951 ms) and <b>0.0122 [IQR 0.0002] ms/img</b> GPU (54.9 ms total; batch-1 0.530 / 0.719 ms). Cell 1 trained all 11 networks in <b>23.4 GPU min</b>.</li>
+        <li><b>Robustness &amp; calibration:</b> On validation (five rehearsal students), Gaussian noise <code>σ = 0.02 / 0.05</code> costs <b>0.14 / 0.84 pp</b> and brightness <code>−5% / +5%</code> costs <b>0.16 / 0.02 pp</b>; a 1-pixel circular shift stress test costs <b>20.4 pp</b> (left/right) and <b>34.7 pp</b> (up/down) by moving DC off <code>(16, 16)</code>. Single-pass test probabilities are under-confident (mean confidence <b>73.5%</b> vs <b>86.38%</b> accuracy, 15-bin ECE <b>14.0%</b>).</li>
       </ul>
-    </div>
+    </details>
   </section>
 
-  <h2 class="section-head">Words You'll Meet</h2>
+  <!-- 2. PRE-TRAINING: WORDS YOU'LL MEET -->
+  <h2 class="section-head" data-toc="Words you'll meet" data-level="basic">Words You'll Meet</h2>
   <div class="terms-grid">
     <a class="term-chip" href="concepts/train-val-test-generalisation.html">
-      <b>One-shot test run</b>
-      <span>Evaluating on the locked test split strictly once so the score stays an honest forecast of grading.</span>
+      <b>Pre-registered expectation</b>
+      <span>Committing a prediction interval to git before opening the test split prevents explaining away surprises after the fact.</span>
     </a>
-    <a class="term-chip" href="concepts/params-flops-latency.html">
-      <b>Throughput vs latency</b>
-      <span>Tuning <code>predict_fn</code> batch size for fast whole-split timing while also logging batch-1 p50/p90.</span>
+    <a class="term-chip" href="concepts/wilson-confidence-interval.html">
+      <b>Wilson confidence interval</b>
+      <span>Finite-sample 95% interval for an empirical accuracy count (3,889 / 4,502 → [85.35%, 87.35%]).</span>
     </a>
     <a class="term-chip" href="concepts/accuracy-macro-f1.html">
-      <b>Diagnostics</b>
-      <span>Confusion matrix, per-class recall, macro-F1, and accuracy on images at or below τ to inspect real errors.</span>
+      <b>Band-composition shift</b>
+      <span>Re-weighting validation band accuracies by test band counts separates split composition from within-band sampling.</span>
+    </a>
+    <a class="term-chip" href="concepts/params-flops-latency.html">
+      <b>Cold call vs steady median</b>
+      <span>First-call latency includes graph tracing and GPU start-up; steady median over 21 warmed passes measures throughput.</span>
+    </a>
+    <a class="term-chip" href="concepts/label-noise.html">
+      <b>Expected Calibration Error (ECE)</b>
+      <span>Weighted average gap between predicted probability and empirical accuracy across 15 confidence bins (<a href="references.html#ref-guo2017">Guo et al., 2017</a>).</span>
+    </a>
+    <a class="term-chip" href="concepts/data-augmentation.html">
+      <b>Transform stress test</b>
+      <span>Shifting a centred spectrum by 1 pixel violates the fixed <code>(16, 16)</code> DC assumption, testing a boundary rather than a real input condition.</span>
     </a>
   </div>
 
-  <h2 class="section-head">What Is Planned</h2>
-  <div class="compare-grid">
-    <article class="compare-card">
-      <h3>Error analysis &amp; robustness (planned)</h3>
-      <p>After the single evaluation on <span class="tag tag-test">🔒 Test</span>, inspect the 9×9 confusion matrix, per-band accuracy (clean / transition / streak), and misclassified images. Optionally probe mild robustness (small noise or brightness jitter) on our test split—with zero external data.</p>
-    </article>
-    <article class="compare-card">
-      <h3>Speed, CPU training, &amp; backup (planned)</h3>
-      <p>Measure trainable/total params, FLOPs, <code>.keras</code> size, and <code>predict_fn</code> speed on both CPU and GPU; time Cell 1 training from scratch on CPU (in case the grader has no GPU); commit <code>s4126139_project1_model.keras</code> via a targeted <code>.gitignore</code> exception.</p>
-    </article>
+  <!-- 3. IDEA CARDS -->
+  <h2 class="section-head">Key Results &amp; Evidence</h2>
+
+  <article class="idea-card" id="idea-headline" data-toc="86.38% test accuracy inside the pre-registered interval" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step6_band_comparison.png" alt="Side-by-side comparison of validation rehearsal and single CPU FP32 test accuracy across Overall, Clean, Transition, and Above tau bands with 95 percent Wilson intervals and per-class clean-band recall showing f and k lowest on test">
+        <figcaption>Panel (a): validation rehearsal vs single-pass CPU FP32 test accuracy by <code>line_ratio</code> band, with the yellow pre-registered 95% interval [85.9%, 88.1%]. Panel (b): per-class clean recall on test against the five-seed validation rehearsal.</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>1. Test accuracy is 86.38%, inside the pre-registered interval, with no clean-band drop</h3>
+      <p class="idea-point">Retraining the frozen pipeline on <b>25,498</b> images (<a href="references.html#ref-chollet2025">Chollet &amp; Watson, 2025</a>, ch. 6; <a href="references.html#ref-raschka2018">Raschka, 2018</a>) and evaluating the 4,502 test images once on CPU in 32-bit precision gives <b>86.38%</b> (95% Wilson CI <b>[85.35%, 87.35%]</b>; <a href="references.html#ref-wilson1927">Wilson, 1927</a>). Clean-band accuracy actually edged up from <b>95.33%</b> on validation to <b>95.41%</b> on test, showing no sign that Step 5's many comparisons overfitted validation.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>In Panel (a), the orange Overall bar sits cleanly inside the yellow pre-registered band, and Clean bars are virtually tied (95.3% vs 95.4%). The entire −0.31 pp gap sits in the noisy Transition band (48.0% vs 53.7%). In Panel (b), seven classes exceed 95.5% clean recall while <code>f</code> (88.4%) and <code>k</code> (88.2%) stay lowest, matching the white validation diamonds.</p>
+      <details class="idea-numbers" open>
+        <summary>Show the band table and exact decomposition</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Band</th><th class="num">Val n</th><th class="num">Val rehearsal</th><th class="num">Val errors</th><th class="num">Test n</th><th class="num">Test acc [95% Wilson CI]</th><th class="num">Test errors</th></tr>
+            <tr class="hl-row"><td><b>Overall</b></td><td class="num">4,502</td><td class="num">86.69%</td><td class="num">598.8</td><td class="num">4,502</td><td class="num"><b>86.38% [85.35, 87.35]</b></td><td class="num"><b>613</b></td></tr>
+            <tr><td>Clean (<code>≤ 2.1633</code>)</td><td class="num">3,799</td><td class="num">95.33%</td><td class="num">177.2</td><td class="num">3,793</td><td class="num">95.41% [94.70, 96.03]</td><td class="num">174</td></tr>
+            <tr><td>Transition (<code>2.1633, 2.7595]</code></td><td class="num">465</td><td class="num">53.72%</td><td class="num">215.2</td><td class="num">502</td><td class="num">48.01% [43.67, 52.38]</td><td class="num">261</td></tr>
+            <tr><td>Above <code>τ</code> (<code>&gt; 2.7595</code>)</td><td class="num">238</td><td class="num">13.28%</td><td class="num">206.4</td><td class="num">207</td><td class="num">14.01% [9.93, 19.40]</td><td class="num">178</td></tr>
+          </table>
+        </div>
+        <p><b>Composition decomposition:</b> Step 2 stratified by class × top-10% streak flag (<code>2.3994</code>) rather than by <code>τ</code>, so test holds 31 fewer above-<code>τ</code> images (207 vs 238) and 37 more transition images (502 vs 465). Re-weighting validation band accuracies onto test band counts predicts <b>86.92%</b>: band mix favours test by <b>+0.22 pp</b>, while within-band sampling costs <b>−0.54 pp</b> (concentrated in the transition band, where test also has a heavier tail: <b>34.5%</b> above <code>line_ratio = 2.50</code> against <b>31.4%</b> in validation).</p>
+        <p><b>Training-plus-validation fit (info only) &amp; limits:</b> On the 25,498 fitted images, the final model scores <b>90.39%</b> overall (<b>98.41%</b> clean, <b>56.26%</b> transition, and <b>23.52%</b> above <code>τ</code> against 11.11% chance), showing few memorised random labels. Limits: a single test split cannot detect or rule out the 0.2–0.4 pp expected from 21% more training data (clean band +0.08 pp), and the private instructor set may carry a different band mix; under the same noise distribution the expected score is <b>86% to 87%</b>.</p>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card" id="idea-errors" data-toc="Confusion matrix and clean f/k error gallery" data-level="basic">
+    <div class="idea-visual">
+      <figure>
+        <img src="../artifacts/figures/step6_confusion_matrix.png" alt="Nine-by-nine confusion matrices for overall test set (4,502 images, 86.38 percent) and clean band (3,793 images, 95.41 percent) with red boxes highlighting 36 f-as-k and 35 k-as-f clean confusions">
+        <figcaption>Overall (left) and clean-band (right) test confusion matrices. Red boxes mark the dominant clean error pair: 36 <code>f→k</code> and 35 <code>k→f</code> swaps (40.8% of all 174 clean errors).</figcaption>
+      </figure>
+    </div>
+    <div class="idea-body">
+      <h3>2. Where the 613 errors come from: streaks, transition noise, and clean f ↔ k swaps</h3>
+      <p class="idea-point">Over 71% of all test mistakes sit outside the clean band (<b>178</b> above <code>τ</code> and <b>261</b> in transition). Inside the 3,793 clean images, only <b>174</b> errors remain, and <b>71</b> of them (<b>40.8%</b>) are symmetric swaps between classes <code>f</code> and <code>k</code>.</p>
+      <p class="idea-look"><span class="look-label">What to look at in the figure</span>Compare left and right: the pale off-diagonal haze on the left almost vanishes on the right once streak-dominated and transition images are removed, leaving two red-boxed cells (<code>f→k: 36</code>, <code>k→f: 35</code>) carrying four-tenths of the clean errors.</p>
+      <details class="idea-numbers">
+        <summary>Show per-class clean recall and the top-24 error gallery</summary>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Class</th><th class="num">Clean correct / total</th><th class="num">Test clean recall [95% Wilson CI]</th><th class="num">Val rehearsal clean</th><th class="num">Test overall recall</th></tr>
+            <tr><td><code>a</code></td><td class="num">437 / 441</td><td class="num">99.09% [97.69, 99.65]</td><td class="num">98.51%</td><td class="num">88.80%</td></tr>
+            <tr><td><code>b</code></td><td class="num">440 / 452</td><td class="num">97.35% [95.42, 98.47]</td><td class="num">97.23%</td><td class="num">88.71%</td></tr>
+            <tr><td><code>c</code></td><td class="num">449 / 463</td><td class="num">96.98% [94.99, 98.19]</td><td class="num">95.51%</td><td class="num">88.20%</td></tr>
+            <tr><td><code>d</code></td><td class="num">355 / 362</td><td class="num">98.07% [96.06, 99.06]</td><td class="num">96.90%</td><td class="num">89.34%</td></tr>
+            <tr><td><code>e</code></td><td class="num">397 / 405</td><td class="num">98.02% [96.15, 99.00]</td><td class="num">97.27%</td><td class="num">87.17%</td></tr>
+            <tr class="hl-row"><td><b><code>f</code></b></td><td class="num"><b>382 / 432</b></td><td class="num"><b>88.43% [85.06, 91.11]</b></td><td class="num">90.49%</td><td class="num">79.60%</td></tr>
+            <tr><td><code>g</code></td><td class="num">339 / 355</td><td class="num">95.49% [92.80, 97.21]</td><td class="num">96.88%</td><td class="num">88.17%</td></tr>
+            <tr><td><code>h</code></td><td class="num">430 / 441</td><td class="num">97.51% [95.59, 98.60]</td><td class="num">95.99%</td><td class="num">89.27%</td></tr>
+            <tr class="hl-row"><td><b><code>k</code></b></td><td class="num"><b>390 / 442</b></td><td class="num"><b>88.24% [84.90, 90.91]</b></td><td class="num">89.75%</td><td class="num">78.22%</td></tr>
+          </table>
+        </div>
+        <figure style="margin-top:14px">
+          <img src="../artifacts/figures/step6_error_gallery.png" alt="Four-by-six gallery of the 24 most confident clean-band misclassifications on test, 19 of which carry red borders indicating f and k confusions">
+          <figcaption>Top 24 most confident clean-band test errors (19 red-bordered <code>f↔k</code> swaps, 6 among the top 8), matching Step 5's 25-model diagnosis that most remaining clean <code>f/k</code> errors are confident disagreements with the given label.</figcaption>
+        </figure>
+      </details>
+    </div>
+  </article>
+
+  <article class="idea-card" id="idea-efficiency" data-toc="Footprint and inference latency of the submitted file" data-level="basic">
+    <div class="idea-body" style="grid-column:1 / -1">
+      <h3>3. Efficiency of <code>s4126139_project1_model.keras</code></h3>
+      <p class="idea-point">The submitted file holds <b>79,737</b> trainable parameters (<b>79,740</b> total), requires <b>33,755,898</b> FLOPs per image, weighs <b>359.3 KB</b> (367,889 bytes), and classifies all 4,502 test images in <b>180 ms on CPU</b> (<b>0.0399 ms/image</b>) and <b>55 ms on GPU</b> (<b>0.0122 ms/image</b>) (<a href="references.html#ref-reddi2020">Reddi et al., 2020</a>; <a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>).</p>
+      <p class="try-link"><a href="models.html">Inspect the final model beside all 109 architectures on the Models page →</a></p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Measure (TF 2.21.0 · Keras 3.15.1 · batch 1,024 · no XLA)</th><th class="num">CPU (Intel Core i9-14900HX)</th><th class="num">GPU (RTX 4070 Laptop)</th></tr>
+          <tr><td>Trainable / non-trainable / total parameters</td><td class="num">79,737 / 3 / 79,740</td><td class="num">79,737 / 3 / 79,740</td></tr>
+          <tr><td>FLOPs per image / saved file size</td><td class="num">33,755,898 / 359.3 KB (367,889 B)</td><td class="num">33,755,898 / 359.3 KB</td></tr>
+          <tr class="hl-row"><td><b>Whole-split median [IQR] (21 warmed runs, 4,502 images)</b></td><td class="num"><b>0.0399 [0.0013] ms/img (179.6 ms)</b></td><td class="num"><b>0.0122 [0.0002] ms/img (54.9 ms)</b></td></tr>
+          <tr><td>Whole-split first call (cold start)</td><td class="num">0.0571 ms/img (257.0 ms)</td><td class="num">0.3126 ms/img (1,407 ms)</td></tr>
+          <tr><td>Batch-1 latency, median / 90th percentile (1,000 calls)</td><td class="num">0.765 / 0.951 ms</td><td class="num">0.530 / 0.719 ms</td></tr>
+          <tr><td>Cell 1 training cost (10 teachers + 1 student, 25,498 images)</td><td class="num">~77 min (est.; Step 7 confirms)</td><td class="num">23.4 min (measured: 21.1 + 2.3)</td></tr>
+        </table>
+      </div>
+      <p><b>Provisional timing note:</b> Measured in isolated CPU and GPU subprocesses using the 4,502 test input arrays only (no labels read, no accuracy computed), while a background user application held roughly 70% of one CPU core (system load averages recorded in <code>artifacts/step6_efficiency.json</code>). Timings will be repeated once on an idle host before final submission.</p>
+    </div>
+  </article>
+
+  <article class="idea-card" id="idea-robustness" data-toc="Perturbation robustness, calibration, and reproducibility" data-level="deeper">
+    <div class="idea-body" style="grid-column:1 / -1">
+      <h3>4. Robustness on validation, probability calibration, and Cell 1 reproducibility</h3>
+      <p class="idea-point">Intensity perturbations barely move accuracy (<b>−0.02 to −0.84 pp</b>), a 1-pixel circular shift stress test exposes dependence on fixed zero-frequency centring at <code>(16, 16)</code>, and single-pass test probabilities are monotonically under-confident (<b>14.0%</b> ECE).</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Perturbation (validation only, 5 rehearsal students, CPU FP32)</th><th class="num">Overall acc (mean ± SD)</th><th class="num">Change (pp)</th><th class="num">Clean band</th><th>Role</th></tr>
+          <tr><td>Unperturbed validation split (reference)</td><td class="num">86.69% ± 0.18</td><td class="num">0.00</td><td class="num">95.33%</td><td>Baseline reference</td></tr>
+          <tr><td>Additive Gaussian noise (<code>σ = 0.02</code>, clipped <code>[0, 1]</code>)</td><td class="num">86.56% ± 0.24</td><td class="num">−0.14 ± 0.12</td><td class="num">95.20%</td><td>Sensor / gain perturbation (<a href="references.html#ref-hendrycks2019">Hendrycks &amp; Dietterich, 2019</a>)</td></tr>
+          <tr><td>Additive Gaussian noise (<code>σ = 0.05</code>, clipped <code>[0, 1]</code>)</td><td class="num">85.85% ± 0.15</td><td class="num">−0.84 ± 0.19</td><td class="num">94.32%</td><td>Sensor / gain perturbation</td></tr>
+          <tr><td>Brightness scale <code>−5%</code> (<code>0.95×</code>, clipped <code>[0, 1]</code>)</td><td class="num">86.53% ± 0.13</td><td class="num">−0.16 ± 0.12</td><td class="num">95.24%</td><td>Sensor / gain perturbation</td></tr>
+          <tr><td>Brightness scale <code>+5%</code> (<code>1.05×</code>, clipped <code>[0, 1]</code>)</td><td class="num">86.67% ± 0.08</td><td class="num">−0.02 ± 0.15</td><td class="num">95.24%</td><td>Sensor / gain perturbation</td></tr>
+          <tr><td>1-pixel circular shift, left or right</td><td class="num">66.32% ± 0.66</td><td class="num">−20.38 ± 0.79</td><td class="num">71.69%</td><td>Stress test: moves DC off <code>(16, 16)</code> (<a href="references.html#ref-azulay2019">Azulay &amp; Weiss, 2019</a>)</td></tr>
+          <tr><td>1-pixel circular shift, up or down</td><td class="num">52.03% ± 1.10</td><td class="num">−34.67 ± 1.20</td><td class="num">55.49%</td><td>Stress test: moves DC off <code>(16, 16)</code></td></tr>
+        </table>
+      </div>
+      <p><b>Calibration (<a href="references.html#ref-guo2017">Guo et al., 2017</a>):</b> Computed from the exact probabilities saved during the single test pass, mean predicted confidence is <b>73.5%</b> against <b>86.38%</b> empirical accuracy (15-bin ECE <b>14.0%</b>, Brier score <b>0.184</b>; clean band mean confidence <b>80.3%</b> vs <b>95.41%</b>, ECE <b>15.3%</b>). Mixup and temperature-2 distillation targets pull probabilities away from 1.0; this does not change the argmax class label, though any probability threshold would need temperature scaling first.</p>
+      <p><b>Reproducibility finding (for Section 8):</b> Before final training, running the self-contained Cell 1 code on the 20,996-image training split with the exact <code>clean[:4096]</code> normalisation slice reproduced <b>4,502 / 4,502</b> validation predictions on both teacher seed 0 and student seed 0 bit-for-bit. Switching <code>Normalization(axis=None)</code> to adapt on all 20,996 images changed its mean constant by just <b>1.15 × 10<sup>−10</sup></b> (from <code>1.60e-10</code> to <code>4.45e-11</code>, variance <code>1.0</code>), which changed 292 teacher and 252 student predictions while keeping accuracies inside the seed spread (86.67% and 86.52% vs 86.65% and 86.96%). Thus Cell 1 on another machine yields a comparable model rather than identical weights; the numerically identity <code>Normalization</code> layer is kept so the saved architecture matches the validated one.</p>
+    </div>
+  </article>
+
+  <!-- 4. COMMON MISTAKES -->
+  <section class="mistakes-box" id="mistakes" data-toc="Mistakes avoided" data-level="basic">
+    <h3>Discipline Kept &amp; Pitfalls Avoided in Step 6</h3>
+    <ul>
+      <li><b>Testing perturbations on validation instead of test:</b> Running Gaussian noise, brightness, and shift probes on the five rehearsal students over validation keeps the held-out test split strictly single-use.</li>
+      <li><b>Saving test probabilities and labels in one pass:</b> Computing calibration (ECE and Brier score) from the saved <code>step6_test_preds.npz</code> array avoided any second evaluation pass on test data.</li>
+      <li><b>Not misreading the 1-pixel circular shift drop:</b> Every real spectrum in the 30,000-image dataset has its zero-frequency DC peak fixed at <code>(16, 16)</code>; shifting moves that bright peak off the mask, so the drop measures reliance on centring rather than expected real-world degradation.</li>
+      <li><b>Not blaming Step 5 overfitting for the −0.31 pp gap:</b> Re-weighting by band counts and inspecting clean-band accuracy (95.41% test vs 95.33% validation) showed the gap lies entirely inside the noisy transition band.</li>
+    </ul>
+  </section>
+
+  <!-- 5. WORKED EXAMPLE & QUIZ -->
+  <h2 class="section-head" data-toc="Worked example and quiz" data-level="check">Worked Example &amp; Quick Check</h2>
+  <div class="worked-example">
+    <h3>Worked Example: Separating Band Composition from Within-Band Sampling</h3>
+    <p><b>Question:</b> The five-seed validation rehearsal scored <code>86.69%</code> (95.34% clean, 53.72% transition, 13.28% above <code>τ</code> on 3,799 / 465 / 238 images), while the test set scored <code>86.38%</code> on 3,793 / 502 / 207 images. Did the test set's different band counts make it harder or easier?</p>
+    <p><b>Reasoning:</b> Weighting the validation band rates by the test band counts gives <code>(3,793 × 0.9534 + 502 × 0.5372 + 207 × 0.1328) / 4,502 = 86.92%</code>. Because test has 31 fewer random-label images above <code>τ</code>, the band counts actually favoured test by <b>+0.22 pp</b>. The observed <code>86.38%</code> sits <b>−0.54 pp</b> below that re-weighted expectation, almost all from the transition band scoring 48.01% instead of 53.72% (where 34.5% of test transition images sit above <code>line_ratio = 2.50</code> against 31.4% in validation).</p>
   </div>
 
-  <div class="open-note"><b>Open decision saved for Step 6:</b> Whether to retrain the frozen configuration on <code>train + val</code> or keep the <code>train</code>-only checkpoint.</div>
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Committing artifacts/step6_expectation.json (87.0%, 95% interval [85.9%, 88.1%]) before touching the test split tests whether our uncertainty model and validation estimates honestly forecast unseen data without post-hoc rationalisation.">
+      <p class="quiz-q">1. Why did we commit the expected test interval [85.9%, 88.1%] to git before running the test pass?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because Keras requires a target accuracy interval before saving a <code>.keras</code> file.</button>
+        <button type="button" class="quiz-opt" data-correct="true">To pre-register an honest forecast from validation rehearsal and sampling uncertainty before seeing the test score.</button>
+        <button type="button" class="quiz-opt" data-correct="false">To retrain the model automatically if the test accuracy falls outside the band.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
 
+    <div class="quiz-item" data-explain="Clean-band accuracy was 95.41% on test against 95.33% on validation (+0.08 pp). The −0.31 pp overall difference came from within-band sampling in the partially random transition band (48.01% vs 53.72%), not from overfitting validation during Step 5.">
+      <p class="quiz-q">2. What evidence shows that Step 5's 665 experiments did not overfit the validation split?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">Clean-band test accuracy (95.41%) matched and slightly exceeded validation rehearsal (95.33%), while the −0.31 pp gap came from the noisy transition band.</button>
+        <button type="button" class="quiz-opt" data-correct="false">The model scored 100% on the 25,498 training and validation images.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Test accuracy above <code>τ</code> jumped to 50%.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="Mixup blends label pairs and T = 2 knowledge distillation trains against softened teacher probabilities, keeping predicted confidences lower (mean 73.5%) than empirical accuracy (86.38%). Monotonic under-confidence preserves argmax class labels.">
+      <p class="quiz-q">3. Why does the final model have 14.0% ECE (mean confidence 73.5% vs 86.38% accuracy), and does that hurt classification accuracy?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because the model overfitted the test split and became overconfident.</button>
+        <button type="button" class="quiz-opt" data-correct="true">Because Mixup and softened distillation targets spread probability mass away from 1.0; argmax class predictions are unaffected, though probability thresholds would need temperature scaling.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because <code>SpectralInverse2D</code> outputs unnormalised logits instead of softmax probabilities.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
+  <!-- 6. WHERE IN THE REPO + PREV/NEXT -->
   <div class="repo-strip">
-    <b>Where Step 6 will live (planned):</b> <code>notebooks/06_final_eval.ipynb</code> · <code>s4126139_project1_model.keras</code> · <code>report/report.ipynb</code> (Section 7: Evaluation and Error Analysis).
+    <b>Where Step 6 lives in the repo:</b> <code>notebooks/06_final.ipynb</code> · <code>s4126139_project1_model.keras</code> · <code>artifacts/step6_*.json</code> · <code>artifacts/runs/step6_test_preds.npz</code> · <code>artifacts/experiments.csv</code> (853 rows) · <code>artifacts/figures/step6_*.png</code> · <code>report/report.ipynb</code> (Section 7).
   </div>
 
   <nav class="pager" aria-label="Chapter pagination">

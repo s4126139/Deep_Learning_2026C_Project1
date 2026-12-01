@@ -6538,6 +6538,13 @@
 
   function mFmtAcc(stat) {
     if (!stat) return "n/a";
+    if (stat.evalSplit === "test" && stat.testPct != null) {
+      return stat.testPct.toFixed(2) + "% (test)";
+    }
+    if (stat.evalSplit === "train_only") {
+      return `train+val only (${stat.nSeeds}s)`;
+    }
+    if (stat.meanPct == null) return "n/a";
     const m = stat.meanPct.toFixed(2) + "%";
     if (stat.nSeeds >= 2 && stat.sdPct != null) {
       return m + " ± " + stat.sdPct.toFixed(2) + " (" + stat.nSeeds + "s)";
@@ -8252,7 +8259,8 @@
     // Update hero kicker & 5H chip straight from models-data.js
     const kicker = document.getElementById("models-kicker");
     if (kicker) {
-      kicker.textContent = `Architectures · Steps 3 to 5 · ${D.summary.totalArchitectures} distinct networks across ${D.summary.totalRuns} logged runs`;
+      const topStep = D.finalModel && D.finalModel.step6 ? 6 : 5;
+      kicker.textContent = `Architectures · Steps 3 to ${topStep} · ${D.summary.totalArchitectures} distinct networks across ${D.summary.totalRuns} logged runs`;
     }
 
     function decBadge(dec) {
@@ -8654,10 +8662,19 @@
       if (fm && topCand && byId[fm.archId] && byId[fm.teacher.archId]) {
         const fmRow = (lbl, key, st, hl) =>
           `<tr${hl ? ' class="hl-row"' : ""}><td>${lbl}</td><td><code>${mEsc(key)}</code></td><td class="num">${mEsc(mFmtAcc(st))}</td><td class="num">${mFmtInt(st.trainableParams)}</td><td class="num">${mFmtFlops(st.flopsPerImage)}</td></tr>`;
-        const fmHtml = '<div class="table-wrap"><table><tr><th>Part of the pipeline</th><th>Run group</th><th class="num">Val acc</th><th class="num">Trainable params</th><th class="num">FLOPs</th></tr>' +
-          fmRow(`${fm.nTeachers} teachers (${mEsc(byId[fm.teacher.archId].plainName)}), each stopped at epoch ${fm.teacherStopEpoch}`, fm.teacherKey, fm.teacher, false) +
-          fmRow(`Student, the saved final model (${fm.studentEpochs} epochs)`, fm.key, fm, true) +
-          "</table></div>";
+        let fmHtml = '<div class="table-wrap"><table><tr><th>Part of the pipeline</th><th>Run group</th><th class="num">Accuracy</th><th class="num">Trainable params</th><th class="num">FLOPs</th></tr>' +
+          fmRow(`Step 5 rehearsal: ${fm.nTeachers} teachers (${mEsc(byId[fm.teacher.archId].plainName)}), epoch ${fm.teacherStopEpoch}`, fm.teacherKey, fm.teacher, false) +
+          fmRow(`Step 5 rehearsal: width-24 student (${fm.studentEpochs} epochs, fixed)`, fm.key, fm, false);
+        if (fm.step6 && fm.step6.teachers && fm.step6.student) {
+          const s6t = fm.step6.teachers;
+          const s6s = fm.step6.student;
+          fmHtml += fmRow(`Step 6 final: ${s6t.nSeeds} training-only teachers (25,498 train+val images, epoch ${fm.teacherStopEpoch})`, s6t.configKey, s6t, false) +
+            fmRow(`Step 6 final: submitted student (<code>${mEsc(fm.step6.modelFile)}</code>, single CPU FP32 test)`, s6s.configKey, s6s, true);
+        }
+        fmHtml += "</table></div>";
+        const s6Tail = fm.step6 && fm.step6.student
+          ? ` Trained on all 25,498 training and validation images in ${fm.step6.cell1GpuMin.toFixed(1)} GPU minutes (10 training-only teachers + 1 student), the submitted file scored ${fm.step6.student.testPct.toFixed(2)}% (${mFmtInt(fm.step6.student.testCorrect)} / ${mFmtInt(fm.step6.student.testTotal)}, 95% Wilson CI ${fm.step6.student.wilsonLowPct.toFixed(2)}–${fm.step6.student.wilsonHighPct.toFixed(2)}%) on the single held-out test pass.`
+          : "";
         s5Late.appendChild(makeFamilyCard({
           title: fm.plainName,
           purpose: fm.description + ".",
@@ -8667,7 +8684,7 @@
           extraHtml: fmHtml,
           chipHtml: '<span class="m-dec m-dec-kept">Final model</span>',
           decision: "kept",
-          decisionText: `Chosen among the ten-seed candidates within X = 0.50 pp of the most accurate one (${mEsc(topCand.plainName)}, ${topCand.meanPct.toFixed(2)}%): it has ${mFmtInt(fm.trainableParams)} trainable parameters against ${mFmtInt(topCand.trainableParams)} and an interleaved CPU time of ${fm.cpuInterleavedMs.toFixed(3)} ms per image against ${topCand.cpuInterleavedMs.toFixed(3)} ms. Cell 1 trains ${fm.cell1Models} models (${fm.nTeachers} teachers and the student). Compare it with every candidate in Lab 4 below.`
+          decisionText: `Chosen among the ten-seed candidates within X = 0.50 pp of the most accurate one (${mEsc(topCand.plainName)}, ${topCand.meanPct.toFixed(2)}%): it has ${mFmtInt(fm.trainableParams)} trainable parameters against ${mFmtInt(topCand.trainableParams)} and an interleaved CPU time of ${fm.cpuInterleavedMs.toFixed(3)} ms per image against ${topCand.cpuInterleavedMs.toFixed(3)} ms. Cell 1 trains ${fm.cell1Models} models (${fm.nTeachers} teachers and the student).${s6Tail} Compare it with every candidate in Lab 4 below.`
         }));
       }
     }
