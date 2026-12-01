@@ -218,8 +218,8 @@ Create a folder when its first file is written; no placeholder files.
     result, where the report treats it); omp checks it against the report.
   - **Links** use `\repolink{path}{text}`, built from one base URL and one tag defined in
     the report's metadata, and the build checks that every linked path exists. The
-    repository becomes public at the submission deadline, with the links pinned to a tag;
-    before that, course-data sample images are removed from what is published (step 7).
+    repository becomes public at the submission deadline as it is, history included (the
+    student, 1/12), with the links pinned to a tag set at step 7.
     Bare local paths without a link are still not allowed in the report text.
 - Keep three things separate:
   - **the report** (text and `report/overleaf/references.bib`);
