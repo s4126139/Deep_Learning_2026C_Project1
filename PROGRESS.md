@@ -214,6 +214,14 @@ Plan approved by the student on 29/11 after omp and Neon researched independentl
 5. [ ] **5E Shrinking and distillation:** width sweep, in-model crops (24, 20, 16), stride-2 downsampling, squeeze-and-excitation on the compact model; knowledge distillation (Hinton et al. 2015; Beyer et al. 2022) from the `pbn_xcep_l` seeds into the compact (and possibly the main) model. Out, with measured reasons: int8 (Keras 3.15 does not quantise `Conv2D`), float16 (1.71× slower on this CPU), unstructured pruning.
 6. [ ] **5F Free exploration (the student, 28/11):** Neon's own ideas within the theme, at most 120 GPU minutes; results that would change a decision come back as proposals.
 7. [ ] **5G Final confirmation:** the candidates at five seeds, the final configuration at ten seeds (re-measuring the tie band), interleaved timing (21 rounds) on an idle machine; the final model is proposed by the selection rule of Section 1.2 and decided by the student.
+    - **5G part 1** (training block, `7700d05`, verified by omp: 65 runs match, ten-seed table recomputed).
+      - Most accurate: `kd_autocorr`, 86.64 ± 0.16% (288,457 parameters; Cell 1 trains 11 models).
+      - `mem_w24_autocorr`: 86.41 ± 0.19% (162,777 parameters, one model), −0.23 ± 0.06 pp.
+      - `mem_w20_autocorr`: 86.24 ± 0.17% (113,329 parameters, one model), −0.41 ± 0.07 pp.
+      - The autocorrelation input gains +0.23 to +0.29 pp at every model size (33 of 40 paired seeds).
+      - Distilling the narrow models does not help (seed 0: −0.27 and −0.02 pp).
+      - A distilled model's Cell 1 must also train its teachers, because Cell 1 may use only the dataset: 11 models for `kd_autocorr`, 16 for born-again generation 2, against 1 for the narrow models.
+    - **Part 2** (after 5H–5K): interleaved timing, CPU FP32 accuracy and flips, Cell 1 CPU cost, `predict_fn` batch size and XLA.
 8. [ ] Inventory table, figures (`artifacts/figures/step5_*.png`), update this file, commit, push; omp reviews and reproduces.
 9. [ ] **Report phase:** Section 6.3 (step 5, 3 pages), Section 5 updates (regularisation, schedule), to budget.
 
@@ -264,6 +272,11 @@ Added items:
       - a centre-zoom input, alone and as a second branch;
       - an `f`/`k` ceiling diagnosis without training (are the stable `f`/`k` errors confident disagreements with the label, or coin flips?).
     - **Assessed, not run:** phase retrieval, wavelet scattering, and a Radon or angular-profile input, each with its measured reason in the ledger.
+    - **Result (5F at `9c6c1b0`, verified by omp: 40 runs match):**
+      - the polar inputs lose 0.84 to 1.09 pp and the centre zoom 0.24 to 0.60 pp (seed 0);
+      - model soups give no gain over their parent;
+      - the narrow standalone model with the autocorrelation input, `mem_w20_autocorr`, scores 86.26% ± 0.23 at 113,329 parameters, −0.24 ± 0.15 pp from the distilled main model and +0.33 ± 0.15 pp over its spectrum twin;
+      - the `f`/`k` diagnosis: of the 87 hard clean `f`/`k` images, 34 are confident disagreements with the label (opposite class ≥ 0.70) and only 12 are coin flips, so the remaining `f`/`k` error is label noise or a real overlap of the two classes, which more training cannot remove.
 20. [ ] **5H: longer training and a complete augmentation sweep (the student, 30/11: "more thorough data augmentation, 200–300 epochs"; "why not rotate by very small angles?"; then "try every way of doing data augmentation").** Brief: `/tmp/neon-5h-amend.md`. Model `mem_w24_autocorr`; at most 420 GPU minutes, in priority order.
     - **H1, schedule:** cosine 150 and 300 epochs with the current augmentation, seeds 0 and 1.
     - **H2, single augmentations** added to the current recipe (mixing methods replace mixup), seeds 0 and 1, each a registered training-only layer that keeps DC and the point symmetry:
@@ -834,3 +847,18 @@ Every training run is logged automatically to `artifacts/experiments.csv`. This 
     - the +40 shift leaves the probabilities unchanged;
     - the split-simulator text says what the bars count.
   - The worker's earlier text pass (`5a5baa0`) was dropped when its branch was reset; the merged round covers the same points.
+
+### 2026-11-30
+
+- **Explainer "Models" page** (Decisions, 30/11): merged as `bfc0822`. It was built by a second Antigravity agent (Gemini 4 Neon, xhigh) in the worktree `explainer-models`.
+  - **Contents:** 96 distinct architectures (27 from step 3, 32 from step 4, 37 from step 5) from all 556 logged runs, in experiment order. A data-flow player with morphs between consecutive models, a grid explorer for step 4, training-only diagrams (distillation, soups, ensembles), and the 5G finalists at one scale.
+  - **Data:** `explainer/tools/build_models_data.py` checks every run's weight count against the `.keras` file and recomputes every accuracy.
+  - **omp's checks:** the generator reproduces `models-data.js` byte for byte; `check_concepts.py` 41/41; 0 console errors and 0 overflow at 1440 and 390 px; spot checks against the CSV match.
+  - **Fixes merged as `97a4453`** (checked by omp in the browser): paired seed-0 comparisons everywhere (`grid_s3_w16_c2` against the anchor's seed 0 is now −0.56 pp); morph sentences describe the change from the previous model; the legend fits at 390 px. The generator still reproduces the data file byte for byte.
+- **Second clarity review of the 32 widgets:** its two readers stopped on a model rate limit; postponed until after submission (Decisions, 1/12).
+- **Step 5 stages 5I, 5I-BN, 5I-Extra, H2:** results and omp's verification are recorded under step 5, items 21 and 23.
+
+### 2026-12-01
+
+- **H3–H4, the carry-over, and 5J** verified by omp (step 5 items 20–22). A-simple + shot noise is the most accurate ten-seed model (87.14%).
+- **The student's four decisions** (Decisions, 1/12): the final-model rule, approvals delegated to omp until submission, publication as a clean snapshot repository, and the light explainer scope. `AGENTS.md` Working rules updated.
