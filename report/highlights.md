@@ -573,6 +573,218 @@ regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
 - **Callback overheads:** overfitting diagnostics +11.7% per epoch (re-measured in the fix-round
   execution; +7.2% in the build); PreciseBN validation +4.0%.
 
-## Steps 5 to 7
+## Step 5: Regularise, tune, and shrink (Sections 4, 5, and 6.3; budget 3 pages for 6.3)
+
+Draft written by omp on 1/12 from `notebooks/05_tune.ipynb` and `artifacts/experiments.csv`
+(step 5 rows through 5J; every accuracy recomputed from the saved predictions at each stage
+review). The ranking is approved by omp under the student's 1/12 delegation; insight 3 and
+the 5K row are completed after 5K and 5G part 2. "Paired" compares the same seeds; "ten-seed"
+means seeds 0–9. All accuracies are on the 4,502 validation images.
+
+### Ranked insights
+
+**1. The training recipe, not the architecture, carries most of the step's gain (Lead).**
+
+- *Finding.* On the step 4 main model (288,457 parameters, unchanged), five paired seeds each:
+  - AdamW with decoupled weight decay 1e-4, learning rate 3e-3, and cosine decay over 60
+    epochs after a 5-epoch warm-up: +0.60 ± 0.06 pp (5 of 5 seeds);
+  - an exponential moving average of the weights (EMA, decay 0.99), evaluated at every epoch:
+    +0.61 ± 0.07 pp more (5 of 5); 85.69 ± 0.13% in total, +1.21 ± 0.06 pp over step 4;
+  - mixup (α = 0.2) with a random radial frequency mask: +0.54 ± 0.13 pp more (5 of 5),
+    86.23 ± 0.21%. Alone, the mask gives +0.45 ± 0.13 pp and mixup +0.20 ± 0.09 pp.
+- *What did not help, with the reason.*
+  - SWA over the last 30 epochs: −0.28 ± 0.10 pp against the same schedule without it.
+  - SGD with Nesterov momentum diverged at learning rates 0.05 and 0.1 (one seed at 0.05 fell to
+    chance; the five-seed mean is 72.35 ± 26.71%).
+  - Longer training (patience 60, up to 400 epochs) gave +0.00 pp at a constant rate and
+    +0.20 pp with the schedule (seed 0), and cosine schedules of 150 and 300 epochs with
+    augmentation gave nothing (5H H1). Longer training without augmentation only memorises
+    the random labels (step 4 insight 3).
+  - Label smoothing (−0.05 ± 0.15 pp), bootstrapping (+0.01 ± 0.08 pp), GCE and SCE (seed 0,
+    −0.40 and −0.16 pp), dropout and spatial dropout (+0.15 ± 0.10 pp at best): ties or losses.
+- *Interpretation.* The step 4 model was under-optimised, not under-sized: a schedule and
+  weight averaging reduce the variance between runs that the step 4 five-seed vote exposed
+  (+1.8 pp from voting), and the two augmentations act on the clean band (94.79% against 93.0%).
+- *For the whole project.* Every later model trains with this recipe. Section 5 states it as
+  the final training method; Section 6.3 shows the ladder.
+
+**2. The stored spectra are log-compressed; undoing the compression is the largest lever found
+by understanding the data (Lead).**
+
+- *Finding.*
+  - Pixel values follow a log curve: `expm1(6·X)`, with the DC pixel removed and each image
+    scaled to unit L2 norm, restores a linear magnitude. Untrained 1-nearest-neighbour accuracy
+    on the same split rises from 65.70% to 82.52% (clean band 71.41% to 90.81%); the squared
+    input used until then reaches 80.43%, a partial decompression.
+  - Inside the model: the autocorrelation of the squared input (inverse Fourier transform of
+    the squared magnitude, computed by a fixed layer) gained +0.26 ± 0.05 pp over the spectrum
+    (5 of 5 seeds; +0.23 to +0.29 pp at every model size, 33 of 40 paired seeds), while the
+    zero-phase inverse lost 1.22 pp (seed 0).
+  - The decompressed autocorrelation is better again: swapping it back to the squared input
+    costs 0.36 pp at seed 0, and C-simple (decompressed, 158,857 parameters) beats the
+    squared-input model of the same size (162,777) by +0.33 ± 0.07 pp (9 of 9 paired seeds;
+    the two also differ in width layout and epochs).
+- *Origin.* Found by an agent session the student ran outside the workflow (insight 7), then
+  verified by omp without training and reproduced in the repository before adoption.
+- *Interpretation.* A convolution compares local differences; on a log scale the strong
+  low-frequency peaks are flattened and the texture that separates `f` from `k` is compressed.
+  The autocorrelation turns the spectrum into a spatial pattern whose local structure is
+  what the convolution can use.
+- *Limits.* The compression curve is inferred from the data (the factor 6 fits the stored
+  range), not documented; the gain is measured, the mechanism is an interpretation.
+- *For the whole project.* Every finalist uses the decompressed autocorrelation input, as a
+  fixed layer inside the saved model (no learned weights, no external code at inference).
+
+**3. The final model: chosen by the X rule among ten-seed ties (Lead; completed after 5K and
+5G part 2).**
+
+- *Ten-seed finalists so far.*
+  - `minixcep_bn_simple` (mini-Xception with BatchNorm, decompressed input; 97,241 parameters
+    after folding BN into the convolutions, 47.7 M FLOPs per image, one model in Cell 1):
+    87.08 ± 0.18%, clean band 95.64%; +2.64 ± 0.12 pp over the step 4 main model (10 of 10).
+  - A-simple + shot noise (plain convnet distilled from ten teachers; 158,857 parameters,
+    66.6 M FLOPs; Cell 1 trains 11 models): 87.14 ± 0.11%, clean band 95.65%.
+  - The two differ by +0.06 ± 0.06 pp (7 of 10 seeds), a tie well inside X = 0.5 pp.
+- *Rule (Decisions, 1/12).* Within X of the best ten-seed mean, the fewest trainable
+  parameters wins; parameter counts within 10% are decided by the interleaved CPU median.
+  Today it picks `minixcep_bn_simple` (39% fewer parameters). Per-run logs show it about 25%
+  slower per image on CPU (separable convolutions), so the rule and its cost are both stated.
+- *BatchNorm now works.* Step 4 found BN models 0.56–0.79 pp behind under its protocol. With
+  PreciseBN validation and this recipe, the BN mini-Xception beats the plain C-simple by
+  +0.38 ± 0.07 pp (9 of 10) at 39% fewer parameters. Folding BN into the preceding
+  convolution removes its inference cost; in true FP32 on CPU the folded and unfolded models
+  differ by at most 1.8e-6 in probability and flip 0 of 4,502 predictions on nine seeds and
+  1 on seed 8. The 1.8e-3 gap first seen came from TF32, on by default on this GPU.
+- *To complete.* 5K results; interleaved CPU and GPU timing over 21 rounds; CPU FP32
+  accuracy for every finalist; Cell 1's CPU training cost; the `predict_fn` batch size and
+  XLA result; the epoch count for the step 6 retrain on training plus validation.
+
+**4. Handling the label noise does not raise measured accuracy, and the reason sets the ceiling
+(Lead).**
+
+- *Finding.* Every family of noise handling was tried, and none passed its gate:
+  - cleaning by the step 2 bands (5A): on the main model dropping above τ gives −0.08 ± 0.13 pp
+    and the wider cut −0.04 ± 0.14 pp; the best arm (drop above τ plus label smoothing) gives
+    +0.38 ± 0.21 pp, under the gate (> 2 SE and ≥ 0.5 pp). On the compact model label smoothing
+    passed (+0.89 ± 0.20 pp) and was kept for it;
+  - noise-robust losses (GCE, SCE, bootstrapping): ties or losses (insight 1);
+  - Forward-T loss correction: it lowers memorisation of the random labels (training accuracy
+    above τ at the selected epoch 14.6% against 23.1%) but costs 0.23 ± 0.06 pp (5 of 5);
+  - routing images flagged above τ to the majority class at inference: −0.01 pp;
+  - 5J, two seeds each against C-simple + shot noise (86.90%): a class-dependent Forward-T for
+    `f`↔`k` −0.00 pp; co-teaching −0.06 and −0.27 pp; relabelling or dropping the 187
+    confidently flagged `f`↔`k` training images −0.11 and −0.21 pp; APL −0.95 pp (its 1:1
+    setting diverges); a reduced DivideMix −1.02 pp.
+- *Independent check of the noise bands.* DivideMix's two-component mixture on per-sample
+  loss, which never sees τ, marks as noisy 100% of the 1,050 training images above τ, 59% of
+  the transition band, 7–8% of the clean band, and 58–64% of the 187 `f`↔`k` flags. Five-fold
+  confident learning (5A) gives out-of-fold accuracy 92.2% clean, 47.1% transition, and 11.2%
+  above τ (chance 11.1%).
+- *Why it cannot help the measured score.* Validation and test carry the same noise as
+  training: 238 validation images above τ are random labels, so about 212 errors are fixed;
+  the transition band is partly random. Of the 87 clean `f`/`k` images that at least half of 25
+  tuned models miss, 34 are confident disagreements with the label (opposite class ≥ 0.70)
+  and 12 are coin flips, so most of that error is label disagreement that training cannot
+  remove. A 25-model ensemble reaches 86.89% (clean 95.42%).
+- *Ceiling.* Treating above-τ errors at chance and the ensemble's transition errors as fixed
+  leaves 90.6% even with zero clean errors, and 89.3% after the 60 clean images all 25 models
+  miss. The final model's 87.1% is about 2 pp under that bound, and the remaining clean-band
+  errors are concentrated in `f`/`k`.
+- *For the whole project.* Training uses all images with their given labels. The report
+  states the expected test accuracy and its band from this argument; Section 7 tests it.
+
+**5. Distillation gains about a quarter point, but Cell 1 must train its teachers (Supporting).**
+
+- *Finding.*
+  - Ten-model ensemble teachers (temperature 2) raise the 288,457-parameter model by
+    +0.27 ± 0.09 pp (5 of 5); A-simple beats C-simple by +0.26 ± 0.04 pp (10 of 10).
+  - A second born-again generation adds +0.09 ± 0.11 pp, and distilling into the narrow
+    autocorrelation models does not help (seed 0: −0.27 and −0.02 pp). Out-of-fold soft
+    labels as the teacher lose (seed 0: 85.41% against 86.63% for the ensemble teacher).
+- *Cost.* Cell 1 may use only the dataset, so a distilled model must train its ten teachers
+  too: 11 models instead of 1 (ten teachers of about 1.6 GPU minutes each and a 3.9-minute
+  student for A-simple + shot noise, against 14 minutes for `minixcep_bn_simple`).
+- *For the whole project.* Distillation stays a measured alternative; the rule weighs its
+  0.06 pp against parameters (insight 3).
+
+**6. Augmentation: one survivor out of 29, after correcting for regression to the mean
+(Supporting).**
+
+- *Finding.*
+  - Twenty-nine training-only augmentations, each keeping DC and the point symmetry, were
+    screened at two seeds on C-simple, plus repeated augmentation (2, 4, 8 views) and
+    oversampling of clean `f` and `k`.
+  - Adding a random layer changes the random stream, so seed pairing does not hold. The base's
+    seeds 0 and 1 sat 0.12 pp under its ten-seed mean, and the 29 screens gained +0.11 pp on
+    average. Re-ranked against the ten-seed mean, four stood clear; stacking them never beat
+    shot noise alone, and TrivialAugment and RandAugment added nothing.
+  - Shot noise, confirmed at ten seeds: +0.20 pp on C-simple (about 3 SE, 7 of 10 wins) and
+    +0.18 ± 0.05 pp on A-simple (9 of 10); 86.94% at two seeds on `minixcep_bn_simple`, so no
+    gain there.
+  - Negative controls confirm step 1's symmetry analysis: a left–right flip −0.98 pp, a 90°
+    rotation −0.76 pp.
+  - Test-time augmentation over five small rotations lowers accuracy on all four finalists
+    (−0.12 to −0.26 pp) at five times the inference cost.
+- *For the whole project.* A method point for Section 6.3 and the reproducibility section:
+  screens are ranked against a ten-seed base mean when pairing is broken.
+
+**7. Outside results are adopted only after reproduction, and ablation removed two of their
+parts (Supporting).**
+
+- *Finding.* Champions A and C from the outside agent session (insight 2) reproduced within
+  −0.03 and +0.04 pp over seeds 0–4. Ablations then removed Forward-T (+0.23 ± 0.06 pp
+  without it, five seeds) and the inner-disk branch (−0.00 ± 0.11 pp, 2,624 parameters
+  saved); together +0.26 ± 0.06 pp at ten seeds, giving C-simple and A-simple.
+- *For the whole project.* Section 8 and the AI-use statement describe the session and this
+  rule.
+
+**8. Shrinking and speed probes (Brief).**
+
+- In-model centre crops of 24, 20, and 16 pixels and stride-2 downsampling on the main model:
+  0.71–0.87 pp below the base at seed 0, at 1.4 to 3.5 times less CPU time.
+- Width 24 of the main model (162,777 parameters): −0.14 ± 0.03 pp (0 of 5 seeds).
+- Compact model: width 12, crops of 20 and 16, stride-2, and squeeze-and-excitation reach
+  84.3–84.9% at seed 0, against 85.14 ± 0.14% for the distilled compact base; the 24-pixel crop
+  ties it (+0.18 ± 0.14 pp) at 1.4 times less CPU time; width 20 (117,549 parameters) reaches
+  85.68 ± 0.19% over ten seeds.
+- Pretrained MobileNetV3Small (ImageNet; feature extraction and two-stage fine-tuning): at best
+  80.32% at 897,161 trainable parameters, 6.18 pp below the tuned main model at seed 0.
+- Out with measured reasons: int8 (Keras 3.15 does not quantise `Conv2D`), float16 (1.71
+  times slower on this CPU), unstructured pruning (dense kernels give no speed-up).
+
+**9. Re-tuning on the new input (Brief; 5K, to complete).**
+
+- Learning rate, weight decay, EMA, batch size, and epochs one at a time; widths 16 to 40 as an
+  accuracy-against-parameters curve; GELU and SiLU; distillation into the small models.
+
+**10. Exploration that did not pay (Brief).**
+
+- Polar and log-polar inputs −1.09 and −0.84 pp; centre zoom −0.60 pp alone and −0.24 pp as a
+  second branch; dilated last stage −0.16 pp; compact bilinear (second-order) pooling −0.02 pp
+  (seed 0, against the base at the same seed).
+- Model soups from the born-again model: greedy +0.18 pp and uniform −0.02 pp at seed 0.
+- Small dual-input ensembles packaged as one model: 86.39 ± 0.16% over ten seeds at 226,658
+  parameters, below the single decompressed models.
+
+### Order in the report
+
+- **Section 4, Model Architecture:** the final model (insight 3): the decompression and
+  autocorrelation layer (2), the architecture with its parameter table, BN folding and the
+  FP32 check. The step 4 capacity material is cut to make room (its rank stays in step 4).
+- **Section 5, Training Methodology:** the final recipe in one table with a one-line reason
+  per item (1, 6), distillation as the measured alternative (5), TF32 and the CPU FP32 rule.
+- **Section 6.3, step 5 (3 pages):**
+  - the ladder from 84.48% to the finalists in one table (1, 2, 3);
+  - the decompression evidence (2);
+  - noise handling and the ceiling (4), with the test-side half in Section 7;
+  - the augmentation sweep and its correction (6) and distillation (5), one paragraph each;
+  - the finalist table with timing and the rule (3);
+  - insights 7–10 as rows of one table, linked to the notebook.
+
+### Tried in the notebook, mentioned briefly (step 5)
+
+Filled from the notebook's inventory table after 5G part 2.
+
+## Steps 6 and 7
 
 Added when each step's report phase starts.
