@@ -1,0 +1,60 @@
+{
+  "screens_2s": [
+    {
+      "Key": "5k_kd1_w24_t4",
+      "Teacher": "T4_s5_dual10",
+      "Cell 1 Models": 11,
+      "Params": 79737,
+      "FLOPs": 33755898,
+      "CPU (ms/img)": 0.038264939581694725,
+      "s0 (%)": 86.9835628609507,
+      "s1 (%)": 86.73922701021768,
+      "2s Mean (%)": 86.86139493558419,
+      "\u0394 vs 86.64 Bar (pp)": 0.21790315415371708,
+      "Clean (%)": 95.2224269544617,
+      "GPU/s (m)": 2.217423925208398,
+      "Clears >=86.70": true
+    },
+    {
+      "Key": "5k_kd1_w24_csimple",
+      "Teacher": "C-simple+shot_noise_10s",
+      "Cell 1 Models": 11,
+      "Params": 79737,
+      "FLOPs": 33755898,
+      "CPU (ms/img)": 0.03863227343396604,
+      "s0 (%)": 86.78365171035095,
+      "s1 (%)": 86.8725011106175,
+      "2s Mean (%)": 86.82807641048423,
+      "\u0394 vs 86.64 Bar (pp)": 0.18458462905375939,
+      "Clean (%)": 95.27507238747039,
+      "GPU/s (m)": 2.1792810107166587,
+      "Clears >=86.70": true
+    }
+  ],
+  "best_2s_key": "5k_kd1_w24_t4",
+  "best_2s_mean_pct": 86.86139493558419,
+  "confirm_10s": {
+    "key": "5k_kd1_w24_t4",
+    "teacher": "T4_s5_dual10",
+    "params": 79737,
+    "flops": 33755898,
+    "cell1_models": 11,
+    "val_mean_pct": 86.79031541537094,
+    "val_sd_pp": 0.16491413004922661,
+    "clean_mean_pct": 95.25401421426692,
+    "tr_tau_med_pct": 20.38095238095238,
+    "diff_vs_kd_w24_pp": -0.011106175033317811,
+    "se_vs_kd_w24_pp": 0.060988532090068055,
+    "unp_se_vs_kd_w24_pp": 0.06004642772972212,
+    "wins_vs_kd_w24": 5,
+    "diff_vs_minixcep_pp": -0.28876055086628155,
+    "se_vs_minixcep_pp": 0.09241808841480878,
+    "diff_vs_AsimpleShot_pp": -0.3531763660595274,
+    "se_vs_AsimpleShot_pp": 0.05604187611481311,
+    "clears_8664_bar": true,
+    "gpu_per_seed_m": 2.4211222282450278
+  },
+  "gpu_min_used_kd1": 28.569784303883594,
+  "gpu_min_budget_kd1": 35.0,
+  "untested": []
+}
