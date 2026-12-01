@@ -1,0 +1,41 @@
+{
+  "recorded_before_test_evaluation": true,
+  "source": "PROGRESS.md, Step 6, Plan (omp, 1/12) item 5",
+  "model": "s4126139_project1_model.keras (width-24 plain CoordConv, 79,737 trainable params, 1-gen KD from 10 epoch-60 C-simple+shot teachers, trained on 25,498 train+val images, seed 0)",
+  "eval_split": "test (n = 4,502, single CPU FP32 evaluation)",
+  "centre_pct": 87.0,
+  "interval_95_pct": [
+    85.9,
+    88.1
+  ],
+  "interval_95_exact_pct": [
+    85.9161701644611,
+    88.0838298355389
+  ],
+  "derivation": {
+    "rehearsal_cpu_fp32_mean_pct": 86.69480231008441,
+    "extrapolated_data_gain_pp_range": [
+      0.2,
+      0.4
+    ],
+    "extrapolated_data_gain_note": "+21.4% more training images (20,996 -> 25,498)"
+  },
+  "uncertainty_components_sd_pp": {
+    "binomial_sampling_n4502": {
+      "reported_pp": 0.5,
+      "exact_pp": 0.5012201903890795,
+      "formula": "sqrt(0.87 * 0.13 / 4502) * 100"
+    },
+    "student_seed_spread_5s_rehearsal": {
+      "reported_pp": 0.18,
+      "exact_pp": 0.1790816914326696
+    },
+    "uncertain_data_gain": {
+      "reported_pp": 0.15,
+      "exact_pp": 0.15
+    },
+    "combined_quadrature_sd_pp": 0.5529845671083877,
+    "half_width_95_pp": 1.0838298355389124
+  },
+  "policy": "A test result outside [85.9%, 88.1%] is investigated and reported honestly; nothing is re-run or changed."
+}
