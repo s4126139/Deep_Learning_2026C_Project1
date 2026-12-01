@@ -391,6 +391,13 @@ Added items:
       - **omp's checks:** all 665 step 5 rows match their npz files (0 duplicates); every rehearsal run's saved predictions are its final epoch's (no epoch selected); omp reloaded the 15 rehearsal models on CPU: ensemble 87.23%, student mean 86.69 ± 0.18%, 2 predictions of 22,510 differ from the GPU log, 79,737 trainable parameters, and the saved model holds no training-only layer. The inventory covers all 242 logged configurations.
       - **Small fixes sent to Neon with the report brief:** the step 6 note says 4,500 test images (it is 4,502) and labels 0.049 ms as batch 1,024 (it is the whole-split figure; batch 1,024 is 0.052 ms), also on `step5_acc_vs_cpu.png`; the ladder figure labels the EMA rung 0.995 where the recipe uses 0.99.
     - **Step 5 build closed by omp (1/12, under the delegation):** items 1–8 and 10–23 are done; item 9 (report phase) is open.
+    - **Report phase (item 9): Neon's draft `7ec034d`, reviewed by omp 1/12.**
+      - **Reproduced:** re-execution gives identical text outputs; the three small fixes are in.
+      - **Found:** the draft of Sections 4, 5, and 6.3 did not meet the report rules. It asserted mechanisms without a measurement (for example "memory-bandwidth-bound depthwise convolutions"), held wrong statements (the regression-to-the-mean paragraph; "13.3% of its headroom"; A-simple described as a multi-generation chain; the BN artefact blamed on augmentation; "four checks gate every routine"), used stage codes and run names in prose, hid numbers in backticks where the pin scanner skips them, and had dropped the seed-variance table that Sections 1.2 and 3.3 cite.
+      - **Fixed directly by omp (`ca7ca63`):** the three sections rewritten in full sentences against `report/highlights.md`; the seed-variance table restored in Section 5.2; the recipe table now covers activation, loss, optimiser, and regularisation with a reason each, as the specification asks; 8 stale pins removed and 30 added. Build: 369 pins, 0 errors, 0 missing characters, 0 overfull, 24 pages. Sections 7 to 9 have 4.5 pages of budget left, so the total stays under 30.
+      - **Left for Neon** (`/tmp/neon-step5-report-notes.md`, sent with the Section 7 brief): six captions held in cell metadata, the same corrections in `explainer/step-5.html`, and any bibliography fixes from omp's check of the 24 new entries (running).
+    - **Models page:** regenerated from the committed CSV (`86f7b23`): 842 runs, 109 architectures, the step 5 late stages and the final model; generator deterministic, 0 console errors.
+    - **Step 6 started 1/12** (brief `/tmp/neon-step6-brief.md`, sent while omp reviewed the report).
 
 **Done when:** a comparison table exists and one configuration is chosen by the rule from step 1.
 
