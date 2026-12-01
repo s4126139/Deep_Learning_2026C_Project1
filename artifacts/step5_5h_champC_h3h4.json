@@ -1,4 +1,299 @@
 {
+  "h2_unpaired_rerank": [
+    {
+      "Code": "a",
+      "Augmentation": "rot1",
+      "2s Mean (%)": 86.78365171035095,
+      "Paired \u0394 vs s0-1 (pp)": 0.19991115059973197,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.07996446023989279,
+      "Unpaired z (SE=0.085)": 0.9357754408380707,
+      "GPU/s (m)": 2.8212110092999865,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "b",
+      "Augmentation": "rot3",
+      "2s Mean (%)": 86.83918258551755,
+      "Paired \u0394 vs s0-1 (pp)": 0.25544202576632813,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.13549533540648895,
+      "Unpaired z (SE=0.085)": 1.585619496975666,
+      "GPU/s (m)": 3.1759348511416947,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "c",
+      "Augmentation": "rot6",
+      "2s Mean (%)": 86.6836961350511,
+      "Paired \u0394 vs s0-1 (pp)": 0.09995557529986598,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.01999111505996609,
+      "Unpaired z (SE=0.085)": -0.23394386020943456,
+      "GPU/s (m)": 3.294275815733272,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "d",
+      "Augmentation": "scale3",
+      "2s Mean (%)": 86.52820968458462,
+      "Paired \u0394 vs s0-1 (pp)": -0.055530875166589055,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.17547756552643534,
+      "Unpaired z (SE=0.085)": -2.0535072173947015,
+      "GPU/s (m)": 2.5975830789417156,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "e",
+      "Augmentation": "scale6",
+      "2s Mean (%)": 86.56152820968458,
+      "Paired \u0394 vs s0-1 (pp)": -0.022212350066638464,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.14215904042647765,
+      "Unpaired z (SE=0.085)": -1.6636007837121443,
+      "GPU/s (m)": 2.8579773103833457,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "f",
+      "Augmentation": "radial_strong",
+      "2s Mean (%)": 86.82807641048423,
+      "Paired \u0394 vs s0-1 (pp)": 0.2443358507330089,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.12438916037316972,
+      "Unpaired z (SE=0.085)": 1.455650685748147,
+      "GPU/s (m)": 3.0075559813082995,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "g",
+      "Augmentation": "wedge_mask",
+      "2s Mean (%)": 87.02798756108396,
+      "Paired \u0394 vs s0-1 (pp)": 0.44424700133274087,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.3243003109729017,
+      "Unpaired z (SE=0.085)": 3.7950892878433238,
+      "GPU/s (m)": 2.686814386083279,
+      "Unpaired >=2 SE": true
+    },
+    {
+      "Code": "h",
+      "Augmentation": "lowpass_cut",
+      "2s Mean (%)": 86.78365171035094,
+      "Paired \u0394 vs s0-1 (pp)": 0.19991115059972486,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.07996446023987858,
+      "Unpaired z (SE=0.085)": 0.9357754408379044,
+      "GPU/s (m)": 2.5532653487833157,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "i",
+      "Augmentation": "cutout_sym",
+      "2s Mean (%)": 86.82807641048423,
+      "Paired \u0394 vs s0-1 (pp)": 0.2443358507330089,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.12438916037316972,
+      "Unpaired z (SE=0.085)": 1.455650685748147,
+      "GPU/s (m)": 2.8930201612417177,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "j",
+      "Augmentation": "gamma_jit",
+      "2s Mean (%)": 86.88360728565083,
+      "Paired \u0394 vs s0-1 (pp)": 0.29986672589960506,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.17992003553976588,
+      "Unpaired z (SE=0.085)": 2.1054947418857424,
+      "GPU/s (m)": 2.6938846086917083,
+      "Unpaired >=2 SE": true
+    },
+    {
+      "Code": "k",
+      "Augmentation": "gauss_noise",
+      "2s Mean (%)": 86.75033318525101,
+      "Paired \u0394 vs s0-1 (pp)": 0.16659262549978138,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.0466459351399493,
+      "Unpaired z (SE=0.085)": 0.5458690071556799,
+      "GPU/s (m)": 2.8485709898749825,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "l",
+      "Augmentation": "speckle",
+      "2s Mean (%)": 86.41714793425143,
+      "Paired \u0394 vs s0-1 (pp)": -0.16659262549978138,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.28653931585962766,
+      "Unpaired z (SE=0.085)": -3.353195329669892,
+      "GPU/s (m)": 3.1546074881916866,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "m",
+      "Augmentation": "shot_noise",
+      "2s Mean (%)": 87.07241226121724,
+      "Paired \u0394 vs s0-1 (pp)": 0.4886717014660178,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.3687250111061786,
+      "Unpaired z (SE=0.085)": 4.3149645327534,
+      "GPU/s (m)": 2.8134057737499463,
+      "Unpaired >=2 SE": true
+    },
+    {
+      "Code": "n",
+      "Augmentation": "spec_blur",
+      "2s Mean (%)": 86.5726343847179,
+      "Paired \u0394 vs s0-1 (pp)": -0.011106175033312127,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.1310528653931584,
+      "Unpaired z (SE=0.085)": -1.5336319724846252,
+      "GPU/s (m)": 2.842830572450051,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "o",
+      "Augmentation": "radial_tilt",
+      "2s Mean (%)": 86.69480231008441,
+      "Paired \u0394 vs s0-1 (pp)": 0.11106175033318522,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.00888494002664686,
+      "Unpaired z (SE=0.085)": -0.10397504898191548,
+      "GPU/s (m)": 3.0861288773916384,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "p",
+      "Augmentation": "mixup04",
+      "2s Mean (%)": 86.8169702354509,
+      "Paired \u0394 vs s0-1 (pp)": 0.23322967569968256,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.11328298533983627,
+      "Unpaired z (SE=0.085)": 1.3256818745204617,
+      "GPU/s (m)": 2.44299800171666,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "q",
+      "Augmentation": "cutmix_annulus",
+      "2s Mean (%)": 86.27276765881831,
+      "Paired \u0394 vs s0-1 (pp)": -0.3109729009329172,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.43091959129274926,
+      "Unpaired z (SE=0.085)": -5.0427898756273075,
+      "GPU/s (m)": 3.498369754933325,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "r",
+      "Augmentation": "mixup_sameclass",
+      "2s Mean (%)": 86.32829853398489,
+      "Paired \u0394 vs s0-1 (pp)": -0.25544202576632813,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.3753887161261673,
+      "Unpaired z (SE=0.085)": -4.392945819489879,
+      "GPU/s (m)": 2.548110004283323,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "s",
+      "Augmentation": "manifold_mixup",
+      "2s Mean (%)": 86.38382940915147,
+      "Paired \u0394 vs s0-1 (pp)": -0.19991115059973907,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.31985784095958536,
+      "Unpaired z (SE=0.085)": -3.7431017633524495,
+      "GPU/s (m)": 2.2553084225333198,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "t",
+      "Augmentation": "rep_aug",
+      "2s Mean (%)": 86.83918258551755,
+      "Paired \u0394 vs s0-1 (pp)": 0.25544202576632813,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.13549533540648895,
+      "Unpaired z (SE=0.085)": 1.585619496975666,
+      "GPU/s (m)": 2.8542743268666526,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "u",
+      "Augmentation": "rdrop_cons",
+      "2s Mean (%)": 86.75033318525101,
+      "Paired \u0394 vs s0-1 (pp)": 0.16659262549978138,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.0466459351399493,
+      "Unpaired z (SE=0.085)": 0.5458690071556799,
+      "GPU/s (m)": 4.8725488344332915,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "v",
+      "Augmentation": "augmix",
+      "2s Mean (%)": 86.6281652598845,
+      "Paired \u0394 vs s0-1 (pp)": 0.04442470013327693,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.07552199022656225,
+      "Unpaired z (SE=0.085)": -0.8837879163470299,
+      "GPU/s (m)": 6.945181393925001,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "w",
+      "Augmentation": "fgsm_adv",
+      "2s Mean (%)": 86.96135051088405,
+      "Paired \u0394 vs s0-1 (pp)": 0.37760995113282547,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.2576632607729863,
+      "Unpaired z (SE=0.085)": 3.0152764204782097,
+      "GPU/s (m)": 6.974146164774963,
+      "Unpaired >=2 SE": true
+    },
+    {
+      "Code": "x",
+      "Augmentation": "band_aware",
+      "2s Mean (%)": 86.72812083518437,
+      "Paired \u0394 vs s0-1 (pp)": 0.1443802754331429,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.024433585073310837,
+      "Unpaired z (SE=0.085)": 0.2859313847006417,
+      "GPU/s (m)": 2.3524906458083326,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "x2_k2",
+      "Augmentation": "rep_k2_fixed_steps",
+      "2s Mean (%)": 86.6836961350511,
+      "Paired \u0394 vs s0-1 (pp)": 0.09995557529986598,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.01999111505996609,
+      "Unpaired z (SE=0.085)": -0.23394386020943456,
+      "GPU/s (m)": 4.578863768250024,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "x2_k4",
+      "Augmentation": "rep_k4_fixed_steps",
+      "2s Mean (%)": 86.6281652598845,
+      "Paired \u0394 vs s0-1 (pp)": 0.04442470013327693,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.07552199022656225,
+      "Unpaired z (SE=0.085)": -0.8837879163470299,
+      "GPU/s (m)": 7.576992067508339,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "x2_k8",
+      "Augmentation": "rep_k8_fixed_steps",
+      "2s Mean (%)": 86.63927143491782,
+      "Paired \u0394 vs s0-1 (pp)": 0.055530875166589055,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.06441581519324302,
+      "Unpaired z (SE=0.085)": -0.7538191051195108,
+      "GPU/s (m)": 14.194217546024992,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "x3_fk2x",
+      "Augmentation": "fk_oversample_2x",
+      "2s Mean (%)": 86.79475788538429,
+      "Paired \u0394 vs s0-1 (pp)": 0.2110173256330583,
+      "Unpaired \u0394 vs 10s Mean (pp)": 0.09107063527322623,
+      "Unpaired z (SE=0.085)": 1.065744252065756,
+      "GPU/s (m)": 2.9605194880833245,
+      "Unpaired >=2 SE": false
+    },
+    {
+      "Code": "x3_fk3x",
+      "Augmentation": "fk_oversample_3x",
+      "2s Mean (%)": 86.48378498445135,
+      "Paired \u0394 vs s0-1 (pp)": -0.09995557529986598,
+      "Unpaired \u0394 vs 10s Mean (pp)": -0.21990226565971227,
+      "Unpaired z (SE=0.085)": -2.5733824623047776,
+      "GPU/s (m)": 2.857222546274958,
+      "Unpaired >=2 SE": false
+    }
+  ],
+  "h2_c10_mean_pct": 86.70368725011106,
+  "h2_c10_sd_pp": 0.12084824974442705,
+  "h2_c10_se2_pp": 0.08545261688880983,
   "policy_pool": [
     "m",
     "g",
@@ -184,20 +479,30 @@
       "Recipe": "h2_m",
       "Base (%)": 86.70368725011106,
       "Cand (%)": 86.89693469569079,
-      "Paired \u0394 \u00b1 SE (pp)": "+0.19 \u00b1 0.07",
+      "Paired \u0394 \u00b1 SE (pp)": "+0.19 \u00b1 0.07 (unp SE 0.06)",
       "2*SE (pp)": 0.13146008659834874,
       "Cell 1 GPU (m)": 3.016180297121646,
-      "Verdict (>2 SE Rule)": "KEEP (>2 SE): +0.19 \u00b1 0.07 pp (2*SE=0.13, 7/10 wins, Cell1 GPU 2.94->3.02m = 1.03x)"
+      "Verdict (>2 SE Rule)": "KEEP (>2 SE): +0.19 \u00b1 0.07 pp paired (unpaired SE=0.06, z_unp=3.33, 7/10 wins, Cell1 GPU 2.94->3.02m = 1.03x)"
     },
     {
-      "Target Arch": "champA_nodisk_nofwdT",
+      "Target Arch": "champA_nodisk_nofwdT (10s)",
       "Recipe": "h2_m",
-      "Base (%)": 86.96135051088406,
-      "Cand (%)": 87.25011106175033,
-      "Paired \u0394 \u00b1 SE (pp)": "+0.29 \u00b1 0.02 (2s)",
-      "2*SE (pp)": 0.04442470013327692,
-      "Cell 1 GPU (m)": 3.908708240291647,
-      "Verdict (>2 SE Rule)": "s0/s1=+0.27/+0.31 pp (mean +0.29 pp)"
+      "Base (%)": 86.96579298089736,
+      "Cand (%)": 87.14349178143047,
+      "Paired \u0394 \u00b1 SE (pp)": "+0.18 \u00b1 0.05 (unp SE 0.04)",
+      "2*SE (pp)": 0.09318603715416662,
+      "Cell 1 GPU (m)": 3.876826763145,
+      "Verdict (>2 SE Rule)": "KEEP (>2SE): 87.14 \u00b1 0.11% (paired +0.18 \u00b1 0.05, unp SE=0.04, unp>2SE=True, 9/10 wins, clean 95.65%)"
+    },
+    {
+      "Target Arch": "minixcep_bn_simple (2s)",
+      "Recipe": "h2_m",
+      "Base (%)": 87.07907596623723,
+      "Cand (%)": 86.93913816081741,
+      "Paired \u0394 \u00b1 SE (pp)": "-0.01 \u00b1 0.14 (2s; unp -0.14)",
+      "2*SE (pp)": 0.28876055086627156,
+      "Cell 1 GPU (m)": 14.296551634133236,
+      "Verdict (>2 SE Rule)": "DROP at 2s (2s=86.94% vs 10s base 87.08% (unp \u0394=-0.14 pp, gate >= +0.10 pp))"
     }
   ],
   "updated_finalists_no_timing": [
@@ -387,17 +692,27 @@
       "SD (pp)": 0.13830049653400328,
       "Clean Mean (%)": 95.42774414319558,
       "tr_tau@best Med (%)": 22.476190476190474
+    },
+    {
+      "Finalist": "champA_nodisk_nofwdT_5h",
+      "Seeds": 10,
+      "Params": 158857,
+      "FLOPs": 66616778,
+      ".keras (KB)": 680.1005859375,
+      "Val Mean (%)": 87.14349178143047,
+      "SD (pp)": 0.10668096344929931,
+      "Clean Mean (%)": 95.64622269018163,
+      "tr_tau@best Med (%)": 23.714285714285715
     }
   ],
-  "gpu_min_used_h2c": 329.18669941319905,
+  "gpu_min_used_h2c": 370.06753733724923,
   "gpu_min_budget_h2c": 330.0,
-  "gpu_min_used_total_5h": 346.5916895257491,
+  "gpu_min_budget_h2c_carry": 500.0,
+  "gpu_min_used_total_5h": 387.47252744979926,
   "untested": [
     "H3_stack_m+p (reserved >=65m for H3 policies + H4 at 265.2m)",
     "H3_ra_n1_mlow (reserved >=52m for H4 at 278.2m)",
     "H3_ra_n2_mlow (reserved >=52m for H4 at 278.2m)",
-    "H3_ra_n1_mhigh (reserved >=52m for H4 at 278.2m)",
-    "H4_champA_nodisk_nofwdT_s7..9 (330m cap at 329.2m)",
-    "H4_minixcep_bn_simple (330m cap reached at 329.2m)"
+    "H3_ra_n1_mhigh (reserved >=52m for H4 at 278.2m)"
   ]
 }

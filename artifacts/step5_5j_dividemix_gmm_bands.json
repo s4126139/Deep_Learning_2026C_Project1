@@ -1,0 +1,93 @@
+{
+  "snapshots": [
+    {
+      "epoch": 10,
+      "total_flagged": 3746,
+      "pct_flagged": 17.84149361783197,
+      "rows": [
+        {
+          "Band": "Clean (<= 2.1633)",
+          "Train n": 17846,
+          "GMM Noisy (w<0.5)": 1453,
+          "GMM Noisy (%)": 8.141880533452875
+        },
+        {
+          "Band": "Transition (2.1633, 2.7595]",
+          "Train n": 2100,
+          "GMM Noisy (w<0.5)": 1243,
+          "GMM Noisy (%)": 59.19047619047619
+        },
+        {
+          "Band": "Above tau (> 2.7595)",
+          "Train n": 1050,
+          "GMM Noisy (w<0.5)": 1050,
+          "GMM Noisy (%)": 100.0
+        },
+        {
+          "Band": "5A OOF f<->k >= 0.85 (n=187)",
+          "Train n": 187,
+          "GMM Noisy (w<0.5)": 108,
+          "GMM Noisy (%)": 57.75401069518717
+        }
+      ]
+    },
+    {
+      "epoch": 30,
+      "total_flagged": 3519,
+      "pct_flagged": 16.76033530196228,
+      "rows": [
+        {
+          "Band": "Clean (<= 2.1633)",
+          "Train n": 17846,
+          "GMM Noisy (w<0.5)": 1237,
+          "GMM Noisy (%)": 6.931525271769584
+        },
+        {
+          "Band": "Transition (2.1633, 2.7595]",
+          "Train n": 2100,
+          "GMM Noisy (w<0.5)": 1232,
+          "GMM Noisy (%)": 58.666666666666664
+        },
+        {
+          "Band": "Above tau (> 2.7595)",
+          "Train n": 1050,
+          "GMM Noisy (w<0.5)": 1050,
+          "GMM Noisy (%)": 100.0
+        },
+        {
+          "Band": "5A OOF f<->k >= 0.85 (n=187)",
+          "Train n": 187,
+          "GMM Noisy (w<0.5)": 120,
+          "GMM Noisy (%)": 64.1711229946524
+        }
+      ]
+    }
+  ],
+  "epoch": 10,
+  "rows": [
+    {
+      "Band": "Clean (<= 2.1633)",
+      "Train n": 17846,
+      "GMM Noisy (w<0.5)": 1453,
+      "GMM Noisy (%)": 8.141880533452875
+    },
+    {
+      "Band": "Transition (2.1633, 2.7595]",
+      "Train n": 2100,
+      "GMM Noisy (w<0.5)": 1243,
+      "GMM Noisy (%)": 59.19047619047619
+    },
+    {
+      "Band": "Above tau (> 2.7595)",
+      "Train n": 1050,
+      "GMM Noisy (w<0.5)": 1050,
+      "GMM Noisy (%)": 100.0
+    },
+    {
+      "Band": "5A OOF f<->k >= 0.85 (n=187)",
+      "Train n": 187,
+      "GMM Noisy (w<0.5)": 108,
+      "GMM Noisy (%)": 57.75401069518717
+    }
+  ]
+}
