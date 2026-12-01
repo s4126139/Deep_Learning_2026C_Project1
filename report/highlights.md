@@ -577,8 +577,8 @@ regularisation, arm A. "Five-seed" means seeds 0–4, compared paired.
 
 Written by omp on 1/12 from `notebooks/05_tune.ipynb` and `artifacts/experiments.csv` (every
 accuracy recomputed from the saved predictions at each stage review). The ranking is approved
-by omp under the student's 1/12 delegation. The fixed-epoch figures of insight 3 are completed
-by the rehearsal runs. "Paired" compares the same seeds; "ten-seed" means seeds 0–9. All
+by omp under the student's 1/12 delegation. "Paired" compares the same seeds; "ten-seed" means
+seeds 0–9. All
 accuracies are on the 4,502 validation images, read at each run's best validation epoch
 unless "fixed-epoch" is stated.
 
@@ -669,9 +669,18 @@ by understanding the data (Lead).**
   lower (A-simple + shot noise 86.93%, mini-Xception 86.88%, C-simple + shot noise 86.69%,
   width 24 from T4 86.61%, or 86.66% at the end of the schedule over six seeds); order and
   gaps are unchanged. Step 6 trains on training plus validation and cannot stop on
-  validation, so the final pipeline is rehearsed with fixed epochs (teachers stopped at
-  epoch 60, student at the end of its 100-epoch schedule), and that fixed-epoch accuracy is
-  the estimate of test accuracy. Completed by the rehearsal runs.
+  validation, so the final pipeline was rehearsed on the training split with fixed epochs and
+  no early stopping: ten width-34 teachers stopped at epoch 60 (86.69 ± 0.24% each, 87.23% as
+  an ensemble), then the width-24 student for its full 100-epoch schedule. Over five student
+  seeds it scores **86.69 ± 0.18%** in CPU FP32 (clean band 95.33%); the mean curve varies by
+  0.05 pp over the last ten epochs, so the stopping point is not a tuned quantity. This
+  figure, not the best-epoch one, is the estimate of test accuracy before the gain from
+  adding the validation images. Cell 1 for this pipeline takes 23.6 GPU minutes, or about 63
+  CPU minutes by measured seconds per epoch.
+- *Where the final model's errors are* (rehearsal, mean of five seeds): 599 of 4,502, of which
+  206 are above τ (212 expected at chance), 215 in the transition band, and 177 in the clean
+  band; 62 of the clean errors are `f`↔`k`. Clean recall is 95.5–98.5% for seven classes and
+  90.5% and 89.8% for `f` and `k`.
 - *Deployment.* CPU FP32 and the GPU's default TF32 give ten-seed means within 0.007 pp over
   193 models, with at most 3 of 4,502 predictions changed. `predict_fn` uses batch 1,024
   without XLA: predictions are identical in every setting, larger batches are faster (0.058,
@@ -816,7 +825,10 @@ parts (Supporting).**
 
 ### Tried in the notebook, mentioned briefly (step 5)
 
-Filled from the notebook's inventory table after 5G part 2.
+The complete list is `artifacts/step5_inventory.csv` (all 242 logged configurations of step 5
+and 8 analyses, each mapped to an insight above) and the lever ledger
+`artifacts/step5_lever_ledger.csv` (169 rows with the reason for each lever that did not
+help); the notebook prints both. omp checked that every logged configuration appears.
 
 ## Steps 6 and 7
 
