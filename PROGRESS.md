@@ -406,6 +406,18 @@ Added items:
 - [ ] Draft report section: Evaluation and Error Analysis
 - [ ] Update explainer page
 
+**Plan (omp, 1/12, under the student's delegation; starts when the step 5 report phase passes).** Neon builds `notebooks/06_final.ipynb`:
+
+1. **Frozen configuration** (`artifacts/step5_step6_prep.json`): ten width-34 teachers (seeds 0–9, stopped at epoch 60), then the width-24 student (seed 0, 100 epochs), all trained on training plus validation (25,498 images), as chapter 6 of the book prescribes once the configuration is fixed. The 4,502 test images are never used for training, and no seed is chosen by its score.
+2. **Cell 1 text first:** the training code is written once as a self-contained cell (no local imports, the split rebuilt by its SHA-256 rule and asserted), which later becomes Cell 1 of the reduced notebook unchanged.
+3. **Equivalence check before the real run:** on the training split, that code must reproduce the rehearsal exactly (teacher seed 0's validation predictions; the student's seed 0 predictions from the cached rehearsal teacher probabilities). A mismatch stops the step.
+4. **Final training** on training plus validation; save `s4126139_project1_model.keras`; checks that need no test data (79,737 parameters, safe-mode load, `predict_fn` contract, Cell 2 path).
+5. **Expectation written down before the test is opened:** centre 87.0% (the rehearsal's 86.69% plus an extrapolated 0.2–0.4 pp from 21% more training images); 95% interval 85.9–88.1% (binomial SD 0.50 pp on 4,502 images, seed SD 0.18 pp, 0.15 pp for the uncertain data gain). A result outside it is investigated and reported, not re-run.
+6. **The test split, once:** `predict_fn` on CPU in FP32. Accuracy with a Wilson interval; per band, per class, confusion matrix; misclassified clean-band images; the error profile against the validation rehearsal.
+7. **Efficiency of the submitted file:** parameters, FLOPs, file size; `predict_fn` on the whole split on CPU and GPU (median of 21 runs after warm-up, first call separate); batch-1 latency (median and 90th percentile over 1,000 calls); hardware and versions.
+8. **Robustness, on validation with the rehearsal models** (so the test split stays single-use): mild noise, a one-pixel shift, and a brightness change.
+9. Commit the model file (a `.gitignore` exception), inventory table, figures; omp reviews, writes the step 6 insights, and briefs Section 7 and `explainer/step-6.html`. Cell 1's full CPU run from a fresh kernel is step 7's clean-environment check.
+
 **Done when:** the final model file and the numbers for the report exist.
 
 ### Step 7 — Submission (5–7/12) · book 6.8
