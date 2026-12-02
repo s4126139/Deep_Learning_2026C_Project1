@@ -8,13 +8,13 @@ Student: Kai Nguyen, **s4126139** (confirmed 24/11). Submission files: `s4126139
 
 ## Where we are
 
-- **Current step:** 7 — Submission. Steps 0–6 are done: the final model is saved (`s4126139_project1_model.keras`, 79,737 parameters), the test split was scored once (**86.38%**, Wilson interval 85.35–87.35%, inside the interval recorded beforehand), and the report holds Sections 1–7 (27 pages; Neon's Section 7 passed omp's review, `2ebef83`).
-- **Compatibility finding (omp, 1/12):** the submitted file does not load with `keras.models.load_model` in Keras 3.3 or 3.8, because Keras 3.15 writes configuration keys they reject, and `keras.ops.ifft2` is missing in Keras 3.3. With the two custom layers written in TensorFlow ops and a Cell 2 that falls back to rebuilding the network and reading only the weights from the same file, predictions are identical on TensorFlow 2.16 to 2.22 (3,000 of 3,000 labels). The reduced notebook is built this way; the model file is unchanged.
+- **Current step:** 7 — Submission. All three files exist and are verified: `s4126139_project1_model.keras` (79,737 parameters; test 86.38%, Wilson interval 85.35–87.35%), `s4126139_project1_reduced_notebook.ipynb` (both paths proven, TensorFlow 2.16–2.22), and `s4126139_project1_report.pdf` (29 pages). Milestone 3 (`46609cd`, verified by omp 3/12): clean-machine timing in the report; Cell 1 → 3 on CPU in a clean `uv.lock` environment took 84.0 minutes and its model agrees with the submitted one on 28,510 of 30,000 images (4,247 of 4,502 test images), the cross-hardware difference Section 8.2 describes; temporary environments deleted; no copy of `instructor_dataset.npz` remains.
+- **Compatibility finding (omp, 1/12):** the submitted file does not load with `keras.models.load_model` in Keras 3.3 or 3.8, because Keras 3.15 writes configuration keys they reject, and `keras.ops.ifft2` is missing in Keras 3.3. With the two custom layers written in TensorFlow ops and a Cell 2 that falls back to rebuilding the network and reading only the weights from the same file, predictions are identical on TensorFlow 2.16 to 2.22. The model file is unchanged.
 - **Next:**
-  1. Neon (brief `/tmp/neon-step7-brief.md`): the reduced notebook with five proofs (the rewritten Cell 1 reproduces the rehearsal; Cell 1 on GPU reproduces the submitted file; Cell 2 → 3 on a copy of the dataset; the version matrix; Cell 1 → 3 on CPU from a fresh kernel, about 75 minutes), Sections 1, 8, and 9, the final timing table, the consistency table, and the PDF at the root.
-  2. **The student writes the AI-use paragraph of report Section 9 personally** (2/12); omp's factual placeholder (`6093778`) stands until then, and no agent edits that paragraph. **Milestone 3 is paused** (2/12, at the student's request: the laptop is needed for study). It needs the machine free for about 1.5 hours, Edge and MySQL Workbench closed: the timing repeat, then Cell 1 → 3 on CPU (about 75 minutes). Neon's two scripts and the temporary environments under `/tmp` are ready.
-  - **Step 7 milestone 2 (`b8b01a3`, reviewed by omp 2/12):** the report in final form, 29 pages, 0 errors, 0 missing characters, 0 overfull; Section 1 final, Sections 8 and 9 written, `\repotag` set to `submission`, consistency table of the three files (all agree), `explainer/step-7.html`. omp replaced the draft AI-use paragraph, which overstated the student's part in the selection rule and left out agents.
-  3. omp reviews, tags `submission`, and hands the three files to the student (about 5/12). The student makes the repository public at the deadline and submits on Canvas. Buffer 7–9/12.
+  1. **The student writes the AI-use paragraph of report Section 9** (omp's factual placeholder `6093778` stands until then; no agent edits it) and sends it to omp.
+  2. omp inserts it, adds the one missing sentence to Section 8.2 (the TensorFlow-ops layer has identical outputs and 2,050 fewer FLOPs per image, 33,753,848), rebuilds (at most 30 pages), and checks.
+  3. The student reviews the final PDF and reduced notebook; omp then creates and pushes the tag `submission`.
+  4. At the deadline (9/12, 23:59 Vietnam time) the student makes the repository public and uploads exactly the three files to Canvas, checking the upload.
   - **Step 7 milestone 1 (`9946b5b`, verified by omp 2/12):** `s4126139_project1_reduced_notebook.ipynb` with the honesty statement, exactly three code cells, no outputs. Proofs: the rewritten Cell 1 reproduces the rehearsal (4,502 of 4,502 for a teacher and the student); Cell 1 as submitted reproduces the submitted file bit for bit (all 79,740 weights equal, 30,000 of 30,000 predictions); Cell 2 → 3 passes on TensorFlow 2.16, 2.18, 2.21 (rebuilt from `uv.lock`), and 2.22, and Cell 1's code trains on all four. Neon found that `tf.signal.ifft2d` differs from `keras.ops.ifft2` by 2.9e-6 on the GPU, so the layer computes the inverse through `fft2d` as Keras does (difference 0.0). omp ran the notebook's own Cells 2 and 3 on TensorFlow 2.16 and 2.22: 4,502 of 4,502 test-index labels equal step 6's.
   - **Timing resolved (2/12, clean machine: no Edge or MySQL Workbench, load 1.1):** the TensorFlow-ops layers of the reduced notebook are as fast as step 6's (ratio 1.003 on the 4,502 test images, 0.995 on all 30,000, interleaved over 21 rounds in one process). The 0.10 ms figure was load. Final figures for Cell 2's `predict_fn`: CPU 0.0388 ms per image (IQR 0.0013; first call 259 ms), batch-1 median 0.675 ms and 90th percentile 0.781 ms; GPU 0.0125 ms per image, batch-1 0.424 and 0.586 ms. Cell 3 as submitted prints 0.0390 ms per image on 30,000 images. The TensorFlow-ops layer costs 2,050 fewer FLOPs per image (33,753,848) with identical outputs; the report keeps 33,755,898 for the layer it prints and states the difference in Section 8.2. Proof 5 (Cell 1 → 3 on CPU) is running.
   - **Explainer:** light scope until submission (Decisions, 1/12): step 5 and step 6 pages and the Models page data. The second clarity review of the 32 widgets waits until after submission.
@@ -406,15 +406,15 @@ Added items:
 
 ### Step 6 — Final evaluation (3–5/12) · end of book 6.7
 
-- [ ] Freeze the configuration (decide here whether to retrain on train+val)
-- [ ] Evaluate on test **exactly once**
-- [ ] Error analysis: confusion matrix, misclassified images
-- [ ] Measure params and inference time on CPU and GPU; tune and time `predict_fn` itself (e.g., its batch size), since the grader likely times inference through it
-- [ ] Measure Cell 1 training time from scratch on CPU (the grader may have no GPU)
-- [ ] Optional: robustness check on our test split (mild noise, small shifts, brightness changes), in case the instructor set differs slightly; no external data
-- [ ] Save `<student_id>_project1_model.keras` and back it up: add a `.gitignore` exception so the final model is committed (other `*.keras` stay ignored)
-- [ ] Draft report section: Evaluation and Error Analysis
-- [ ] Update explainer page
+- [x] Freeze the configuration (decide here whether to retrain on train+val): retrained on training plus validation with fixed epochs (Plan, item 1)
+- [x] Evaluate on test **exactly once** (86.38%, `7d36336`)
+- [x] Error analysis: confusion matrix, misclassified images
+- [x] Measure params and inference time on CPU and GPU; tune and time `predict_fn` itself (batch 1,024, no XLA; clean-machine figures 2/12)
+- [x] Measure Cell 1 training time from scratch on CPU (84.0 minutes in a clean `uv.lock` environment, 3/12)
+- [x] Robustness check, on validation instead of test so the test split stays single-use
+- [x] Save `s4126139_project1_model.keras` with a `.gitignore` exception (committed)
+- [x] Draft report section: Evaluation and Error Analysis (passed omp's review, `2ebef83`)
+- [x] Update explainer page (`explainer/step-6.html`)
 
 **Plan (omp, 1/12, under the student's delegation; starts when the step 5 report phase passes).** Neon builds `notebooks/06_final.ipynb`:
 
@@ -444,18 +444,18 @@ Added items:
 
 ### Step 7 — Submission (5–7/12) · book 6.8
 
-- [ ] Reduced 3-cell notebook; both Cell 2 → 3 and Cell 1 → 3 run from a fresh kernel
-- [ ] Run the reduced notebook in a completely clean environment (new env built from `uv.lock`), in case the grader's setup differs
-- [ ] Check `predict_fn` against the spec: NumPy string array of shape `(N,)`, same label mapping in both paths, no weight updates. Cell 3 reports accuracy and, if different, the chosen metric
-- [ ] Assemble the report from the drafted sections and check the page budget (sections are written to budget from 28/11, so this is a check, not a trim); finalise Objective and Approach (it must summarise the final solution: model type, parameters, validation accuracy, inference time; drop "(proposal)" and give X its value); replace "step N" references by section numbers; write Reflection and Reproducibility, Sources and Acknowledgements
-- [ ] Cell 1 asserts the dataset SHA-256 and the three split digests printed in report section 3.1
-- [ ] Publish the repository for the report's links (the student's choices, 27/11 and 1/12): make this repository (`s4126139/Deep_Learning_2026C_Project1`) public at the submission deadline, as it is, history included; create the tag and set `\repotag`; open every `\repolink` signed out; check that the AI disclosure in the report matches what the repository shows (`AGENTS.md`, `PROGRESS.md`)
+- [x] Reduced 3-cell notebook; Cell 2 → 3 and Cell 1 → 3 run from a fresh kernel (proofs 2, 3, and 5)
+- [x] Run the reduced notebook in a clean environment built from `uv.lock` (proofs 4 and 5), plus TensorFlow 2.16, 2.18, and 2.22
+- [x] Check `predict_fn` against the spec: a NumPy string array of shape `(N,)`, one label list in both paths, inference only; Cell 3 reports accuracy
+- [x] Assemble the report and check the page budget: 29 of 30 pages; Sections 1, 8, and 9 final except the AI-use paragraph, which the student writes
+- [x] Cell 1 asserts the dataset SHA-256 and the three split digests
+- [ ] Publish the repository at the deadline (the student); omp creates the tag `submission` after the student's Section 9 text and final review; `\repotag` is already `submission`; open every `\repolink` signed out after publication
 - [x] Fill the student name and ID in `report/overleaf/metadata.tex` (done 24/11)
-- [ ] Build the bundle, upload to Overleaf, compile (XeLaTeX), download the PDF, check legibility. The 30-page limit counts every page, cover and contents included (`pdfinfo` page count ≤ 30); the cover's "Pages" row counts only the numbered content pages
-- [ ] Academic honesty statement (title block), AI disclosure, cited sources in APA style (the rubric links RMIT's APA referencing guide)
-- [ ] Consistency check (spec section 8): model, reduced notebook, and report describe the same final approach
-- [ ] Update explainer page
-- [ ] Upload exactly the three files to Canvas and verify the upload, well before the deadline (late penalty 15% per day; more than 3 days late is not accepted)
+- [x] Build of record compiled locally with tectonic (0 errors, 0 missing characters, 0 overfull, 29 pages). The Overleaf mirror is optional (its session is logged out)
+- [ ] Academic honesty statement (cover and reduced notebook: done), cited sources in APA style (done; 24 entries checked against primary pages); the AI-use paragraph: the student
+- [x] Consistency check: model, reduced notebook, and report agree (`notebooks/07_submission.ipynb`)
+- [x] Update explainer page (`explainer/step-7.html`)
+- [ ] Upload exactly the three files to Canvas and verify the upload, well before the deadline (the student)
 
 **Buffer:** 7–9/12.
 
