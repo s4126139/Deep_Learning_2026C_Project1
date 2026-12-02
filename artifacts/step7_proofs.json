@@ -1,0 +1,370 @@
+{
+  "reduced_notebook_path": "s4126139_project1_reduced_notebook.ipynb",
+  "reduced_notebook_sha256": "4da4dba35a93ad7b421d26fe16d551f730e7ce13211b9b4bdef1af27c33a6d99",
+  "reduced_notebook_bytes": 32110,
+  "submitted_model_path": "s4126139_project1_model.keras",
+  "submitted_model_sha256": "b121be5e11e92be8470f71c5442d19070a07c5cd9b72f2c8ab7c71cce71ab0ac",
+  "submitted_model_bytes": 367889,
+  "fft2d_tfops_note": "SpectralInverse2D implements real-part IFFT2 via tf.math.real(tf.signal.fft2d(tf.complex(shifted, -tf.zeros_like(shifted)))) / 1024.0 using TensorFlow ops only. This matches keras.ops.ifft2 bit-for-bit (max diff 0.0) on both GPU cuFFT and CPU Eigen across TF 2.16.2-2.22.0 / Keras 3.3.3-3.15.1, whereas tf.signal.ifft2d differs from keras.ops.ifft2 on GPU cuFFT by 2.86e-6.",
+  "proof1_equivalence_gpu": {
+    "proof": "proof1_rewritten_cell1_equivalence_gpu",
+    "python": "3.12.13",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.5",
+    "norm_adapt_slice": "clean_train[:4096]",
+    "norm_inv_mean": 1.6007106751203537e-10,
+    "norm_inv_variance": 1.0,
+    "teacher_s0": {
+      "train_time_s": 190.4796254709945,
+      "final_train_loss": 0.6993618011474609,
+      "val_acc": 0.8665037760995113,
+      "ref_val_acc": 0.8665037760995113,
+      "match": 4502,
+      "total": 4502,
+      "exact_match": true
+    },
+    "student_s0": {
+      "train_time_s": 278.60788246900484,
+      "final_train_loss": 1.1199452877044678,
+      "val_acc": 0.8696135051088405,
+      "ref_val_acc": 0.8696135051088405,
+      "match": 4502,
+      "total": 4502,
+      "exact_match": true
+    },
+    "total_wall_s": 473.96688602400536,
+    "passed": true
+  },
+  "proof2_cell1_submitted_gpu": {
+    "proof": "proof2_cell1_submitted_gpu",
+    "python": "3.12.13",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.5",
+    "gpu": "PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')",
+    "wall_time_s": 1943.8982809560111,
+    "wall_time_min": 32.398304682600184,
+    "submitted_model_sha256_before": "b121be5e11e92be8470f71c5442d19070a07c5cd9b72f2c8ab7c71cce71ab0ac",
+    "submitted_model_sha256_after": "b121be5e11e92be8470f71c5442d19070a07c5cd9b72f2c8ab7c71cce71ab0ac",
+    "submitted_model_untouched": true,
+    "trainable_params": 79737,
+    "total_params": 79740,
+    "all_weights_bit_equal": true,
+    "max_weight_abs_diff": 0.0,
+    "pred_match_all_30000": 30000,
+    "pred_total_all": 30000,
+    "pred_match_test_idx_vs_submitted_gpu": 4502,
+    "pred_match_test_idx_vs_saved_cpu_npz": 4501,
+    "pred_total_test": 4502,
+    "max_prob_abs_diff_all_30000": 0.0,
+    "max_prob_abs_diff_test_idx": 0.0,
+    "weight_diffs": [
+      {
+        "layer": "norm_inv",
+        "idx": 0,
+        "shape": [],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "norm_inv",
+        "idx": 1,
+        "shape": [],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "norm_inv",
+        "idx": 2,
+        "shape": [],
+        "dtype": "int64",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s1_c1",
+        "idx": 0,
+        "shape": [
+          3,
+          3,
+          4,
+          24
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s1_c1",
+        "idx": 1,
+        "shape": [
+          24
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s1_c2",
+        "idx": 0,
+        "shape": [
+          3,
+          3,
+          24,
+          24
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s1_c2",
+        "idx": 1,
+        "shape": [
+          24
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s2_c1",
+        "idx": 0,
+        "shape": [
+          3,
+          3,
+          24,
+          48
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s2_c1",
+        "idx": 1,
+        "shape": [
+          48
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s2_c2",
+        "idx": 0,
+        "shape": [
+          3,
+          3,
+          48,
+          48
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s2_c2",
+        "idx": 1,
+        "shape": [
+          48
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s3_c1",
+        "idx": 0,
+        "shape": [
+          3,
+          3,
+          48,
+          96
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "s3_c1",
+        "idx": 1,
+        "shape": [
+          96
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "probs",
+        "idx": 0,
+        "shape": [
+          96,
+          9
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      },
+      {
+        "layer": "probs",
+        "idx": 1,
+        "shape": [
+          9
+        ],
+        "dtype": "float32",
+        "bit_equal": true,
+        "max_abs_diff": 0.0
+      }
+    ],
+    "passed": true
+  },
+  "proof3_cell2_cell3_cpu": {
+    "proof": "proof3_cell2_cell3_cpu",
+    "python": "3.12.13",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.5",
+    "load_path": "load_model",
+    "cell2_stdout": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5 | loaded via: load_model",
+    "cell3_stdout": "Evaluated images    : 30,000\nAccuracy            : 89.79% (26,936 / 30,000)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.0971 ms/image (2914.2 ms total after 1-image warm-up)",
+    "trainable_params": 79737,
+    "total_params": 79740,
+    "n_eval": 30000,
+    "copy_correct_execution_check_only": 26936,
+    "ms_per_img_full_copy": 0.09713920433374976,
+    "elapsed_ms_full_copy": 2914.1761300124926,
+    "test_idx_match_vs_step6_test_preds": 4502,
+    "test_idx_total": 4502,
+    "max_prob_diff_test_idx_vs_step6_npz": 0.0,
+    "instructor_copy_deleted": true,
+    "passed": true
+  },
+  "proof4_version_matrix_cpu": {
+    "proof": "proof4_version_matrix",
+    "all_cell2_to_3_passed": true,
+    "environments": [
+      {
+        "env_name": "old",
+        "python_bin": "/tmp/compat/old/bin/python",
+        "versions": {
+          "python": "3.12.13",
+          "tensorflow": "2.16.2",
+          "keras": "3.3.3",
+          "numpy": "1.26.4"
+        },
+        "cell2_to_3": {
+          "returncode": 0,
+          "wall_s": 5.22641317101079,
+          "passed": true,
+          "load_path": "rebuilt + load_weights (TypeError)",
+          "test_idx_match": 4502,
+          "test_idx_total": 4502,
+          "max_prob_diff_test_idx": 0.0,
+          "ms_per_img_full_copy": 0.10131863223311181,
+          "stdout": "Python 3.12.13 | TensorFlow 2.16.2 | Keras 3.3.3 | NumPy 1.26.4 | loaded via: rebuilt + load_weights (TypeError)\nEvaluated images    : 30,000\nAccuracy            : 89.79% (26,936 / 30,000)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.1013 ms/image (3039.6 ms total after 1-image warm-up)",
+          "stderr_tail": ""
+        },
+        "cell1_smoke": {
+          "returncode": 0,
+          "wall_s": 5.420494466001401,
+          "passed": true,
+          "stdout": "Python 3.12.13 | TensorFlow 2.16.2 | Keras 3.3.3 | NumPy 1.26.4\nTeacher seed 0: 60/100 ep in 0.02 min (train loss 2.1995)\nStudent seed 0: 100/100 ep in 0.02 min (train loss 2.1984) | Cell 1 total: 0.06 min | trainable params: 79,737",
+          "error_tail": ""
+        }
+      },
+      {
+        "env_name": "mid",
+        "python_bin": "/tmp/compat/mid/bin/python",
+        "versions": {
+          "python": "3.12.13",
+          "tensorflow": "2.18.1",
+          "keras": "3.8.0",
+          "numpy": "2.0.2"
+        },
+        "cell2_to_3": {
+          "returncode": 0,
+          "wall_s": 5.62698798099882,
+          "passed": true,
+          "load_path": "rebuilt + load_weights (TypeError)",
+          "test_idx_match": 4502,
+          "test_idx_total": 4502,
+          "max_prob_diff_test_idx": 0.0,
+          "ms_per_img_full_copy": 0.10545714400019884,
+          "stdout": "Python 3.12.13 | TensorFlow 2.18.1 | Keras 3.8.0 | NumPy 2.0.2 | loaded via: rebuilt + load_weights (TypeError)\nEvaluated images    : 30,000\nAccuracy            : 89.79% (26,936 / 30,000)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.1055 ms/image (3163.7 ms total after 1-image warm-up)",
+          "stderr_tail": ""
+        },
+        "cell1_smoke": {
+          "returncode": 0,
+          "wall_s": 5.756057164995582,
+          "passed": true,
+          "stdout": "Python 3.12.13 | TensorFlow 2.18.1 | Keras 3.8.0 | NumPy 2.0.2\nTeacher seed 0: 60/100 ep in 0.02 min (train loss 2.2019)\nStudent seed 0: 100/100 ep in 0.02 min (train loss 2.1988) | Cell 1 total: 0.06 min | trainable params: 79,737",
+          "error_tail": ""
+        }
+      },
+      {
+        "env_name": "uv_lock",
+        "python_bin": "/tmp/step7_uv_env/.venv/bin/python",
+        "versions": {
+          "python": "3.12.13",
+          "tensorflow": "2.21.0",
+          "keras": "3.15.1",
+          "numpy": "2.5.5"
+        },
+        "cell2_to_3": {
+          "returncode": 0,
+          "wall_s": 6.167048520990647,
+          "passed": true,
+          "load_path": "load_model",
+          "test_idx_match": 4502,
+          "test_idx_total": 4502,
+          "max_prob_diff_test_idx": 0.0,
+          "ms_per_img_full_copy": 0.1047739774333119,
+          "stdout": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5 | loaded via: load_model\nEvaluated images    : 30,000\nAccuracy            : 89.79% (26,936 / 30,000)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.1048 ms/image (3143.2 ms total after 1-image warm-up)",
+          "stderr_tail": ""
+        },
+        "cell1_smoke": {
+          "returncode": 0,
+          "wall_s": 6.276029679007479,
+          "passed": true,
+          "stdout": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5\nTeacher seed 0: 60/100 ep in 0.02 min (train loss 2.2019)\nStudent seed 0: 100/100 ep in 0.02 min (train loss 2.1988) | Cell 1 total: 0.06 min | trainable params: 79,737",
+          "error_tail": ""
+        }
+      },
+      {
+        "env_name": "latest",
+        "python_bin": "/tmp/compat/latest/bin/python",
+        "versions": {
+          "python": "3.12.13",
+          "tensorflow": "2.22.0",
+          "keras": "3.15.1",
+          "numpy": "2.5.5"
+        },
+        "cell2_to_3": {
+          "returncode": 0,
+          "wall_s": 5.292765529011376,
+          "passed": true,
+          "load_path": "load_model",
+          "test_idx_match": 4502,
+          "test_idx_total": 4502,
+          "max_prob_diff_test_idx": 0.0,
+          "ms_per_img_full_copy": 0.10138524316668433,
+          "stdout": "Python 3.12.13 | TensorFlow 2.22.0 | Keras 3.15.1 | NumPy 2.5.5 | loaded via: load_model\nEvaluated images    : 30,000\nAccuracy            : 89.79% (26,936 / 30,000)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.1014 ms/image (3041.6 ms total after 1-image warm-up)",
+          "stderr_tail": ""
+        },
+        "cell1_smoke": {
+          "returncode": 0,
+          "wall_s": 5.023442028003046,
+          "passed": true,
+          "stdout": "Python 3.12.13 | TensorFlow 2.22.0 | Keras 3.15.1 | NumPy 2.5.5\nTeacher seed 0: 60/100 ep in 0.02 min (train loss 2.2019)\nStudent seed 0: 100/100 ep in 0.02 min (train loss 2.1988) | Cell 1 total: 0.05 min | trainable params: 79,737",
+          "error_tail": ""
+        }
+      }
+    ]
+  },
+  "proof5_cell1_cell3_cpu_uvlock": null
+}
