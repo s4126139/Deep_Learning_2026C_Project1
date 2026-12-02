@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Step 7 · Submission (Planned) — COSC3007 Project 1</title>
+<title>Step 7 · Submission — COSC3007 Project 1</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -29,51 +29,162 @@
   </div>
 </nav>
 
-<main id="main">
+<main id="main" data-outline>
   <section class="hero">
     <div class="hero-kicker">
-      <span>Step 7 of 7 · Planned 5–7 December 2026 (buffer 7–9 Dec) · Book §6.8</span>
-      <span class="chip todo">not started</span>
+      <span>Step 7 of 7 · 2 December 2026 · Book §6.8</span>
+      <span class="chip done">done</span>
     </div>
-    <h1>Submission &amp; Final Checks (Planned Preview)</h1>
-    <p class="hero-question">Do all three deliverables run cleanly from scratch, agree with one another, and meet every spec and page limit before Canvas upload?</p>
-    <div class="tldr">
-      <p class="tldr-title">In 30 seconds (planned — buffer kept to avoid 15%/day late penalty)</p>
+    <h1>Submission Packaging &amp; Cross-Version Verification</h1>
+    <p class="hero-question">Do the three submission files agree on every number, run cleanly from a fresh kernel on both grading paths, and load identically across older and newer Keras 3 releases?</p>
+    <div class="plain-words" id="plain" data-toc="In plain words" data-level="basic">
+      <p class="tldr-title">In plain words</p>
+      <p>We submit exactly three files sitting side by side at the repository root: the trained <code>.keras</code> model, the 3-cell reduced grading notebook (with all outputs cleared), and the 29-page A4 report PDF compiled from <code>report/report.ipynb</code>. While verifying the reduced notebook, we found that <code>keras.models.load_model</code> fails when an archive saved under Keras 3.15 is opened in Keras 3.3 or 3.8. Rewriting both custom layers in pure TensorFlow ops and adding a weights-only fallback in Cell 2 made both grading paths pass with <b>0.0</b> probability difference across four isolated environments from TensorFlow 2.16.2 (Keras 3.3.3) to TensorFlow 2.22.0 (Keras 3.15.1).</p>
+    </div>
+    <details class="tldr">
+      <summary>In 30 seconds: the three deliverables and proofs</summary>
       <ul>
-        <li>Build and verify <code>s4126139_project1_reduced_notebook.ipynb</code> (exactly 3 code cells, zero local imports) across both <code>Cell 2 → 3</code> and <code>Cell 1 → 3</code> on fresh kernels and a clean <code>uv.lock</code> env.</li>
-        <li>Assemble <code>report/report.ipynb</code>, compile our final A4 PDF (<b>≤ 30 pages total</b> including cover &amp; contents), and verify honesty statement, AI disclosure, and APA 7 citations.</li>
-        <li>Confirm model, notebook, and report describe the exact same solution, then upload <b>exactly three files</b> to Canvas before 11:59 PM, 9 December 2026.</li>
+        <li><b>Three root files:</b> <code>s4126139_project1_model.keras</code> (359.3 KB, 79,737 trainable params, untouched from Step 6), <code>s4126139_project1_reduced_notebook.ipynb</code> (3 code cells, 0 outputs, verbatim honesty statement), and <code>s4126139_project1_report.pdf</code> (<b>29 A4 pages</b> ≤ 30 limit, 0 compile errors, 0 missing chars, 0 overfull boxes, 440 pins checked).</li>
+        <li><b>Both reduced-notebook paths verified:</b> Verbatim Cell 1 on GPU reproduces all <b>79,740</b> weights bit-for-bit (<b>0.0</b> max diff) and matches <b>30,000 / 30,000</b> predictions against the submitted <code>.keras</code> file. Verbatim Cell 2 → Cell 3 on CPU matches <b>4,502 / 4,502</b> test predictions (<b>0.0</b> max prob diff) against Step 6.</li>
+        <li><b>Cross-version matrix (4 CPU environments):</b> Cell 2 → Cell 3 passes with <b>4,502 / 4,502</b> exact test parity (<b>0.0</b> prob diff) and Cell 1 passes a 256-image smoke training run across TF 2.16.2 / Keras 3.3.3, TF 2.18.1 / Keras 3.8.0, a clean <code>uv.lock</code> rebuild (TF 2.21.0 / Keras 3.15.1), and TF 2.22.0 / Keras 3.15.1.</li>
       </ul>
+    </details>
+  </section>
+
+  <h2 class="section-head" data-toc="What is submitted" data-level="basic">1. What Is Submitted</h2>
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Deliverable (repository root)</th><th>Size / Scope</th><th>Key checks passed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>s4126139_project1_model.keras</code></td>
+            <td>359.3 KB (367,889 B) · 79,737 trainable / 79,740 total params</td>
+            <td>SHA-256 <code>b121be5e...</code> unchanged from Step 6; in-model <code>SpectralInverse2D</code>, <code>Normalization</code>, <code>AddCoords2D</code>; zero training-only layers; 86.38% single CPU FP32 test accuracy.</td>
+          </tr>
+          <tr>
+            <td><code>s4126139_project1_reduced_notebook.ipynb</code></td>
+            <td>Exactly 3 code cells · 0 stored outputs · 0 local imports</td>
+            <td>Verbatim Academic Honesty Statement in Cell 0; Cell 1 rebuilds &amp; asserts dataset + 3 split SHA-256 digests and writes no file; Cell 2 never touches <code>student_dataset.npz</code>; Cell 3 prints accuracy, image count, trainable params, and warmed ms/image.</td>
+          </tr>
+          <tr>
+            <td><code>s4126139_project1_report.pdf</code></td>
+            <td>29 A4 pages total (cover + contents + 27 pages; limit 30)</td>
+            <td>Compiled from <code>report/report.ipynb</code> via Tectonic (XeLaTeX + Biber); 0 errors, 0 missing chars, 0 overfull boxes; 440 computed pins checked; verbatim honesty statement on cover; <code>\repotag</code> pinned to <code>submission</code>.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <h2 class="section-head">Planned Final Verification Checklist</h2>
+  <h2 class="section-head" data-toc="How both paths were verified" data-level="basic">2. How Both Reduced-Notebook Paths Were Verified</h2>
   <div class="compare-grid">
     <article class="compare-card">
-      <h3>Reduced notebook contract (planned)</h3>
+      <h3>Path A: Cell 1 (Define &amp; Train) → Cell 3</h3>
       <ul>
-        <li>Exactly 3 code cells; files sit beside the notebook (no <code>project1_utils</code> import).</li>
-        <li><code>predict_fn(X32x32)</code> accepts <code>(N, 32, 32) float32</code> in <code>[0, 1]</code>, returns NumPy string array shape <code>(N,)</code> with identical class mapping and zero weight updates.</li>
-        <li>Cell 3 runs unchanged after either Cell 2 or Cell 1 from a fresh kernel.</li>
+        <li><b>Proof 1 (GPU equivalence):</b> Rewritten TF-ops Cell 1 switched to the 20,996-image training split (4,096-image clean adapt) reproduces Step 5 rehearsal teacher seed 0 (<b>4,502 / 4,502</b>, 86.65%) and student seed 0 (<b>4,502 / 4,502</b>, 86.96%) identically.</li>
+        <li><b>Proof 2 (GPU verbatim Cell 1):</b> Exact submitted Cell 1 trains all 11 networks on 25,498 images without modifying <code>s4126139_project1_model.keras</code>, producing bit-for-bit identical weights (<b>max diff 0.0</b>) and <b>30,000 / 30,000</b> identical predictions (<b>max prob diff 0.0</b>).</li>
+        <li><b>Proof 5 (CPU full run):</b> Full fresh-kernel CPU Cell 1 → Cell 3 run in the isolated <code>uv.lock</code> environment measures exact CPU retraining time (~75 min) on an idle machine.</li>
       </ul>
     </article>
     <article class="compare-card">
-      <h3>Report &amp; Canvas upload (planned)</h3>
+      <h3>Path B: Cell 2 (Load Saved Model) → Cell 3</h3>
       <ul>
-        <li><code>pdfinfo</code> total page count <b>≤ 30 A4 pages</b> (cover + contents + body); 0 compile errors, 0 missing chars, 0 overfull boxes.</li>
-        <li>Academic honesty statement at top of both report and reduced notebook; AI tool use disclosed; all outside methods cited in APA 7.</li>
-        <li>Upload strictly the 3 files (no ZIP, no dataset file) well ahead of the deadline.</li>
+        <li><b>Proof 3 (CPU project env):</b> With a temporary copy of <code>student_dataset.npz</code> named <code>instructor_dataset.npz</code> (deleted immediately after), Cell 2 → Cell 3 loads via <code>load_model</code>, prints 79,737 trainable params and wall time, and matches Step 6's saved test predictions <b>4,502 / 4,502</b> (<b>max prob diff 0.0</b>).</li>
+        <li><b>No dataset leakage:</b> In Proof 4, Cell 2 → Cell 3 runs inside an isolated temporary directory that does not contain <code>student_dataset.npz</code>, proving Cell 2 cannot read training data.</li>
+        <li><b>Consistency audit:</b> <code>notebooks/07_submission.ipynb</code> checks model file, reduced notebook, and report programmatically so architecture, parameters, recipe, seeds, epochs, and accuracies agree.</li>
       </ul>
     </article>
   </div>
 
+  <h2 class="section-head" data-toc="The Keras cross-version finding" data-level="detail">3. The Keras 3 Cross-Version Finding</h2>
+  <section class="card">
+    <p>Testing the saved <code>.keras</code> archive in older Keras 3 releases revealed two portability hazards that would break a naive Cell 2 on an unknown grading machine:</p>
+    <ul>
+      <li><b>Config keys rejected by older Keras 3:</b> Keras 3.15 writes <code>GlorotUniform</code> <code>input_axes</code>, <code>Dense</code> <code>quantization_config</code>, and <code>DTypePolicy</code> objects into the archive's JSON config, causing <code>keras.models.load_model</code> to raise <code>TypeError</code> on Keras 3.3 and 3.8.</li>
+      <li><b>Custom-layer ops and GPU FFT parity:</b> <code>keras.ops.ifft2</code> does not exist in Keras 3.3, while <code>tf.signal.ifft2d</code> differs from <code>keras.ops.ifft2</code> on GPU cuFFT by <code>2.86e-6</code> (enough to shift training trajectories via the <code>Normalization</code> constant). Implementing real-part inverse 2D FFT via <code>tf.math.real(tf.signal.fft2d(tf.complex(shifted, -tf.zeros_like(shifted)))) / 1024.0</code> uses pure TensorFlow ops only, runs on TF 2.16.2 through 2.22.0, and matches <code>keras.ops.ifft2</code> bit-for-bit (<b>0.0</b> diff) on both GPU and CPU.</li>
+      <li><b>Cell 2 fallback:</b> Cell 2 tries <code>keras.models.load_model</code> first; if deserialisation raises any exception, it calls <code>build_network()</code> (identical layer names and shapes) and loads weights directly from the same <code>.keras</code> file via <code>model.load_weights</code>.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Environment (CPU)</th>
+            <th>Python / TF / Keras / NumPy</th>
+            <th>Cell 2 load path</th>
+            <th>Cell 2 → Cell 3 (4,502 test indices)</th>
+            <th>Cell 1 smoke (256 imgs, 1+1 ep)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Older Keras 3</td>
+            <td>3.12.13 / 2.16.2 / 3.3.3 / 1.26.4</td>
+            <td><code>rebuilt + load_weights (TypeError)</code></td>
+            <td><b>PASS</b> (4,502 / 4,502 · max diff 0.0)</td>
+            <td><b>PASS</b> (5.4 s)</td>
+          </tr>
+          <tr>
+            <td>Mid Keras 3</td>
+            <td>3.12.13 / 2.18.1 / 3.8.0 / 2.0.2</td>
+            <td><code>rebuilt + load_weights (TypeError)</code></td>
+            <td><b>PASS</b> (4,502 / 4,502 · max diff 0.0)</td>
+            <td><b>PASS</b> (5.8 s)</td>
+          </tr>
+          <tr class="hl-row">
+            <td><b>Project (<code>uv.lock</code>)</b></td>
+            <td><b>3.12.13 / 2.21.0 / 3.15.1 / 2.5.5</b></td>
+            <td><code>load_model</code></td>
+            <td><b>PASS</b> (4,502 / 4,502 · max diff 0.0)</td>
+            <td><b>PASS</b> (6.3 s)</td>
+          </tr>
+          <tr>
+            <td>Latest TF 2.22</td>
+            <td>3.12.13 / 2.22.0 / 3.15.1 / 2.5.5</td>
+            <td><code>load_model</code></td>
+            <td><b>PASS</b> (4,502 / 4,502 · max diff 0.0)</td>
+            <td><b>PASS</b> (5.0 s)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2 class="section-head" data-toc="Quick check" data-level="check">Quick Check</h2>
+  <div class="quiz-group">
+    <div class="quiz-item" data-explain="Keras 3.15 writes newer config keys that Keras 3.3 and 3.8 reject with TypeError on full load_model. Rebuilding the exact architecture in code and loading the weights from the same .keras file yields 0.0 probability difference on all 4,502 test images without changing the submitted model file.">
+      <p class="quiz-q">1. Why does Cell 2 fall back to <code>build_network()</code> plus <code>model.load_weights()</code> if <code>keras.models.load_model()</code> raises an exception?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="false">Because <code>s4126139_project1_model.keras</code> stores only weights and no layer configs.</button>
+        <button type="button" class="quiz-opt" data-correct="true">So the same Keras 3.15 <code>.keras</code> archive still loads identically if the grader runs an older Keras 3 release (such as 3.3 or 3.8) that rejects newer JSON config keys.</button>
+        <button type="button" class="quiz-opt" data-correct="false">To retrain the <code>Normalization</code> layer on <code>instructor_dataset.npz</code> at grading time.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="quiz-item" data-explain="keras.ops.ifft2 is missing in Keras 3.3, and tf.signal.ifft2d differs from keras.ops.ifft2 on GPU cuFFT by 2.86e-6. Calling tf.signal.fft2d on the real input and dividing by 1,024 uses pure TensorFlow ops and matches keras.ops.ifft2 bit-for-bit on both GPU and CPU.">
+      <p class="quiz-q">2. Why does <code>SpectralInverse2D</code> in the reduced notebook use <code>tf.signal.fft2d(...) / 1024.0</code> instead of <code>keras.ops.ifft2</code> or <code>tf.signal.ifft2d</code>?</p>
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" data-correct="true">It uses pure TensorFlow ops compatible down to TF 2.16.2 / Keras 3.3.3 while matching <code>keras.ops.ifft2</code> bit-for-bit on both GPU and CPU.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because <code>tf.signal.fft2d</code> runs 10 times faster than <code>ifft2d</code>.</button>
+        <button type="button" class="quiz-opt" data-correct="false">Because <code>keras.ops.ifft2</code> was removed in Keras 3.15.</button>
+      </div>
+      <div class="quiz-feedback" aria-live="polite"></div>
+    </div>
+
+    <button type="button" class="btn-reset quiz-reset">Reset quiz</button>
+  </div>
+
   <div class="repo-strip">
-    <b>Final three submission files at repo root (planned):</b> <code>s4126139_project1_model.keras</code> · <code>s4126139_project1_reduced_notebook.ipynb</code> · <code>s4126139_project1_report.pdf</code>.
+    <b>Final submission files &amp; Step 7 artefacts:</b> <code>s4126139_project1_model.keras</code> · <code>s4126139_project1_reduced_notebook.ipynb</code> · <code>s4126139_project1_report.pdf</code> · <code>notebooks/07_submission.ipynb</code> · <code>artifacts/step7_proofs.json</code> · <code>report/report.ipynb</code> (Sections 1, 8, 9).
   </div>
 
   <nav class="pager" aria-label="Chapter pagination">
     <a href="step-6.html">← Previous: Step 6 · Final Evaluation</a>
-    <a href="concepts.html">Open Concepts Library →</a>
+    <a href="index.html">Back to Project Map →</a>
   </nav>
 </main>
 
