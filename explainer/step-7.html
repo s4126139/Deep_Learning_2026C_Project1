@@ -86,13 +86,13 @@
       <ul>
         <li><b>Proof 1 (GPU equivalence):</b> Rewritten TF-ops Cell 1 switched to the 20,996-image training split (4,096-image clean adapt) reproduces Step 5 rehearsal teacher seed 0 (<b>4,502 / 4,502</b>, 86.65%) and student seed 0 (<b>4,502 / 4,502</b>, 86.96%) identically.</li>
         <li><b>Proof 2 (GPU verbatim Cell 1):</b> Exact submitted Cell 1 trains all 11 networks on 25,498 images without modifying <code>s4126139_project1_model.keras</code>, producing bit-for-bit identical weights (<b>max diff 0.0</b>) and <b>30,000 / 30,000</b> identical predictions (<b>max prob diff 0.0</b>).</li>
-        <li><b>Proof 5 (CPU full run):</b> Full fresh-kernel CPU Cell 1 → Cell 3 run in the isolated <code>uv.lock</code> environment measures exact CPU retraining time (~75 min) on an idle machine.</li>
+        <li><b>Proof 5 (CPU full run, PASSED):</b> Full fresh-kernel CPU Cell 1 → Cell 3 in the isolated <code>uv.lock</code> environment trained all 11 networks in <b>84.0 min</b> (79,737 params, Cell 3 inference <b>0.0420 ms/img</b>), agreeing with the GPU-trained <code>.keras</code> model on <b>28,510 / 30,000</b> images and <b>4,247 / 4,502</b> test indices (255 differences, confirming cross-hardware sensitivity).</li>
       </ul>
     </article>
     <article class="compare-card">
       <h3>Path B: Cell 2 (Load Saved Model) → Cell 3</h3>
       <ul>
-        <li><b>Proof 3 (CPU project env):</b> With a temporary copy of <code>student_dataset.npz</code> named <code>instructor_dataset.npz</code> (deleted immediately after), Cell 2 → Cell 3 loads via <code>load_model</code>, prints 79,737 trainable params and wall time, and matches Step 6's saved test predictions <b>4,502 / 4,502</b> (<b>max prob diff 0.0</b>).</li>
+        <li><b>Proof 3 &amp; clean-host timing (CPU project env):</b> With a temporary copy of <code>student_dataset.npz</code> named <code>instructor_dataset.npz</code> (deleted immediately after), Cell 2 → Cell 3 loads via <code>load_model</code>, prints 79,737 trainable params and <b>0.0390 ms/img</b> (1,171.4 ms on 30,000 images on an idle host), and matches Step 6's saved test predictions <b>4,502 / 4,502</b> (<b>max prob diff 0.0</b>). Interleaved 21-round timing confirmed TF-ops layers match Step 6's layers (1.003× on 4,502 images; 0.995× on 30,000).</li>
         <li><b>No dataset leakage:</b> In Proof 4, Cell 2 → Cell 3 runs inside an isolated temporary directory that does not contain <code>student_dataset.npz</code>, proving Cell 2 cannot read training data.</li>
         <li><b>Consistency audit:</b> <code>notebooks/07_submission.ipynb</code> checks model file, reduced notebook, and report programmatically so architecture, parameters, recipe, seeds, epochs, and accuracies agree.</li>
       </ul>
