@@ -1,0 +1,60 @@
+{
+ "rule": "first clean-band test image of class f that the model classifies as f",
+ "dataset_index": 241,
+ "true": "f",
+ "pred": "f",
+ "probs": [
+  0.0012868434423580766,
+  0.006248618476092815,
+  0.011987483128905296,
+  0.0033187237568199635,
+  0.008545052260160446,
+  0.9527079463005066,
+  0.002016073791310191,
+  0.006885549519211054,
+  0.007003679405897856
+ ],
+ "classes": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "g",
+  "h",
+  "k"
+ ],
+ "params": {
+  "spectrum": 0,
+  "inv_spec": 0,
+  "norm_inv": 0,
+  "add_coords": 0,
+  "s1_c1": 888,
+  "s1_c2": 5208,
+  "s1_pool": 0,
+  "s2_c1": 10416,
+  "s2_c2": 20784,
+  "s2_pool": 0,
+  "s3_c1": 41568,
+  "gap": 0,
+  "probs": 873
+ },
+ "nontrain": {
+  "spectrum": 0,
+  "inv_spec": 0,
+  "norm_inv": 3,
+  "add_coords": 0,
+  "s1_c1": 0,
+  "s1_c2": 0,
+  "s1_pool": 0,
+  "s2_c1": 0,
+  "s2_c2": 0,
+  "s2_pool": 0,
+  "s3_c1": 0,
+  "gap": 0,
+  "probs": 0
+ },
+ "total_trainable": 79737,
+ "colour_clip_percentile": 98
+}
