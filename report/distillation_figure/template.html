@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the teachers write one training target</title>
+<script>
+(function initHostMode() {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const hasHost = () => getComputedStyle(root).getPropertyValue("--background").trim() !== "";
+  const read = () => { try { const v = localStorage.getItem("vx-theme"); return v === "light" || v === "dark" ? v : "dark"; } catch { return "dark"; } };
+  const write = (t) => { try { localStorage.setItem("vx-theme", t); } catch {} };
+  const apply = () => {
+    if (hasHost()) { delete root.dataset.standalone; delete root.dataset.theme; return false; }
+    root.dataset.standalone = "true";
+    if (!root.dataset.theme) root.dataset.theme = params.get("theme") === "light" || params.get("theme") === "dark" ? params.get("theme") : read();
+    return true;
+  };
+  apply();
+  const bind = () => {
+    if (!apply()) return;
+    const btn = document.getElementById("vx-theme-toggle");
+    if (!btn) return;
+    const sync = () => { const d = root.dataset.theme === "dark"; btn.textContent = d ? "Light mode" : "Dark mode"; btn.setAttribute("aria-pressed", String(!d)); };
+    sync();
+    btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; write(root.dataset.theme); sync(); });
+  };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", bind, { once: true }) : bind();
+})();
+</script>
+<style>
+:root {
+  --vx-page: var(--background, #0b0d11);
+  --vx-fg: var(--foreground, #e6e8ec);
+  --vx-muted: var(--muted-foreground, #8e96a4);
+  --vx-surface: var(--card, #12151c);
+  --vx-surface-2: var(--secondary, #191d27);
+  --vx-border: var(--border, rgba(255,255,255,0.1));
+  --vx-border-strong: rgba(148,163,184,0.3);
+  --vx-ring: var(--ring, #5ea1ff);
+  --vx-accent: var(--primary, #5ea1ff);
+  --vx-accent-soft: var(--accent-surface, rgba(94,161,255,0.14));
+  --vx-teacher: var(--vx-accent);
+  --vx-label: #f5b942;
+  --vx-student: #2dd4bf;
+  --vx-danger: var(--destructive, #f87171);
+  --vx-radius: var(--radius, 10px);
+  --vx-font: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --vx-mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+}
+html[data-standalone="true"][data-theme="light"] {
+  --vx-page: #f8f9fb; --vx-fg: #14171f; --vx-muted: #596273;
+  --vx-surface: #ffffff; --vx-surface-2: #f1f3f7;
+  --vx-border: rgba(15,23,42,0.11); --vx-border-strong: rgba(15,23,42,0.26);
+  --vx-ring: #2563eb; --vx-accent: #2563eb; --vx-accent-soft: rgba(37,99,235,0.1);
+  --vx-label: #b45309; --vx-student: #0d9488; --vx-danger: #dc2626;
+}
+body { margin: 0; padding: 0; color: var(--vx-fg); font-family: var(--vx-font); font-size: 15px; line-height: 1.55; background: transparent; }
+html[data-standalone="true"] body { background: var(--vx-page); }
+.vx-topnav, .vx-hero { display: none; }
+html[data-standalone="true"] .vx-topnav { display: flex; position: sticky; top: 0; z-index: 5; gap: 6px 14px; align-items: center; padding: 8px 16px; background: color-mix(in srgb, var(--vx-page) 92%, transparent); border-bottom: 1px solid var(--vx-border); backdrop-filter: blur(6px); font-size: 13px; flex-wrap: wrap; }
+.vx-topnav a { color: var(--vx-muted); text-decoration: none; }
+.vx-topnav a:hover { color: var(--vx-fg); }
+.vx-topnav .brand { font-weight: 600; color: var(--vx-fg); margin-right: auto; }
+.vx-progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--vx-accent); width: 0; }
+html[data-standalone="true"] .vx-site { max-width: 920px; margin: 0 auto; padding: 28px 24px 72px; }
+@media (max-width: 560px) { html[data-standalone="true"] .vx-site { padding: 20px 14px 56px; } }
+html[data-standalone="true"] .vx-hero { display: block; margin-bottom: 8px; }
+.vx-hero .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--vx-accent); }
+.vx-hero h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; }
+@media (max-width: 560px) { .vx-hero h1 { font-size: 25px; } }
+.vx-hero p { color: var(--vx-muted); margin: 0; max-width: 680px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { font-size: 12px; border: 1px solid var(--vx-border); border-radius: 999px; padding: 2px 10px; color: var(--vx-muted); }
+.chip.def { border-color: var(--vx-accent); color: var(--vx-fg); }
+.vx-section { border-top: 1px solid var(--vx-border); padding-top: 22px; margin-top: 26px; }
+.vx-section h2 { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
+.vx-section h2 .num { color: var(--vx-muted); font-weight: 500; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.lead { color: var(--vx-muted); margin: 0 0 14px; max-width: 720px; }
+figure { margin: 0; }
+figcaption { font-size: 13px; color: var(--vx-muted); margin-top: 8px; }
+.plot { width: 100%; min-width: 0; }
+svg.chart { width: 100%; height: auto; display: block; font-family: var(--vx-font); overflow: visible; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 12px; }
+.controls .group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.controls .sep { width: 1px; height: 22px; background: var(--vx-border); margin: 0 4px; }
+button.vx-btn { font: inherit; font-size: 13px; color: var(--vx-fg); background: var(--vx-surface-2); border: 1px solid var(--vx-border); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+button.vx-btn:hover { border-color: var(--vx-border-strong); }
+button.vx-btn[aria-pressed="true"] { background: var(--vx-accent-soft); border-color: var(--vx-accent); color: var(--vx-fg); }
+button.vx-btn.small { font-size: 12px; padding: 3px 8px; }
+.stepnum { font-size: 13px; color: var(--vx-muted); font-variant-numeric: tabular-nums; min-width: 70px; }
+:focus-visible { outline: 2px solid var(--vx-ring); outline-offset: 2px; }
+.inspector { border-left: 3px solid var(--vx-accent); background: var(--vx-surface); border-radius: 0 var(--vx-radius) var(--vx-radius) 0; padding: 12px 14px; margin-top: 10px; }
+.inspector h3 { margin: 0 0 4px; font-size: 16px; }
+.inspector p { margin: 0; font-size: 14px; }
+.inspector .facts { font-size: 13px; color: var(--vx-muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.mono, code { font-family: var(--vx-mono); font-size: 12.5px; }
+.num-t { color: var(--vx-teacher); font-weight: 600; }
+.num-l { color: var(--vx-label); font-weight: 600; }
+.num-s { color: var(--vx-student); font-weight: 600; }
+.excard { display: flex; gap: 16px 20px; flex-wrap: wrap; align-items: flex-start; background: var(--vx-surface); border: 1px solid var(--vx-border); border-radius: var(--vx-radius); padding: 14px; }
+.excard canvas { image-rendering: pixelated; width: 128px; height: 128px; display: block; border-radius: 4px; border: 1px solid var(--vx-border); }
+.excard .pixcap { font-size: 11.5px; color: var(--vx-muted); margin-top: 4px; max-width: 128px; }
+.excard dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font-size: 14px; font-variant-numeric: tabular-nums; align-content: start; }
+.excard dt { color: var(--vx-muted); }
+.excard dd { margin: 0; }
+.excard .side { flex: 1 1 260px; min-width: 0; }
+.excard .rule { font-size: 12.5px; color: var(--vx-muted); margin-top: 8px; }
+.band { display: inline-block; font-size: 12px; border-radius: 999px; padding: 0 8px; border: 1px solid var(--vx-border-strong); }
+.slider { background: var(--vx-surface); border: 1px solid var(--vx-border); border-radius: var(--vx-radius); padding: 10px 14px 8px; margin: 4px 0 12px; }
+.slider label { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; flex-wrap: wrap; }
+.slider label b { font-variant-numeric: tabular-nums; }
+.slider .track { position: relative; padding-top: 4px; }
+.slider input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--vx-accent); }
+.slider .ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--vx-muted); font-variant-numeric: tabular-nums; position: relative; height: 18px; }
+.slider .mark { position: absolute; top: 0; transform: translateX(-50%); color: var(--vx-accent); white-space: nowrap; }
+.slider .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.readout { font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+.readout .eq { font-family: var(--vx-mono); font-size: 13px; background: var(--vx-surface-2); border-radius: 6px; padding: 6px 10px; margin: 6px 0; overflow-wrap: anywhere; }
+.legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--vx-muted); margin: 2px 0 8px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.legend i.dot { border-radius: 50%; }
+.legend i.tick { width: 3px; border-radius: 0; }
+.tchips { display: flex; gap: 4px; flex-wrap: wrap; margin: 2px 0 6px; }
+.tchips button { min-width: 34px; }
+.dimmable { transition: opacity .2s; }
+.vx-dim { opacity: 0.18; }
+.node { cursor: pointer; }
+.node rect.box { fill: var(--vx-surface); stroke: var(--vx-border-strong); stroke-width: 1; transition: stroke .2s; }
+.node.active rect.box { stroke: var(--vx-accent); stroke-width: 2.4; }
+.node.done rect.box { stroke: color-mix(in srgb, var(--vx-accent) 45%, var(--vx-border-strong)); }
+.conn { fill: none; stroke: var(--vx-border-strong); stroke-width: 1.5; }
+.conn.live { stroke: var(--vx-accent); }
+.pulse { fill: var(--vx-accent); }
+.t-name { font-size: 12px; font-weight: 600; fill: var(--vx-fg); }
+.t-small { font-size: 11px; fill: var(--vx-muted); }
+.t-val { font-size: 10.5px; fill: var(--vx-fg); font-variant-numeric: tabular-nums; }
+.t-axis { font-size: 11px; fill: var(--vx-muted); font-variant-numeric: tabular-nums; }
+.t-cls { font-size: 13px; fill: var(--vx-fg); font-weight: 600; }
+.t-cls.lab { fill: var(--vx-label); }
+.grid { stroke: var(--vx-border); stroke-width: 1; }
+aside.callout { border-left: 3px solid var(--vx-label); padding: 8px 12px; background: var(--vx-surface); border-radius: 0 8px 8px 0; margin-top: 14px; font-size: 14px; }
+aside.callout b { color: var(--vx-fg); }
+.vx-footer { border-top: 1px solid var(--vx-border); margin-top: 28px; padding-top: 20px; }
+.vx-footer h2 { font-size: 21px; margin: 0 0 6px; }
+.quiz .opts { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.quiz .why { font-size: 14px; color: var(--vx-muted); min-height: 1.5em; }
+.takeaways li { margin: 4px 0; }
+.prov { font-size: 12.5px; color: var(--vx-muted); margin-top: 16px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<nav class="vx-topnav" aria-label="Chapters">
+  <span class="brand">Distillation</span>
+  <a href="#example">01 Image</a>
+  <a href="#teachers">02 Teachers</a>
+  <a href="#temperature">03 Temperature</a>
+  <a href="#blend">04 Blend</a>
+  <a href="#student">05 Student</a>
+  <a href="#streak">06 Streaks</a>
+  <a href="#takeaways">Check</a>
+  <button class="vx-btn" id="vx-theme-toggle" type="button">Light mode</button>
+  <span class="vx-progress" id="vx-progress"></span>
+</nav>
+<main class="vx-site">
+  <header class="vx-hero">
+    <div class="kicker">COSC3007 Project 1 · knowledge distillation</div>
+    <h1 id="hero-title"></h1>
+    <p id="hero-goal"></p>
+    <div class="chips" id="hero-chips"></div>
+  </header>
+  <article class="vx-article">
+    <section class="vx-section" id="example">
+      <h2><span class="num">01</span>Every training image gets its own target</h2>
+      <p class="lead" id="ex-lead"></p>
+      <div class="controls"><div class="group" role="group" aria-label="Example image" id="ex-tabs"></div></div>
+      <div class="excard">
+        <div><canvas id="ex-canvas" width="32" height="32" aria-label="The stored spectrum of the selected image"></canvas><div class="pixcap" id="ex-pixcap"></div></div>
+        <div class="side">
+          <dl id="ex-facts"></dl>
+          <div class="plot" id="band-plot"><svg class="chart" id="band-svg" role="img" aria-labelledby="band-title"><title id="band-title">Where this image's line_ratio falls among the three bands</title></svg></div>
+          <div class="rule" id="ex-rule"></div>
+        </div>
+      </div>
+      <h3 style="font-size:16px;margin:20px 0 4px">The path from image to target</h3>
+      <div class="controls">
+        <div class="group">
+          <button class="vx-btn" id="prev" type="button" aria-label="Previous step">← Prev</button>
+          <button class="vx-btn" id="play" type="button" aria-pressed="false">Play</button>
+          <button class="vx-btn" id="next" type="button" aria-label="Next step">Next →</button>
+          <span class="stepnum" id="stepnum"></span>
+        </div>
+      </div>
+      <figure>
+        <div class="plot" id="pipe-plot"><svg class="chart" id="pipe" role="img" aria-labelledby="pipe-title" tabindex="0"><title id="pipe-title">The steps from the stored image to the distillation target and the trained student's output</title></svg></div>
+        <figcaption>Click a step or use the arrow keys. Each small chart shows the class probabilities for this image; the amber triangle marks the given label.</figcaption>
+      </figure>
+      <div class="inspector" aria-live="polite"><h3 id="pipe-h"></h3><p id="pipe-p"></p></div>
+    </section>
+
+    <section class="vx-section" id="teachers">
+      <h2><span class="num">02</span>The teachers vote, and the mean keeps their doubt</h2>
+      <p class="lead" id="t-lead"></p>
+      <div class="legend"><span><i class="dot" style="background:var(--vx-teacher)"></i>one teacher</span><span><i style="background:var(--vx-accent-soft);border:1px solid var(--vx-teacher)"></i>mean of all teachers</span><span><i style="background:var(--vx-label)"></i>given label</span></div>
+      <div class="tchips" id="t-chips" role="group" aria-label="Highlight one teacher"></div>
+      <figure>
+        <div class="plot" id="teach-plot"><svg class="chart" id="teach" role="img" aria-labelledby="teach-title"><title id="teach-title">Each teacher's probability for each class as dots, with their mean as bars</title></svg></div>
+        <figcaption>Hover or tap a dot or a teacher button to follow one teacher across all classes; tap again to release.</figcaption>
+      </figure>
+      <div class="inspector" aria-live="polite"><p id="t-ins"></p></div>
+    </section>
+
+    <section class="vx-section" id="temperature">
+      <h2><span class="num">03</span>Temperature moves probability onto the runner-up classes</h2>
+      <p class="lead">The mean is turned back into log-probabilities, divided by T, and passed through softmax again. T = 1 changes nothing; a larger T flattens the distribution, so the small probabilities the teachers gave to other classes become visible to the student.</p>
+      <div class="slider">
+        <label for="t-slider"><span>Temperature T</span><b id="t-val"></b></label>
+        <div class="track"><input id="t-slider" type="range" min="1" max="5" step="0.1"></div>
+        <div class="ends" id="t-ends"></div>
+        <div class="presets" id="t-presets"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--vx-teacher)"></i>softened mean at this T</span><span><i style="border:1.5px dashed var(--vx-muted)"></i>mean before softening (T = 1)</span></div>
+      <figure>
+        <div class="plot" id="soft-plot"><svg class="chart" id="soft" role="img" aria-labelledby="soft-title"><title id="soft-title">The softened teacher mean at the chosen temperature against the unsoftened mean</title></svg></div>
+        <div class="plot" id="curve-plot" style="margin-top:10px"><svg class="chart" id="curve" role="img" aria-labelledby="curve-title"><title id="curve-title">Softened probability of the three largest classes as T goes from 1 to 5</title></svg></div>
+        <figcaption>Lower chart: the three classes with the largest mean, traced across the whole slider range; the vertical line is the current T.</figcaption>
+      </figure>
+      <div class="readout" id="t-read"></div>
+    </section>
+
+    <section class="vx-section" id="blend">
+      <h2><span class="num">04</span>The target is part label, part teachers</h2>
+      <p class="lead">The label is written as a one-hot vector (1 for the given class, 0 elsewhere). The target takes (1 − α) of it and α of the softened mean, so it always sums to 1.</p>
+      <div class="slider">
+        <label for="a-slider"><span>Teacher weight α</span><b id="a-val"></b></label>
+        <div class="track"><input id="a-slider" type="range" min="0" max="1" step="0.05"></div>
+        <div class="ends" id="a-ends"></div>
+        <div class="presets" id="a-presets"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--vx-label)"></i>label part (1 − α) · one-hot</span><span><i style="background:var(--vx-teacher)"></i>teacher part α · softened mean</span></div>
+      <figure>
+        <div class="plot" id="blend-plot"><svg class="chart" id="blendsvg" role="img" aria-labelledby="blend-title"><title id="blend-title">The distillation target as a stacked bar of label part and teacher part for each class</title></svg></div>
+        <figcaption id="blend-cap"></figcaption>
+      </figure>
+      <div class="readout" id="a-read"></div>
+    </section>
+
+    <section class="vx-section" id="student">
+      <h2><span class="num">05</span>What the trained student outputs on the same image</h2>
+      <p class="lead" id="s-lead"></p>
+      <div class="legend"><span><i style="background:var(--vx-label)"></i>target, label part</span><span><i style="background:var(--vx-teacher)"></i>target, teacher part</span><span><i style="background:var(--vx-student)"></i>student output</span><span><i class="tick" style="background:var(--vx-fg)"></i>teacher mean</span></div>
+      <figure>
+        <div class="plot" id="stu-plot"><svg class="chart" id="stu" role="img" aria-labelledby="stu-title"><title id="stu-title">Target at the submitted settings against the student's output, class by class</title></svg></div>
+        <figcaption id="s-cap"></figcaption>
+      </figure>
+      <div class="readout" id="s-read"></div>
+    </section>
+
+    <section class="vx-section" id="streak">
+      <h2><span class="num">06</span>On streak images the label counts for less</h2>
+      <p class="lead" id="r-lead"></p>
+      <div class="slider">
+        <label for="a2-slider"><span>Teacher weight α (same as chapter 04)</span><b id="a2-val"></b></label>
+        <div class="track"><input id="a2-slider" type="range" min="0" max="1" step="0.05"></div>
+        <div class="ends" id="a2-ends"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--vx-border-strong)"></i>label alone (α = 0)</span><span><i style="background:var(--vx-label)"></i>target, label part</span><span><i style="background:var(--vx-teacher)"></i>target, teacher part</span><span><i class="tick" style="background:var(--vx-fg)"></i>teacher mean</span><span><i style="background:var(--vx-student)"></i>student output</span></div>
+      <figure>
+        <div class="plot" id="cmp-plot"><svg class="chart" id="cmp" role="img" aria-labelledby="cmp-title"><title id="cmp-title">Probability asked for and given on the label class, for the three example images</title></svg></div>
+        <figcaption id="r-cap"></figcaption>
+      </figure>
+      <div class="readout" id="r-read"></div>
+      <aside class="callout" id="r-aside"></aside>
+    </section>
+  </article>
+
+  <footer class="vx-footer" id="takeaways">
+    <h2>Quick check</h2>
+    <div class="quiz">
+      <p id="quiz-q"></p>
+      <div class="opts" id="quiz-opts"></div>
+      <p class="why" id="quiz-why" aria-live="polite"></p>
+    </div>
+    <h2>Key takeaways</h2>
+    <ul class="takeaways" id="takeaways-list"></ul>
+    <p class="prov" id="prov"></p>
+  </footer>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svgEl = (t, a = {}, p = null) => { const e = document.createElementNS(SVG_NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); if (p) p.appendChild(e); return e; };
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = D.classes, NC = C.length, NT = D.examples[0].teacher_probs.length, S = D.source;
+const f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3), f1 = (v) => v.toFixed(1);
+const fmt = (n) => n.toLocaleString("en-US");
+const argmax = (a) => a.reduce((b, v, i) => (v > a[b] ? i : b), 0);
+const order = (a) => a.map((v, i) => i).sort((i, j) => a[j] - a[i]);
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+const maxAbs = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+const span = (cls, txt) => `<span class="${cls}">${txt}</span>`;
+
+// ---------- the exact target formula (_blend_kd_targets), in float64 ----------
+function soften(p, T) {
+  const l = p.map((v) => Math.log(Math.min(1, Math.max(1e-7, v))) / T);
+  const m = Math.max(...l); const e = l.map((v) => Math.exp(v - m)); const s = sum(e);
+  return e.map((v) => v / s);
+}
+const yOf = (e) => C.indexOf(e.label);
+function parts(e, T, a) {
+  const s = soften(e.teacher_mean, T), y = yOf(e);
+  const lab = C.map((_, c) => (c === y ? 1 - a : 0)), tea = s.map((v) => a * v);
+  return { soft: s, lab, tea, target: lab.map((v, c) => v + tea[c]) };
+}
+// The page's live formula reproduces the saved numbers at the submitted settings.
+D.examples.forEach((e) => {
+  const m = C.map((_, c) => sum(e.teacher_probs.map((t) => t[c])) / NT);
+  console.assert(maxAbs(m, e.teacher_mean) < 1e-9, "mean", e.key);
+  const p = parts(e, D.T, D.alpha);
+  console.assert(maxAbs(p.soft, e.soft) < 1e-6, "soft", e.key);
+  console.assert(maxAbs(p.target, e.target) < 1e-6, "target", e.key);
+});
+
+const state = { ex: 0, T: D.T, alpha: D.alpha, stage: 0, playing: false, hoverT: null, pinT: null };
+const ex = () => D.examples[state.ex];
+const isDefault = () => Math.abs(state.T - D.T) < 1e-9 && Math.abs(state.alpha - D.alpha) < 1e-9;
+const exByKey = (k) => D.examples.find((e) => e.key === k);
+
+// ---------- colour map for the stored spectrum ----------
+const VIR = [[0, 68, 1, 84], [0.25, 59, 82, 139], [0.5, 33, 145, 140], [0.75, 94, 201, 98], [1, 253, 231, 37]];
+function lut(t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < VIR.length; i++) if (t <= VIR[i][0]) {
+    const a = VIR[i - 1], b = VIR[i], u = (t - a[0]) / (b[0] - a[0]);
+    return [0, 1, 2].map((j) => Math.round(a[j + 1] + u * (b[j + 1] - a[j + 1])));
+  }
+  return VIR[VIR.length - 1].slice(1);
+}
+const urlCache = new Map();
+function paint(canvas, e) {
+  const v = e.image.flat(), lo = Math.min(...v), hi = Math.max(...v);
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(32, 32);
+  v.forEach((x, i) => { const [r, g, b] = lut(hi === lo ? 0 : (x - lo) / (hi - lo)); img.data.set([r, g, b, 255], 4 * i); });
+  ctx.putImageData(img, 0, 0);
+  return { lo, hi };
+}
+function imageURL(e) {
+  if (!urlCache.has(e.key)) { const c = document.createElement("canvas"); c.width = 32; c.height = 32; paint(c, e); urlCache.set(e.key, c.toDataURL()); }
+  return urlCache.get(e.key);
+}
+
+// ---------- shared chart frame (1 SVG unit = 1 CSS pixel; redrawn on resize) ----------
+function reset(svg, W, H) {
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  while (svg.childNodes.length > 1) svg.removeChild(svg.lastChild);
+}
+const widthOf = (id) => Math.max(280, Math.floor($(id).clientWidth));
+function frame(svg, W, H, m) {
+  reset(svg, W, H);
+  const band = (W - m.l - m.r) / NC;
+  const F = { W, H, m, band, xc: (c) => m.l + (c + 0.5) * band, y: (v) => H - m.b - v * (H - m.t - m.b), g: svgEl("g", {}, svg) };
+  [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+    svgEl("line", { x1: m.l, x2: W - m.r, y1: F.y(v), y2: F.y(v), class: "grid" }, F.g);
+    if (v === 0 || v === 0.5 || v === 1) svgEl("text", { x: m.l - 6, y: F.y(v) + 4, "text-anchor": "end", class: "t-axis" }, F.g).textContent = v === 0.5 ? "0.5" : String(v);
+  });
+  return F;
+}
+function classLabels(F, y) {
+  C.forEach((c, i) => {
+    svgEl("text", { x: F.xc(i), y: F.H - F.m.b + 17, "text-anchor": "middle", class: "t-cls" + (i === y ? " lab" : "") }, F.g).textContent = c;
+    if (i === y) svgEl("text", { x: F.xc(i), y: F.H - F.m.b + 30, "text-anchor": "middle", class: "t-small", fill: "var(--vx-label)", style: "fill:var(--vx-label)" }, F.g).textContent = "label";
+  });
+}
+
+// ---------- hero, tabs, example card ----------
+document.title = $("hero-title").textContent = `How ${NT} teachers write one training target`;
+$("hero-goal").innerHTML = `The ${fmt(S.student_params)}-parameter width-${S.student_width} model does not learn from the bare label. ${NT} width-${S.teacher_width} teachers predict each training image, their mean is softened with a temperature T, and the result is blended with the label using a weight α. Follow ${D.examples.length} real training images through each step. Method: ${S.reference}.`;
+$("hero-chips").innerHTML = [
+  `<span class="chip">${NT} teachers × ${fmt(S.teacher_params)} parameters</span>`,
+  `<span class="chip">student ${fmt(S.student_params)} parameters</span>`,
+  `<span class="chip def">submitted model: T = ${D.T}, α = ${D.alpha}</span>`,
+  `<span class="chip">${fmt(S.split.n_train)} training images only</span>`,
+].join("");
+$("ex-lead").textContent = `Each example below is a training image picked by a fixed rule. The teachers and student are the step 5 rehearsal of the final recipe: ${NT} width-${S.teacher_width} teachers trained on the ${fmt(S.split.n_train)} training images, and a width-${S.student_width} student (seed ${S.student.seed}) trained on their targets.`;
+
+const tabs = $("ex-tabs");
+D.examples.forEach((e, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "vx-btn"; b.textContent = e.title; b.dataset.ex = i;
+  b.addEventListener("click", () => setEx(i)); tabs.appendChild(b);
+});
+
+function renderCard() {
+  const e = ex(), { lo, hi } = paint($("ex-canvas"), e);
+  $("ex-pixcap").textContent = `Stored values, ${f2(lo)} (dark) to ${f2(hi)} (bright), centre = zero frequency.`;
+  const bandCol = e.band === "clean" ? "var(--vx-student)" : e.band === "streak" ? "var(--vx-danger)" : "var(--vx-label)";
+  $("ex-facts").innerHTML = [
+    ["Dataset index", fmt(e.dataset_index)], ["Training row", fmt(e.train_row)],
+    ["Given label", span("num-l", e.label)], ["line_ratio", f3(e.line_ratio)],
+    ["Band", `<span class="band" style="border-color:${bandCol};color:${bandCol}">${e.band}</span>`],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("ex-rule").textContent = `Rule: ${e.rule}.`;
+  drawBand();
+}
+function drawBand() {
+  const svg = $("band-svg"), W = widthOf("band-plot"), H = 58, e = ex();
+  reset(svg, W, H);
+  const tl = S.split.transition_low, tau = S.split.tau, lrs = D.examples.map((d) => d.line_ratio);
+  const lo = Math.floor(Math.min(...lrs, tl) * 2 - 1) / 2, hi = Math.ceil(Math.max(...lrs, tau) * 2 + 1) / 2;
+  const x = (v) => 8 + ((v - lo) / (hi - lo)) * (W - 16), y0 = 24;
+  [[lo, tl, "clean", "var(--vx-student)"], [tl, tau, "transition", "var(--vx-label)"], [tau, hi, "streak", "var(--vx-danger)"]].forEach(([a, b, name, col]) => {
+    svgEl("rect", { x: x(a), y: y0, width: x(b) - x(a), height: 8, fill: col, opacity: 0.35 }, svg);
+    svgEl("text", { x: (x(a) + x(b)) / 2, y: y0 + 22, "text-anchor": "middle", class: "t-small" }, svg).textContent = name;
+  });
+  [[tl, "transition_low"], [tau, "tau"]].forEach(([v, n]) => {
+    svgEl("line", { x1: x(v), x2: x(v), y1: y0 - 4, y2: y0 + 12, stroke: "var(--vx-muted)" }, svg);
+    svgEl("text", { x: x(v), y: y0 + 34, "text-anchor": "middle", class: "t-axis" }, svg).textContent = f2(v);
+  });
+  const xe = x(e.line_ratio);
+  svgEl("path", { d: `M${xe},${y0 - 2} l-6,-9 h12 z`, fill: "var(--vx-fg)" }, svg);
+  svgEl("text", { x: Math.min(Math.max(xe, 70), W - 70), y: 11, "text-anchor": "middle", class: "t-val" }, svg).textContent = `line_ratio ${f3(e.line_ratio)}`;
+}
+
+// ---------- chapter 01: pipeline ----------
+const STAGES = [
+  { id: "image", name: "Training image" }, { id: "teachers", name: `${NT} teachers` }, { id: "mean", name: "Mean" },
+  { id: "soft", name: "Soften (T)" }, { id: "blend", name: "Blend (α)" }, { id: "student", name: "Student" },
+];
+let pipeGeo = [];
+function stageVec(i, e, p) {
+  if (i === 2) return e.teacher_mean; if (i === 3) return p.soft; if (i === 4) return p.target; if (i === 5) return e.student_probs; return null;
+}
+function drawPipe() {
+  const svg = $("pipe"), W = widthOf("pipe-plot"), e = ex(), y = yOf(e), p = parts(e, state.T, state.alpha);
+  const vgap = 30;
+  let per = 2, gap = 30, nw = (W - gap) / 2;
+  for (const n of [6, 3, 2]) { const gg = n === 6 ? 20 : 30, w = Math.min(124, (W - (n - 1) * gg) / n); if (w >= 96 || n === 2) { per = n; gap = gg; nw = w; break; } }
+  const nh = 128, rows = Math.ceil(STAGES.length / per), totW = per * nw + (per - 1) * gap, x0 = (W - totW) / 2;
+  const H = rows * nh + (rows - 1) * vgap + 4;
+  reset(svg, W, H);
+  const defs = svgEl("defs", {}, svg);
+  const mk = svgEl("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--vx-border-strong)" }, mk);
+  const mk2 = svgEl("marker", { id: "arr2", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--vx-accent)" }, mk2);
+  pipeGeo = STAGES.map((_, i) => {
+    const r = Math.floor(i / per), k = i % per, col = r % 2 ? per - 1 - k : k;
+    return { x: x0 + col * (nw + gap), y: r * (nh + vgap), w: nw, h: nh, r };
+  });
+  const conns = svgEl("g", {}, svg);
+  pipeGeo.forEach((g, i) => {
+    if (!i) return;
+    const a = pipeGeo[i - 1]; let d;
+    if (a.r === g.r) { const rev = g.x < a.x; d = rev ? `M${a.x - 2},${a.y + 58} H${g.x + g.w + 3}` : `M${a.x + a.w + 2},${a.y + 58} H${g.x - 3}`; }
+    else d = `M${a.x + a.w / 2},${a.y + a.h + 2} V${g.y - 3}`;
+    const live = i <= state.stage;
+    svgEl("path", { d, class: "conn" + (live ? " live" : ""), "marker-end": live ? "url(#arr2)" : "url(#arr)", id: `conn${i}` }, conns);
+  });
+  pipeGeo.forEach((g, i) => {
+    const st = STAGES[i];
+    const node = svgEl("g", { class: "node" + (i === state.stage ? " active" : i < state.stage ? " done" : ""), "data-stage": i, tabindex: 0, role: "button", "aria-label": `Step ${i + 1}: ${st.name}` }, svg);
+    svgEl("rect", { class: "box", x: g.x, y: g.y, width: g.w, height: g.h, rx: 8 }, node);
+    svgEl("text", { x: g.x + g.w / 2, y: g.y + 17, "text-anchor": "middle", class: "t-name" }, node).textContent = st.name;
+    const px = g.x + 10, pw = g.w - 20, py = g.y + 26, ph = 60, bw = pw / NC;
+    if (i === 0) {
+      const im = svgEl("image", { x: g.x + g.w / 2 - 31, y: py, width: 62, height: 62, href: imageURL(e), preserveAspectRatio: "none" }, node);
+      im.style.imageRendering = "pixelated";
+    } else {
+      svgEl("line", { x1: px, x2: px + pw, y1: py + ph, y2: py + ph, class: "grid" }, node);
+      svgEl("path", { d: `M${px + (y + 0.5) * bw},${py + ph + 2} l-3.5,6 h7 z`, fill: "var(--vx-label)" }, node);
+      if (i === 1) {
+        e.teacher_probs.forEach((t, ti) => t.forEach((v, c) => svgEl("circle", { cx: px + (c + 0.2 + 0.6 * ti / (NT - 1)) * bw, cy: py + ph - v * ph, r: 1.5, fill: "var(--vx-teacher)", opacity: 0.75 }, node)));
+      } else if (i === 4) {
+        C.forEach((_, c) => {
+          const hl = p.lab[c] * ph, ht = p.tea[c] * ph;
+          if (hl > 0) svgEl("rect", { x: px + c * bw + 1, y: py + ph - hl, width: bw - 2, height: hl, fill: "var(--vx-label)" }, node);
+          svgEl("rect", { x: px + c * bw + 1, y: py + ph - hl - ht, width: bw - 2, height: ht, fill: "var(--vx-teacher)" }, node);
+        });
+      } else {
+        const v = stageVec(i, e, p), col = i === 5 ? "var(--vx-student)" : "var(--vx-teacher)";
+        v.forEach((q, c) => svgEl("rect", { x: px + c * bw + 1, y: py + ph - q * ph, width: bw - 2, height: q * ph, fill: col }, node));
+      }
+    }
+    const [c1, c2] = pipeCaption(i, e, p);
+    svgEl("text", { x: g.x + g.w / 2, y: g.y + g.h - 22, "text-anchor": "middle", class: "t-small" }, node).textContent = c1;
+    svgEl("text", { x: g.x + g.w / 2, y: g.y + g.h - 8, "text-anchor": "middle", class: "t-small" }, node).textContent = c2;
+  });
+  svgEl("circle", { id: "pulse", r: 5, class: "pulse", opacity: 0 }, svg);
+}
+function votes(e) {
+  const cnt = C.map(() => 0); e.teacher_probs.forEach((t) => cnt[argmax(t)]++);
+  const top = argmax(cnt); return { cnt, top, n: cnt[top] };
+}
+function pipeCaption(i, e, p) {
+  const y = yOf(e);
+  if (i === 0) return [`label ${e.label}`, `${e.band} band`];
+  if (i === 1) { const v = votes(e); return [`${v.n} of ${NT} pick ${C[v.top]}`, `${e.label}: ${f2(Math.min(...e.teacher_probs.map((t) => t[y])))} to ${f2(Math.max(...e.teacher_probs.map((t) => t[y])))}`]; }
+  const v = stageVec(i, e, p), top = argmax(v);
+  if (i === 3) return [`T = ${f1(state.T)}`, `top ${C[top]} ${f2(v[top])}`];
+  if (i === 4) return [`α = ${f2(state.alpha)}`, `label ${e.label} ${f2(v[y])}`];
+  if (i === 5) return [`top ${C[top]} ${f2(v[top])}`, `seed ${S.student.seed}`];
+  return [`top ${C[top]} ${f2(v[top])}`, `label ${e.label} ${f2(v[y])}`];
+}
+function pipeText() {
+  const e = ex(), y = yOf(e), p = parts(e, state.T, state.alpha), i = state.stage, L = e.label;
+  const m = e.teacher_mean, om = order(m), settings = isDefault() ? `the submitted values` : `changed in chapters 03 and 04; the submitted values are T = ${D.T}, α = ${D.alpha}`;
+  const T = [
+    () => `Training row ${fmt(e.train_row)} (dataset index ${fmt(e.dataset_index)}): a ${e.image.length}×${e.image[0].length} stored spectrum with given label ${span("num-l", L)}, line_ratio ${f3(e.line_ratio)}, ${e.band} band.`,
+    () => { const v = votes(e); return `Each width-${S.teacher_width} teacher (${fmt(S.teacher_params)} parameters) outputs ${NC} probabilities. ${v.n} of ${NT} put the most on ${C[v.top]}; for the label ${L} they give between ${span("num-t", f3(Math.min(...e.teacher_probs.map((t) => t[y]))))} and ${span("num-t", f3(Math.max(...e.teacher_probs.map((t) => t[y]))))}.`; },
+    () => `The average of the ${NT} rows: ${C[om[0]]} ${span("num-t", f3(m[om[0]]))}, runner-up ${C[om[1]]} ${span("num-t", f3(m[om[1]]))}; the label ${L} gets ${span("num-t", f3(m[y]))}.`,
+    () => { const s = p.soft; return `Dividing the log-probabilities by T = ${f1(state.T)} and renormalising moves ${C[om[0]]} from ${f3(m[om[0]])} to ${span("num-t", f3(s[om[0]]))} and ${C[om[1]]} from ${f3(m[om[1]])} to ${span("num-t", f3(s[om[1]]))} (${settings}).`; },
+    () => `Target = (1 − α) · one-hot + α · softened. With α = ${f2(state.alpha)} the label ${L} gets ${span("num-l", f3(p.lab[y]))} + ${span("num-t", f3(p.tea[y]))} = ${f3(p.target[y])}; the other ${NC - 1} classes share ${f3(1 - p.target[y])} (${settings}).`,
+    () => { const s = e.student_probs, t = argmax(s); return `After training on these targets, the width-${S.student_width} student (${fmt(S.student_params)} parameters, seed ${S.student.seed}) gives ${C[t]} ${span("num-s", f3(s[t]))} and the label ${L} ${span("num-s", f3(s[y]))}. It was trained with T = ${D.T} and α = ${D.alpha}, so this output does not move with the sliders.`; },
+  ];
+  $("pipe-h").textContent = `Step ${i + 1} of ${STAGES.length}: ${STAGES[i].name}`;
+  $("pipe-p").innerHTML = T[i]();
+  $("stepnum").textContent = `step ${i + 1} / ${STAGES.length}`;
+}
+let pulseRAF = 0;
+function animatePulse(i) {
+  cancelAnimationFrame(pulseRAF);
+  const path = $(`conn${i}`), dot = $("pulse");
+  if (!path || !dot || reduceMotion) return;
+  const L = path.getTotalLength(), t0 = performance.now(), dur = 600;
+  const step = (now) => {
+    const u = Math.min(1, (now - t0) / dur), pt = path.getPointAtLength(u * L);
+    dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y); dot.setAttribute("opacity", u < 1 ? 1 : 0);
+    if (u < 1) pulseRAF = requestAnimationFrame(step);
+  };
+  pulseRAF = requestAnimationFrame(step);
+}
+function setStage(i, animate = false) {
+  const prev = state.stage;
+  state.stage = (i + STAGES.length) % STAGES.length;
+  drawPipe(); pipeText();
+  if (animate && state.stage === prev + 1) animatePulse(state.stage);
+}
+let playTimer = 0;
+function setPlaying(on) {
+  state.playing = on; $("play").textContent = on ? "Pause" : "Play"; $("play").setAttribute("aria-pressed", String(on));
+  clearInterval(playTimer);
+  if (on) { if (state.stage === STAGES.length - 1) setStage(0); playTimer = setInterval(() => { if (state.stage === STAGES.length - 1) setPlaying(false); else setStage(state.stage + 1, true); }, 1500); }
+}
+$("prev").addEventListener("click", () => { setPlaying(false); setStage(state.stage - 1); });
+$("next").addEventListener("click", () => { setPlaying(false); setStage(state.stage + 1, true); });
+$("play").addEventListener("click", () => setPlaying(!state.playing));
+$("pipe").addEventListener("click", (ev) => { const n = ev.target.closest("[data-stage]"); if (n) { setPlaying(false); setStage(+n.dataset.stage); } });
+$("pipe").addEventListener("keydown", (ev) => {
+  const n = ev.target.closest("[data-stage]");
+  if (n && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); setPlaying(false); setStage(+n.dataset.stage); return; }
+  if (ev.key === "ArrowRight") { ev.preventDefault(); setPlaying(false); setStage(state.stage + 1, true); }
+  if (ev.key === "ArrowLeft") { ev.preventDefault(); setPlaying(false); setStage(state.stage - 1); }
+});
+
+// ---------- chapter 02: teachers ----------
+const tchips = $("t-chips");
+for (let t = 0; t < NT; t++) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "vx-btn small"; b.textContent = `s${t}`; b.dataset.teacher = t;
+  b.setAttribute("aria-label", `Teacher seed ${t}`); b.setAttribute("aria-pressed", "false"); tchips.appendChild(b);
+}
+const activeT = () => (state.pinT !== null ? state.pinT : state.hoverT);
+function drawTeachers() {
+  const svg = $("teach"), W = widthOf("teach-plot"), H = 250, e = ex(), y = yOf(e), at = activeT();
+  const F = frame(svg, W, H, { l: 30, r: 6, t: 22, b: 36 });
+  const bw = F.band * 0.78;
+  e.teacher_mean.forEach((v, c) => {
+    svgEl("rect", { x: F.xc(c) - bw / 2, y: F.y(v), width: bw, height: F.y(0) - F.y(v), fill: "var(--vx-accent-soft)", stroke: "var(--vx-teacher)", "stroke-width": 1.2 }, F.g);
+    svgEl("text", { x: F.xc(c), y: F.y(Math.max(v, ...e.teacher_probs.map((t) => t[c]))) - 8, "text-anchor": "middle", class: "t-val" }, F.g).textContent = f2(v);
+  });
+  classLabels(F, y);
+  const dx = (ti) => (ti / (NT - 1) - 0.5) * bw * 0.84;
+  if (at !== null) {
+    svgEl("polyline", { points: e.teacher_probs[at].map((v, c) => `${F.xc(c) + dx(at)},${F.y(v)}`).join(" "), fill: "none", stroke: "var(--vx-fg)", "stroke-width": 1.4, opacity: 0.7 }, F.g);
+  }
+  e.teacher_probs.forEach((t, ti) => t.forEach((v, c) => {
+    svgEl("circle", { cx: F.xc(c) + dx(ti), cy: F.y(v), r: at === ti ? 5 : 3.4, fill: at === ti ? "var(--vx-fg)" : "var(--vx-teacher)", stroke: "var(--vx-surface)", "stroke-width": 0.8,
+      class: "dimmable" + (at !== null && at !== ti ? " vx-dim" : ""), "data-teacher": ti, tabindex: -1 }, F.g);
+  }));
+  tchips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.teacher === state.pinT)));
+  const v = votes(e), m = e.teacher_mean, om = order(m);
+  if (at === null) {
+    const agree = v.n === NT, top = C[om[0]], conf = span("num-t", f3(m[om[0]]));
+    $("t-ins").innerHTML = `${v.n} of ${NT} teachers put the most probability on ${C[v.top]}${v.top === y ? " (the given label)" : `, not on the given label ${e.label}`}. `
+      + (agree && v.top === y ? `They agree, and the mean puts ${conf} on ${top}${m[om[0]] >= 0.5 ? ", so the teacher part of the target says almost the same as the label" : ""}.`
+        : agree ? `They agree with each other but not with the label: the mean gives ${top} ${conf} and the label ${e.label} only ${span("num-t", f3(m[y]))}, so the teacher part of the target pulls toward ${top}.`
+        : `They disagree, so the mean spreads probability over several classes (largest ${top} ${conf}); that spread is passed on to the target.`);
+  } else {
+    const t = e.teacher_probs[at], tt = argmax(t);
+    $("t-ins").innerHTML = `Teacher s${at}: most on ${C[tt]} ${span("num-t", f3(t[tt]))}${tt === y ? " (the given label)" : `; label ${e.label} ${span("num-t", f3(t[y]))}`}. The mean of all ${NT}: ${tt === y ? "" : `${C[tt]} ${f3(m[tt])}, `}${e.label} ${f3(m[y])}.`;
+  }
+  $("t-lead").textContent = `Each teacher gives ${NC} probabilities that sum to 1. Where the dots sit together the teachers agree; where they scatter, the mean (the bars) sits between them, less sure than the most confident teacher.`;
+}
+const tPlot = $("teach-plot");
+const tOf = (ev) => { const n = ev.target.closest("[data-teacher]"); return n ? +n.dataset.teacher : null; };
+tPlot.addEventListener("pointerover", (ev) => { const t = tOf(ev); if (t !== null && t !== state.hoverT) { state.hoverT = t; drawTeachers(); } });
+tPlot.addEventListener("pointerleave", () => { if (state.hoverT !== null) { state.hoverT = null; drawTeachers(); } });
+tPlot.addEventListener("click", (ev) => { const t = tOf(ev); state.pinT = t === null || t === state.pinT ? null : t; drawTeachers(); });
+tchips.addEventListener("click", (ev) => { const t = tOf(ev); if (t === null) return; state.pinT = t === state.pinT ? null : t; drawTeachers(); });
+tchips.addEventListener("pointerover", (ev) => { const t = tOf(ev); if (t !== null && t !== state.hoverT) { state.hoverT = t; drawTeachers(); } });
+tchips.addEventListener("pointerleave", () => { if (state.hoverT !== null) { state.hoverT = null; drawTeachers(); } });
+
+// ---------- sliders ----------
+function setupSlider(id, key, digits, presets) {
+  const inp = $(id), lo = +inp.min, hi = +inp.max;
+  inp.value = String(state[key]);
+  const ends = $(id.replace("slider", "ends")), def = D[key === "T" ? "T" : "alpha"];
+  const pct = (100 * (def - lo)) / (hi - lo);
+  ends.innerHTML = `<span>${lo}</span><span class="mark" style="left:${pct}%">▲ submitted ${def}</span><span>${hi}</span>`;
+  inp.addEventListener("input", () => setParam(key, +inp.value));
+  if (presets) {
+    const box = $(presets);
+    [[lo, key === "T" ? "no softening" : "label only"], [def, "submitted"], [hi, key === "T" ? "flattest" : "teachers only"]].forEach(([v, why]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "vx-btn small"; b.dataset.v = v;
+      b.textContent = `${key === "T" ? "T" : "α"} = ${v} (${why})`; b.addEventListener("click", () => setParam(key, v)); box.appendChild(b);
+    });
+  }
+  return { inp, digits, presets };
+}
+let SL = {};
+function syncSliders() {
+  $("t-val").textContent = `T = ${f1(state.T)}${Math.abs(state.T - D.T) < 1e-9 ? " (submitted)" : ""}`;
+  const at = `α = ${f2(state.alpha)}${Math.abs(state.alpha - D.alpha) < 1e-9 ? " (submitted)" : ""}`;
+  $("a-val").textContent = at; $("a2-val").textContent = at;
+  if (+$("t-slider").value !== state.T) $("t-slider").value = String(state.T);
+  ["a-slider", "a2-slider"].forEach((id) => { if (+$(id).value !== state.alpha) $(id).value = String(state.alpha); });
+  [["t-presets", state.T], ["a-presets", state.alpha]].forEach(([id, v]) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(+b.dataset.v - v) < 1e-9))));
+}
+function setParam(key, v) {
+  state[key] = key === "T" ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
+  syncSliders(); drawPipe(); pipeText(); drawSoft(); drawBlend(); drawCmp();
+}
+
+// ---------- chapter 03: temperature ----------
+function drawSoft() {
+  const e = ex(), y = yOf(e), m = e.teacher_mean, s = soften(m, state.T), om = order(m);
+  let svg = $("soft"), W = widthOf("soft-plot"), F = frame(svg, W, 230, { l: 30, r: 6, t: 16, b: 36 });
+  const bw = F.band * 0.62;
+  s.forEach((v, c) => {
+    svgEl("rect", { x: F.xc(c) - bw / 2, y: F.y(v), width: bw, height: F.y(0) - F.y(v), fill: "var(--vx-teacher)", opacity: 0.85 }, F.g);
+    svgEl("rect", { x: F.xc(c) - bw / 2, y: F.y(m[c]), width: bw, height: Math.max(0, F.y(0) - F.y(m[c])), fill: "none", stroke: "var(--vx-muted)", "stroke-width": 1.4, "stroke-dasharray": "4 3" }, F.g);
+    svgEl("text", { x: F.xc(c), y: Math.min(F.y(v), F.y(m[c])) - 5, "text-anchor": "middle", class: "t-val" }, F.g).textContent = f2(v);
+  });
+  classLabels(F, y);
+  // micro-plot across the slider range
+  svg = $("curve"); W = widthOf("curve-plot");
+  const H = 150, m2 = { l: 30, r: 34, t: 10, b: 24 }, inp = $("t-slider"), lo = +inp.min, hi = +inp.max;
+  reset(svg, W, H);
+  const xs = (T) => m2.l + ((T - lo) / (hi - lo)) * (W - m2.l - m2.r), ys = (v) => H - m2.b - v * (H - m2.t - m2.b);
+  [0, 0.5, 1].forEach((v) => { svgEl("line", { x1: m2.l, x2: W - m2.r, y1: ys(v), y2: ys(v), class: "grid" }, svg); svgEl("text", { x: m2.l - 6, y: ys(v) + 4, "text-anchor": "end", class: "t-axis" }, svg).textContent = String(v); });
+  for (let T = lo; T <= hi + 1e-9; T += 1) svgEl("text", { x: xs(T), y: H - 6, "text-anchor": "middle", class: "t-axis" }, svg).textContent = `T=${T}`;
+  const cols = ["var(--vx-teacher)", "var(--vx-fg)", "var(--vx-muted)"];
+  const tags = [];
+  om.slice(0, 3).forEach((c, r) => {
+    const pts = []; for (let T = lo; T <= hi + 1e-9; T += 0.05) pts.push(`${xs(T)},${ys(soften(m, T)[c])}`);
+    const col = c === y ? "var(--vx-label)" : cols[r];
+    svgEl("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": 2 }, svg);
+    svgEl("circle", { cx: xs(state.T), cy: ys(s[c]), r: 4, fill: col }, svg);
+    tags.push({ y: ys(soften(m, hi)[c]), c, col });
+  });
+  tags.sort((a, b) => a.y - b.y).forEach((t, i, arr) => { if (i && t.y - arr[i - 1].y < 12) t.y = arr[i - 1].y + 12; svgEl("text", { x: W - m2.r + 6, y: t.y + 4, class: "t-cls", style: `fill:${t.col};font-size:12px` }, svg).textContent = C[t.c]; });
+  svgEl("line", { x1: xs(state.T), x2: xs(state.T), y1: m2.t, y2: H - m2.b, stroke: "var(--vx-accent)", "stroke-dasharray": "3 3" }, svg);
+  svgEl("line", { x1: xs(D.T), x2: xs(D.T), y1: H - m2.b, y2: H - m2.b + 5, stroke: "var(--vx-accent)", "stroke-width": 2 }, svg);
+  const offTop = (v) => 1 - v[om[0]];
+  $("t-read").innerHTML = `<div class="eq">softened<sub>c</sub> = p<sub>c</sub><sup>1/T</sup> / Σ<sub>j</sub> p<sub>j</sub><sup>1/T</sup>, with each p clipped to [10<sup>−7</sup>, 1]</div>`
+    + `At T = ${f1(state.T)}: top class ${C[om[0]]} ${f3(m[om[0]])} → ${span("num-t", f3(s[om[0]]))}; runner-up ${C[om[1]]} ${f3(m[om[1]])} → ${span("num-t", f3(s[om[1]]))}. `
+    + `Probability on the ${NC - 1} other classes together: ${f3(offTop(m))} → ${span("num-t", f3(offTop(s)))}.`;
+}
+
+// ---------- chapter 04: blend ----------
+function drawBlend() {
+  const e = ex(), y = yOf(e), p = parts(e, state.T, state.alpha);
+  const F = frame($("blendsvg"), widthOf("blend-plot"), 230, { l: 30, r: 6, t: 16, b: 36 });
+  const bw = F.band * 0.62;
+  C.forEach((_, c) => {
+    const yl = F.y(p.lab[c]), yt = F.y(p.lab[c] + p.tea[c]);
+    if (p.lab[c] > 0) svgEl("rect", { x: F.xc(c) - bw / 2, y: yl, width: bw, height: F.y(0) - yl, fill: "var(--vx-label)" }, F.g);
+    svgEl("rect", { x: F.xc(c) - bw / 2, y: yt, width: bw, height: yl - yt, fill: "var(--vx-teacher)" }, F.g);
+    svgEl("text", { x: F.xc(c), y: yt - 5, "text-anchor": "middle", class: "t-val" }, F.g).textContent = f2(p.target[c]);
+  });
+  classLabels(F, y);
+  const os = order(p.soft).filter((c) => c !== y), r = os[0];
+  $("blend-cap").textContent = `Uses the temperature from chapter 03 (T = ${f1(state.T)}). Bar heights sum to ${f3(sum(p.target))}.`;
+  $("a-read").innerHTML = `<div class="eq">target<sub>${e.label}</sub> = (1 − ${f2(state.alpha)}) · 1 + ${f2(state.alpha)} · ${f3(p.soft[y])} = ${span("num-l", f3(p.lab[y]))} + ${span("num-t", f3(p.tea[y]))} = ${f3(p.target[y])}</div>`
+    + `<div class="eq">target<sub>${C[r]}</sub> = (1 − ${f2(state.alpha)}) · 0 + ${f2(state.alpha)} · ${f3(p.soft[r])} = ${span("num-t", f3(p.target[r]))}</div>`
+    + `The label ${e.label} keeps at least 1 − α = ${f2(1 - state.alpha)} of the target whatever the teachers say; the largest other class, ${C[r]}, gets ${f3(p.target[r])}.`;
+}
+
+// ---------- chapter 05: student ----------
+function drawStudent() {
+  const e = ex(), y = yOf(e), svg = $("stu"), W = widthOf("stu-plot");
+  const rowH = 30, m = { l: 26, r: 44, t: 16, b: 22 }, H = m.t + NC * rowH + m.b;
+  reset(svg, W, H);
+  const x = (v) => m.l + v * (W - m.l - m.r);
+  [0, 0.5, 1].forEach((v) => { svgEl("line", { x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b, class: "grid" }, svg); svgEl("text", { x: x(v), y: H - 6, "text-anchor": "middle", class: "t-axis" }, svg).textContent = String(v); });
+  const lab = 1 - D.alpha;
+  C.forEach((c, i) => {
+    const y0 = m.t + i * rowH, tv = e.target[i], sv = e.student_probs[i];
+    svgEl("text", { x: m.l - 8, y: y0 + 16, "text-anchor": "end", class: "t-cls" + (i === y ? " lab" : "") }, svg).textContent = c;
+    const tl = i === y ? lab : 0;
+    if (tl > 0) svgEl("rect", { x: x(0), y: y0 + 3, width: x(tl) - x(0), height: 10, fill: "var(--vx-label)" }, svg);
+    svgEl("rect", { x: x(tl), y: y0 + 3, width: Math.max(0, x(tv) - x(tl)), height: 10, fill: "var(--vx-teacher)" }, svg);
+    svgEl("rect", { x: x(0), y: y0 + 15, width: x(sv) - x(0), height: 10, fill: "var(--vx-student)" }, svg);
+    const tm = e.teacher_mean[i];
+    svgEl("line", { x1: x(tm), x2: x(tm), y1: y0 + 1, y2: y0 + 27, stroke: "var(--vx-fg)", "stroke-width": 2 }, svg);
+    svgEl("text", { x: W - m.r + 6, y: y0 + 12, class: "t-val" }, svg).textContent = f2(tv);
+    svgEl("text", { x: W - m.r + 6, y: y0 + 25, class: "t-val", style: "fill:var(--vx-student)" }, svg).textContent = f2(sv);
+  });
+  const at = argmax(e.target), as = argmax(e.student_probs), am = argmax(e.teacher_mean);
+  $("s-lead").textContent = `The student never sees the teachers at prediction time; it only learned from targets like this one. The bars use the submitted settings, T = ${D.T} and α = ${D.alpha}, which the sliders above do not change.`;
+  $("s-cap").textContent = `Top bar of each row: the target (label part and teacher part); lower bar: the student's output; the vertical tick: the teacher mean. Right: target and student values.`;
+  const same = at === as && as === am;
+  $("s-read").innerHTML = same
+    ? `Target, teacher mean, and student all put the most probability on ${C[at]}: ${span("num-l", f3(e.target[at]))} asked, ${span("num-t", f3(e.teacher_mean[at]))} from the teachers, ${span("num-s", f3(e.student_probs[as]))} from the student.`
+    : `The target puts the most on ${C[at]} (${f3(e.target[at])}), the teacher mean on ${C[am]} (${span("num-t", f3(e.teacher_mean[am]))}), and the student on ${C[as]} (${span("num-s", f3(e.student_probs[as]))}). On the label ${e.label} the student gives ${span("num-s", f3(e.student_probs[y]))} against ${f3(e.target[y])} asked.`;
+}
+
+// ---------- chapter 06: streak images ----------
+function drawCmp() {
+  const svg = $("cmp"), W = widthOf("cmp-plot"), m = { l: 74, r: 46, t: 6, b: 22 };
+  const grpH = 102, H = m.t + D.examples.length * grpH + m.b;
+  reset(svg, W, H);
+  const x = (v) => m.l + v * (W - m.l - m.r);
+  [0, 0.5, 1].forEach((v) => { svgEl("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, class: "grid" }, svg); svgEl("text", { x: x(v), y: H - 6, "text-anchor": "middle", class: "t-axis" }, svg).textContent = String(v); });
+  D.examples.forEach((e, k) => {
+    const y = yOf(e), p = parts(e, state.T, state.alpha), y0 = m.t + k * grpH, cur = k === state.ex;
+    svgEl("text", { x: 4, y: y0 + 14, class: "t-name" }, svg).textContent = `${e.title} (${e.band}), label ${e.label}`;
+    const rows = [
+      [1, null, "var(--vx-border-strong)", "label alone"],
+      [p.target[y], p, null, "target"],
+      [e.student_probs[y], null, "var(--vx-student)", "student"],
+    ];
+    rows.forEach(([v, pp, col, name], r) => {
+      const yy = y0 + 22 + r * 24;
+      if (pp) {
+        svgEl("rect", { x: x(0), y: yy, width: x(pp.lab[y]) - x(0), height: 16, fill: "var(--vx-label)" }, svg);
+        svgEl("rect", { x: x(pp.lab[y]), y: yy, width: x(pp.target[y]) - x(pp.lab[y]), height: 16, fill: "var(--vx-teacher)" }, svg);
+      } else svgEl("rect", { x: x(0), y: yy, width: x(v) - x(0), height: 16, fill: col }, svg);
+      if (r === 2) { const tm = e.teacher_mean[y]; svgEl("line", { x1: x(tm), x2: x(tm), y1: yy - 3, y2: yy + 19, stroke: "var(--vx-fg)", "stroke-width": 2 }, svg); }
+      svgEl("text", { x: m.l - 6, y: yy + 12, "text-anchor": "end", class: "t-small" }, svg).textContent = name;
+      svgEl("text", { x: W - m.r + 6, y: yy + 12, class: "t-val" }, svg).textContent = f3(v);
+    });
+    if (cur) svgEl("rect", { x: 1, y: y0 + 1, width: W - 2, height: grpH - 6, rx: 6, fill: "none", stroke: "var(--vx-accent)", "stroke-dasharray": "4 3" }, svg);
+  });
+  const r = exByKey("random"), y = yOf(r), p = parts(r, state.T, state.alpha), om = order(r.teacher_mean), so = order(p.soft);
+  const g = exByKey("agree"), pg = parts(g, state.T, state.alpha);
+  const rmax = Math.max(...r.teacher_probs.flat());
+  $("r-lead").innerHTML = `Above tau = ${f3(S.split.tau)} the spectrum is dominated by streaks and the given label is effectively random. On the streak image picked here (dataset index ${fmt(r.dataset_index)}, line_ratio ${f3(r.line_ratio)}, label ${r.label}) no single teacher gives any class more than ${span("num-t", f3(rmax))}, and the largest mean value is ${C[om[0]]} ${span("num-t", f3(r.teacher_mean[om[0]]))}.`;
+  $("r-cap").textContent = `Label class only. Target bars follow the sliders (now T = ${f1(state.T)}, α = ${f2(state.alpha)}); the student and teacher mean are fixed. Dashed box: the image selected in chapter 01.`;
+  $("r-read").innerHTML = `At T = ${f1(state.T)} the streak image's softened mean runs from ${C[so[NC - 1]]} ${f3(p.soft[so[NC - 1]])} to ${C[so[0]]} ${f3(p.soft[so[0]])}. `
+    + `With the label alone the student would be pushed toward ${span("num-l", f3(1))} on ${r.label}; the target asks for ${span("num-l", f3(p.lab[y]))} + ${span("num-t", f3(p.tea[y]))} = ${f3(p.target[y])} and spreads ${f3(1 - p.target[y])} over the other classes. `
+    + `For comparison, the clean image where the teachers agree gets ${f3(pg.target[yOf(g)])} on its label. The trained student gives ${span("num-s", f3(r.student_probs[y]))} on ${r.label} for the streak image; the teacher mean there is ${f3(r.teacher_mean[y])}.`;
+  $("r-aside").innerHTML = `<b>What this page does not show.</b> One image cannot measure whether distillation improves accuracy; the target only bounds how hard the student is pushed toward an arbitrary label, at least 1 − α = ${f2(1 - state.alpha)} of the label's one-hot instead of all of it. The accuracy effect is measured in the report's step 5 experiments.`;
+}
+
+// ---------- example switching and redraw ----------
+function setEx(i) {
+  state.ex = i; state.pinT = null; state.hoverT = null;
+  tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.ex === i)));
+  renderCard(); drawPipe(); pipeText(); drawTeachers(); drawSoft(); drawBlend(); drawStudent(); drawCmp();
+}
+let lastW = 0, rz = 0;
+new ResizeObserver(() => {
+  const w = $("pipe-plot").clientWidth; if (w === lastW) return; lastW = w;
+  cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { drawBand(); drawPipe(); drawTeachers(); drawSoft(); drawBlend(); drawStudent(); drawCmp(); });
+}).observe(document.querySelector(".vx-article"));
+
+// ---------- quick check, takeaways, provenance ----------
+(function quiz() {
+  const lab = 1 - D.alpha;
+  $("quiz-q").textContent = `With the submitted α = ${D.alpha}, what is the smallest probability a target can put on the given label, whatever the teachers say?`;
+  const box = $("quiz-opts"), why = $("quiz-why");
+  [[0, false], [lab, true], [1, false]].forEach(([v, ok]) => {
+    const b = document.createElement("button"); b.className = "vx-btn"; b.type = "button"; b.textContent = String(v);
+    b.addEventListener("click", () => {
+      box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      why.textContent = ok ? `Yes: the label part alone is (1 − α) · 1 = ${lab}, and the teacher part α · softened can only add to it.`
+        : v === 0 ? `Not quite: even if every teacher gave the label 0, the label part (1 − α) · 1 = ${lab} remains.`
+        : `Not quite: 1 would need the teacher part to be all on the label as well; the label part alone is ${lab}.`;
+    });
+    box.appendChild(b);
+  });
+})();
+(function takeaways() {
+  const a = exByKey("agree"), d = exByKey("disagree"), r = exByKey("random");
+  const k = argmax(d.teacher_mean);
+  $("takeaways-list").innerHTML = [
+    `The target is (1 − α) · one-hot label + α · softened teacher mean; the submitted model uses T = ${D.T} and α = ${D.alpha}.`,
+    `When the ${NT} teachers agree, the target stays close to the label (${a.label} ${f3(a.target[yOf(a)])} on dataset index ${fmt(a.dataset_index)}).`,
+    `When they disagree with the label, the target ${argmax(d.target) === yOf(d) ? "keeps the label on top but" : "no longer has the label on top and"} moves mass to their class (${d.label} ${f3(d.target[yOf(d)])}, ${C[k]} ${f3(d.target[k])} on index ${fmt(d.dataset_index)}); the student gives ${C[argmax(d.student_probs)]} ${f3(Math.max(...d.student_probs))}.`,
+    `On a streak image with an arbitrary label the target asks for ${f3(r.target[yOf(r)])} on that label instead of 1, and the student gives it ${f3(r.student_probs[yOf(r)])}.`,
+    `Teachers exist only during training; the saved model is the ${fmt(S.student_params)}-parameter student.`,
+  ].map((t) => `<li>${t}</li>`).join("");
+  const ck = D.check;
+  $("prov").innerHTML = `Data: ${S.teachers.map((t) => t.file).join(", ")}; ${S.student.file}; split ${S.split.file}. `
+    + `Teacher probabilities were recomputed on CPU; their mean differs from the saved GPU mean (${S.saved_teacher_mean.file}) by at most ${ck.max_abs_diff_all_train_rows.toExponential(1)} over all ${fmt(S.split.n_train)} training rows and ${ck.max_abs_diff_mean_vs_saved.toExponential(1)} on the ${D.examples.length} images shown (asserted below ${ck.tolerance}), and both means give the same target argmax for these images. Formula: ${S.formula}.`;
+})();
+
+// ---------- scroll progress ----------
+const prog = $("vx-progress");
+addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? (100 * scrollY) / h : 0) + "%"; }, { passive: true });
+
+SL.T = setupSlider("t-slider", "T", 1, "t-presets");
+SL.a = setupSlider("a-slider", "alpha", 2, "a-presets");
+SL.a2 = setupSlider("a2-slider", "alpha", 2, null);
+syncSliders();
+setEx(0);
+})();
+</script>
+</body>
+</html>
