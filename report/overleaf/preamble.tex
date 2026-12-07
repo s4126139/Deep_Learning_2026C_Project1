@@ -103,7 +103,9 @@
 % \textcite{key} (Author, year) or \parencite{key} ((Author, year)).
 \usepackage[style=apa, backend=biber]{biblatex}
 \addbibresource{references.bib}
-\renewcommand*{\bibfont}{\small}
+\renewcommand*{\bibfont}{\fontsize{8.5pt}{9.7pt}\selectfont}
+\setlength\bibitemsep{0.5pt}
+\setlength\bibhang{1.2em}
 
 \usepackage{hyperref}
 \hypersetup{
@@ -173,6 +175,10 @@
 \titlespacing*{\subsubsection}{0pt}{.45\baselineskip}{.2\baselineskip}
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.00}
+% Vertical column rules meet booktabs horizontal rules seamlessly (student's 7/12 request).
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\setlength{\extrarowheight}{1.2pt}
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 

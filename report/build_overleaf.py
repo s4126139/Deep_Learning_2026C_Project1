@@ -272,6 +272,97 @@ def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
     print(f"pins checked: {len(pins)}; unpinned_numbers.txt: {len(unpinned)} tokens")
 
 
+def _split_colspec(spec: str) -> list[str]:
+    """Split a LaTeX tabular/longtable column specification into per-column tokens."""
+    s = spec.strip()
+    if s.startswith("@{}"):
+        s = s[3:].strip()
+    if s.endswith("@{}"):
+        s = s[:-3].strip()
+    cols: list[str] = []
+    i, n = 0, len(s)
+
+    def read_braced(pos: int) -> tuple[str, int]:
+        assert pos < n and s[pos] == "{", f"Expected '{{' at {pos} in {s!r}"
+        depth = 0
+        start = pos
+        while pos < n:
+            if s[pos] == "{":
+                depth += 1
+            elif s[pos] == "}":
+                depth -= 1
+                if depth == 0:
+                    return s[start : pos + 1], pos + 1
+            pos += 1
+        raise ValueError(f"Unbalanced braces in column spec: {s!r}")
+
+    while i < n:
+        if s[i].isspace() or s[i] == "|":
+            i += 1
+            continue
+        tok = ""
+        # Optional leading >{...} modifier(s)
+        while i < n and s[i] in (">", "<"):
+            op = s[i]
+            i += 1
+            grp, i = read_braced(i)
+            tok += op + grp
+            while i < n and s[i].isspace():
+                i += 1
+        if i >= n:
+            break
+        ch = s[i]
+        if ch in ("p", "m", "b"):
+            i += 1
+            grp, i = read_braced(i)
+            tok += ch + grp
+        elif ch in ("l", "c", "r"):
+            tok += ch
+            i += 1
+        else:
+            raise ValueError(f"Unexpected token {ch!r} at {i} in column spec: {s!r}")
+        cols.append(tok)
+    return cols
+
+
+def add_table_column_rules(tex: str) -> str:
+    """Add outer and internal vertical column rules (|) to every tabular and longtable."""
+    out: list[str] = []
+    pos = 0
+    env_re = re.compile(r"\\begin\{(tabular|longtable)\}(?:\[[^\]]*\])?\{")
+    while True:
+        m = env_re.search(tex, pos)
+        if not m:
+            out.append(tex[pos:])
+            break
+        env_name = m.group(1)
+        out.append(tex[pos : m.end()])
+        # Find matching closing brace for the column spec
+        depth = 1
+        i = m.end()
+        while i < len(tex) and depth > 0:
+            if tex[i] == "{":
+                depth += 1
+            elif tex[i] == "}":
+                depth -= 1
+            i += 1
+        spec = tex[m.end() : i - 1]
+        cols = _split_colspec(spec)
+        k = len(cols)
+        if env_name == "longtable":
+            # Pandoc strips outer \tabcolsep via @{}; restoring outer padding + (k+1) rules
+            # requires subtracting 2*k*\tabcolsep + (k+1)*\arrayrulewidth from \linewidth.
+            old_sub = f"{2 * (k - 1)}\\tabcolsep"
+            new_sub = f"{2 * k}\\tabcolsep - {k + 1}\\arrayrulewidth"
+            cols = [c.replace(old_sub, new_sub) for c in cols]
+            new_spec = "\n  |" + "\n  |".join(cols) + "|"
+        else:
+            new_spec = "|" + "|".join(cols) + "|"
+        out.append(new_spec + "}")
+        pos = i
+    return "".join(out)
+
+
 def justify_tables(tex: str) -> str:
     """Justify the paragraph columns of pandoc's tables (pandoc sets them ragged right)."""
     return tex.replace(r">{\raggedright\arraybackslash}p{", r">{\justifying\arraybackslash}p{")
@@ -347,7 +438,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
         notebook, resources={"output_files_dir": FIGURES_DIR, "unique_key": "notebook"}
     )
     preamble = tex.partition(BEGIN)[0].strip() + "\n"
-    return preamble, justify_tables(latex_body(tex)), resources.get("outputs", {})
+    return preamble, add_table_column_rules(justify_tables(latex_body(tex))), resources.get("outputs", {})
 
 
 def copy_tree(src: Path, dest: Path) -> None:
