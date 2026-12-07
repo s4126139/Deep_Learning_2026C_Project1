@@ -103,7 +103,7 @@
 % \textcite{key} (Author, year) or \parencite{key} ((Author, year)).
 \usepackage[style=apa, backend=biber]{biblatex}
 \addbibresource{references.bib}
-\renewcommand*{\bibfont}{\fontsize{8.5pt}{9.7pt}\selectfont}
+\renewcommand*{\bibfont}{\fontsize{8.5pt}{9.7pt}\selectfont\setlength{\lineskiplimit}{-2pt}}
 \setlength\bibitemsep{0.5pt}
 \setlength\bibhang{1.2em}
 
@@ -121,14 +121,33 @@
   \ifvmode\leavevmode\fi
   \smash{\raisebox{\dimexpr\ht\strutbox+3pt\relax}{\srsBaseHypertarget{#1}{}}}#2}
 \newcommand{\tabref}[1]{\hyperref[tab:#1]{Table~\ref*{tab:#1}}}
-\newcommand{\figref}[1]{\hyperref[fig:#1]{Fig.~\ref*{fig:#1}}}
+\newcommand{\figref}[1]{\hyperref[fig:#1]{Figure~\ref*{fig:#1}}}
 \newcommand{\secref}[1]{\hyperref[sec:#1]{Section~\ref*{sec:#1}}}
 \newcommand{\repolink}[2]{\href{\repobase/blob/\repotag/#1}{#2}}
 
 % nbconvert's notebook-preamble.tex sets format=nocaption for every caption; undo it.
-\captionsetup{format=plain,aboveskip=3pt,belowskip=4pt}
-\captionsetup[figure]{name=Fig.,labelsep=period}
-\captionsetup[table]{name=Table,labelsep=period,justification=centering,skip=2pt,position=top}
+% Distinct captions (student's 7/12 decision): bold sans-serif label, \small text,
+% "Figure" in full, justified multi-line (single-line centred), clear separation from body.
+\captionsetup{
+  format=plain,
+  font=small,
+  labelfont={sf,bf},
+  labelsep=period,
+  singlelinecheck=true
+}
+\captionsetup[figure]{
+  name=Figure,
+  justification=justified,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+\captionsetup[table]{
+  name=Table,
+  justification=justified,
+  aboveskip=5pt,
+  belowskip=5pt,
+  position=top
+}
 \setlength{\LTcapwidth}{\textwidth}
 \makeatletter
 \newcommand*{\l@srsentry}{\@dottedtocline{2}{3.8em}{5.4em}}
@@ -143,16 +162,16 @@
 }
 \newcommand{\srsFigureCaption}[2]{%
   \caption{#2}\label{fig:#1}%
-  \addcontentsline{toc}{\srsCaptionTocType}{\protect\numberline{Fig.~\thefigure}#2}%
+  \addcontentsline{toc}{\srsCaptionTocType}{\protect\numberline{Figure~\thefigure}#2}%
 }
 \newcounter{srssummarytable}
 \renewcommand{\thetable}{\arabic{table}}
 \setlength{\LTpre}{3pt}
 \setlength{\LTpost}{3pt}
-% Balanced float spacing for [htbp] tables and figures.
-\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
-\setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{5pt plus 1.5pt minus 1.5pt}
+% Balanced float spacing for [htbp] tables and figures, setting captions apart from body prose.
+\setlength{\textfloatsep}{8pt plus 2pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{7pt plus 2pt minus 1.5pt}
 % Markdown tables from the notebook arrive as pandoc longtables wrapped in
 % \def\LTcaptype{none}; pandoc's own template defines this counter, nbconvert's does not.
 \makeatletter

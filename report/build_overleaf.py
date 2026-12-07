@@ -232,7 +232,7 @@ def check_pins_and_report_unpinned(notebook: nbformat.NotebookNode) -> None:
         re.compile(r"\\repolink\{[^}]*\}"),
         re.compile(r"\\(?:tabref|figref|secref|label)\{[^}]*\}"),
         re.compile(r"`[0-9a-f]{16,}`"),  # hex SHA-256 digests
-        re.compile(r"\b(?:Sections?|Steps?|steps?|Tables?|Fig\.|Figs\.|Cells?|Tiers?|Bins?|bins?|NEP|ch\.|§)\s*[~]?\d+(?:\.\d+)?(?:\s*(?:--|–|-|to|and)\s*\d+(?:\.\d+)?)?"),
+        re.compile(r"\b(?:Sections?|Steps?|steps?|Tables?|Figures?|Fig\.|Figs\.|Cells?|Tiers?|Bins?|bins?|NEP|ch\.|§)\s*[~]?\d+(?:\.\d+)?(?:\s*(?:--|–|-|to|and)\s*\d+(?:\.\d+)?)?"),
         re.compile(r"\b(?:float32|float64|SHA-256|2D|1-NN|batch-1|p90|L1|L2)\b"),
     ]
     num_re = re.compile(r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)?%?(?:\s*[×x]\s*10\^\{?-?\d+\}?)?|\b\d+(?:\.\d+)?%?")
