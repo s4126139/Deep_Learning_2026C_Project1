@@ -363,6 +363,84 @@ def add_table_column_rules(tex: str) -> str:
     return "".join(out)
 
 
+def make_short_longtables_unbreakable(tex: str, max_single_page_rows: int = 20) -> str:
+    """Prevent single-page pandoc longtables from splitting across pages.
+
+    Short markdown tables (<= max_single_page_rows body rows) are converted to
+    standard [htbp] table/tabular floats so caption, header, rows, and closing
+    rule always stay on one page without leaving large bottom-of-page gaps.
+    Any genuinely multi-page longtable (> max_single_page_rows) keeps its
+    repeated header and gets an explicit \\bottomrule\\endfoot closing rule.
+    """
+    out: list[str] = []
+    pos = 0
+    start_re = re.compile(r"\\begin\{longtable\}(?:\[[^\]]*\])?\{")
+    end_marker = r"\end{longtable}"
+    while True:
+        m = start_re.search(tex, pos)
+        if not m:
+            out.append(tex[pos:])
+            break
+        out.append(tex[pos : m.start()])
+        # Read balanced column spec
+        depth = 1
+        i = m.end()
+        while i < len(tex) and depth > 0:
+            if tex[i] == "{":
+                depth += 1
+            elif tex[i] == "}":
+                depth -= 1
+            i += 1
+        colspec = tex[m.end() : i - 1]
+        end_idx = tex.find(end_marker, i)
+        if end_idx == -1:
+            out.append(tex[m.start() :])
+            break
+        inner = tex[i:end_idx]
+        after_end = end_idx + len(end_marker)
+
+        # Parse pandoc longtable sections: caption, firsthead, endlastfoot + body
+        fh_idx = inner.find(r"\endfirsthead")
+        lf_idx = inner.find(r"\endlastfoot")
+        if fh_idx == -1 or lf_idx == -1:
+            out.append(tex[m.start() : after_end])
+            pos = after_end
+            continue
+
+        pre_fh = inner[:fh_idx]
+        body = inner[lf_idx + len(r"\endlastfoot") :].strip()
+        body_rows = len(re.findall(r"\\\\(?:\s|$)", body))
+
+        if body_rows <= max_single_page_rows:
+            tr_idx = pre_fh.find(r"\toprule")
+            cap_part = pre_fh[:tr_idx].strip() if tr_idx != -1 else ""
+            cap_part = re.sub(r"\\tabularnewline\s*$", "", cap_part).strip()
+            head_part = pre_fh[tr_idx:].strip() if tr_idx != -1 else ""
+            converted = (
+                "\\begin{table}[htbp]\n"
+                "\\centering\n"
+                + (cap_part + "\n" if cap_part else "")
+                + f"\\begin{{tabular}}{{{colspec}}}\n"
+                + head_part + "\n"
+                + body + "\n"
+                + "\\bottomrule\\noalign{}\n"
+                + "\\end{tabular}\n"
+                + "\\end{table}"
+            )
+            out.append(converted)
+        else:
+            block = tex[m.start() : after_end]
+            if r"\endfoot" not in block:
+                block = block.replace(
+                    "\\bottomrule\\noalign{}\n\\endlastfoot",
+                    "\\bottomrule\\noalign{}\n\\endfoot\n\\bottomrule\\noalign{}\n\\endlastfoot",
+                    1,
+                )
+            out.append(block)
+        pos = after_end
+    return "".join(out)
+
+
 def justify_tables(tex: str) -> str:
     """Justify the paragraph columns of pandoc's tables (pandoc sets them ragged right)."""
     return tex.replace(r">{\raggedright\arraybackslash}p{", r">{\justifying\arraybackslash}p{")
@@ -438,7 +516,8 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
         notebook, resources={"output_files_dir": FIGURES_DIR, "unique_key": "notebook"}
     )
     preamble = tex.partition(BEGIN)[0].strip() + "\n"
-    return preamble, add_table_column_rules(justify_tables(latex_body(tex))), resources.get("outputs", {})
+    body_tex = make_short_longtables_unbreakable(add_table_column_rules(justify_tables(latex_body(tex))))
+    return preamble, body_tex, resources.get("outputs", {})
 
 
 def copy_tree(src: Path, dest: Path) -> None:
