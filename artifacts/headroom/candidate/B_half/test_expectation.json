@@ -1,0 +1,56 @@
+{
+  "recorded_before_test_evaluation": true,
+  "source": "omp's brief for candidate B (9/12): the expectation is recorded before any test evaluation; omp evaluates the test split only if the student adopts B.",
+  "model": "artifacts/headroom/candidate/B_half/s4126139_project1_model.keras (width-24 plain CoordConv on the half-plane (rows 0 to 16) of the decompressed autocorrelation map, 79,737 trainable params, 1-gen KD from the ten epoch-60 C-simple+shot teachers, trained on 25,498 train+val images, seed 0)",
+  "eval_split": "test (n = 4,502, single CPU FP32 evaluation, only if B is adopted)",
+  "centre_pct": 87.1,
+  "interval_95_pct": [
+    85.9,
+    88.2
+  ],
+  "interval_95_exact_pct": [
+    85.92730574086247,
+    88.23999767983943
+  ],
+  "derivation": {
+    "rehearsal_cpu_fp32_mean_pct": 86.78365171035095,
+    "rehearsal_cpu_fp32_per_seed_correct_of_4502": [
+      3910,
+      3902,
+      3891,
+      3925,
+      3907
+    ],
+    "rehearsal_runs": [
+      "hr_half_s0",
+      "hr_half_s1",
+      "hr_half_s2",
+      "hr_half_s3",
+      "hr_half_s4"
+    ],
+    "extrapolated_data_gain_pp_range": [
+      0.2,
+      0.4
+    ],
+    "extrapolated_data_gain_note": "+21.4% more training images (20,996 -> 25,498); same range and midpoint as artifacts/step6_expectation.json"
+  },
+  "uncertainty_components_sd_pp": {
+    "binomial_sampling_n4502": {
+      "reported_pp": 0.5,
+      "exact_pp": 0.49984510613347544,
+      "formula": "sqrt(0.8708 * 0.1292 / 4502) * 100"
+    },
+    "student_seed_spread_5s_rehearsal": {
+      "reported_pp": 0.28,
+      "exact_pp": 0.27520017088768944
+    },
+    "uncertain_data_gain": {
+      "reported_pp": 0.15,
+      "exact_pp": 0.15
+    },
+    "combined_quadrature_sd_pp": 0.589983274493607,
+    "half_width_95_pp": 1.1563459694884783
+  },
+  "comparison": "Submitted model: expectation 87.0% [85.9%, 88.1%] (artifacts/step6_expectation.json), test 86.38% measured once.",
+  "policy": "A test result outside the interval is investigated and reported honestly; nothing is re-run or changed."
+}
