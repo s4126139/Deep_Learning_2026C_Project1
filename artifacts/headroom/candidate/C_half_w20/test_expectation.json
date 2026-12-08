@@ -1,0 +1,56 @@
+{
+  "recorded_before_test_evaluation": true,
+  "source": "omp's brief for candidate C (9/12): recorded before the candidate model exists; omp evaluates the test split only if the student adopts C.",
+  "model": "artifacts/headroom/candidate/C_half_w20/s4126139_project1_model.keras (width-20 plain CoordConv on the half-plane (rows 0 to 16) of the decompressed autocorrelation map, 55,649 trainable params, 1-gen KD from the ten epoch-60 C-simple+shot teachers, trained on 25,498 train+val images, seed 0)",
+  "eval_split": "test (n = 4,502, single CPU FP32 evaluation, only if C is adopted)",
+  "centre_pct": 86.8,
+  "interval_95_pct": [
+    85.8,
+    87.9
+  ],
+  "interval_95_exact_pct": [
+    85.76684738613989,
+    87.8762445729894
+  ],
+  "derivation": {
+    "rehearsal_cpu_fp32_mean_pct": 86.52154597956465,
+    "rehearsal_cpu_fp32_per_seed_correct_of_4502": [
+      3893,
+      3893,
+      3901,
+      3889,
+      3900
+    ],
+    "rehearsal_runs": [
+      "hr_half_w20_s0",
+      "hr_half_w20_s1",
+      "hr_half_w20_s2",
+      "hr_half_w20_s3",
+      "hr_half_w20_s4"
+    ],
+    "extrapolated_data_gain_pp_range": [
+      0.2,
+      0.4
+    ],
+    "extrapolated_data_gain_note": "+21.4% more training images (20,996 -> 25,498); same range and midpoint as artifacts/step6_expectation.json"
+  },
+  "uncertainty_components_sd_pp": {
+    "binomial_sampling_n4502": {
+      "reported_pp": 0.5,
+      "exact_pp": 0.5041308154562489,
+      "formula": "sqrt(0.8682 * 0.1318 / 4502) * 100"
+    },
+    "student_seed_spread_5s_rehearsal": {
+      "reported_pp": 0.11,
+      "exact_pp": 0.11369599193309386
+    },
+    "uncertain_data_gain": {
+      "reported_pp": 0.15,
+      "exact_pp": 0.15
+    },
+    "combined_quadrature_sd_pp": 0.5381214153648158,
+    "half_width_95_pp": 1.054698593424758
+  },
+  "comparison": "Submitted model: expectation 87.0% [85.9%, 88.1%] (artifacts/step6_expectation.json), test 86.38% measured once.",
+  "policy": "A test result outside the interval is investigated and reported honestly; nothing is re-run or changed."
+}

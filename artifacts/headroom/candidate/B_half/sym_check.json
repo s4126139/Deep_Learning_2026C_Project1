@@ -1,0 +1,30 @@
+{
+ "uniform [0, 1], not symmetric": {
+  "n": 1000,
+  "input_max_asymmetry": 0.9996396899223328,
+  "output_max_asymmetry": 0.0,
+  "output_max_abs": 23.463695526123047,
+  "full_map_rebuilt_from_rows_0_16_max_error": 0.0
+ },
+ "uniform [0, 1] with the centre pixel set to 1": {
+  "n": 1000,
+  "input_max_asymmetry": 0.9990769624710083,
+  "output_max_asymmetry": 0.0,
+  "output_max_abs": 23.46791648864746,
+  "full_map_rebuilt_from_rows_0_16_max_error": 0.0
+ },
+ "normal (negative values allowed)": {
+  "n": 1000,
+  "input_max_asymmetry": 2.076148509979248,
+  "output_max_asymmetry": 0.0,
+  "output_max_abs": 13.837448120117188,
+  "full_map_rebuilt_from_rows_0_16_max_error": 0.0
+ },
+ "sparse spikes": {
+  "n": 1000,
+  "input_max_asymmetry": 1.0,
+  "output_max_asymmetry": 0.0,
+  "output_max_abs": 10.0,
+  "full_map_rebuilt_from_rows_0_16_max_error": 0.0
+ }
+}
