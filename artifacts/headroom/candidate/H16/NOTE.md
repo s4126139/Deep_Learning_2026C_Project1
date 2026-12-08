@@ -124,3 +124,14 @@ Input 32 x 32 x 1 spectrum; `SpectralInverse2D` (fixed: undo the log compression
 
 **Test evaluation, prepared and not run:** `eval_test_once.py` mirrors step 6's single CPU float32 evaluation through the root notebook's Cell 2 and writes `artifacts/step8_test_eval.json` and `artifacts/runs/step8_test_preds.npz` in step 6's formats. It refuses to run without `--adopted-by-student`, refuses to overwrite either output, refuses a root model that is not this candidate, and prints the SHA-256. `--dry-run-train` runs the same code on the 20,996 training images and writes only under /tmp.
 
+**Cell 1 on the CPU** (`proof_cpu_cell1.json`, `cpu_cell1_cell3.py`): the root notebook's Cell 1 in a fresh process with the GPU hidden took 77.9 minutes (79,737 trainable and 79,740 total parameters); its model agrees with the GPU-trained candidate on 24,263 of the 25,498 fitted images (largest probability difference 0.4). Cell 3 then ran on a temporary instructor_dataset.npz holding only those fitted images (deleted afterwards) and printed:
+
+```
+Evaluated images    : 25,498
+Accuracy            : 90.55% (23,089 / 25,498)
+Trainable parameters: 79,737 (total: 79,740)
+Inference wall time : 0.0228 ms/image (580.8 ms total after 1-image warm-up)
+```
+
+CPU and GPU kernels round differently, so the CPU-trained network is another network of the same recipe, not a bit copy (the ten-teacher probabilities differ by up to 0.16); on the fitted images it scores 90.55% against the GPU-trained candidate's 90.61%. The first 18 minutes shared the processor with the five history retrains on the GPU, so the wall time is an upper bound for an idle machine, and Cell 3's time is not a timing of record.
+

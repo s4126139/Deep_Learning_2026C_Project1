@@ -207,5 +207,9 @@ if H16 and (CD / "val_robustness.json").exists():
                  f"(largest probability difference {C['max_prob_diff_vs_gpu_trained_candidate']:.2g}). Cell 3 then ran on a temporary "
                  f"instructor_dataset.npz holding only those fitted images (deleted afterwards) and printed:\n")
         L.append("```\n" + C["cell3_stdout"] + "\n```\n")
+        L.append("CPU and GPU kernels round differently, so the CPU-trained network is another network of the same recipe, not a bit copy "
+                 f"(the ten-teacher probabilities differ by up to {C['teacher_probs_max_diff_vs_gpu_run']:.2f}); on the fitted images it scores "
+                 "90.55% against the GPU-trained candidate's 90.61%. The first 18 minutes shared the processor with the five history retrains "
+                 "on the GPU, so the wall time is an upper bound for an idle machine, and Cell 3's time is not a timing of record.\n")
 (CD / "NOTE.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))

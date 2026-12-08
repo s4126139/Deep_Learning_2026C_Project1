@@ -1,0 +1,21 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796769443.975079 1861117 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796769444.524364 1861117 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5
+Teacher seed 0: 60/100 ep in 7.97 min (train loss 0.6876)
+Teacher seed 1: 60/100 ep in 8.79 min (train loss 0.6877)
+Teacher seed 2: 60/100 ep in 7.88 min (train loss 0.7033)
+Teacher seed 3: 60/100 ep in 7.65 min (train loss 0.6879)
+Teacher seed 4: 60/100 ep in 6.94 min (train loss 0.6970)
+Teacher seed 5: 60/100 ep in 6.91 min (train loss 0.6942)
+Teacher seed 6: 60/100 ep in 6.88 min (train loss 0.6862)
+Teacher seed 7: 60/100 ep in 6.88 min (train loss 0.6848)
+Teacher seed 8: 60/100 ep in 6.92 min (train loss 0.6952)
+Teacher seed 9: 60/100 ep in 6.85 min (train loss 0.6861)
+Student seed 0: 100/100 ep in 3.80 min (train loss 1.1158) | Cell 1 total: 77.87 min | trainable params: 79,737
+Evaluated images    : 25,498
+Accuracy            : 90.55% (23,089 / 25,498)
+Trainable parameters: 79,737 (total: 79,740)
+Inference wall time : 0.0228 ms/image (580.8 ms total after 1-image warm-up)
+[cpu proof] Cell 1 77.9 min; agreement 24,263/25,498; max weight diff 1.27

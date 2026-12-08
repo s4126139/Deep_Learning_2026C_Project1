@@ -1,0 +1,31 @@
+{
+ "cell1_wall_s": 4674.042973290998,
+ "cell1_stdout": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5\nTeacher seed 0: 60/100 ep in 7.97 min (train loss 0.6876)\nTeacher seed 1: 60/100 ep in 8.79 min (train loss 0.6877)\nTeacher seed 2: 60/100 ep in 7.88 min (train loss 0.7033)\nTeacher seed 3: 60/100 ep in 7.65 min (train loss 0.6879)\nTeacher seed 4: 60/100 ep in 6.94 min (train loss 0.6970)\nTeacher seed 5: 60/100 ep in 6.91 min (train loss 0.6942)\nTeacher seed 6: 60/100 ep in 6.88 min (train loss 0.6862)\nTeacher seed 7: 60/100 ep in 6.88 min (train loss 0.6848)\nTeacher seed 8: 60/100 ep in 6.92 min (train loss 0.6952)\nTeacher seed 9: 60/100 ep in 6.85 min (train loss 0.6861)\nStudent seed 0: 100/100 ep in 3.80 min (train loss 1.1158) | Cell 1 total: 77.87 min | trainable params: 79,737",
+ "cell3_wall_s": 0.681255780000356,
+ "cell3_stdout": "Evaluated images    : 25,498\nAccuracy            : 90.55% (23,089 / 25,498)\nTrainable parameters: 79,737 (total: 79,740)\nInference wall time : 0.0228 ms/image (580.8 ms total after 1-image warm-up)",
+ "temporary_instructor_dataset_deleted": true,
+ "notebook": "s4126139_project1_reduced_notebook.ipynb",
+ "notebook_sha256": "a2832cfadd82f746ee17b624961e508bee5944df5884d4ed682126ff04d54233",
+ "python": "3.12.13",
+ "tensorflow": "2.21.0",
+ "keras": "3.15.1",
+ "numpy": "2.5.5",
+ "devices": [
+  "/physical_device:CPU:0"
+ ],
+ "cell1_wall_min": 77.90071622151663,
+ "trainable_params": 79737,
+ "total_params": 79740,
+ "n_fitted": 25498,
+ "agreement_with_gpu_trained_candidate": 24263,
+ "max_prob_diff_vs_gpu_trained_candidate": 0.3985600769519806,
+ "max_weight_abs_diff_vs_gpu_trained_candidate": 1.2662572860717773,
+ "teacher_probs_max_diff_vs_gpu_run": 0.15698084235191345,
+ "gpu_trained_candidate_sha256": "af76ad8885c69e56a538df09d1fd101ddaa96d7dddd77f411392d6fad96644f7",
+ "instructor_dataset_contents": "temporary copy of the 25,498 training-plus-validation images and labels only; deleted",
+ "loadavg_end": [
+  12.74169921875,
+  16.14501953125,
+  19.189453125
+ ]
+}
