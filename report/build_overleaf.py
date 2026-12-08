@@ -495,7 +495,7 @@ def export_notebook() -> tuple[str, str, dict[str, bytes]]:
 
     exporter = LatexExporter(
         template_file=str(NOTEBOOK_TEMPLATE),
-        exclude_input_prompt=True,
+        exclude_input_prompt=False,
         exclude_output_prompt=True,
     )
     notebook = nbformat.read(NOTEBOOK, as_version=4)
