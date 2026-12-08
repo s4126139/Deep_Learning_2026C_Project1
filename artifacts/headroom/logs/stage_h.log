@@ -1,0 +1,20 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796764715.764030 1647680 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796764716.324722 1647680 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From /home/kainguyen/RMIT/Deep_Learning_2026C_Project1/.venv/lib/python3.12/site-packages/tensorflow/python/profiler/internal/flops_registry.py:140: tensor_shape_from_node_def_name (from tensorflow.python.framework.graph_util_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+[hr_h20_s0] s0 val 86.85% (gpu 86.85, flips 0) clean 95.29 trans 55.48 streak 13.45 | p=79,737 flops=21,099,512 | train 1.46 min wall 1.50 min
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7f6f743768e0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7f6f74377100> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[hr_h16_s0] s0 val 87.07% (gpu 87.07, flips 3) clean 95.45 trans 55.48 streak 15.13 | p=79,737 flops=16,881,400 | train 1.25 min wall 1.26 min
+[hr_h20_s1] s1 val 86.65% (gpu 86.65, flips 0) clean 95.13 trans 53.98 streak 15.13 | p=79,737 flops=21,099,512 | train 1.38 min wall 1.39 min
+[hr_h16_s1] s1 val 86.76% (gpu 86.76, flips 0) clean 95.29 trans 54.84 streak 13.03 | p=79,737 flops=16,881,400 | train 1.25 min wall 1.26 min
+[hr_h20_s2] s2 val 86.52% (gpu 86.52, flips 0) clean 94.92 trans 54.62 streak 14.71 | p=79,737 flops=21,099,512 | train 1.40 min wall 1.41 min
+[hr_h16_s2] s2 val 86.58% (gpu 86.61, flips 3) clean 95.16 trans 54.62 streak 12.18 | p=79,737 flops=16,881,400 | train 1.25 min wall 1.26 min
+[hr_h20_s3] s3 val 86.85% (gpu 86.85, flips 1) clean 95.42 trans 54.62 streak 13.03 | p=79,737 flops=21,099,512 | train 1.41 min wall 1.42 min
+[hr_h16_s3] s3 val 86.61% (gpu 86.65, flips 4) clean 95.13 trans 55.05 streak 12.18 | p=79,737 flops=16,881,400 | train 1.26 min wall 1.27 min
+[hr_h20_s4] s4 val 86.83% (gpu 86.83, flips 1) clean 95.21 trans 55.27 streak 14.71 | p=79,737 flops=21,099,512 | train 1.41 min wall 1.43 min
+[hr_h16_s4] s4 val 86.67% (gpu 86.67, flips 0) clean 95.13 trans 54.62 streak 14.29 | p=79,737 flops=16,881,400 | train 1.25 min wall 1.26 min
+[runner] queue empty after 13.47 min

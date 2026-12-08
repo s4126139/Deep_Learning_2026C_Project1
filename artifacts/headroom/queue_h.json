@@ -1,0 +1,112 @@
+[
+ {
+  "run_id": "hr_h20_s0",
+  "stage": "H",
+  "variant": "h20",
+  "seed": 0,
+  "cfg": {
+   "crop": "h20"
+  },
+  "hypothesis": "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h16_s0",
+  "stage": "H",
+  "variant": "h16",
+  "seed": 0,
+  "cfg": {
+   "crop": "h16"
+  },
+  "hypothesis": "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h20_s1",
+  "stage": "H",
+  "variant": "h20",
+  "seed": 1,
+  "cfg": {
+   "crop": "h20"
+  },
+  "hypothesis": "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h16_s1",
+  "stage": "H",
+  "variant": "h16",
+  "seed": 1,
+  "cfg": {
+   "crop": "h16"
+  },
+  "hypothesis": "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h20_s2",
+  "stage": "H",
+  "variant": "h20",
+  "seed": 2,
+  "cfg": {
+   "crop": "h20"
+  },
+  "hypothesis": "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h16_s2",
+  "stage": "H",
+  "variant": "h16",
+  "seed": 2,
+  "cfg": {
+   "crop": "h16"
+  },
+  "hypothesis": "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h20_s3",
+  "stage": "H",
+  "variant": "h20",
+  "seed": 3,
+  "cfg": {
+   "crop": "h20"
+  },
+  "hypothesis": "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h16_s3",
+  "stage": "H",
+  "variant": "h16",
+  "seed": 3,
+  "cfg": {
+   "crop": "h16"
+  },
+  "hypothesis": "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h20_s4",
+  "stage": "H",
+  "variant": "h20",
+  "seed": 4,
+  "cfg": {
+   "crop": "h20"
+  },
+  "hypothesis": "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_h16_s4",
+  "stage": "H",
+  "variant": "h16",
+  "seed": 4,
+  "cfg": {
+   "crop": "h16"
+  },
+  "hypothesis": "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information.",
+  "notes": "kind=eff"
+ }
+]

@@ -47,6 +47,8 @@ VARIANTS = {
     "half_w20": ({"crop": "half", "width": 20}, "eff", "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%."),
     "st_t150": ({"teacher": "t150"}, "acc", "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher)."),
     "combo3": ({"ema": 0.997, "teacher": "reh+t10_19", "width": 28}, "acc", "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up."),
+    "h16": ({"crop": "h16"}, "eff", "Rows 1 to 16 (16 x 32): batch-1 CPU latency depends on the row count and 17 or 18 rows take a slow path (omp, 9/12); dropping row 0 (lag -16, its own mirror) removes a little information."),
+    "h20": ({"crop": "h20"}, "eff", "Rows 0 to 19 (20 x 32): a superset of the half-plane, so no information is removed, with 62.5% of the convolution work and a fast batch-1 path (omp, 9/12)."),
 }
 
 TEACHER_POOL_SEEDS = list(range(10, 20))

@@ -1,0 +1,53 @@
+{
+ "n_images": 4502,
+ "passes": 21,
+ "b1_calls": 1000,
+ "batch_size": 1024,
+ "xla": false,
+ "loadavg_before": [
+  0.91796875,
+  1.25341796875,
+  1.400390625
+ ],
+ "loadavg_after": [
+  3.63818359375,
+  1.84423828125,
+  1.591796875
+ ],
+ "tf_version": "2.21.0",
+ "hardware": "Intel(R) Core(TM) i9-14900HX",
+ "models": {
+  "base": {
+   "whole_median_ms_per_img": 0.03741725433217746,
+   "whole_iqr_ms_per_img": 0.0013190306532565935,
+   "whole_ratio_to_base": 1.0,
+   "b1_p50_ms": 0.6737760013493244,
+   "b1_p90_ms": 0.7525674991484266,
+   "b1_ratio_to_base": 1.0
+  },
+  "B17": {
+   "whole_median_ms_per_img": 0.021139472013486586,
+   "whole_iqr_ms_per_img": 0.0011367752103728472,
+   "whole_ratio_to_base": 0.5707088397479907,
+   "b1_p50_ms": 0.8335080019605812,
+   "b1_p90_ms": 0.9070700987649616,
+   "b1_ratio_to_base": 1.2369867862543238
+  },
+  "H16": {
+   "whole_median_ms_per_img": 0.02147879120348936,
+   "whole_iqr_ms_per_img": 0.0012212638823098886,
+   "whole_ratio_to_base": 0.5803881782712129,
+   "b1_p50_ms": 0.6713425027555786,
+   "b1_p90_ms": 0.7446671996149234,
+   "b1_ratio_to_base": 0.9964245188812697
+  },
+  "H20": {
+   "whole_median_ms_per_img": 0.025377293870126397,
+   "whole_iqr_ms_per_img": 0.0009881739223630143,
+   "whole_ratio_to_base": 0.6779865333334443,
+   "b1_p50_ms": 0.7179714993981179,
+   "b1_p90_ms": 0.7935235014883801,
+   "b1_ratio_to_base": 1.0591559596168572
+  }
+ }
+}

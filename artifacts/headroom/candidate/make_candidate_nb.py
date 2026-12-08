@@ -119,7 +119,14 @@ def cell2(src: str, width: int) -> str:
     return src
 
 
-def main(name: str, width: int) -> None:
+def main(name: str, width: int, rows: int = 17) -> None:
+    global ADD_COORDS_NEW
+    if rows != 17:
+        # Same edits with a taller crop: rows 0 to rows-1 (rows 0 to 16 hold every lag; the rest repeat mirrored rows).
+        ADD_COORDS_NEW = ADD_COORDS_NEW.replace(
+            '    """Keep rows 0 to 16 of the point-symmetric autocorrelation map, which hold every lag (no weights)."""',
+            f'    """Keep rows 0 to {rows - 1} of the point-symmetric autocorrelation map; rows 0 to 16 hold every lag (no weights)."""',
+        ).replace("        return inputs[:, :17, :, :]", f"        return inputs[:, :{rows}, :, :]")
     nb = json.loads(subprocess.run(["git", "show", f"HEAD:{SUBMITTED}"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
     codes = [i for i, c in enumerate(nb["cells"]) if c["cell_type"] == "code"]
     assert len(codes) == 3
@@ -127,6 +134,10 @@ def main(name: str, width: int) -> None:
     for k, fn in ((0, cell1), (1, cell2)):
         old = "".join(nb["cells"][codes[k]]["source"])
         new = fn(old, width)
+        if rows != 17 and k == 0:
+            new = edit(new, "    # Student only: keep rows 0 to 16 of the map and adapt the Normalization on the same rows.",
+                       f"    # Student only: keep rows 0 to {rows - 1} of the map and adapt the Normalization on the same rows.")
+            new = edit(new, "        ref_inv = ref_inv[:, :17]", f"        ref_inv = ref_inv[:, :{rows}]")
         out["cells"][codes[k]]["source"] = new.splitlines(keepends=True)
         diff = list(difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=0))
         added = sum(1 for l in diff if l.startswith("+") and not l.startswith("+++"))
@@ -138,9 +149,10 @@ def main(name: str, width: int) -> None:
         if c["cell_type"] == "markdown":
             assert out["cells"][i] == c
     path = ROOT / "artifacts" / "headroom" / "candidate" / name / SUBMITTED
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("written", path.relative_to(ROOT))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]))
+    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 17)

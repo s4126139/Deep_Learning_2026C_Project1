@@ -408,6 +408,10 @@ def _crop_window(crop) -> tuple[int, int, int, int]:
         return 0, 0, 32, 32
     if crop == "half":
         return 0, 0, 17, 32
+    if crop == "h16":
+        return 1, 0, 16, 32   # rows 1 to 16: drops row 0 (lag -16), which is its own mirror
+    if crop == "h20":
+        return 0, 0, 20, 32   # rows 0 to 19: the half-plane plus three mirrored rows
     s = int(crop)
     o = (32 - s) // 2
     return o, o, s, s
