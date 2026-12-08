@@ -104,6 +104,67 @@ def cell1(src: str, width: int) -> str:
     return src
 
 
+H16_CLASS = '''
+
+@keras.saving.register_keras_serializable(package="project1")
+class HalfPlaneCrop(keras.layers.Layer):
+    """Keep rows 1 to 16 of the point-symmetric map and its coordinates (lags 15 to 0; drops row 0, lag -16; no weights)."""
+
+    def call(self, inputs):
+        return inputs[:, 1:17, :, :]
+'''
+
+
+def cell1_h16(src: str, width: int) -> str:
+    """Rows 1 to 16: AddCoords2D stays as submitted; the crop follows the coordinates, so map and coordinates are cut together."""
+    src = edit(src, ADD_COORDS_OLD, ADD_COORDS_OLD + H16_CLASS)
+    src = edit(src, "def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool) -> keras.Model:",
+               "def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool, half_plane: bool = False) -> keras.Model:")
+    src = edit(src, '''    norm_layer.adapt(ref_inv)
+    x = AddCoords2D(name="add_coords")(norm_layer(inv_t))
+''', '''    # Student only: adapt on rows 1 to 16 and keep those rows of the normalised map and its coordinates.
+    norm_layer.adapt(ref_inv[:, 1:17] if half_plane else ref_inv)
+    x = AddCoords2D(name="add_coords")(norm_layer(inv_t))
+    if half_plane:
+        x = HalfPlaneCrop(name="half_plane")(x)
+''')
+    for old, new in (
+        ("def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray) -> keras.Model:",
+         "def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray, half_plane: bool = False) -> keras.Model:"),
+        ("    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False)",
+         "    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False, half_plane=half_plane)"),
+        ("def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100):",
+         "def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100, half_plane: bool = False):"),
+        ("    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True)",
+         "    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True, half_plane=half_plane)"),
+        ("    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256])",
+         "    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256], half_plane=half_plane)"),
+        ("# Train the final width-24 student (seed 0, 100 epochs, debiased EMA weights; no file written).",
+         f"# Train the final width-{width} student on rows 1 to 16 of the map (seed 0, 100 epochs, debiased EMA weights; no file written)."),
+        ('''    width=24,
+    seed=0,
+    stop_epoch=100,
+    schedule_epochs=100,
+)''', f'''    width={width},
+    seed=0,
+    stop_epoch=100,
+    schedule_epochs=100,
+    half_plane=True,
+)'''),
+    ):
+        src = edit(src, old, new)
+    return src
+
+
+def cell2_h16(src: str, width: int) -> str:
+    src = edit(src, ADD_COORDS_OLD, ADD_COORDS_OLD + H16_CLASS)
+    src = edit(src, '''    x = AddCoords2D(name="add_coords")(x)
+''', '''    x = AddCoords2D(name="add_coords")(x)
+    x = HalfPlaneCrop(name="half_plane")(x)
+''')
+    src = edit(src, "# Inference-only width-24 CoordConv builder used if cross-version load_model falls back to weights.",
+               f"# Inference-only width-{width} CoordConv builder (rows 1 to 16) used if cross-version load_model falls back to weights.")
+    return src
 def cell2(src: str, width: int) -> str:
     src = edit(src, ADD_COORDS_OLD, ADD_COORDS_NEW)
     src = edit(src, '''    x = SpectralInverse2D(exp_k=6.0, name="inv_spec")(inp)
@@ -155,4 +216,8 @@ def main(name: str, width: int, rows: int = 17) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 17)
+    if len(sys.argv) > 3 and sys.argv[3] == "rows1to16":
+        cell1, cell2 = cell1_h16, cell2_h16
+        main(sys.argv[1], int(sys.argv[2]))
+    else:
+        main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 17)
