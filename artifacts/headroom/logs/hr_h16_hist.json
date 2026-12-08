@@ -1,0 +1,31 @@
+{
+ "n_train_clean_sample": 3000,
+ "n_train_tau": 1050,
+ "runs": {
+  "s0": {
+   "same_val_probs": true,
+   "same_history": true,
+   "wall_s": 180.5642816779873
+  },
+  "s1": {
+   "same_val_probs": true,
+   "same_history": true,
+   "wall_s": 179.53422388999024
+  },
+  "s2": {
+   "same_val_probs": true,
+   "same_history": true,
+   "wall_s": 185.78697884699795
+  },
+  "s3": {
+   "same_val_probs": true,
+   "same_history": true,
+   "wall_s": 178.84541169999284
+  },
+  "s4": {
+   "same_val_probs": true,
+   "same_history": true,
+   "wall_s": 183.49543780399836
+  }
+ }
+}

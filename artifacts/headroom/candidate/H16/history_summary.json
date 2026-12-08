@@ -1,0 +1,49 @@
+{
+ "keys": [
+  "history_val_accuracy",
+  "history_val_clean_acc",
+  "history_train_clean_acc",
+  "history_train_tau_acc",
+  "history_val_tau_acc"
+ ],
+ "epochs": 100,
+ "values_pct": true,
+ "H16": {
+  "files": [
+   "artifacts/headroom/runs/hr_h16_s0.npz",
+   "artifacts/headroom/runs/hr_h16_s1.npz",
+   "artifacts/headroom/runs/hr_h16_s2.npz",
+   "artifacts/headroom/runs/hr_h16_s3.npz",
+   "artifacts/headroom/runs/hr_h16_s4.npz"
+  ],
+  "val_acc_mean_last10_min_pct": 86.65482007996447,
+  "val_acc_mean_last10_max_pct": 86.75699689027098,
+  "val_acc_mean_last10_span_pp": 0.10217681030651704,
+  "val_acc_mean_epoch100_pct": 86.75255442025767,
+  "val_acc_best_epoch_of_mean": 83,
+  "train_tau_acc_mean_epoch100_pct": 24.190476190476193,
+  "train_tau_acc_sd_epoch100_pp": 0.9476070829586868,
+  "train_clean_acc_mean_epoch100_pct": 98.85999999999999,
+  "val_clean_acc_mean_epoch100_pct": 95.23558831271387,
+  "val_tau_acc_mean_epoch100_pct": 13.445378151260503
+ },
+ "submitted_pipeline": {
+  "files": [
+   "artifacts/runs/s5_5g_reh_kd1_w24_s0.npz",
+   "artifacts/runs/s5_5g_reh_kd1_w24_s1.npz",
+   "artifacts/runs/s5_5g_reh_kd1_w24_s2.npz",
+   "artifacts/runs/s5_5g_reh_kd1_w24_s3.npz",
+   "artifacts/runs/s5_5g_reh_kd1_w24_s4.npz"
+  ],
+  "val_acc_mean_last10_min_pct": 86.6770324300311,
+  "val_acc_mean_last10_max_pct": 86.7258996001777,
+  "val_acc_mean_last10_span_pp": 0.04886717014659325,
+  "val_acc_mean_epoch100_pct": 86.69924478009773,
+  "val_acc_best_epoch_of_mean": 93,
+  "train_tau_acc_mean_epoch100_pct": 23.44761904761905,
+  "train_tau_acc_sd_epoch100_pp": 0.9045112434730485,
+  "train_clean_acc_mean_epoch100_pct": 98.63333333333333,
+  "val_clean_acc_mean_epoch100_pct": 95.33561463543037,
+  "val_tau_acc_mean_epoch100_pct": 13.277310924369749
+ }
+}
