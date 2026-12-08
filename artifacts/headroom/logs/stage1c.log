@@ -1,0 +1,85 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796745600.675720  616042 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796745601.426338  616042 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From /home/kainguyen/RMIT/Deep_Learning_2026C_Project1/.venv/lib/python3.12/site-packages/tensorflow/python/profiler/internal/flops_registry.py:140: tensor_shape_from_node_def_name (from tensorflow.python.framework.graph_util_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+[hr_a07_s0] s0 val 86.63% (gpu 86.63, flips 0) clean 95.08 trans 55.70 streak 12.18 | p=79,737 flops=33,753,848 | train 2.07 min wall 2.12 min
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7f6d550c59e0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7f6d550c59e0> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[hr_a07_s1] s1 val 86.87% (gpu 86.87, flips 0) clean 95.45 trans 53.98 streak 14.29 | p=79,737 flops=33,753,848 | train 2.03 min wall 2.04 min
+[hr_k5_s0] s0 val 86.45% (gpu 86.45, flips 0) clean 94.97 trans 53.98 streak 13.87 | p=79,737 flops=33,753,848 | train 2.05 min wall 2.07 min
+[hr_k5_s1] s1 val 86.41% (gpu 86.41, flips 0) clean 95.13 trans 53.55 streak 11.34 | p=79,737 flops=33,753,848 | train 2.08 min wall 2.09 min
+[hr_silu_s0] s0 val 86.72% (gpu 86.72, flips 1) clean 95.16 trans 54.41 streak 15.13 | p=79,737 flops=33,913,592 | train 2.38 min wall 2.40 min
+[hr_silu_s1] s1 val 86.32% (gpu 86.32, flips 0) clean 94.89 trans 54.19 streak 12.18 | p=79,737 flops=33,913,592 | train 2.43 min wall 2.45 min
+[hr_multik_s0] s0 val 86.69% (gpu 86.69, flips 0) clean 95.29 trans 54.19 streak 13.03 | p=80,169 flops=34,657,020 | train 2.26 min wall 2.28 min
+[hr_multik_s1] s1 val 86.85% (gpu 86.85, flips 0) clean 95.39 trans 54.19 streak 14.29 | p=80,169 flops=34,657,020 | train 2.14 min wall 2.16 min
+[hr_signedlog_s0] s0 val 86.74% (gpu 86.74, flips 0) clean 95.26 trans 54.41 streak 13.87 | p=79,953 flops=34,199,289 | train 2.09 min wall 2.12 min
+[hr_signedlog_s1] s1 val 86.89% (gpu 86.89, flips 0) clean 95.37 trans 55.05 streak 13.87 | p=79,953 flops=34,199,289 | train 2.09 min wall 2.12 min
+[hr_w28_s0] s0 val 86.63% (gpu 86.63, flips 0) clean 95.34 trans 53.55 streak 12.18 | p=108,145 flops=45,571,096 | train 2.21 min wall 2.23 min
+[hr_w28_s1] s1 val 86.92% (gpu 86.92, flips 0) clean 95.37 trans 55.05 streak 14.29 | p=108,145 flops=45,571,096 | train 2.13 min wall 2.14 min
+[hr_crop24_s0] s0 val 86.14% (gpu 86.14, flips 0) clean 94.68 trans 54.41 streak 11.76 | p=79,737 flops=18,990,456 | train 1.63 min wall 1.65 min
+[hr_signedlog_s2] s2 val 86.45% (gpu 86.43, flips 3) clean 95.13 trans 53.55 streak 12.18 | p=79,953 flops=34,199,289 | train 2.12 min wall 2.14 min
+[hr_signedlog_s3] s3 val 86.63% (gpu 86.65, flips 3) clean 95.39 trans 53.55 streak 11.34 | p=79,953 flops=34,199,289 | train 2.13 min wall 2.15 min
+[hr_signedlog_s4] s4 val 86.43% (gpu 86.43, flips 1) clean 95.18 trans 52.69 streak 12.61 | p=79,953 flops=34,199,289 | train 2.12 min wall 2.15 min
+[hr_crop24_s1] s1 val 86.14% (gpu 86.16, flips 3) clean 94.76 trans 53.55 streak 12.18 | p=79,737 flops=18,990,456 | train 1.63 min wall 1.64 min
+[hr_crop20_s0] s0 val 84.98% (gpu 84.98, flips 0) clean 93.42 trans 52.90 streak 13.03 | p=79,737 flops=13,190,552 | train 1.53 min wall 1.55 min
+[hr_crop20_s1] s1 val 85.07% (gpu 85.07, flips 0) clean 93.45 trans 53.55 streak 13.03 | p=79,737 flops=13,190,552 | train 1.52 min wall 1.54 min
+[hr_half_s0] s0 val 86.85% (gpu 86.85, flips 0) clean 95.31 trans 55.70 streak 12.61 | p=79,737 flops=17,270,072 | train 1.58 min wall 1.60 min
+[hr_half_s1] s1 val 86.67% (gpu 86.65, flips 1) clean 95.34 trans 53.76 streak 12.61 | p=79,737 flops=17,270,072 | train 1.62 min wall 1.63 min
+[hr_w20_s0] s0 val 86.38% (gpu 86.41, flips 1) clean 94.95 trans 53.33 streak 14.29 | p=55,649 flops=23,706,072 | train 1.90 min wall 1.91 min
+[hr_half_s2] s2 val 86.43% (gpu 86.43, flips 2) clean 95.16 trans 53.76 streak 10.92 | p=79,737 flops=17,270,072 | train 1.60 min wall 1.62 min
+[hr_half_s3] s3 val 87.18% (gpu 87.21, flips 1) clean 95.50 trans 55.91 streak 15.55 | p=79,737 flops=17,270,072 | train 1.59 min wall 1.60 min
+[hr_half_s4] s4 val 86.78% (gpu 86.78, flips 1) clean 95.13 trans 55.27 streak 15.13 | p=79,737 flops=17,270,072 | train 1.66 min wall 1.67 min
+[hr_w20_s1] s1 val 86.69% (gpu 86.69, flips 0) clean 95.21 trans 53.12 streak 16.39 | p=55,649 flops=23,706,072 | train 1.98 min wall 1.99 min
+[hr_teacher_pool_s10] s10 val 86.94% (gpu 86.94, flips 0) clean 95.63 trans 52.90 streak 14.71 | p=158,857 flops=66,614,728 | train 1.82 min wall 1.85 min
+[hr_w20_s2] s2 val 86.32% (gpu 86.32, flips 1) clean 95.00 trans 54.62 streak 9.66 | p=55,649 flops=23,706,072 | train 1.94 min wall 1.96 min
+[hr_w20_s3] s3 val 86.69% (gpu 86.69, flips 0) clean 95.26 trans 53.76 streak 14.29 | p=55,649 flops=23,706,072 | train 1.93 min wall 1.94 min
+[hr_w20_s4] s4 val 86.21% (gpu 86.23, flips 2) clean 94.76 trans 53.55 streak 13.45 | p=55,649 flops=23,706,072 | train 1.93 min wall 1.95 min
+[hr_teacher_pool_s11] s11 val 86.34% (gpu 86.34, flips 0) clean 95.24 trans 52.04 streak 11.34 | p=158,857 flops=66,614,728 | train 1.83 min wall 1.86 min
+[hr_teacher_pool_s12] s12 val 86.67% (gpu 86.69, flips 1) clean 95.31 trans 53.12 streak 14.29 | p=158,857 flops=66,614,728 | train 1.81 min wall 1.84 min
+[hr_teacher_pool_s13] s13 val 86.89% (gpu 86.89, flips 0) clean 95.74 trans 53.33 streak 11.34 | p=158,857 flops=66,614,728 | train 1.82 min wall 1.85 min
+[hr_teacher_pool_s14] s14 val 86.61% (gpu 86.61, flips 1) clean 95.37 trans 52.69 streak 13.03 | p=158,857 flops=66,614,728 | train 1.86 min wall 1.89 min
+[hr_teacher_pool_s15] s15 val 86.78% (gpu 86.78, flips 0) clean 95.26 trans 54.19 streak 15.13 | p=158,857 flops=66,614,728 | train 1.82 min wall 1.85 min
+[hr_teacher_pool_s16] s16 val 86.56% (gpu 86.56, flips 0) clean 95.26 trans 53.55 streak 12.18 | p=158,857 flops=66,614,728 | train 1.82 min wall 1.85 min
+[hr_teacher_pool_s17] s17 val 86.92% (gpu 86.89, flips 2) clean 95.42 trans 55.27 streak 13.03 | p=158,857 flops=66,614,728 | train 1.83 min wall 1.86 min
+[hr_teacher_pool_s18] s18 val 86.58% (gpu 86.58, flips 0) clean 95.18 trans 53.55 streak 13.87 | p=158,857 flops=66,614,728 | train 1.87 min wall 1.90 min
+[hr_teacher_pool_s19] s19 val 86.67% (gpu 86.67, flips 0) clean 95.16 trans 53.76 streak 15.55 | p=158,857 flops=66,614,728 | train 1.79 min wall 1.82 min
+[pool] t10_19 <- 10 teachers -> headroom_pool_t10_19_probs.npz
+[hr_pool20_s0] s0 val 86.72% (gpu 86.72, flips 0) clean 95.18 trans 54.19 streak 15.13 | p=79,737 flops=33,753,848 | train 2.13 min wall 2.15 min
+[hr_pool20_s1] s1 val 86.92% (gpu 86.92, flips 0) clean 95.29 trans 54.62 streak 16.39 | p=79,737 flops=33,753,848 | train 2.19 min wall 2.21 min
+[hr_symcoords_s0] s0 val 86.36% (gpu 86.36, flips 1) clean 95.18 trans 53.76 streak 9.24 | p=79,737 flops=33,753,848 | train 1.99 min wall 2.01 min
+[hr_pool20_s2] s2 val 86.61% (gpu 86.61, flips 0) clean 95.21 trans 54.62 streak 11.76 | p=79,737 flops=33,753,848 | train 1.89 min wall 1.91 min
+[hr_pool20_s3] s3 val 86.45% (gpu 86.43, flips 1) clean 95.05 trans 54.19 streak 12.18 | p=79,737 flops=33,753,848 | train 1.85 min wall 1.87 min
+[hr_pool20_s4] s4 val 86.74% (gpu 86.74, flips 1) clean 95.34 trans 53.55 streak 14.29 | p=79,737 flops=33,753,848 | train 1.89 min wall 1.91 min
+[hr_symcoords_s1] s1 val 86.47% (gpu 86.47, flips 2) clean 95.31 trans 53.55 streak 9.66 | p=79,737 flops=33,753,848 | train 1.86 min wall 1.87 min
+[hr_sam05_s0] s0 val 86.47% (gpu 86.47, flips 0) clean 95.00 trans 53.12 streak 15.55 | p=79,737 flops=33,753,848 | train 2.93 min wall 2.95 min
+[hr_sam05_s1] s1 val 86.49% (gpu 86.47, flips 1) clean 94.97 trans 53.12 streak 16.39 | p=79,737 flops=33,753,848 | train 2.94 min wall 2.96 min
+Traceback (most recent call last):
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_run.py", line 46, in main
+    H.run_and_log(item["run_id"], item["stage"], item["variant"], int(item["seed"]), item.get("cfg", {}),
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 759, in run_and_log
+    out[f"band_{key}_correct"] = k
+      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 697, in train_one
+    peer = build_model(peer_cfg, ref, seed=seed, include_aug=False, folded=False)
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 541, in strip_augmentations
+    diff = float(np.max(np.abs(p_train - p_clean)))
+           ^^^^^^^^^^^
+AssertionError: stripped model parity mismatch: 0.0009542107582092285
+[FAILED] hr_rep_s0
+Traceback (most recent call last):
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_run.py", line 46, in main
+    H.run_and_log(item["run_id"], item["stage"], item["variant"], int(item["seed"]), item.get("cfg", {}),
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 759, in run_and_log
+    out[f"band_{key}_correct"] = k
+      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 697, in train_one
+    peer = build_model(peer_cfg, ref, seed=seed, include_aug=False, folded=False)
+  File "/home/kainguyen/RMIT/Deep_Learning_2026C_Project1/artifacts/headroom/hr_lib.py", line 541, in strip_augmentations
+    diff = float(np.max(np.abs(p_train - p_clean)))
+           ^^^^^^^^^^^
+AssertionError: stripped model parity mismatch: 0.0008918046951293945
+[FAILED] hr_rep_s1
+[hr_fm_s0] s0 val 86.67% (gpu 86.67, flips 0) clean 95.50 trans 54.19 streak 9.24 | p=79,737 flops=33,753,848 | train 6.19 min wall 6.22 min

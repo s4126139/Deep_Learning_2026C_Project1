@@ -1,0 +1,373 @@
+{
+ "band_sizes": {
+  "clean": 3799,
+  "transition": 465,
+  "streak": 238
+ },
+ "student_errors": [
+  {
+   "clean": 178,
+   "transition": 209,
+   "streak": 201,
+   "all": 588
+  },
+  {
+   "clean": 172,
+   "transition": 218,
+   "streak": 212,
+   "all": 602
+  },
+  {
+   "clean": 180,
+   "transition": 217,
+   "streak": 202,
+   "all": 599
+  },
+  {
+   "clean": 183,
+   "transition": 217,
+   "streak": 210,
+   "all": 610
+  },
+  {
+   "clean": 174,
+   "transition": 215,
+   "streak": 207,
+   "all": 596
+  }
+ ],
+ "student5_ensemble_errors": {
+  "clean": 169,
+  "transition": 212,
+  "streak": 202,
+  "all": 583
+ },
+ "teacher10_ensemble_errors": {
+  "clean": 159,
+  "transition": 213,
+  "streak": 203,
+  "all": 575
+ },
+ "teacher_single_errors": [
+  {
+   "clean": 183,
+   "transition": 214,
+   "streak": 204,
+   "all": 601
+  },
+  {
+   "clean": 164,
+   "transition": 212,
+   "streak": 206,
+   "all": 582
+  },
+  {
+   "clean": 182,
+   "transition": 212,
+   "streak": 211,
+   "all": 605
+  },
+  {
+   "clean": 178,
+   "transition": 215,
+   "streak": 200,
+   "all": 593
+  },
+  {
+   "clean": 186,
+   "transition": 219,
+   "streak": 204,
+   "all": 609
+  },
+  {
+   "clean": 187,
+   "transition": 222,
+   "streak": 206,
+   "all": 615
+  },
+  {
+   "clean": 168,
+   "transition": 211,
+   "streak": 207,
+   "all": 586
+  },
+  {
+   "clean": 177,
+   "transition": 215,
+   "streak": 210,
+   "all": 602
+  },
+  {
+   "clean": 182,
+   "transition": 211,
+   "streak": 198,
+   "all": 591
+  },
+  {
+   "clean": 186,
+   "transition": 214,
+   "streak": 207,
+   "all": 607
+  }
+ ],
+ "clean_err_pairs_s0": {
+  "k->f": 33,
+  "f->k": 28,
+  "c->h": 7,
+  "c->e": 7,
+  "f->g": 7,
+  "d->k": 7,
+  "h->a": 5,
+  "g->b": 4,
+  "g->f": 4,
+  "a->h": 3,
+  "k->e": 3,
+  "f->e": 3,
+  "b->e": 3,
+  "c->b": 3,
+  "d->g": 3,
+  "k->c": 3,
+  "b->h": 3,
+  "h->c": 3,
+  "b->g": 3,
+  "h->d": 2,
+  "k->a": 2,
+  "e->c": 2,
+  "e->b": 2,
+  "e->f": 2,
+  "f->h": 2,
+  "h->b": 2,
+  "d->b": 2,
+  "a->b": 2,
+  "c->a": 2,
+  "g->d": 2,
+  "k->b": 2,
+  "h->g": 2,
+  "h->f": 1,
+  "d->f": 1,
+  "e->k": 1,
+  "g->c": 1,
+  "c->g": 1,
+  "k->h": 1,
+  "g->k": 1,
+  "h->k": 1,
+  "e->h": 1,
+  "k->g": 1,
+  "b->k": 1,
+  "b->a": 1,
+  "b->f": 1,
+  "k->d": 1,
+  "c->d": 1,
+  "a->g": 1,
+  "a->f": 1,
+  "h->e": 1,
+  "e->g": 1,
+  "c->f": 1
+ },
+ "clean_err_fk_share_s0": {
+  "fk": 61,
+  "total": 178
+ },
+ "clean_right_count_of_15_models_hist": {
+  "0": 84,
+  "1": 22,
+  "2": 19,
+  "3": 8,
+  "4": 14,
+  "5": 7,
+  "6": 7,
+  "7": 7,
+  "8": 6,
+  "9": 12,
+  "10": 12,
+  "11": 18,
+  "12": 18,
+  "13": 30,
+  "14": 66,
+  "15": 3469
+ },
+ "clean_wrong_all_15": 84,
+ "clean_right_all_15": 3469,
+ "clean_contested_15": 246,
+ "clean_recall": {
+  "a": {
+   "n": 444,
+   "student_mean": 0.9851351351351353,
+   "teacher_ensemble": 0.9887387387387387
+  },
+  "b": {
+   "n": 447,
+   "student_mean": 0.9722595078299776,
+   "teacher_ensemble": 0.9798657718120806
+  },
+  "c": {
+   "n": 454,
+   "student_mean": 0.9550660792951542,
+   "teacher_ensemble": 0.9581497797356828
+  },
+  "d": {
+   "n": 374,
+   "student_mean": 0.9689839572192513,
+   "teacher_ensemble": 0.9705882352941176
+  },
+  "e": {
+   "n": 411,
+   "student_mean": 0.972749391727494,
+   "teacher_ensemble": 0.9781021897810219
+  },
+  "f": {
+   "n": 427,
+   "student_mean": 0.9049180327868852,
+   "teacher_ensemble": 0.9086651053864169
+  },
+  "g": {
+   "n": 353,
+   "student_mean": 0.9688385269121813,
+   "teacher_ensemble": 0.9745042492917847
+  },
+  "h": {
+   "n": 444,
+   "student_mean": 0.9599099099099098,
+   "teacher_ensemble": 0.972972972972973
+  },
+  "k": {
+   "n": 445,
+   "student_mean": 0.8970786516853932,
+   "teacher_ensemble": 0.8966292134831461
+  }
+ },
+ "acc_by_line_ratio": [
+  {
+   "lo": 0,
+   "hi": 1.6,
+   "n": 724,
+   "student_mean": 0.962707182320442,
+   "teacher_ensemble": 0.9682320441988951
+  },
+  {
+   "lo": 1.6,
+   "hi": 1.8,
+   "n": 1574,
+   "student_mean": 0.9607369758576875,
+   "teacher_ensemble": 0.9669631512071156
+  },
+  {
+   "lo": 1.8,
+   "hi": 2.0,
+   "n": 1074,
+   "student_mean": 0.9443202979515829,
+   "teacher_ensemble": 0.946927374301676
+  },
+  {
+   "lo": 2.0,
+   "hi": 2.2,
+   "n": 492,
+   "student_mean": 0.9264227642276422,
+   "teacher_ensemble": 0.9288617886178862
+  },
+  {
+   "lo": 2.2,
+   "hi": 2.3,
+   "n": 104,
+   "student_mean": 0.8269230769230769,
+   "teacher_ensemble": 0.8269230769230769
+  },
+  {
+   "lo": 2.3,
+   "hi": 2.4,
+   "n": 84,
+   "student_mean": 0.5714285714285714,
+   "teacher_ensemble": 0.5714285714285714
+  },
+  {
+   "lo": 2.4,
+   "hi": 2.5,
+   "n": 66,
+   "student_mean": 0.396969696969697,
+   "teacher_ensemble": 0.42424242424242425
+  },
+  {
+   "lo": 2.5,
+   "hi": 2.6,
+   "n": 61,
+   "student_mean": 0.24262295081967214,
+   "teacher_ensemble": 0.21311475409836064
+  },
+  {
+   "lo": 2.6,
+   "hi": 2.8,
+   "n": 108,
+   "student_mean": 0.2,
+   "teacher_ensemble": 0.2222222222222222
+  },
+  {
+   "lo": 2.8,
+   "hi": 3.0,
+   "n": 75,
+   "student_mean": 0.11466666666666667,
+   "teacher_ensemble": 0.14666666666666667
+  },
+  {
+   "lo": 3.0,
+   "hi": 100,
+   "n": 140,
+   "student_mean": 0.13285714285714287,
+   "teacher_ensemble": 0.14285714285714285
+  }
+ ],
+ "oracle": {
+  "student_mean_acc": 86.69480231008441,
+  "clean_perfect": 90.63527321190583,
+  "clean_at_teacher_ensemble": 87.10350955131054
+ },
+ "teacher_ensemble_size_curve": [
+  {
+   "k": 1,
+   "acc_mean": 86.68887901673332,
+   "acc_sd": 0.2003730197447043,
+   "clean_mean": 95.33473721154688
+  },
+  {
+   "k": 2,
+   "acc_mean": 86.95468680586409,
+   "acc_sd": 0.12307325790488728,
+   "clean_mean": 95.59182240940598
+  },
+  {
+   "k": 3,
+   "acc_mean": 87.0516807344884,
+   "acc_sd": 0.10318971698293378,
+   "clean_mean": 95.66113889620077
+  },
+  {
+   "k": 5,
+   "acc_mean": 87.12350066637053,
+   "acc_sd": 0.10805690142951163,
+   "clean_mean": 95.73835219794684
+  },
+  {
+   "k": 10,
+   "acc_mean": 87.17606989486157,
+   "acc_sd": 0.07724008676101803,
+   "clean_mean": 95.80854610862508
+  },
+  {
+   "k": 15,
+   "acc_mean": 87.18939730490156,
+   "acc_sd": 0.07715192988988002,
+   "clean_mean": 95.85504957444942
+  },
+  {
+   "k": 20,
+   "acc_mean": 87.18347401155044,
+   "acc_sd": 2.890758581290855e-14,
+   "clean_mean": 95.89365622532247
+  }
+ ],
+ "teacher20_ensemble_errors": {
+  "clean": 156,
+  "transition": 213,
+  "streak": 208,
+  "all": 577
+ }
+}

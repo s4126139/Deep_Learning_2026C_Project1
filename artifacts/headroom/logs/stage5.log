@@ -1,0 +1,38 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796751994.504223  988988 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796751995.119379  988988 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From /home/kainguyen/RMIT/Deep_Learning_2026C_Project1/.venv/lib/python3.12/site-packages/tensorflow/python/profiler/internal/flops_registry.py:140: tensor_shape_from_node_def_name (from tensorflow.python.framework.graph_util_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+[hr_rep_s0] s0 val 86.61% (gpu 86.63, flips 4) clean 95.29 trans 53.76 streak 12.18 | p=79,737 flops=33,753,848 | train 2.39 min wall 2.43 min
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7fe559882980> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:5 out of the last 13 calls to <function predict_probs.<locals>._fwd at 0x7fe559882980> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[hr_rep_s1] s1 val 86.65% (gpu 86.65, flips 1) clean 95.21 trans 53.76 streak 14.29 | p=79,737 flops=33,753,848 | train 2.31 min wall 2.33 min
+[hr_fm_s1] s1 val 86.72% (gpu 86.72, flips 0) clean 95.42 trans 54.84 streak 10.08 | p=79,737 flops=33,753,848 | train 6.17 min wall 6.19 min
+[hr_l1221_s0] s0 val 86.54% (gpu 86.54, flips 0) clean 95.08 trans 54.84 streak 12.18 | p=74,529 flops=23,112,440 | train 1.41 min wall 1.42 min
+[hr_l1221_s1] s1 val 86.34% (gpu 86.36, flips 2) clean 95.03 trans 53.33 streak 12.18 | p=74,529 flops=23,112,440 | train 1.41 min wall 1.42 min
+[hr_s1half_s0] s0 val 86.58% (gpu 86.56, flips 2) clean 95.10 trans 55.05 streak 12.18 | p=70,209 flops=22,215,416 | train 1.49 min wall 1.51 min
+[hr_s1half_s1] s1 val 86.14% (gpu 86.14, flips 1) clean 94.89 trans 53.12 streak 10.92 | p=70,209 flops=22,215,416 | train 1.50 min wall 1.51 min
+[hr_mix0_s0] s0 val 86.54% (gpu 86.52, flips 2) clean 95.29 trans 53.12 streak 12.18 | p=79,737 flops=33,753,848 | train 1.75 min wall 1.76 min
+[hr_mix0_s1] s1 val 86.69% (gpu 86.72, flips 1) clean 95.31 trans 54.84 streak 11.34 | p=79,737 flops=33,753,848 | train 1.75 min wall 1.76 min
+[hr_mix04_s0] s0 val 86.43% (gpu 86.43, flips 1) clean 95.18 trans 54.19 streak 9.66 | p=79,737 flops=33,753,848 | train 1.85 min wall 1.86 min
+[hr_mix04_s1] s1 val 86.67% (gpu 86.69, flips 1) clean 95.24 trans 53.98 streak 13.87 | p=79,737 flops=33,753,848 | train 1.81 min wall 1.83 min
+[hr_half_w20_s0] s0 val 86.47% (gpu 86.45, flips 2) clean 95.21 trans 54.19 streak 10.08 | p=55,649 flops=12,135,192 | train 1.22 min wall 1.23 min
+[hr_half_w20_s1] s1 val 86.47% (gpu 86.47, flips 1) clean 95.03 trans 53.12 streak 15.13 | p=55,649 flops=12,135,192 | train 1.26 min wall 1.27 min
+[hr_half_w20_s2] s2 val 86.65% (gpu 86.65, flips 2) clean 95.10 trans 54.62 streak 14.29 | p=55,649 flops=12,135,192 | train 1.24 min wall 1.25 min
+[hr_half_w20_s3] s3 val 86.38% (gpu 86.38, flips 1) clean 95.03 trans 53.55 streak 12.61 | p=55,649 flops=12,135,192 | train 1.24 min wall 1.25 min
+[hr_half_w20_s4] s4 val 86.63% (gpu 86.63, flips 0) clean 95.16 trans 54.19 streak 13.87 | p=55,649 flops=12,135,192 | train 1.22 min wall 1.23 min
+[hr_w34_s0] s0 val 86.92% (gpu 86.92, flips 2) clean 95.50 trans 55.48 streak 11.34 | p=158,857 flops=66,614,728 | train 2.78 min wall 2.80 min
+[hr_w34_s1] s1 val 86.74% (gpu 86.76, flips 1) clean 95.37 trans 52.69 streak 15.55 | p=158,857 flops=66,614,728 | train 2.78 min wall 2.79 min
+[hr_w34_s2] s2 val 86.78% (gpu 86.78, flips 0) clean 95.47 trans 53.55 streak 13.03 | p=158,857 flops=66,614,728 | train 2.75 min wall 2.77 min
+[hr_w34_s3] s3 val 86.87% (gpu 86.87, flips 0) clean 95.55 trans 53.76 streak 13.03 | p=158,857 flops=66,614,728 | train 2.78 min wall 2.80 min
+[hr_w34_s4] s4 val 86.94% (gpu 86.94, flips 0) clean 95.47 trans 54.19 streak 14.71 | p=158,857 flops=66,614,728 | train 2.80 min wall 2.82 min
+[hr_w28_s2] s2 val 86.76% (gpu 86.74, flips 3) clean 95.50 trans 53.55 streak 12.18 | p=108,145 flops=45,571,096 | train 1.90 min wall 1.92 min
+[hr_w28_s3] s3 val 86.74% (gpu 86.74, flips 0) clean 95.24 trans 54.62 streak 13.87 | p=108,145 flops=45,571,096 | train 1.89 min wall 1.91 min
+[hr_w28_s4] s4 val 86.96% (gpu 86.96, flips 2) clean 95.47 trans 55.05 streak 13.45 | p=108,145 flops=45,571,096 | train 1.87 min wall 1.89 min
+[hr_combo3_s0] s0 val 86.72% (gpu 86.72, flips 0) clean 95.13 trans 55.91 streak 12.61 | p=108,145 flops=45,571,096 | train 1.87 min wall 1.88 min
+[hr_combo3_s1] s1 val 86.74% (gpu 86.74, flips 0) clean 95.47 trans 53.33 streak 12.61 | p=108,145 flops=45,571,096 | train 1.88 min wall 1.89 min
+[hr_combo3_s2] s2 val 86.56% (gpu 86.54, flips 1) clean 95.24 trans 53.33 streak 13.03 | p=108,145 flops=45,571,096 | train 1.86 min wall 1.88 min
+[hr_combo3_s3] s3 val 86.72% (gpu 86.72, flips 0) clean 95.42 trans 54.41 streak 10.92 | p=108,145 flops=45,571,096 | train 1.89 min wall 1.90 min
+[hr_combo3_s4] s4 val 86.65% (gpu 86.65, flips 0) clean 95.21 trans 53.98 streak 13.87 | p=108,145 flops=45,571,096 | train 1.89 min wall 1.91 min

@@ -1,0 +1,16 @@
+runner stopped at Wed Dec  9 01:46:13 +07 2026; load 1.24 1.14 1.22
+base                         0.0395 ms/img [IQR 0.0025] ratio 1.000
+half                         0.0210 ms/img [IQR 0.0015] ratio 0.543
+w20                          0.0327 ms/img [IQR 0.0014] ratio 0.837
+half_w20                     0.0173 ms/img [IQR 0.0016] ratio 0.435
+l1221                        0.0295 ms/img [IQR 0.0012] ratio 0.753
+s1half                       0.0290 ms/img [IQR 0.0018] ratio 0.734
+w28                          0.0527 ms/img [IQR 0.0036] ratio 1.361
+w34                          0.0735 ms/img [IQR 0.0060] ratio 1.897
+signedlog                    0.0414 ms/img [IQR 0.0030] ratio 1.040
+multik                       0.0415 ms/img [IQR 0.0017] ratio 1.059
+silu                         0.0524 ms/img [IQR 0.0015] ratio 1.341
+ens10_w34                    0.5550 ms/img [IQR 0.0426] ratio 14.161
+load average before (7.263671875, 2.451171875, 1.64111328125), after (25.75439453125, 9.765625, 4.31494140625)
+timing done at Wed Dec  9 01:48:34 +07 2026
+runner restarted

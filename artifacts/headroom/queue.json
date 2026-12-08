@@ -1,0 +1,1396 @@
+[
+ {
+  "run_id": "hr_pool20_s2",
+  "stage": "2",
+  "variant": "pool20",
+  "seed": 2,
+  "cfg": {
+   "teacher": "reh+t10_19"
+  },
+  "hypothesis": "Averaging twenty fixed-epoch teachers instead of ten gives cleaner soft targets (Hinton et al., 2015; Lakshminarayanan et al., 2017).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_pool20_s3",
+  "stage": "2",
+  "variant": "pool20",
+  "seed": 3,
+  "cfg": {
+   "teacher": "reh+t10_19"
+  },
+  "hypothesis": "Averaging twenty fixed-epoch teachers instead of ten gives cleaner soft targets (Hinton et al., 2015; Lakshminarayanan et al., 2017).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_pool20_s4",
+  "stage": "2",
+  "variant": "pool20",
+  "seed": 4,
+  "cfg": {
+   "teacher": "reh+t10_19"
+  },
+  "hypothesis": "Averaging twenty fixed-epoch teachers instead of ten gives cleaner soft targets (Hinton et al., 2015; Lakshminarayanan et al., 2017).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w20_s2",
+  "stage": "2",
+  "variant": "w20",
+  "seed": 2,
+  "cfg": {
+   "width": 20
+  },
+  "hypothesis": "A narrower distilled student (55,649 parameters) may stay within 0.25 points (step 5 width curve).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_w20_s3",
+  "stage": "2",
+  "variant": "w20",
+  "seed": 3,
+  "cfg": {
+   "width": 20
+  },
+  "hypothesis": "A narrower distilled student (55,649 parameters) may stay within 0.25 points (step 5 width curve).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_w20_s4",
+  "stage": "2",
+  "variant": "w20",
+  "seed": 4,
+  "cfg": {
+   "width": 20
+  },
+  "hypothesis": "A narrower distilled student (55,649 parameters) may stay within 0.25 points (step 5 width curve).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_s2",
+  "stage": "2",
+  "variant": "half",
+  "seed": 2,
+  "cfg": {
+   "crop": "half"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric, so rows 0 to 16 hold all its information (step 1 insight 2).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_s3",
+  "stage": "2",
+  "variant": "half",
+  "seed": 3,
+  "cfg": {
+   "crop": "half"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric, so rows 0 to 16 hold all its information (step 1 insight 2).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_s4",
+  "stage": "2",
+  "variant": "half",
+  "seed": 4,
+  "cfg": {
+   "crop": "half"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric, so rows 0 to 16 hold all its information (step 1 insight 2).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_signedlog_s2",
+  "stage": "2",
+  "variant": "signedlog",
+  "seed": 2,
+  "cfg": {
+   "input": "signedlog"
+  },
+  "hypothesis": "A signed-log copy of the autocorrelation compresses its large central lags so weak long-range structure is visible (omp's suggestion).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_signedlog_s3",
+  "stage": "2",
+  "variant": "signedlog",
+  "seed": 3,
+  "cfg": {
+   "input": "signedlog"
+  },
+  "hypothesis": "A signed-log copy of the autocorrelation compresses its large central lags so weak long-range structure is visible (omp's suggestion).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_signedlog_s4",
+  "stage": "2",
+  "variant": "signedlog",
+  "seed": 4,
+  "cfg": {
+   "input": "signedlog"
+  },
+  "hypothesis": "A signed-log copy of the autocorrelation compresses its large central lags so weak long-range structure is visible (omp's suggestion).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ema997_s2",
+  "stage": "2",
+  "variant": "ema997",
+  "seed": 2,
+  "cfg": {
+   "ema": 0.997
+  },
+  "hypothesis": "A slower weight average reduces the variance of the final weights (Polyak and Juditsky, 1992; step 5 5K hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ema997_s3",
+  "stage": "2",
+  "variant": "ema997",
+  "seed": 3,
+  "cfg": {
+   "ema": 0.997
+  },
+  "hypothesis": "A slower weight average reduces the variance of the final weights (Polyak and Juditsky, 1992; step 5 5K hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ema997_s4",
+  "stage": "2",
+  "variant": "ema997",
+  "seed": 4,
+  "cfg": {
+   "ema": 0.997
+  },
+  "hypothesis": "A slower weight average reduces the variance of the final weights (Polyak and Juditsky, 1992; step 5 5K hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_base_s0",
+  "stage": "0",
+  "variant": "base",
+  "seed": 0,
+  "cfg": {},
+  "hypothesis": "Reproduce the rehearsal student seed 0 with this code path.",
+  "notes": "repro"
+ },
+ {
+  "run_id": "hr_a10_s0",
+  "stage": "1",
+  "variant": "a10",
+  "seed": 0,
+  "cfg": {
+   "alpha": 1.0
+  },
+  "hypothesis": "Pure distillation: the teacher ensemble already absorbs label noise, so hard labels only add noise (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_a10_s1",
+  "stage": "1",
+  "variant": "a10",
+  "seed": 1,
+  "cfg": {
+   "alpha": 1.0
+  },
+  "hypothesis": "Pure distillation: the teacher ensemble already absorbs label noise, so hard labels only add noise (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_bandalpha_s0",
+  "stage": "1",
+  "variant": "bandalpha",
+  "seed": 0,
+  "cfg": {
+   "alpha_band": [
+    0.5,
+    1.0
+   ]
+  },
+  "hypothesis": "Above transition_low the label is close to random, so trust only the teacher there (alpha 1.0) and keep alpha 0.5 elsewhere (step 2 bands; Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_bandalpha_s1",
+  "stage": "1",
+  "variant": "bandalpha",
+  "seed": 1,
+  "cfg": {
+   "alpha_band": [
+    0.5,
+    1.0
+   ]
+  },
+  "hypothesis": "Above transition_low the label is close to random, so trust only the teacher there (alpha 1.0) and keep alpha 0.5 elsewhere (step 2 bands; Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_dropstreak_s0",
+  "stage": "1",
+  "variant": "dropstreak",
+  "seed": 0,
+  "cfg": {
+   "drop_streak": true
+  },
+  "hypothesis": "Above-tau images carry chance-level labels; dropping them from the student's set frees capacity (step 1 insight 1; Northcutt et al., 2021, confident learning).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_dropstreak_s1",
+  "stage": "1",
+  "variant": "dropstreak",
+  "seed": 1,
+  "cfg": {
+   "drop_streak": true
+  },
+  "hypothesis": "Above-tau images carry chance-level labels; dropping them from the student's set frees capacity (step 1 insight 1; Northcutt et al., 2021, confident learning).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ep150_s0",
+  "stage": "1",
+  "variant": "ep150",
+  "seed": 0,
+  "cfg": {
+   "epochs": 150
+  },
+  "hypothesis": "Distillation students keep improving with longer schedules (Beyer et al., 2022, patient teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ep150_s1",
+  "stage": "1",
+  "variant": "ep150",
+  "seed": 1,
+  "cfg": {
+   "epochs": 150
+  },
+  "hypothesis": "Distillation students keep improving with longer schedules (Beyer et al., 2022, patient teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ema997_s0",
+  "stage": "1",
+  "variant": "ema997",
+  "seed": 0,
+  "cfg": {
+   "ema": 0.997
+  },
+  "hypothesis": "A slower weight average reduces the variance of the final weights (Polyak and Juditsky, 1992; step 5 5K hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_ema997_s1",
+  "stage": "1",
+  "variant": "ema997",
+  "seed": 1,
+  "cfg": {
+   "ema": 0.997
+  },
+  "hypothesis": "A slower weight average reduces the variance of the final weights (Polyak and Juditsky, 1992; step 5 5K hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_T1_s0",
+  "stage": "1",
+  "variant": "T1",
+  "seed": 0,
+  "cfg": {
+   "T": 1.0
+  },
+  "hypothesis": "Unsoftened teacher probabilities keep the ensemble's confidence ranking (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_T1_s1",
+  "stage": "1",
+  "variant": "T1",
+  "seed": 1,
+  "cfg": {
+   "T": 1.0
+  },
+  "hypothesis": "Unsoftened teacher probabilities keep the ensemble's confidence ranking (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_T3_s0",
+  "stage": "1",
+  "variant": "T3",
+  "seed": 0,
+  "cfg": {
+   "T": 3.0
+  },
+  "hypothesis": "Softer targets expose more inter-class similarity (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_T3_s1",
+  "stage": "1",
+  "variant": "T3",
+  "seed": 1,
+  "cfg": {
+   "T": 3.0
+  },
+  "hypothesis": "Softer targets expose more inter-class similarity (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_a07_s0",
+  "stage": "1",
+  "variant": "a07",
+  "seed": 0,
+  "cfg": {
+   "alpha": 0.7
+  },
+  "hypothesis": "More weight on the teacher's soft targets transfers more of the ensemble's dark knowledge (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_a07_s1",
+  "stage": "1",
+  "variant": "a07",
+  "seed": 1,
+  "cfg": {
+   "alpha": 0.7
+  },
+  "hypothesis": "More weight on the teacher's soft targets transfers more of the ensemble's dark knowledge (Hinton et al., 2015).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_k5_s0",
+  "stage": "1",
+  "variant": "k5",
+  "seed": 0,
+  "cfg": {
+   "exp_k": 5.0
+  },
+  "hypothesis": "1-nearest-neighbour accuracy is highest at k = 5 (83.21% against 82.52% at k = 6), so the decompressed map at k = 5 may separate classes better (omp's measurement).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_k5_s1",
+  "stage": "1",
+  "variant": "k5",
+  "seed": 1,
+  "cfg": {
+   "exp_k": 5.0
+  },
+  "hypothesis": "1-nearest-neighbour accuracy is highest at k = 5 (83.21% against 82.52% at k = 6), so the decompressed map at k = 5 may separate classes better (omp's measurement).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_silu_s0",
+  "stage": "1",
+  "variant": "silu",
+  "seed": 0,
+  "cfg": {
+   "act": "silu"
+  },
+  "hypothesis": "SiLU was the best activation on the width-34 teacher in step 5 (87.11 against 86.85, two seeds; Elfwing et al., 2018).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_silu_s1",
+  "stage": "1",
+  "variant": "silu",
+  "seed": 1,
+  "cfg": {
+   "act": "silu"
+  },
+  "hypothesis": "SiLU was the best activation on the width-34 teacher in step 5 (87.11 against 86.85, two seeds; Elfwing et al., 2018).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_multik_s0",
+  "stage": "1",
+  "variant": "multik",
+  "seed": 0,
+  "cfg": {
+   "input": "multik"
+  },
+  "hypothesis": "Three decompression constants (k = 4, 6, 8) give the network maps of different dynamic range at once (omp's 1-NN sweep: k = 4 to 7 all within 1.1 points).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_multik_s1",
+  "stage": "1",
+  "variant": "multik",
+  "seed": 1,
+  "cfg": {
+   "input": "multik"
+  },
+  "hypothesis": "Three decompression constants (k = 4, 6, 8) give the network maps of different dynamic range at once (omp's 1-NN sweep: k = 4 to 7 all within 1.1 points).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_signedlog_s0",
+  "stage": "1",
+  "variant": "signedlog",
+  "seed": 0,
+  "cfg": {
+   "input": "signedlog"
+  },
+  "hypothesis": "A signed-log copy of the autocorrelation compresses its large central lags so weak long-range structure is visible (omp's suggestion).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_signedlog_s1",
+  "stage": "1",
+  "variant": "signedlog",
+  "seed": 1,
+  "cfg": {
+   "input": "signedlog"
+  },
+  "hypothesis": "A signed-log copy of the autocorrelation compresses its large central lags so weak long-range structure is visible (omp's suggestion).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w28_s0",
+  "stage": "1",
+  "variant": "w28",
+  "seed": 0,
+  "cfg": {
+   "width": 28
+  },
+  "hypothesis": "A wider student narrows the student-teacher gap (step 5 width curve; costs 36% more parameters).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w28_s1",
+  "stage": "1",
+  "variant": "w28",
+  "seed": 1,
+  "cfg": {
+   "width": 28
+  },
+  "hypothesis": "A wider student narrows the student-teacher gap (step 5 width curve; costs 36% more parameters).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_crop24_s0",
+  "stage": "1",
+  "variant": "crop24",
+  "seed": 0,
+  "cfg": {
+   "crop": 24
+  },
+  "hypothesis": "Class information sits in the centre (step 1 insight 5), so a 24 x 24 crop of the autocorrelation map loses little and saves FLOPs.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_crop24_s1",
+  "stage": "1",
+  "variant": "crop24",
+  "seed": 1,
+  "cfg": {
+   "crop": 24
+  },
+  "hypothesis": "Class information sits in the centre (step 1 insight 5), so a 24 x 24 crop of the autocorrelation map loses little and saves FLOPs.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_crop20_s0",
+  "stage": "1",
+  "variant": "crop20",
+  "seed": 0,
+  "cfg": {
+   "crop": 20
+  },
+  "hypothesis": "As crop24, with a 20 x 20 crop.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_crop20_s1",
+  "stage": "1",
+  "variant": "crop20",
+  "seed": 1,
+  "cfg": {
+   "crop": 20
+  },
+  "hypothesis": "As crop24, with a 20 x 20 crop.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_s0",
+  "stage": "1",
+  "variant": "half",
+  "seed": 0,
+  "cfg": {
+   "crop": "half"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric, so rows 0 to 16 hold all its information (step 1 insight 2).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_s1",
+  "stage": "1",
+  "variant": "half",
+  "seed": 1,
+  "cfg": {
+   "crop": "half"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric, so rows 0 to 16 hold all its information (step 1 insight 2).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_w20_s0",
+  "stage": "1",
+  "variant": "w20",
+  "seed": 0,
+  "cfg": {
+   "width": 20
+  },
+  "hypothesis": "A narrower distilled student (55,649 parameters) may stay within 0.25 points (step 5 width curve).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_w20_s1",
+  "stage": "1",
+  "variant": "w20",
+  "seed": 1,
+  "cfg": {
+   "width": 20
+  },
+  "hypothesis": "A narrower distilled student (55,649 parameters) may stay within 0.25 points (step 5 width curve).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_teacher_pool_s10",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 10,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s11",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 11,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s12",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 12,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s13",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 13,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s14",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 14,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s15",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 15,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s16",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 16,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s17",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 17,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s18",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 18,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_pool_s19",
+  "stage": "1",
+  "variant": "teacher_pool",
+  "seed": 19,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 60,
+   "sched_epochs": 100
+  },
+  "hypothesis": "Rehearsal-recipe teacher (width 34, 60 of 100 epochs) for a twenty-teacher pool.",
+  "notes": "kind=teacher"
+ },
+ {
+  "kind": "pool",
+  "name": "t10_19",
+  "run_ids": [
+   "hr_teacher_pool_s10",
+   "hr_teacher_pool_s11",
+   "hr_teacher_pool_s12",
+   "hr_teacher_pool_s13",
+   "hr_teacher_pool_s14",
+   "hr_teacher_pool_s15",
+   "hr_teacher_pool_s16",
+   "hr_teacher_pool_s17",
+   "hr_teacher_pool_s18",
+   "hr_teacher_pool_s19"
+  ]
+ },
+ {
+  "run_id": "hr_pool20_s0",
+  "stage": "1",
+  "variant": "pool20",
+  "seed": 0,
+  "cfg": {
+   "teacher": "reh+t10_19"
+  },
+  "hypothesis": "Averaging twenty fixed-epoch teachers instead of ten gives cleaner soft targets (Hinton et al., 2015; Lakshminarayanan et al., 2017).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_pool20_s1",
+  "stage": "1",
+  "variant": "pool20",
+  "seed": 1,
+  "cfg": {
+   "teacher": "reh+t10_19"
+  },
+  "hypothesis": "Averaging twenty fixed-epoch teachers instead of ten gives cleaner soft targets (Hinton et al., 2015; Lakshminarayanan et al., 2017).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_symcoords_s0",
+  "stage": "5",
+  "variant": "symcoords",
+  "seed": 0,
+  "cfg": {
+   "coords": "sym"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric and the class cue is an axial angle (period 180 degrees), so coordinates (r cos 2t, r sin 2t, r) that are themselves point-symmetric match the map; (u, v) are odd under the reflection (step 1 insights 2 and 3; Liu et al., 2018, CoordConv).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_symcoords_s1",
+  "stage": "5",
+  "variant": "symcoords",
+  "seed": 1,
+  "cfg": {
+   "coords": "sym"
+  },
+  "hypothesis": "The autocorrelation map is point-symmetric and the class cue is an axial angle (period 180 degrees), so coordinates (r cos 2t, r sin 2t, r) that are themselves point-symmetric match the map; (u, v) are odd under the reflection (step 1 insights 2 and 3; Liu et al., 2018, CoordConv).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_sam05_s0",
+  "stage": "5",
+  "variant": "sam05",
+  "seed": 0,
+  "cfg": {
+   "sam_rho": 0.05
+  },
+  "hypothesis": "Sharpness-aware minimisation finds flatter minima that generalise better, especially under label noise (Foret et al., 2021).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_sam05_s1",
+  "stage": "5",
+  "variant": "sam05",
+  "seed": 1,
+  "cfg": {
+   "sam_rho": 0.05
+  },
+  "hypothesis": "Sharpness-aware minimisation finds flatter minima that generalise better, especially under label noise (Foret et al., 2021).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_rep_s0",
+  "stage": "5",
+  "variant": "rep",
+  "seed": 0,
+  "cfg": {
+   "rep": true
+  },
+  "hypothesis": "Training-time linear over-parameterisation (3x3 + 1x1 + identity branches folded into one 3x3 kernel at inference) eases optimisation of compact plain networks (Ding et al., 2021, RepVGG; Guo et al., 2020, ExpandNets).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_rep_s1",
+  "stage": "5",
+  "variant": "rep",
+  "seed": 1,
+  "cfg": {
+   "rep": true
+  },
+  "hypothesis": "Training-time linear over-parameterisation (3x3 + 1x1 + identity branches folded into one 3x3 kernel at inference) eases optimisation of compact plain networks (Ding et al., 2021, RepVGG; Guo et al., 2020, ExpandNets).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_fm_s0",
+  "stage": "5",
+  "variant": "fm",
+  "seed": 0,
+  "cfg": {
+   "fm_teachers": "reh"
+  },
+  "hypothesis": "Consistent teaching: the ten teachers score the same augmented, mixed batch the student sees, so the student matches the ensemble function rather than fixed targets on clean images (Beyer et al., 2022).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_fm_s1",
+  "stage": "5",
+  "variant": "fm",
+  "seed": 1,
+  "cfg": {
+   "fm_teachers": "reh"
+  },
+  "hypothesis": "Consistent teaching: the ten teachers score the same augmented, mixed batch the student sees, so the student matches the ensemble function rather than fixed targets on clean images (Beyer et al., 2022).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_l1221_s0",
+  "stage": "5",
+  "variant": "l1221",
+  "seed": 0,
+  "cfg": {
+   "layout": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  "hypothesis": "Stage 1 runs at full 32 x 32 resolution and costs 37% of the FLOPs; one convolution there instead of two may be enough before pooling (step 4 layout grid).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_l1221_s1",
+  "stage": "5",
+  "variant": "l1221",
+  "seed": 1,
+  "cfg": {
+   "layout": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  "hypothesis": "Stage 1 runs at full 32 x 32 resolution and costs 37% of the FLOPs; one convolution there instead of two may be enough before pooling (step 4 layout grid).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_s1half_s0",
+  "stage": "5",
+  "variant": "s1half",
+  "seed": 0,
+  "cfg": {
+   "layout": [
+    [
+     2,
+     0.5
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  "hypothesis": "A half-width first stage (12 channels) cuts the full-resolution cost; the later stages keep their width (step 4 width grid).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_s1half_s1",
+  "stage": "5",
+  "variant": "s1half",
+  "seed": 1,
+  "cfg": {
+   "layout": [
+    [
+     2,
+     0.5
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  "hypothesis": "A half-width first stage (12 channels) cuts the full-resolution cost; the later stages keep their width (step 4 width grid).",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_mix0_s0",
+  "stage": "5",
+  "variant": "mix0",
+  "seed": 0,
+  "cfg": {
+   "mixup": 0.0
+  },
+  "hypothesis": "Offline soft targets are mixed linearly under mixup although the teacher would not output that mixture on the mixed image (Beyer et al., 2022), so the distilled student may do better without mixup.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_mix0_s1",
+  "stage": "5",
+  "variant": "mix0",
+  "seed": 1,
+  "cfg": {
+   "mixup": 0.0
+  },
+  "hypothesis": "Offline soft targets are mixed linearly under mixup although the teacher would not output that mixture on the mixed image (Beyer et al., 2022), so the distilled student may do better without mixup.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_mix04_s0",
+  "stage": "5",
+  "variant": "mix04",
+  "seed": 0,
+  "cfg": {
+   "mixup": 0.4
+  },
+  "hypothesis": "Stronger mixup gives the student more interpolated inputs to match, the regime in which distillation keeps improving (Beyer et al., 2022).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_mix04_s1",
+  "stage": "5",
+  "variant": "mix04",
+  "seed": 1,
+  "cfg": {
+   "mixup": 0.4
+  },
+  "hypothesis": "Stronger mixup gives the student more interpolated inputs to match, the regime in which distillation keeps improving (Beyer et al., 2022).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_half_w20_s0",
+  "stage": "3",
+  "variant": "half_w20",
+  "seed": 0,
+  "cfg": {
+   "crop": "half",
+   "width": 20
+  },
+  "hypothesis": "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_w20_s1",
+  "stage": "3",
+  "variant": "half_w20",
+  "seed": 1,
+  "cfg": {
+   "crop": "half",
+   "width": 20
+  },
+  "hypothesis": "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_w20_s2",
+  "stage": "3",
+  "variant": "half_w20",
+  "seed": 2,
+  "cfg": {
+   "crop": "half",
+   "width": 20
+  },
+  "hypothesis": "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_w20_s3",
+  "stage": "3",
+  "variant": "half_w20",
+  "seed": 3,
+  "cfg": {
+   "crop": "half",
+   "width": 20
+  },
+  "hypothesis": "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_half_w20_s4",
+  "stage": "3",
+  "variant": "half_w20",
+  "seed": 4,
+  "cfg": {
+   "crop": "half",
+   "width": 20
+  },
+  "hypothesis": "Stage 3 efficiency combination: the half-plane input and width 20 each stayed near the base; together they cut parameters by 30% and FLOPs by about 60%.",
+  "notes": "kind=eff"
+ },
+ {
+  "run_id": "hr_w34_s0",
+  "stage": "F",
+  "variant": "w34",
+  "seed": 0,
+  "cfg": {
+   "width": 34
+  },
+  "hypothesis": "A student as wide as its teachers (158,857 parameters) measures what distillation gives at the teachers' own size, for the accuracy end of the frontier (step 5 width curve).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w34_s1",
+  "stage": "F",
+  "variant": "w34",
+  "seed": 1,
+  "cfg": {
+   "width": 34
+  },
+  "hypothesis": "A student as wide as its teachers (158,857 parameters) measures what distillation gives at the teachers' own size, for the accuracy end of the frontier (step 5 width curve).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w34_s2",
+  "stage": "F",
+  "variant": "w34",
+  "seed": 2,
+  "cfg": {
+   "width": 34
+  },
+  "hypothesis": "A student as wide as its teachers (158,857 parameters) measures what distillation gives at the teachers' own size, for the accuracy end of the frontier (step 5 width curve).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w34_s3",
+  "stage": "F",
+  "variant": "w34",
+  "seed": 3,
+  "cfg": {
+   "width": 34
+  },
+  "hypothesis": "A student as wide as its teachers (158,857 parameters) measures what distillation gives at the teachers' own size, for the accuracy end of the frontier (step 5 width curve).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w34_s4",
+  "stage": "F",
+  "variant": "w34",
+  "seed": 4,
+  "cfg": {
+   "width": 34
+  },
+  "hypothesis": "A student as wide as its teachers (158,857 parameters) measures what distillation gives at the teachers' own size, for the accuracy end of the frontier (step 5 width curve).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w28_s2",
+  "stage": "F",
+  "variant": "w28",
+  "seed": 2,
+  "cfg": {
+   "width": 28
+  },
+  "hypothesis": "A wider student narrows the student-teacher gap (step 5 width curve; costs 36% more parameters).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w28_s3",
+  "stage": "F",
+  "variant": "w28",
+  "seed": 3,
+  "cfg": {
+   "width": 28
+  },
+  "hypothesis": "A wider student narrows the student-teacher gap (step 5 width curve; costs 36% more parameters).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_w28_s4",
+  "stage": "F",
+  "variant": "w28",
+  "seed": 4,
+  "cfg": {
+   "width": 28
+  },
+  "hypothesis": "A wider student narrows the student-teacher gap (step 5 width curve; costs 36% more parameters).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_combo3_s0",
+  "stage": "3",
+  "variant": "combo3",
+  "seed": 0,
+  "cfg": {
+   "ema": 0.997,
+   "teacher": "reh+t10_19",
+   "width": 28
+  },
+  "hypothesis": "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_combo3_s1",
+  "stage": "3",
+  "variant": "combo3",
+  "seed": 1,
+  "cfg": {
+   "ema": 0.997,
+   "teacher": "reh+t10_19",
+   "width": 28
+  },
+  "hypothesis": "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_combo3_s2",
+  "stage": "3",
+  "variant": "combo3",
+  "seed": 2,
+  "cfg": {
+   "ema": 0.997,
+   "teacher": "reh+t10_19",
+   "width": 28
+  },
+  "hypothesis": "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_combo3_s3",
+  "stage": "3",
+  "variant": "combo3",
+  "seed": 3,
+  "cfg": {
+   "ema": 0.997,
+   "teacher": "reh+t10_19",
+   "width": 28
+  },
+  "hypothesis": "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_combo3_s4",
+  "stage": "3",
+  "variant": "combo3",
+  "seed": 4,
+  "cfg": {
+   "ema": 0.997,
+   "teacher": "reh+t10_19",
+   "width": 28
+  },
+  "hypothesis": "Stage 3: no change passed, so the three largest mean gains are combined (EMA 0.997, the twenty-teacher pool, width 28) to test whether small gains add up.",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_teacher_t150_s0",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 0,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s1",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 1,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s2",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 2,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s3",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 3,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s4",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 4,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s5",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 5,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s6",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 6,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s7",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 7,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s8",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 8,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "run_id": "hr_teacher_t150_s9",
+  "stage": "4",
+  "variant": "teacher_t150",
+  "seed": 9,
+  "cfg": {
+   "role": "teacher",
+   "width": 34,
+   "epochs": 150,
+   "sched_epochs": 150,
+   "ema": 0.997
+  },
+  "hypothesis": "Width-34 teacher, full 150-epoch schedule, EMA 0.997 (Stage 4).",
+  "notes": "kind=teacher"
+ },
+ {
+  "kind": "pool",
+  "name": "t150",
+  "run_ids": [
+   "hr_teacher_t150_s0",
+   "hr_teacher_t150_s1",
+   "hr_teacher_t150_s2",
+   "hr_teacher_t150_s3",
+   "hr_teacher_t150_s4",
+   "hr_teacher_t150_s5",
+   "hr_teacher_t150_s6",
+   "hr_teacher_t150_s7",
+   "hr_teacher_t150_s8",
+   "hr_teacher_t150_s9"
+  ]
+ },
+ {
+  "run_id": "hr_st_t150_s0",
+  "stage": "4",
+  "variant": "st_t150",
+  "seed": 0,
+  "cfg": {
+   "teacher": "t150"
+  },
+  "hypothesis": "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_st_t150_s1",
+  "stage": "4",
+  "variant": "st_t150",
+  "seed": 1,
+  "cfg": {
+   "teacher": "t150"
+  },
+  "hypothesis": "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_st_t150_s2",
+  "stage": "4",
+  "variant": "st_t150",
+  "seed": 2,
+  "cfg": {
+   "teacher": "t150"
+  },
+  "hypothesis": "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_st_t150_s3",
+  "stage": "4",
+  "variant": "st_t150",
+  "seed": 3,
+  "cfg": {
+   "teacher": "t150"
+  },
+  "hypothesis": "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ },
+ {
+  "run_id": "hr_st_t150_s4",
+  "stage": "4",
+  "variant": "st_t150",
+  "seed": 4,
+  "cfg": {
+   "teacher": "t150"
+  },
+  "hypothesis": "Stage 4: students distilled from ten width-34 teachers trained for a full 150-epoch schedule with EMA 0.997 (instead of 60 of 100 epochs with EMA 0.993): better-converged, smoother teachers may give better targets (step 5 5K hp_ep_150 and hp_ema_0997 on the teacher).",
+  "notes": "kind=acc"
+ }
+]

@@ -1,0 +1,26 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796755714.676119 1217679 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796755715.266012 1217679 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From /home/kainguyen/RMIT/Deep_Learning_2026C_Project1/.venv/lib/python3.12/site-packages/tensorflow/python/profiler/internal/flops_registry.py:140: tensor_shape_from_node_def_name (from tensorflow.python.framework.graph_util_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+[hr_teacher_t150_s0] s0 val 86.58% (gpu 86.58, flips 1) clean 95.31 trans 54.84 streak 9.24 | p=158,857 flops=66,614,728 | train 4.13 min wall 4.18 min
+WARNING:tensorflow:5 out of the last 29 calls to <function predict_probs.<locals>._fwd at 0x7f3363c4de40> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[hr_teacher_t150_s1] s1 val 86.38% (gpu 86.38, flips 0) clean 95.29 trans 52.04 streak 11.34 | p=158,857 flops=66,614,728 | train 4.06 min wall 4.08 min
+WARNING:tensorflow:5 out of the last 29 calls to <function predict_probs.<locals>._fwd at 0x7f3363938c20> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+[hr_teacher_t150_s2] s2 val 86.14% (gpu 86.14, flips 1) clean 95.18 trans 51.83 streak 8.82 | p=158,857 flops=66,614,728 | train 4.08 min wall 4.10 min
+[hr_teacher_t150_s3] s3 val 86.12% (gpu 86.12, flips 0) clean 94.97 trans 53.33 streak 8.82 | p=158,857 flops=66,614,728 | train 4.10 min wall 4.13 min
+[hr_teacher_t150_s4] s4 val 86.18% (gpu 86.18, flips 0) clean 95.05 trans 52.69 streak 10.08 | p=158,857 flops=66,614,728 | train 4.04 min wall 4.06 min
+[hr_teacher_t150_s5] s5 val 86.67% (gpu 86.67, flips 1) clean 95.21 trans 54.84 streak 12.61 | p=158,857 flops=66,614,728 | train 4.11 min wall 4.13 min
+[hr_teacher_t150_s6] s6 val 86.58% (gpu 86.58, flips 0) clean 95.24 trans 53.76 streak 12.61 | p=158,857 flops=66,614,728 | train 4.08 min wall 4.10 min
+[hr_teacher_t150_s7] s7 val 86.56% (gpu 86.58, flips 2) clean 95.39 trans 53.76 streak 9.66 | p=158,857 flops=66,614,728 | train 3.99 min wall 4.02 min
+[hr_teacher_t150_s8] s8 val 86.21% (gpu 86.21, flips 0) clean 95.21 trans 51.40 streak 10.50 | p=158,857 flops=66,614,728 | train 4.07 min wall 4.10 min
+[hr_teacher_t150_s9] s9 val 86.49% (gpu 86.49, flips 1) clean 95.10 trans 54.41 streak 11.76 | p=158,857 flops=66,614,728 | train 4.08 min wall 4.10 min
+[pool] t150 <- 10 teachers -> headroom_pool_t150_probs.npz
+[hr_st_t150_s0] s0 val 86.23% (gpu 86.23, flips 0) clean 94.97 trans 53.55 streak 10.50 | p=79,737 flops=33,753,848 | train 1.80 min wall 1.82 min
+[hr_st_t150_s1] s1 val 86.72% (gpu 86.72, flips 0) clean 95.03 trans 55.05 streak 15.97 | p=79,737 flops=33,753,848 | train 1.81 min wall 1.83 min
+[hr_st_t150_s2] s2 val 86.56% (gpu 86.56, flips 1) clean 95.26 trans 53.98 streak 11.34 | p=79,737 flops=33,753,848 | train 1.78 min wall 1.79 min
+[hr_st_t150_s3] s3 val 86.25% (gpu 86.25, flips 2) clean 94.89 trans 53.98 streak 11.34 | p=79,737 flops=33,753,848 | train 1.81 min wall 1.82 min
+[hr_st_t150_s4] s4 val 86.61% (gpu 86.61, flips 0) clean 95.39 trans 53.76 streak 10.50 | p=79,737 flops=33,753,848 | train 1.81 min wall 1.83 min
+[runner] queue empty after 50.11 min
