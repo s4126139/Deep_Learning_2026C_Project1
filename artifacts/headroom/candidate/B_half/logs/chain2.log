@@ -1,0 +1,30 @@
+run2 done Wed Dec  9 03:34:28 +07 2026
+load before CPU timing: 0.63 0.84 1.49 1/3314 1528348
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796762089.414262 1528353 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796762089.999227 1528353 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:AutoGraph could not transform <function _forward_probs at 0x7f50ea95efc0> and will run it as-is.
+Cause: Unable to locate the source code of <function _forward_probs at 0x7f50ea95efc0>. Note that functions defined in certain environments, like the interactive Python shell, do not expose their source code. If that is the case, you should define them in a .py source file. If you are certain the code is graph-compatible, wrap the call using @tf.autograph.experimental.do_not_convert. Original error: could not get source code
+To silence this warning, decorate the function with @tf.autograph.experimental.do_not_convert
+WARNING:tensorflow:AutoGraph could not transform <function _forward_probs at 0x7f50ea9f7240> and will run it as-is.
+Cause: Unable to locate the source code of <function _forward_probs at 0x7f50ea9f7240>. Note that functions defined in certain environments, like the interactive Python shell, do not expose their source code. If that is the case, you should define them in a .py source file. If you are certain the code is graph-compatible, wrap the call using @tf.autograph.experimental.do_not_convert. Original error: could not get source code
+To silence this warning, decorate the function with @tf.autograph.experimental.do_not_convert
+CPU submitted  first 303.2 ms | 25,498: 0.0377 [0.0009] | 4,502: 0.0385 [0.0011] ms/img | b1 p50 0.671 p90 0.756 ms
+CPU candidate  first 146.1 ms | 25,498: 0.0203 [0.0004] | 4,502: 0.0214 [0.0010] ms/img | b1 p50 0.824 p90 0.912 ms
+ratios {'fitted_25498': 0.5415425476618834, 'first_4502': 0.541435133468738} load [0.658203125, 0.84521484375, 1.48583984375] [10.70654296875, 3.65283203125, 2.41650390625]
+load before GPU timing: 10.71 3.65 2.42 2/3314 1528809
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796762135.694812 1528813 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796762136.295374 1528813 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:AutoGraph could not transform <function _forward_probs at 0x7f6e8007efc0> and will run it as-is.
+Cause: Unable to locate the source code of <function _forward_probs at 0x7f6e8007efc0>. Note that functions defined in certain environments, like the interactive Python shell, do not expose their source code. If that is the case, you should define them in a .py source file. If you are certain the code is graph-compatible, wrap the call using @tf.autograph.experimental.do_not_convert. Original error: could not get source code
+To silence this warning, decorate the function with @tf.autograph.experimental.do_not_convert
+WARNING:tensorflow:AutoGraph could not transform <function _forward_probs at 0x7f6e801172e0> and will run it as-is.
+Cause: Unable to locate the source code of <function _forward_probs at 0x7f6e801172e0>. Note that functions defined in certain environments, like the interactive Python shell, do not expose their source code. If that is the case, you should define them in a .py source file. If you are certain the code is graph-compatible, wrap the call using @tf.autograph.experimental.do_not_convert. Original error: could not get source code
+To silence this warning, decorate the function with @tf.autograph.experimental.do_not_convert
+GPU submitted  first 1427.4 ms | 25,498: 0.0111 [0.0001] | 4,502: 0.0110 [0.0003] ms/img | b1 p50 0.538 p90 0.594 ms
+GPU candidate  first 453.9 ms | 25,498: 0.0062 [0.0002] | 4,502: 0.0063 [0.0003] ms/img | b1 p50 0.530 p90 0.592 ms
+ratios {'fitted_25498': 0.5670388066921749, 'first_4502': 0.5743425510691439} load [10.70654296875, 3.65283203125, 2.41650390625] [8.5556640625, 3.52197265625, 2.39306640625]
+timing done Wed Dec  9 03:35:54 +07 2026
