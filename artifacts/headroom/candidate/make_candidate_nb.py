@@ -99,6 +99,8 @@ def cell1(src: str, width: int) -> str:
     if width != 24:
         src = edit(src, "# Cell 1: Define and Train the final width-24 CoordConv model from student_dataset.npz.",
                    f"# Cell 1: Define and Train the final width-{width} CoordConv model from student_dataset.npz.")
+        src = edit(src, "# Construct the 3-stage plain CoordConv architecture (width 34 teachers or width 24 student).",
+                   f"# Construct the 3-stage plain CoordConv architecture (width 34 teachers or width {width} student).")
     return src
 
 
