@@ -59,6 +59,8 @@ BM_TRAIN = p1.band_masks(LR_TRAIN, THRESHOLDS)
 BM_VAL = p1.band_masks(LR_VAL, THRESHOLDS)
 # The rehearsal adapted the in-model Normalization on the first 4,096 clean-band training images.
 X_TR_CLEAN_REF = X_train[BM_TRAIN["clean"]][:4096].astype(np.float32)
+# Optional per-epoch band diagnostics (set by a caller to {"train_clean": (x, y), "train_tau": (x, y)}); None = off.
+DIAG = None
 
 DEFAULT_CFG: dict = {
     "role": "student",          # "student" (distilled) or "teacher" (one-hot targets)
@@ -348,6 +350,7 @@ class EMACallback(keras.callbacks.Callback):
         self.y_eval = y_eval
         self.val_acc: list[float] = []
         self.val_loss: list[float] = []
+        self.diag: dict[str, list[float]] = {}
 
     def on_train_begin(self, logs=None):
         self._weights = list(self.model.trainable_weights)
@@ -386,6 +389,15 @@ class EMACallback(keras.callbacks.Callback):
         for w_v, e_v in zip(self._weights, self._debiased()):
             w_v.assign(e_v)
         probs = np.concatenate([self._fwd(self.x_eval[i : i + 1024]).numpy() for i in range(0, len(self.x_eval), 1024)])
+        if DIAG is not None:
+            # Step 5 diagnostics (05_tune OverfittingDiagnosticsCallback) on the same EMA weights: a fixed sample of
+            # 3,000 clean-band training images, every above-tau training image, and the validation bands.
+            for key, (x, yy) in (("train_clean_acc", DIAG["train_clean"]), ("train_tau_acc", DIAG["train_tau"])):
+                p = np.concatenate([self._fwd(x[i : i + 1024]).numpy() for i in range(0, len(x), 1024)])
+                self.diag.setdefault(key, []).append(float(np.mean(p.argmax(1) == yy, dtype=np.float64)))
+            pv = probs.argmax(1)
+            self.diag.setdefault("val_clean_acc", []).append(float(np.mean(pv[BM_VAL["clean"]] == self.y_eval[BM_VAL["clean"]], dtype=np.float64)))
+            self.diag.setdefault("val_tau_acc", []).append(float(np.mean(pv[BM_VAL["streak"]] == self.y_eval[BM_VAL["streak"]], dtype=np.float64)))
         for w_v, r in zip(self._weights, raw):
             w_v.assign(r)
         p_true = np.clip(probs[np.arange(len(self.y_eval)), self.y_eval].astype(np.float64), 1e-7, 1.0)
@@ -730,6 +742,8 @@ def train_one(cfg: dict, seed: int, val_eval: bool = True) -> dict:
     if val_eval:
         history["val_accuracy"] = np.asarray(ema_cb.val_acc, dtype=np.float64)
         history["val_loss"] = np.asarray(ema_cb.val_loss, dtype=np.float64)
+        for k, v in ema_cb.diag.items():
+            history[k] = np.asarray(v, dtype=np.float64)
     return {"model": clean, "train_time_s": train_time_s, "history": history, "n_fit": int(len(x_fit))}
 
 

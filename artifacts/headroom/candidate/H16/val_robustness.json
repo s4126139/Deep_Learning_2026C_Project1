@@ -1,0 +1,171 @@
+{
+ "eval_split": "val",
+ "n_val": 4502,
+ "n_clean": 3799,
+ "models": [
+  "hr_h16_s0",
+  "hr_h16_s1",
+  "hr_h16_s2",
+  "hr_h16_s3",
+  "hr_h16_s4"
+ ],
+ "seed_noise": 3007,
+ "pipeline": "H16: rows 1 to 16 of the autocorrelation map after the coordinate channels (candidate/H16)",
+ "device": "CPU float32, batch 1,024, TensorFlow 2.21.0",
+ "noise_draw": "one draw per SD from numpy default_rng(3007) normal, float64, added and clipped, then float32; shared by the five students",
+ "rows": [
+  {
+   "key": "baseline_clean",
+   "description": "Unperturbed validation split (reference)",
+   "overall_mean_pct": 86.73922701021768,
+   "overall_sd_pp": 0.19867329875609005,
+   "delta_overall_pp": 0.0,
+   "delta_overall_sd_pp": 0.0,
+   "clean_mean_pct": 95.23032376941299,
+   "delta_clean_pp": 0.0,
+   "per_seed_overall_pct": [
+    87.07241226121724,
+    86.76143936028431,
+    86.58374055975122,
+    86.60595290981786,
+    86.67258996001777
+   ]
+  },
+  {
+   "key": "gauss_0.02",
+   "description": "Additive Gaussian noise (sigma = 0.02, clipped [0, 1])",
+   "overall_mean_pct": 86.55264326965792,
+   "overall_sd_pp": 0.21340046422879747,
+   "delta_overall_pp": -0.18658374055975174,
+   "delta_overall_sd_pp": 0.09238842444729323,
+   "clean_mean_pct": 95.00921295077652,
+   "delta_clean_pp": -0.22111081863648394,
+   "per_seed_overall_pct": [
+    86.8725011106175,
+    86.53931585961794,
+    86.4504664593514,
+    86.29498000888493,
+    86.60595290981786
+   ]
+  },
+  {
+   "key": "gauss_0.05",
+   "description": "Additive Gaussian noise (sigma = 0.05, clipped [0, 1])",
+   "overall_mean_pct": 85.81075077743225,
+   "overall_sd_pp": 0.1363845529365466,
+   "delta_overall_pp": -0.9284762327854281,
+   "delta_overall_sd_pp": 0.17797623832972143,
+   "clean_mean_pct": 94.24585417215057,
+   "delta_clean_pp": -0.9844695972624408,
+   "per_seed_overall_pct": [
+    85.89515770768547,
+    85.91737005775211,
+    85.87294535761883,
+    85.58418480675256,
+    85.78409595735229
+   ]
+  },
+  {
+   "key": "shift_up_1px",
+   "description": "1-px circular shift up (roll -1 on y)",
+   "overall_mean_pct": 50.73300755219902,
+   "overall_sd_pp": 0.7544028297530745,
+   "delta_overall_pp": -36.00621945801866,
+   "delta_overall_sd_pp": 0.6983656118286307,
+   "clean_mean_pct": 53.97209792050539,
+   "delta_clean_pp": -41.258225848907614,
+   "per_seed_overall_pct": [
+    51.55486450466459,
+    49.95557529986672,
+    50.333185250999556,
+    51.532652154597955,
+    50.28876055086628
+   ]
+  },
+  {
+   "key": "shift_down_1px",
+   "description": "1-px circular shift down (roll +1 on y)",
+   "overall_mean_pct": 50.73300755219902,
+   "overall_sd_pp": 0.7544028297530745,
+   "delta_overall_pp": -36.00621945801866,
+   "delta_overall_sd_pp": 0.6983656118286307,
+   "clean_mean_pct": 53.97209792050539,
+   "delta_clean_pp": -41.258225848907614,
+   "per_seed_overall_pct": [
+    51.55486450466459,
+    49.95557529986672,
+    50.333185250999556,
+    51.532652154597955,
+    50.28876055086628
+   ]
+  },
+  {
+   "key": "shift_left_1px",
+   "description": "1-px circular shift left (roll -1 on x)",
+   "overall_mean_pct": 66.6948023100844,
+   "overall_sd_pp": 1.0260567097686508,
+   "delta_overall_pp": -20.044424700133273,
+   "delta_overall_sd_pp": 0.9037178633692785,
+   "clean_mean_pct": 72.02421689918401,
+   "delta_clean_pp": -23.20610687022901,
+   "per_seed_overall_pct": [
+    67.9253665037761,
+    66.65926254997778,
+    67.17014660151044,
+    65.12661039537983,
+    66.59262549977788
+   ]
+  },
+  {
+   "key": "shift_right_1px",
+   "description": "1-px circular shift right (roll +1 on x)",
+   "overall_mean_pct": 66.6948023100844,
+   "overall_sd_pp": 1.0260567097686508,
+   "delta_overall_pp": -20.044424700133273,
+   "delta_overall_sd_pp": 0.9037178633692785,
+   "clean_mean_pct": 72.02421689918401,
+   "delta_clean_pp": -23.20610687022901,
+   "per_seed_overall_pct": [
+    67.9253665037761,
+    66.65926254997778,
+    67.17014660151044,
+    65.12661039537983,
+    66.59262549977788
+   ]
+  },
+  {
+   "key": "bright_minus_5pct",
+   "description": "Brightness scale -5% (0.95 * X, clipped [0, 1])",
+   "overall_mean_pct": 86.58818302976455,
+   "overall_sd_pp": 0.14257491369063738,
+   "delta_overall_pp": -0.15104398045313303,
+   "delta_overall_sd_pp": 0.06360649072979235,
+   "clean_mean_pct": 95.15135561989997,
+   "delta_clean_pp": -0.078968149513031,
+   "per_seed_overall_pct": [
+    86.82807641048423,
+    86.60595290981786,
+    86.5171035095513,
+    86.47267880941804,
+    86.5171035095513
+   ]
+  },
+  {
+   "key": "bright_plus_5pct",
+   "description": "Brightness scale +5% (1.05 * X, clipped [0, 1])",
+   "overall_mean_pct": 86.59262549977788,
+   "overall_sd_pp": 0.08399675877915988,
+   "delta_overall_pp": -0.1466015104398025,
+   "delta_overall_sd_pp": 0.16367955066139875,
+   "clean_mean_pct": 95.14082653329822,
+   "delta_clean_pp": -0.08949723611476657,
+   "per_seed_overall_pct": [
+    86.65037760995114,
+    86.6281652598845,
+    86.4504664593514,
+    86.58374055975122,
+    86.65037760995114
+   ]
+  }
+ ]
+}

@@ -168,7 +168,44 @@ L.append("- Report: Section 1 (efficiency summary), Section 4.2 (input after the
          "Section 6 (the half-plane screen and its five seeds), Section 8 (CPU and GPU times, Cell 1 cost, the version table)"
          + (", and the parameter count everywhere it is quoted" if width == 20 else "") + ".")
 L.append("- The test split: Section 7's 86.38% was measured once on the current model. If this candidate is adopted, omp evaluates "
-         "the test split once for it against `test_expectation.json`, or the report states that the submitted model's test accuracy "
-         "is not measured.")
+         "the test split once for it against `test_expectation.json`"
+         + (" with `eval_test_once.py --adopted-by-student`" if (CD / "eval_test_once.py").exists() else "")
+         + ", or the report states that the submitted model's test accuracy is not measured.\n")
+if H16 and (CD / "val_robustness.json").exists():
+    L.append("## Follow-up records for the report (omp's brief, 9/12)\n")
+    R = json.loads((CD / "val_robustness.json").read_text())
+    L.append("**Validation robustness** (`val_robustness.json`, `val_robustness.py`; the five H16 rehearsal students, 4,502 validation "
+             "images, CPU float32, the step 6 perturbations; Gaussian noise drawn once per SD from default_rng(3007) and shared by the students):\n")
+    L.append("| Perturbation | Mean accuracy (%) | Change (points, mean ± SD over students) | Clean-band change (points) |\n|---|---|---|---|")
+    for r in R["rows"]:
+        L.append(f"| {r['description']} | {r['overall_mean_pct']:.2f} | {r['delta_overall_pp']:+.2f} ± {r['delta_overall_sd_pp']:.2f} | {r['delta_clean_pp']:+.2f} |")
+    L.append("")
+    if (CD / "history_summary.json").exists():
+        HS = json.loads((CD / "history_summary.json").read_text())
+        h, s = HS["H16"], HS["submitted_pipeline"]
+        L.append("**Per-epoch histories** (`history_summary.json`; keys history_val_accuracy, history_val_clean_acc, history_train_clean_acc, "
+                 "history_train_tau_acc, history_val_tau_acc in `artifacts/headroom/runs/hr_h16_s0..4.npz`, added by `../../hr_h16_hist.py`, "
+                 "which retrained the five students with the step 5 diagnostics and asserted that each reproduced its saved run exactly):\n")
+        L.append("| Five students | Mean validation accuracy, epochs 91 to 100 (%) | Span (points) | Epoch 100: train above tau (%) | Epoch 100: validation clean (%) |\n|---|---|---|---|---|")
+        for lab, r in (("H16", h), ("Submitted pipeline (Figure 9)", s)):
+            L.append(f"| {lab} | {r['val_acc_mean_last10_min_pct']:.2f} to {r['val_acc_mean_last10_max_pct']:.2f} | {r['val_acc_mean_last10_span_pp']:.2f} | "
+                     f"{r['train_tau_acc_mean_epoch100_pct']:.1f} ± {r['train_tau_acc_sd_epoch100_pp']:.1f} | {r['val_clean_acc_mean_epoch100_pct']:.2f} |")
+        L.append("")
+    if (CD / "efficiency.json").exists():
+        L.append("**Efficiency record:** `efficiency.json` (format of `artifacts/step6_efficiency.json`, from the timing sessions above; "
+                 "built by `make_efficiency.py`).\n")
+    if (CD / "eval_test_once.py").exists():
+        L.append("**Test evaluation, prepared and not run:** `eval_test_once.py` mirrors step 6's single CPU float32 evaluation through the root "
+                 "notebook's Cell 2 and writes `artifacts/step8_test_eval.json` and `artifacts/runs/step8_test_preds.npz` in step 6's formats. It refuses "
+                 "to run without `--adopted-by-student`, refuses to overwrite either output, refuses a root model that is not this candidate, and "
+                 "prints the SHA-256. `--dry-run-train` runs the same code on the 20,996 training images and writes only under /tmp.\n")
+    if (CD / "proof_cpu_cell1.json").exists():
+        C = json.loads((CD / "proof_cpu_cell1.json").read_text())
+        L.append(f"**Cell 1 on the CPU** (`proof_cpu_cell1.json`, `cpu_cell1_cell3.py`): the root notebook's Cell 1 in a fresh process with the GPU "
+                 f"hidden took {C['cell1_wall_min']:.1f} minutes ({C['trainable_params']:,} trainable and {C['total_params']:,} total parameters); its model "
+                 f"agrees with the GPU-trained candidate on {C['agreement_with_gpu_trained_candidate']:,} of the {C['n_fitted']:,} fitted images "
+                 f"(largest probability difference {C['max_prob_diff_vs_gpu_trained_candidate']:.2g}). Cell 3 then ran on a temporary "
+                 f"instructor_dataset.npz holding only those fitted images (deleted afterwards) and printed:\n")
+        L.append("```\n" + C["cell3_stdout"] + "\n```\n")
 (CD / "NOTE.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))
