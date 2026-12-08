@@ -388,7 +388,7 @@ $("hero-chips").innerHTML = [
   `<span class="chip def">submitted model: T = ${D.T}, α = ${D.alpha}</span>`,
   `<span class="chip">${fmt(S.split.n_train)} training images only</span>`,
 ].join("");
-$("ex-lead").textContent = `Each example below is a training image picked by a fixed rule. The teachers and student are the step 5 rehearsal of the final recipe: ${NT} width-${S.teacher_width} teachers trained on the ${fmt(S.split.n_train)} training images, and a width-${S.student_width} student (seed ${S.student.seed}) trained on their targets.`;
+$("ex-lead").textContent = `Each example below is a training image picked by a fixed rule. The teachers are the step 5 rehearsal of the final recipe: ${NT} width-${S.teacher_width} teachers trained on the ${fmt(S.split.n_train)} training images. The student is the rehearsal of the final model, a width-${S.student_width} student on rows ${S.student_rows[0]} to ${S.student_rows[1]} of the map (seed ${S.student.seed}), trained on the same images and their targets.`;
 
 const tabs = $("ex-tabs");
 D.examples.forEach((e, i) => {
@@ -516,7 +516,7 @@ function pipeText() {
     () => `The average of the ${NT} rows: ${C[om[0]]} ${span("num-t", f3(m[om[0]]))}, runner-up ${C[om[1]]} ${span("num-t", f3(m[om[1]]))}; the label ${L} gets ${span("num-t", f3(m[y]))}.`,
     () => { const s = p.soft; return `Dividing the log-probabilities by T = ${f1(state.T)} and renormalising moves ${C[om[0]]} from ${f3(m[om[0]])} to ${span("num-t", f3(s[om[0]]))} and ${C[om[1]]} from ${f3(m[om[1]])} to ${span("num-t", f3(s[om[1]]))} (${settings}).`; },
     () => `Target = (1 − α) · one-hot + α · softened. With α = ${f2(state.alpha)} the label ${L} gets ${span("num-l", f3(p.lab[y]))} + ${span("num-t", f3(p.tea[y]))} = ${f3(p.target[y])}; the other ${NC - 1} classes share ${f3(1 - p.target[y])} (${settings}).`,
-    () => { const s = e.student_probs, t = argmax(s); return `After training on these targets, the width-${S.student_width} student (${fmt(S.student_params)} parameters, seed ${S.student.seed}) gives ${C[t]} ${span("num-s", f3(s[t]))} and the label ${L} ${span("num-s", f3(s[y]))}. It was trained with T = ${D.T} and α = ${D.alpha}, so this output does not move with the sliders.`; },
+    () => { const s = e.student_probs, t = argmax(s); return `After training on these targets, the width-${S.student_width} student on rows ${S.student_rows[0]} to ${S.student_rows[1]} of the map (${fmt(S.student_params)} parameters, seed ${S.student.seed}) gives ${C[t]} ${span("num-s", f3(s[t]))} and the label ${L} ${span("num-s", f3(s[y]))}. It was trained with T = ${D.T} and α = ${D.alpha}, so this output does not move with the sliders.`; },
   ];
   $("pipe-h").textContent = `Step ${i + 1} of ${STAGES.length}: ${STAGES[i].name}`;
   $("pipe-p").innerHTML = T[i]();

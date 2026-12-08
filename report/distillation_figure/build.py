@@ -4,8 +4,9 @@ Run from the repository root (CPU only, no training, training split only):
     env -u LD_LIBRARY_PATH CUDA_VISIBLE_DEVICES=-1 .venv/bin/python report/distillation_figure/build.py
 
 It loads the ten step 5 rehearsal teachers (models/step5_s5_5g_reh_teacher_e60_s{0..9}.keras, width 34,
-trained on the 20,996 training images exactly as the final teachers) and the rehearsal student seed 0
-(models/step5_s5_5g_reh_kd1_w24_s0.keras, width 24), recomputes the ten teachers' probabilities on every
+trained on the 20,996 training images exactly as the final teachers) and the 16-row rehearsal student seed 0
+(models/headroom_hr_h16_s0.keras, the width-24 student on rows 1 to 16 of the map, trained on the same
+training images and the same teacher targets by artifacts/headroom/hr_lib.py), recomputes the ten teachers' probabilities on every
 training image on CPU, checks their mean against the saved GPU mean (models/step5_5g_reh_teacher_e60_probs.npz),
 picks three training images by fixed rules, builds their distillation targets with the exact formula of the
 submission, and writes:
@@ -32,7 +33,7 @@ assert not tf.config.list_physical_devices("GPU"), "this build must run on CPU"
 CLASS_NAMES = p1.CLASS_NAMES
 
 
-# The two custom layers these step 5 files were saved with, copied verbatim from CUSTOM_LAYERS_CODE
+# The two custom layers the step 5 teacher files were saved with, copied verbatim from CUSTOM_LAYERS_CODE
 # in notebooks/05_tune.ipynb (Cell 2). The other layers defined there are not used by these models.
 @keras.saving.register_keras_serializable(package="project1")
 class AddCoords2D(keras.layers.Layer):
@@ -117,10 +118,77 @@ def _blend_kd_targets(teacher_probs: np.ndarray, y_int: np.ndarray, temp: float 
     return ((1.0 - alpha) * hard + alpha * soft).astype(np.float32)
 
 
+# The three custom layers the 16-row student file was saved with (package "headroom"), copied from
+# artifacts/headroom/hr_lib.py. The Python class names carry an Hr prefix only because the step 5 classes
+# above already use the plain names in this module; the registered names are the ones stored in the file.
+@keras.saving.register_keras_serializable(package="headroom", name="SpectralInverse2D")
+class HrSpectralInverse2D(keras.layers.Layer):
+    """Zero the centre pixel, undo log compression, apply shifted 2D IFFT, and scale to unit RMS."""
+
+    def __init__(self, exp_k: float = 6.0, **kwargs):
+        super().__init__(**kwargs)
+        self.exp_k = float(exp_k)
+
+    def call(self, inputs):
+        no_dc = np.ones((1, 32, 32), dtype=np.float32)
+        no_dc[0, 16, 16] = 0.0
+        scale = tf.cast(self.exp_k, inputs.dtype)
+        power = tf.math.expm1(scale * inputs[..., 0]) * tf.constant(no_dc, dtype=inputs.dtype)
+        shifted = tf.roll(power, shift=(-16, -16), axis=(1, 2))
+        spatial = tf.math.real(tf.signal.fft2d(tf.complex(shifted, -tf.zeros_like(shifted)))) / tf.cast(1024.0, inputs.dtype)
+        out = tf.roll(spatial, shift=(16, 16), axis=(1, 2))
+        rms = tf.sqrt(tf.reduce_mean(tf.square(out), axis=(1, 2), keepdims=True) + tf.cast(1e-8, inputs.dtype))
+        return (out / rms)[..., None]
+
+    def get_config(self):
+        return {**super().get_config(), "exp_k": self.exp_k}
+
+
+@keras.saving.register_keras_serializable(package="headroom", name="CropMap")
+class HrCropMap(keras.layers.Layer):
+    """Fixed crop of rows y0..y0+h-1 and columns x0..x0+w-1."""
+
+    def __init__(self, y0: int = 0, x0: int = 0, h: int = 32, w: int = 32, **kwargs):
+        super().__init__(**kwargs)
+        self.y0, self.x0, self.h, self.w = int(y0), int(x0), int(h), int(w)
+
+    def call(self, inputs):
+        return inputs[:, self.y0 : self.y0 + self.h, self.x0 : self.x0 + self.w, :]
+
+    def get_config(self):
+        return {**super().get_config(), "y0": self.y0, "x0": self.x0, "h": self.h, "w": self.w}
+
+
+@keras.saving.register_keras_serializable(package="headroom", name="AddCoords2D")
+class HrAddCoords2D(keras.layers.Layer):
+    """Append the fixed (u, v, r) coordinate channels for the (possibly cropped) window of the 32x32 map."""
+
+    def __init__(self, y0: int = 0, x0: int = 0, h: int = 32, w: int = 32, kind: str = "uvr", **kwargs):
+        super().__init__(**kwargs)
+        assert kind == "uvr", kind  # the only kind the 16-row student uses
+        self.y0, self.x0, self.h, self.w, self.kind = int(y0), int(x0), int(h), int(w), str(kind)
+
+    def call(self, inputs):
+        xs = (np.arange(32, dtype=np.float32) - 16.0) / 16.0
+        ys = (16.0 - np.arange(32, dtype=np.float32)) / 16.0
+        uu, vv = np.meshgrid(xs, ys, indexing="xy")
+        full = np.stack([uu, vv, np.sqrt(uu * uu + vv * vv).astype(np.float32)], axis=-1)
+        grid = full[self.y0 : self.y0 + self.h, self.x0 : self.x0 + self.w][None]
+        coords = tf.broadcast_to(
+            tf.constant(grid, dtype=inputs.dtype),
+            tf.concat([tf.shape(inputs)[:1], [self.h, self.w, 3]], axis=0),
+        )
+        return tf.concat([inputs, coords], axis=-1)
+
+    def get_config(self):
+        return {**super().get_config(), "y0": self.y0, "x0": self.x0, "h": self.h, "w": self.w, "kind": self.kind}
+
+
 T, ALPHA = 2.0, 0.5
 TOL = 2e-3  # GPU (TF32) saved mean vs CPU (FP32) recomputed mean, absolute, per probability
 TEACHERS = [ROOT / f"models/step5_s5_5g_reh_teacher_e60_s{s}.keras" for s in range(10)]
-STUDENT = ROOT / "models/step5_s5_5g_reh_kd1_w24_s0.keras"
+STUDENT = ROOT / "models/headroom_hr_h16_s0.keras"
+STUDENT_ROWS = (1, 16)  # rows of the 32x32 autocorrelation map the student receives (asserted against the file below)
 SAVED = ROOT / "models/step5_5g_reh_teacher_e60_probs.npz"
 
 
@@ -168,6 +236,9 @@ argmax_rows_same = int(np.sum(np.argmax(mean_cpu, 1) == np.argmax(saved, 1)))
 
 student = keras.models.load_model(STUDENT, compile=False, safe_mode=True)
 s_width, s_params = width_and_params(student)
+_crop = student.get_layer("crop")
+assert (_crop.y0, _crop.y0 + _crop.h - 1, _crop.x0, _crop.w) == (*STUDENT_ROWS, 0, 32), _crop.get_config()
+assert tuple(student.get_layer("s1_c1").input.shape[1:3]) == (16, 32)
 
 
 # ---------- example selection: fixed rules, ascending dataset index (= ascending train row) ----------
@@ -210,7 +281,7 @@ out = {
         "split": {"file": "artifacts/split.json", "train_sha256": json.loads((ROOT / "artifacts/split.json").read_text())["sha256"]["train"],
                   "n_train": int(len(tr)), "transition_low": float(th["transition_low"]), "tau": float(th["tau"])},
         "teacher_width": t_width, "teacher_params": t_params,
-        "student_width": s_width, "student_params": s_params,
+        "student_width": s_width, "student_params": s_params, "student_rows": list(STUDENT_ROWS),
         "formula": "_blend_kd_targets, Cell 1 of s4126139_project1_reduced_notebook.ipynb",
         "reference": "Hinton, Vinyals and Dean (2015), Distilling the Knowledge in a Neural Network",
     },
@@ -253,7 +324,10 @@ out["check"]["target_argmax_same_cpu_vs_saved"] = all(same_argmax)
 assert max(ex_diffs) < TOL and all(same_argmax)
 print("check", json.dumps(out["check"]))
 
-(ROOT / "artifacts/distillation_figure.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+json_path = ROOT / "artifacts/distillation_figure.json"
+json_tmp = json_path.with_name(json_path.name + ".tmp")
+json_tmp.write_text(json.dumps(out, indent=1), encoding="utf-8")
+os.replace(json_tmp, json_path)  # atomic: readers see either the old file or the complete new one
 data = json.dumps(out, separators=(",", ":"))
 assert "</" not in data
 here = Path(__file__).resolve().parent

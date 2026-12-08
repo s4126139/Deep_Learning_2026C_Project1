@@ -101,7 +101,7 @@ button.vx-btn[aria-pressed="true"] { background: var(--vx-accent-soft); border-c
 .inspector code, .mono { font-family: var(--vx-mono); font-size: 12.5px; }
 .chgrid { display: grid; grid-template-columns: repeat(4, 58px); gap: 6px; }
 .chgrid figure { text-align: center; }
-.chgrid canvas, .bigmap { image-rendering: pixelated; width: 58px; height: 58px; display: block; border-radius: 3px; border: 1px solid var(--vx-border); }
+.chgrid canvas, .bigmap { image-rendering: pixelated; width: 58px; height: auto; display: block; border-radius: 3px; border: 1px solid var(--vx-border); }
 .chgrid figcaption { margin: 2px 0 0; font-size: 11px; }
 .chgrid .note { grid-column: 1 / -1; font-size: 11.5px; color: var(--vx-muted); }
 .slab { cursor: pointer; transition: opacity .25s; }
@@ -155,13 +155,13 @@ html[data-print="true"] #layers { border-top: 0; margin-top: 0; padding-top: 0; 
   <header class="vx-hero">
     <div class="kicker">COSC3007 Project 1 · s4126139_project1_model.keras</div>
     <h1>One spectrum through the 79,737-parameter network</h1>
-    <p>Follow a real test image from the stored 32×32 spectrum to nine class probabilities, and see what each layer computes, what it outputs, and how many weights it learns.</p>
-    <div class="chips"><span class="chip">12 layers</span><span class="chip">3 convolution stages</span><span class="chip">0.039 ms per image on CPU</span><span class="chip">test accuracy 86.38%</span></div>
+    <p id="hero-goal">Follow a real image from the stored 32×32 spectrum to nine class probabilities, and see what each layer computes, what it outputs, and how many weights it learns.</p>
+    <div class="chips"><span class="chip">13 layers</span><span class="chip">rows 1 to 16 of the map kept</span><span class="chip">3 convolution stages</span><span class="chip" id="chip-size"></span></div>
   </header>
   <article class="vx-article">
     <section class="vx-section" id="layers">
       <h2><span class="num">01</span>Each layer turns the map smaller and deeper</h2>
-      <p class="lead">Height and width shrink from 32 to 8 while channels grow from 1 to 96; the front of each block shows this image's map at that layer.</p>
+      <p class="lead">A fixed crop keeps 16 of the 32 rows; pooling then shrinks the map from 16×32 to 4×8 while channels grow from 4 to 96. The front of each block shows this image's map at that layer.</p>
       <div class="controls">
         <div class="group" role="group" aria-label="Example image" id="ex-buttons"></div>
         <span class="sep"></span>
@@ -173,7 +173,7 @@ html[data-print="true"] #layers { border-top: 0; margin-top: 0; padding-top: 0; 
         </div>
       </div>
       <figure>
-        <div class="svgwrap"><svg class="diagram wide" id="net" viewBox="0 0 760 478" role="img" aria-labelledby="net-title"><title id="net-title">The final network as a data flow, with the real map of one test image at every layer</title></svg></div>
+        <div class="svgwrap"><svg class="diagram wide" id="net" viewBox="0 0 760 430" role="img" aria-labelledby="net-title"><title id="net-title">The final network as a data flow, with the real map of one image at every layer</title></svg></div>
         <figcaption id="net-cap"></figcaption>
       </figure>
       <div class="inspector" id="inspector" aria-live="polite">
@@ -186,8 +186,8 @@ html[data-print="true"] #layers { border-top: 0; margin-top: 0; padding-top: 0; 
       <h2><span class="num">02</span>The fixed transform undoes a logarithm, then inverts the Fourier transform</h2>
       <p class="lead">The stored values are log-compressed; exponentiating restores the strong peaks, and the inverse transform turns the spectrum into a spatial pattern whose neighbouring pixels are related, which a 3×3 convolution can use.</p>
       <figure>
-        <div class="svgwrap"><svg class="diagram wide" id="steps" viewBox="0 0 760 196" role="img" aria-labelledby="steps-title"><title id="steps-title">Five steps of the fixed input transform for the selected image</title></svg></div>
-        <figcaption>Same image as above; each panel is scaled to its own range (signed maps: blue negative, red positive, clipped at the 98th percentile of |value|). The layer has no learned weights and is saved inside the model, so prediction needs no separate preprocessing.</figcaption>
+        <div class="svgwrap"><svg class="diagram wide" id="steps" viewBox="0 0 760 170" role="img" aria-labelledby="steps-title"><title id="steps-title">The five steps of the fixed input transform for the selected image, then the half-plane crop</title></svg></div>
+        <figcaption>Same image as above; each panel is scaled to its own range (signed maps: blue negative, red positive, clipped at the 98th percentile of |value|). The transform has no learned weights and is saved inside the model, so prediction needs no separate preprocessing. The crop is the last fixed step (dashed outline on the fifth panel): rows 17 to 31 repeat rows 15 to 1, rows 0 and 16 are their own mirrors, and the network receives rows 1 to 16.</figcaption>
       </figure>
     </section>
 
@@ -212,7 +212,7 @@ html[data-print="true"] #layers { border-top: 0; margin-top: 0; padding-top: 0; 
         <div class="svgwrap"><svg class="diagram wide" id="kd" viewBox="0 0 760 210" role="img" aria-labelledby="kd-title"><title id="kd-title">Training-only parts against the parts saved in the model file</title></svg></div>
         <figcaption id="kd-cap"></figcaption>
       </figure>
-      <aside class="callout"><b>Common misreading.</b> The ten teachers (158,857 parameters each) do not count toward the model's size: none of their weights is in <span class="mono">s4126139_project1_model.keras</span>. They cost training time only, 23.4 minutes on the GPU for all eleven networks.</aside>
+      <aside class="callout"><b>Common misreading.</b> The ten teachers (158,857 parameters each) do not count toward the model's size: none of their weights is in <span class="mono">s4126139_project1_model.keras</span>. They cost training time only.</aside>
     </section>
   </article>
 
@@ -226,7 +226,8 @@ html[data-print="true"] #layers { border-top: 0; margin-top: 0; padding-top: 0; 
     <h2>Key takeaways</h2>
     <ul class="takeaways">
       <li>The input transform is fixed arithmetic inside the model: decompress, inverse Fourier transform, scale.</li>
-      <li>Three convolution stages shrink 32×32 to 8×8 while channels grow 1 → 24 → 48 → 96; global average pooling then removes position.</li>
+      <li>The map is point-symmetric, so a weight-free crop keeps rows 1 to 16 and the convolutions work on half the pixels.</li>
+      <li>Three convolution stages shrink 16×32 to 4×8 while channels grow 4 → 24 → 48 → 96; global average pooling then removes position.</li>
       <li>79,737 weights are learned; the last convolution holds 52% of them.</li>
       <li>Distillation from ten larger networks shapes the weights but adds nothing to the saved file.</li>
     </ul>
@@ -285,49 +286,63 @@ function mapURL(q, mode) {
 
 // ---------- stages: the single description of the network ----------
 const P = D.params;
-const STAGES = [
-  { id: "input", name: "Stored spectrum", shape: [32, 32, 1], par: null, kind: "data", map: "input", mode: "seq",
+// Drawing hints and explanations per block; names, output shapes, and parameter counts come from the model (D.blocks).
+const META = {
+  input: { kind: "data", map: "input", mode: "seq",
     what: "The value stored for each frequency, already log-compressed by the data source. Bright centre: the zero-frequency pixel (16, 16) is always 1." },
-  { id: "inv_spec", name: "Fixed transform", shape: [32, 32, 1], par: 0, kind: "fixed", map: "inv_spec", mode: "div",
+  inv_spec: { kind: "fixed", map: "inv_spec", mode: "div",
     what: "Undoes the logarithm (e⁶ˣ − 1), sets the centre pixel to 0, applies the inverse 2D Fourier transform, and scales the result to unit RMS. Fixed arithmetic; chapter 02 shows each step." },
-  { id: "norm_inv", name: "Norm + coords", shape: [32, 32, 4], par: 0, kind: "fixed", map: "norm_inv", mode: "div",
+  norm_inv: { kind: "fixed", map: "norm_inv", mode: "div",
     what: "Normalization subtracts a stored mean and divides by a stored standard deviation (3 fixed numbers, not trained). Three coordinate channels u, v, r then give every pixel its offset and distance from the centre." },
-  { id: "s1_c1", name: "Conv 3×3 · 24", shape: [32, 32, 24], par: P.s1_c1, kind: "conv", cin: 4, map: "s1_c1", mode: "seq" },
-  { id: "s1_c2", name: "Conv 3×3 · 24", shape: [32, 32, 24], par: P.s1_c2, kind: "conv", cin: 24, map: "s1_c2", mode: "seq" },
-  { id: "s1_pool", name: "Max pool 2×2", shape: [16, 16, 24], par: 0, kind: "pool", map: "s1_pool", mode: "seq" },
-  { id: "s2_c1", name: "Conv 3×3 · 48", shape: [16, 16, 48], par: P.s2_c1, kind: "conv", cin: 24, map: "s2_c1", mode: "seq" },
-  { id: "s2_c2", name: "Conv 3×3 · 48", shape: [16, 16, 48], par: P.s2_c2, kind: "conv", cin: 48, map: "s2_c2", mode: "seq" },
-  { id: "s2_pool", name: "Max pool 2×2", shape: [8, 8, 48], par: 0, kind: "pool", map: "s2_pool", mode: "seq" },
-  { id: "s3_c1", name: "Conv 3×3 · 96", shape: [8, 8, 96], par: P.s3_c1, kind: "conv", cin: 48, map: "s3_c1", mode: "seq" },
-  { id: "gap", name: "Global avg pool", shape: [96], par: 0, kind: "gap",
+  half_plane: { kind: "fixed", map: "half_plane", mode: "div",
+    what: "Keeps rows 1 to 16 of the map and of its three coordinate channels. The map is point-symmetric about its centre: rows 17 to 31 repeat rows 15 to 1, and rows 0 and 16 are their own mirrors, so the dropped rows hold no new values and every later layer works on half as many pixels. No weights." },
+  s1_c1: { kind: "conv", map: "s1_c1", mode: "seq" }, s1_c2: { kind: "conv", map: "s1_c2", mode: "seq" }, s1_pool: { kind: "pool", map: "s1_pool", mode: "seq" },
+  s2_c1: { kind: "conv", map: "s2_c1", mode: "seq" }, s2_c2: { kind: "conv", map: "s2_c2", mode: "seq" }, s2_pool: { kind: "pool", map: "s2_pool", mode: "seq" },
+  s3_c1: { kind: "conv", map: "s3_c1", mode: "seq" },
+  gap: { kind: "gap",
     what: "Averages each of the 96 channel maps into one number, so the classifier sees what patterns occur but no longer where." },
-  { id: "probs", name: "Dense + softmax", shape: [9], par: P.probs, kind: "dense",
+  probs: { kind: "dense",
     what: "96 × 9 weights plus 9 biases give nine class scores; softmax turns them into probabilities that sum to 1." },
-];
+};
+const STAGES = D.blocks.map((b, i) => {
+  console.assert(META[b.id], "unknown block", b.id);
+  const prev = i ? D.blocks[i - 1].shape : null;
+  return { ...META[b.id], id: b.id, name: b.name, shape: b.shape, par: b.id === "input" ? null : b.params, fixedNums: b.nontrain, inShape: prev, cin: prev ? prev[prev.length - 1] : null };
+});
+const stageIndex = (id) => STAGES.findIndex((st) => st.id === id);
 const TOTAL = STAGES.reduce((s, st) => s + (st.par || 0), 0);
+const FIXED = STAGES.reduce((s, st) => s + st.fixedNums, 0);
 console.assert(TOTAL === 79737, "total parameters", TOTAL);
+console.assert(FIXED === 3, "fixed numbers", FIXED);
 STAGES.forEach((st) => {
   if (st.kind === "conv") { const co = st.shape[2]; st.formula = `3·3·${st.cin}·${co} + ${co} = ${fmt(9 * st.cin * co + co)}`; console.assert(9 * st.cin * co + co === st.par, st.id); }
   if (st.kind === "dense") { st.formula = `96·9 + 9 = ${fmt(96 * 9 + 9)}`; console.assert(96 * 9 + 9 === st.par); }
 });
+const FILE_KB = (D.file_bytes / 1024).toFixed(1);
+document.getElementById("chip-size").textContent = `${FILE_KB} KB on disk`;
+document.getElementById("hero-goal").textContent = `Follow a real ${D.split} image from the stored 32×32 spectrum to nine class probabilities, and see what each layer computes, what it outputs, and how many weights it learns.`;
+document.getElementById("net-title").textContent = `The final network as a data flow, with the real map of one ${D.split} image at every layer`;
 
 const state = { ex: 0, stage: 0, playing: false, view: "train" };
 
 // ---------- chapter 01: network diagram geometry ----------
 const net = document.getElementById("net");
-const FACE = { 32: 76, 16: 54, 8: 38 };
+// Face width by map columns (compressed scale); face height follows the map's true rows-to-columns ratio.
+const FACE = { 32: 72, 16: 52, 8: 36 };
 const depthOf = (c) => ({ 1: 3, 4: 7, 24: 15, 48: 21, 96: 28 })[c] || 4;
-const ROWS = [{ base: 152, labels: 170 }, { base: 362, labels: 380 }];
-const COLW = 124, COLX0 = 8;
+// Row 1 ends with stage 1's pooling; each row spreads its blocks over the full width.
+const ROW1 = stageIndex("s2_c1"), WRAP = ROW1 - 1, COLX0 = 8, ROWW = 744, WRAPY = 197;
+const ROWS = [{ cy: 68, labels: 124, n: ROW1 }, { cy: 266, labels: 338, n: STAGES.length - ROW1 }];
+ROWS.forEach((r) => { r.colw = ROWW / r.n; });
 const geo = STAGES.map((st, i) => {
-  const row = i < 6 ? 0 : 1, col = i % 6;
-  const cx = COLX0 + col * COLW + COLW / 2;
-  let s, d, w, h;
-  if (st.kind === "gap") { s = 12; d = 0; w = 12; h = 98; }
-  else if (st.kind === "dense") { s = 0; d = 0; w = 96; h = 106; }
-  else { s = FACE[st.shape[0]]; d = depthOf(st.shape[2]); w = s; h = s; }
-  const x = cx - (w + d) / 2, y = ROWS[row].base - h;
-  return { row, col, cx, x, y, s, d, w, h };
+  const row = i < ROW1 ? 0 : 1, col = i - (row ? ROW1 : 0);
+  const cx = COLX0 + col * ROWS[row].colw + ROWS[row].colw / 2;
+  let d, w, h;
+  if (st.kind === "gap") { d = 0; w = 12; h = 98; }
+  else if (st.kind === "dense") { d = 0; w = 96; h = 106; }
+  else { w = FACE[st.shape[1]]; h = (w * st.shape[0]) / st.shape[1]; d = depthOf(st.shape[2]); }
+  const x = cx - (w + d) / 2, y = ROWS[row].cy - h / 2;
+  return { row, col, cx, x, y, d, w, h };
 });
 
 function drawNet() {
@@ -338,7 +353,7 @@ function drawNet() {
   const gLabels = svgEl("g", {}, net);
   // example caption inside the figure
   const t0 = svgEl("text", { x: 8, y: 16, class: "lbl-small" }, gLabels);
-  t0.textContent = `Example: test image ${ex.dataset_index} (true class ${ex.true}, predicted ${ex.pred}, p = ${ex.probs[D.classes.indexOf(ex.pred)].toFixed(2)})`;
+  t0.textContent = `Example: ${D.split} image ${ex.dataset_index} (true class ${ex.true}, predicted ${ex.pred}, p = ${ex.probs[D.classes.indexOf(ex.pred)].toFixed(2)})`;
   const legend = svgEl("g", { transform: "translate(470,6)" }, gLabels);
   [[ "var(--vx-fixed)", "no learned weights"], ["var(--vx-learn)", "learned weights"]].forEach(([c, txt], i) => {
     svgEl("rect", { x: i * 140, y: 2, width: 10, height: 10, rx: 2, fill: c }, legend);
@@ -362,47 +377,48 @@ function drawNet() {
         if (p >= 0.05) svgEl("text", { x: g.x + 16 + p * maxw, y: y + bh - 1.5, class: "lbl-small", style: "font-size:10.5px" }, gs).textContent = p.toFixed(2);
       });
     } else {
-      const { x, y, s, d } = g, dy = -0.55 * d;
+      const { x, y, w, h, d } = g, dy = -0.55 * d;
       const pts = (a) => a.map((p) => p.join(",")).join(" ");
       const tint = st.kind === "fixed" || st.kind === "data" || st.kind === "pool" ? "var(--vx-fixed)" : "var(--vx-learn)";
-      svgEl("polygon", { points: pts([[x, y], [x + d, y + dy], [x + s + d, y + dy], [x + s, y]]), fill: `color-mix(in srgb, var(--slab-top) 70%, ${tint} 30%)`, stroke: "var(--slab-stroke)", "stroke-width": 0.8 }, gs);
-      svgEl("polygon", { points: pts([[x + s, y], [x + s + d, y + dy], [x + s + d, y + s + dy], [x + s, y + s]]), fill: `color-mix(in srgb, var(--slab-side) 75%, ${tint} 25%)`, stroke: "var(--slab-stroke)", "stroke-width": 0.8 }, gs);
+      svgEl("polygon", { points: pts([[x, y], [x + d, y + dy], [x + w + d, y + dy], [x + w, y]]), fill: `color-mix(in srgb, var(--slab-top) 70%, ${tint} 30%)`, stroke: "var(--slab-stroke)", "stroke-width": 0.8 }, gs);
+      svgEl("polygon", { points: pts([[x + w, y], [x + w + d, y + dy], [x + w + d, y + h + dy], [x + w, y + h]]), fill: `color-mix(in srgb, var(--slab-side) 75%, ${tint} 25%)`, stroke: "var(--slab-stroke)", "stroke-width": 0.8 }, gs);
       const n = st.shape[2];
       if (n > 1) for (let k = 1; k < Math.min(n, 8); k++) {
         const f = k / Math.min(n, 8);
-        svgEl("line", { x1: x + s + f * d, y1: y + f * dy, x2: x + s + f * d, y2: y + s + f * dy, stroke: "var(--slab-stroke)", "stroke-width": 0.5 }, gs);
+        svgEl("line", { x1: x + w + f * d, y1: y + f * dy, x2: x + w + f * d, y2: y + h + f * dy, stroke: "var(--slab-stroke)", "stroke-width": 0.5 }, gs);
       }
-      svgEl("image", { href: mapURL(ex.maps[st.map], st.mode), x, y, width: s, height: s, preserveAspectRatio: "none", style: "image-rendering:pixelated" }, gs);
-      svgEl("rect", { x, y, width: s, height: s, class: "face-outline" }, gs);
+      svgEl("image", { href: mapURL(ex.maps[st.map], st.mode), x, y, width: w, height: h, preserveAspectRatio: "none", style: "image-rendering:pixelated" }, gs);
+      svgEl("rect", { x, y, width: w, height: h, class: "face-outline" }, gs);
     }
     // labels under the block
     const ly = ROWS[g.row].labels;
     svgEl("text", { x: g.cx, y: ly, "text-anchor": "middle", class: "lbl-name" }, gLabels).textContent = st.name;
     svgEl("text", { x: g.cx, y: ly + 15, "text-anchor": "middle", class: "lbl-shape" }, gLabels).textContent = st.shape.join("×");
     const pt = svgEl("text", { x: g.cx, y: ly + 30, "text-anchor": "middle", class: "lbl-par " + (st.par ? "learn" : "zero") }, gLabels);
-    pt.textContent = st.par === null ? "input" : st.par ? `${fmt(st.par)} params` : (st.id === "norm_inv" ? "0 (+3 fixed)" : "0 params");
+    pt.textContent = st.par === null ? "input" : st.par ? `${fmt(st.par)} params` : (st.fixedNums ? `0 (+${st.fixedNums} fixed)` : "0 params");
   });
   // connectors (painter's order: above slabs)
-  const mid = (i) => ROWS[geo[i].row].base - 30;
+  const mid = (i) => ROWS[geo[i].row].cy;
   const right = (i) => geo[i].x + geo[i].w + geo[i].d + 3;
   const left = (i) => geo[i].x - (STAGES[i].kind === "dense" ? 8 : 3);
   for (let i = 0; i < STAGES.length - 1; i++) {
     let d;
-    if (i === 5) d = `M${right(5)},${mid(5)} H752 V240 H6 V${mid(6)} H${left(6)}`;
+    if (i === WRAP) d = `M${right(i)},${mid(i)} H754 V${WRAPY} H6 V${mid(i + 1)} H${left(i + 1)}`;
     else d = `M${right(i)},${mid(i)} H${left(i + 1)}`;
     const p = svgEl("path", { d, class: "conn" + (i === state.stage - 1 && !isPrint ? " live" : ""), "data-conn": i, "marker-end": "url(#arr)" }, gConn);
     p.dataset.from = i;
   }
   // brackets
-  const brackets = [[0, 2, "fixed: no learned weights"], [3, 5, "stage 1"], [6, 8, "stage 2"], [9, 9, "stage 3"], [10, 11, "classifier head"]];
+  const brackets = [["input", "half_plane", "fixed: no learned weights"], ["s1_c1", "s1_pool", "stage 1"], ["s2_c1", "s2_pool", "stage 2"], ["s3_c1", "s3_c1", "stage 3"], ["gap", "probs", "classifier head"]]
+    .map(([a, b, txt]) => [stageIndex(a), stageIndex(b), txt]);
   brackets.forEach(([a, b, txt]) => {
     const row = geo[a].row, y = ROWS[row].labels + 38;
-    const x1 = geo[a].cx - 52, x2 = geo[b].cx + 52;
+    const half = ROWS[row].colw / 2 - 7, x1 = geo[a].cx - half, x2 = geo[b].cx + half;
     svgEl("path", { d: `M${x1},${y} V${y + 5} H${x2} V${y}`, fill: "none", stroke: "var(--vx-border-strong)", "stroke-width": 1.1 }, gLabels);
     svgEl("text", { x: (x1 + x2) / 2, y: y + 18, "text-anchor": "middle", class: "lbl-bracket" }, gLabels).textContent = txt;
   });
-  const tot = svgEl("text", { x: 754, y: 472, "text-anchor": "end", class: "lbl-name" }, gLabels);
-  tot.textContent = `Total: ${fmt(TOTAL)} trainable parameters (+3 fixed)`;
+  const tot = svgEl("text", { x: 754, y: ROWS[1].labels + 84, "text-anchor": "end", class: "lbl-name" }, gLabels);
+  tot.textContent = `Total: ${fmt(TOTAL)} trainable parameters (+${FIXED} fixed)`;
   const defs = svgEl("defs", {}, net);
   const m = svgEl("marker", { id: "arr", viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
   svgEl("path", { d: "M0,0 L8,4 L0,8 z", fill: "var(--vx-muted)" }, m);
@@ -418,7 +434,7 @@ function renderInspector() {
   let what = st.what || "", facts = "";
   const ch = ex.channels[st.map];
   if (st.kind === "conv") what = `Each of the ${st.shape[2]} output channels sums 3×3 neighbourhoods across all ${st.cin} input channels, adds a bias, and applies ReLU (negative values become 0). The block's front shows the mean over its ${st.shape[2]} channels.`;
-  if (st.kind === "pool") what = `Keeps the largest value in each 2×2 window: height and width halve (${st.shape[0] * 2} → ${st.shape[0]}), the ${st.shape[2]} channels stay. No weights.`;
+  if (st.kind === "pool") what = `Keeps the largest value in each 2×2 window: height and width halve (${st.inShape[0]}×${st.inShape[1]} → ${st.shape[0]}×${st.shape[1]}), the ${st.shape[2]} channels stay. No weights.`;
   if (st.kind === "conv") facts += `Parameters: <b>${st.formula}</b>. `;
   if (st.kind === "dense") facts += `Parameters: <b>${st.formula}</b>. Prediction <b>${ex.pred}</b> (p = ${ex.probs[D.classes.indexOf(ex.pred)].toFixed(3)}), true class <b>${ex.true}</b>. `;
   if (ch) facts += `Non-zero activations in this image: <b>${(100 * ch.active_share).toFixed(0)}%</b>. `;
@@ -437,6 +453,7 @@ function renderInspector() {
   const note = (txt) => { const n = document.createElement("div"); n.className = "note"; n.textContent = txt; grid.appendChild(n); };
   if (ch) { ch.maps.forEach((q, j) => addMap(q, "seq", `ch ${ch.idx[j]}`)); note(`8 of ${ch.n_channels} channels with the highest mean activation`); }
   else if (st.id === "norm_inv") { addMap(ex.maps.norm_inv, "div", "normalised"); ["u", "v", "r"].forEach((n, j) => addMap(ex.coords[j], "div", n)); note("channel 1 plus the three fixed coordinate channels"); }
+  else if (st.id === "half_plane") { ["normalised", "u", "v", "r"].forEach((n, j) => addMap(ex.crop[j], "div", n)); note("the same four channels, rows 1 to 16 only"); }
   else if (st.id === "input" || st.id === "inv_spec") { addMap(ex.maps[st.map], st.mode, st.id === "input" ? "stored" : "transformed"); }
   else if (st.kind === "gap") {
     const v = decode(ex.gap); const top = [...v.keys()].sort((a, b) => v[b] - v[a]).slice(0, 4);
@@ -445,7 +462,7 @@ function renderInspector() {
     const order = D.classes.map((c, j) => [c, ex.probs[j]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     note(`Top three: ${order.map(([c, p]) => `${c} ${p.toFixed(3)}`).join(", ")}`);
   }
-  document.getElementById("net-cap").textContent = `${ex.rule[0].toUpperCase() + ex.rule.slice(1)}. Block height ∝ map size (32, 16, 8; compressed), depth ∝ channels. Signed maps blue–white–red (colour clipped at the 98th percentile of |value|); non-negative maps dark to yellow, each scaled to its own range.`;
+  document.getElementById("net-cap").textContent = `${ex.rule[0].toUpperCase() + ex.rule.slice(1)}. Block width ∝ map width (32, 16, 8 columns; compressed) and each map keeps its true height-to-width ratio, so the maps after the crop are wide rectangles; depth ∝ channels. Signed maps blue–white–red (colour clipped at the 98th percentile of |value|); non-negative maps dark to yellow, each scaled to its own range.`;
 }
 
 // ---------- animation ----------
@@ -455,7 +472,7 @@ function animateTo(next) {
   const conn = net.querySelector(`path[data-conn="${state.stage}"]`);
   if (!conn || reduceMotion) { setStage(next); return; }
   const len = conn.getTotalLength(), dot = svgEl("circle", { r: 4, class: "pulse" }, net);
-  const dur = state.stage === 5 ? 900 : 450, t0 = performance.now();
+  const dur = state.stage === WRAP ? 900 : 450, t0 = performance.now();
   const step = (t) => {
     const f = Math.min(1, (t - t0) / dur), pt = conn.getPointAtLength(f * len);
     dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
@@ -468,7 +485,7 @@ function loop() {
   const next = state.stage + 1;
   if (next >= STAGES.length) { state.playing = false; syncPlay(); drawNet(); return; }
   animateTo(next);
-  timer = setTimeout(loop, reduceMotion ? 1100 : (state.stage === 5 ? 1700 : 1150));
+  timer = setTimeout(loop, reduceMotion ? 1100 : (state.stage === WRAP ? 1700 : 1150));
 }
 function syncPlay() { const b = document.getElementById("play"); b.textContent = state.playing ? "Pause" : "Play"; b.setAttribute("aria-pressed", String(state.playing)); }
 document.getElementById("play").addEventListener("click", () => {
@@ -505,18 +522,20 @@ function renderSteps() {
     ["expm1", "seq", "e⁶ˣ − 1", `0 to ${st.expm1_max.toFixed(0)}`],
     ["nodc", "seq", "centre set to 0", `was ${st.dc_value.toFixed(0)}`],
     ["ifft", "div", "inverse FFT", `real part, RMS ${st.rms.toFixed(2)}`],
-    ["unit", "div", "÷ RMS = layer output", `${S.unit.lo.toFixed(2)} to ${S.unit.hi.toFixed(2)}`],
+    ["unit", "div", "÷ RMS", `${S.unit.lo.toFixed(2)} to ${S.unit.hi.toFixed(2)}`],
+    ["crop", "div", `rows ${st.crop_rows[0]} to ${st.crop_rows[1]}`, `${S.crop.shape[0]}×${S.crop.shape[1]}, to the network`],
   ];
-  const s = 108, gapx = (760 - 5 * s) / 5;
+  const s = 100, gapx = (760 - panels.length * s) / panels.length, rowPx = s / 32;
   panels.forEach(([k, mode, title, sub], i) => {
-    const x = gapx / 2 + i * (s + gapx), y = 22;
-    svgEl("image", { href: mapURL(S[k], mode), x, y, width: s, height: s, preserveAspectRatio: "none", style: "image-rendering:pixelated" }, g);
-    svgEl("rect", { x, y, width: s, height: s, fill: "none", stroke: "var(--slab-stroke)" }, g);
-    svgEl("text", { x: x + s / 2, y: y + s + 18, "text-anchor": "middle", class: "lbl-name" }, g).textContent = title;
-    svgEl("text", { x: x + s / 2, y: y + s + 33, "text-anchor": "middle", class: "lbl-small" }, g).textContent = sub;
-    if (i < 4) svgEl("path", { d: `M${x + s + 6},${y + s / 2} H${x + s + gapx - 6}`, class: "conn", "marker-end": "url(#arr)" }, g);
+    const x = gapx / 2 + i * (s + gapx), h = (s * S[k].shape[0]) / S[k].shape[1], y = 22 + (s - h) / 2;
+    svgEl("image", { href: mapURL(S[k], mode), x, y, width: s, height: h, preserveAspectRatio: "none", style: "image-rendering:pixelated" }, g);
+    svgEl("rect", { x, y, width: s, height: h, fill: "none", stroke: "var(--slab-stroke)" }, g);
+    if (k === "unit") svgEl("rect", { x, y: y + st.crop_rows[0] * rowPx, width: s, height: (st.crop_rows[1] - st.crop_rows[0] + 1) * rowPx, fill: "none", stroke: "var(--vx-fg)", "stroke-width": 1.2, "stroke-dasharray": "4 3" }, g);
+    svgEl("text", { x: x + s / 2, y: 22 + s + 18, "text-anchor": "middle", class: "lbl-name" }, g).textContent = title;
+    svgEl("text", { x: x + s / 2, y: 22 + s + 33, "text-anchor": "middle", class: "lbl-small" }, g).textContent = sub;
+    if (i < panels.length - 1) svgEl("path", { d: `M${x + s + 6},${22 + s / 2} H${x + s + gapx - 6}`, class: "conn", "marker-end": "url(#arr)" }, g);
   });
-  svgEl("text", { x: 4, y: 13, class: "lbl-small" }, g).textContent = `Test image ${ex.dataset_index}, class ${ex.true}`;
+  svgEl("text", { x: 4, y: 13, class: "lbl-small" }, g).textContent = `${D.split[0].toUpperCase() + D.split.slice(1)} image ${ex.dataset_index}, class ${ex.true}`;
 }
 
 // ---------- chapter 03: parameter bar + table ----------
@@ -579,9 +598,9 @@ function renderKD() {
   svgEl("rect", { x: 462, y: 30, width: 284, height: 160, rx: 8, fill: "none", stroke: train ? "var(--vx-border-strong)" : "var(--vx-accent)", "stroke-width": train ? 1 : 2, "stroke-dasharray": train ? "5 4" : "0" }, sg);
   svgEl("text", { x: 474, y: 50, class: "lbl-name" }, sg).textContent = "s4126139_project1_model.keras";
   for (let i = 0; i < 5; i++) svgEl("rect", { x: 480 + i * 50, y: 72 + i * 6, width: 40 - i * 4, height: 40 - i * 4, rx: 2, fill: "color-mix(in srgb, var(--vx-surface) 70%, var(--vx-learn) 30%)", stroke: "var(--slab-stroke)" }, sg);
-  svgEl("text", { x: 474, y: 140, class: "lbl-small" }, sg).textContent = "width-24 student: fixed transform,";
+  svgEl("text", { x: 474, y: 140, class: "lbl-small" }, sg).textContent = "width-24 student: fixed transform, crop,";
   svgEl("text", { x: 474, y: 155, class: "lbl-small" }, sg).textContent = "5 convolutions, pooling, dense + softmax";
-  svgEl("text", { x: 474, y: 176, class: "lbl-name" }, sg).textContent = `${fmt(TOTAL)} trainable + 3 fixed · 359.3 KB`;
+  svgEl("text", { x: 474, y: 176, class: "lbl-name" }, sg).textContent = `${fmt(TOTAL)} trainable + ${FIXED} fixed · ${FILE_KB} KB`;
   document.getElementById("kd-cap").textContent = train
     ? "Cell 1 trains all eleven networks; only the student's weights are written to the file."
     : "Cell 2 loads only the student; predict_fn runs the network above with batch 1,024.";
