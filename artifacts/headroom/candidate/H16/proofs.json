@@ -1,0 +1,701 @@
+{
+ "model": {
+  "path": "artifacts/headroom/candidate/H16/s4126139_project1_model.keras",
+  "sha256": "af76ad8885c69e56a538df09d1fd101ddaa96d7dddd77f411392d6fad96644f7",
+  "bytes": 370633,
+  "trainable_params": 79737,
+  "total_params": 79740,
+  "flops_per_image": 16882424,
+  "cell1_wall_min_gpu_run1": 20.79905651025001,
+  "cell1_stdout_run1": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5\nTeacher seed 0: 60/100 ep in 1.86 min (train loss 0.6876)\nTeacher seed 1: 60/100 ep in 1.85 min (train loss 0.6895)\nTeacher seed 2: 60/100 ep in 1.86 min (train loss 0.7018)\nTeacher seed 3: 60/100 ep in 2.10 min (train loss 0.6890)\nTeacher seed 4: 60/100 ep in 1.97 min (train loss 0.6972)\nTeacher seed 5: 60/100 ep in 1.85 min (train loss 0.6927)\nTeacher seed 6: 60/100 ep in 1.88 min (train loss 0.6889)\nTeacher seed 7: 60/100 ep in 1.86 min (train loss 0.6842)\nTeacher seed 8: 60/100 ep in 1.87 min (train loss 0.6941)\nTeacher seed 9: 60/100 ep in 1.99 min (train loss 0.6885)\nStudent seed 0: 100/100 ep in 1.47 min (train loss 1.1162) | Cell 1 total: 20.76 min | trainable params: 79,737\n",
+  "versions": {
+   "tensorflow": "2.21.0",
+   "keras": "3.15.1",
+   "numpy": "2.5.5",
+   "python": "3.12.13"
+  }
+ },
+ "a_teachers_equal_submitted": {
+  "verdict": "PASS: with half_plane=False (the teachers) Cell 1 runs the submitted teacher code (the changed lines are the new flag, the new crop layer); all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
+  "cell1_changed_lines_vs_submitted": [
+   "+@keras.saving.register_keras_serializable(package=\"project1\")",
+   "+class HalfPlaneCrop(keras.layers.Layer):",
+   "+    \"\"\"Keep rows 1 to 16 of the point-symmetric map and its coordinates (lags 15 to 0; drops row 0, lag -16; no weights).\"\"\"",
+   "+",
+   "+    def call(self, inputs):",
+   "+        return inputs[:, 1:17, :, :]",
+   "+",
+   "+",
+   "-def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool) -> keras.Model:",
+   "+def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool, half_plane: bool = False) -> keras.Model:",
+   "-    norm_layer.adapt(ref_inv)",
+   "+    # Student only: adapt on rows 1 to 16 and keep those rows of the normalised map and its coordinates.",
+   "+    norm_layer.adapt(ref_inv[:, 1:17] if half_plane else ref_inv)",
+   "+    if half_plane:",
+   "+        x = HalfPlaneCrop(name=\"half_plane\")(x)",
+   "-def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray) -> keras.Model:",
+   "+def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray, half_plane: bool = False) -> keras.Model:",
+   "-    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False)",
+   "+    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False, half_plane=half_plane)",
+   "-def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100):",
+   "+def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100, half_plane: bool = False):",
+   "-    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True)",
+   "+    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True, half_plane=half_plane)",
+   "-    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256])",
+   "+    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256], half_plane=half_plane)",
+   "-# Train the final width-24 student (seed 0, 100 epochs, debiased EMA weights; no file written).",
+   "+# Train the final width-24 student on rows 1 to 16 of the map (seed 0, 100 epochs, debiased EMA weights; no file written).",
+   "+    half_plane=True,"
+  ],
+  "addcoords_new_equals_old_on_32_rows": true,
+  "teacher_losses_candidate_run1": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_losses_candidate_run2": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_losses_submitted_step6": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_probs_equal_run1_run2": true,
+  "teacher_probs_sha256_run1": "e007dc3e18226a580639f085bb49514fdc511c97e5e1f8d51a19136a09bf0a0c",
+  "what_was_compared": "Code (diff above) and the ten teachers' final training losses. Teacher weights of the submitted run are not saved, so a weight-level comparison would need a 21-minute retraining of the submitted teachers; not done."
+ },
+ "b_second_run_bit_for_bit": {
+  "verdict": "PASS: every weight equal bit for bit",
+  "n_weight_tensors": 15,
+  "max_abs_diff": 0.0,
+  "run2_model_sha256": "cbf38f57be4f586cdaf94d239f8ac7ae9c1dde6286912865777c8e4e6976e287",
+  "same_file_sha256": false,
+  "teacher_probs_equal": true,
+  "gpu_probs_equal": true,
+  "cell1_wall_min_gpu_run2": 20.56290318274999,
+  "weights_h5_in_archive_byte_identical": true,
+  "archive_sha_note": "The .keras archives differ only in metadata.json (date_saved) and in config.json's shared_object_id (a Python memory address); model.weights.h5 is byte-identical."
+ },
+ "c_cell2_loading": {
+  "verdict": "PASS: load_model and the forced fallback both load the file; probabilities equal Cell 1's model on all fitted images (max diff 0.0); safe_mode load passes; no training-only layer in the file",
+  "paths": {
+   "load_model": {
+    "load_path": "load_model",
+    "max_prob_diff_vs_cell1_cpu": 0.0,
+    "pred_equal_vs_cell1_cpu": 25498,
+    "n": 25498,
+    "layer_classes": [
+     "AddCoords2D",
+     "Conv2D",
+     "Dense",
+     "GlobalAveragePooling2D",
+     "HalfPlaneCrop",
+     "InputLayer",
+     "MaxPooling2D",
+     "Normalization",
+     "SpectralInverse2D"
+    ],
+    "trainable_params": 79737,
+    "total_params": 79740
+   },
+   "fallback": {
+    "load_path": "rebuilt + load_weights (RuntimeError)",
+    "max_prob_diff_vs_cell1_cpu": 0.0,
+    "pred_equal_vs_cell1_cpu": 25498,
+    "n": 25498,
+    "layer_classes": [
+     "AddCoords2D",
+     "Conv2D",
+     "Dense",
+     "GlobalAveragePooling2D",
+     "HalfPlaneCrop",
+     "InputLayer",
+     "MaxPooling2D",
+     "Normalization",
+     "SpectralInverse2D"
+    ],
+    "trainable_params": 79737,
+    "total_params": 79740
+   }
+  },
+  "safe_mode_load_ok": true,
+  "training_only_names_in_config": [],
+  "cell1_gpu_vs_cpu_pred_flips": 5
+ },
+ "d_fitted_images": {
+  "verdict": "INFO: 90.61% on the 25,498 images it was trained on (submitted model 90.39%); agrees with the submitted model on 24,153 of 25,498",
+  "n": 25498,
+  "accuracy": 0.9061495019217194,
+  "correct": 23105,
+  "submitted_accuracy": 0.9038748137108793,
+  "submitted_correct": 23047,
+  "agreement_with_submitted": 24153,
+  "clean_n": 21645,
+  "clean_correct": 21332,
+  "clean_accuracy": 0.9855393855393856,
+  "clean_submitted_accuracy": 0.9841071841071841,
+  "transition_n": 2565,
+  "transition_correct": 1483,
+  "transition_accuracy": 0.5781676413255361,
+  "transition_submitted_accuracy": 0.5625730994152047,
+  "streak_n": 1288,
+  "streak_correct": 290,
+  "streak_accuracy": 0.2251552795031056,
+  "streak_submitted_accuracy": 0.23524844720496896,
+  "note": "Training-set (fitted) accuracy is a fit check, not an estimate of test accuracy."
+ },
+ "e_timing_cpu": {
+  "verdict": "INFO: candidate/submitted median ratio 0.535 (25,498 images), 0.553 (4,502 images)",
+  "loadavg_before": [
+   0.60986328125,
+   1.05029296875,
+   1.73291015625
+  ],
+  "loadavg_after": [
+   12.0517578125,
+   3.89306640625,
+   2.6591796875
+  ],
+  "versions": {
+   "tensorflow": "2.21.0",
+   "keras": "3.15.1",
+   "numpy": "2.5.5"
+  },
+  "submitted": {
+   "first_call_ms_4502": 295.5614819948096,
+   "whole_fitted_25498": {
+    "median_ms_per_img": 0.03731192187628379,
+    "iqr_ms_per_img": 0.0004162439408404023,
+    "passes_ms_per_img": [
+     0.036108129303995616,
+     0.03686346329096708,
+     0.037489598674142616,
+     0.037251703976544856,
+     0.037142434818185556,
+     0.037164332418146734,
+     0.03676983908540297,
+     0.0378180245902086,
+     0.03708636128312988,
+     0.03723740720864448,
+     0.037455400815867027,
+     0.037929684798653364,
+     0.0374454082280402,
+     0.03731192187628379,
+     0.03690005878900925,
+     0.03839646505593344,
+     0.0376817318615367,
+     0.03755867875902596,
+     0.037815575221744856,
+     0.03715803494414203,
+     0.037388656639822875
+    ]
+   },
+   "whole_first_4502": {
+    "median_ms_per_img": 0.03837178520592617,
+    "iqr_ms_per_img": 0.0015641648167916342,
+    "passes_ms_per_img": [
+     0.037361378499315735,
+     0.03824104131588074,
+     0.03951351243919264,
+     0.03818334762331213,
+     0.03837178520592617,
+     0.03826645779703878,
+     0.03749625899591123,
+     0.03822183496151608,
+     0.03984091070638175,
+     0.03794934762240101,
+     0.036777822522503195,
+     0.04022538405135847,
+     0.03969565304251171,
+     0.0376662527758721,
+     0.038578385383997243,
+     0.038699884940398964,
+     0.039109909596395986,
+     0.03931934673531051,
+     0.040890974232897795,
+     0.03992424122590697,
+     0.03637292336814043
+    ]
+   },
+   "batch1_p50_ms": 0.663761002215324,
+   "batch1_p90_ms": 0.7437534994096495
+  },
+  "candidate": {
+   "first_call_ms_4502": 148.6817400000291,
+   "whole_fitted_25498": {
+    "median_ms_per_img": 0.01992852655121472,
+    "iqr_ms_per_img": 0.00029644258357906794,
+    "passes_ms_per_img": [
+     0.019656501255003518,
+     0.019910094321106787,
+     0.019697984587165564,
+     0.02009770707514196,
+     0.020094638638196567,
+     0.02046543874008758,
+     0.0194717251157113,
+     0.02023080610243214,
+     0.019725956859255954,
+     0.019843263079546456,
+     0.01984311412672887,
+     0.020036450898134814,
+     0.020151683857730723,
+     0.02001389446218061,
+     0.019990809671227135,
+     0.0197981960546175,
+     0.020127779198358915,
+     0.01985130033723054,
+     0.019565950741465016,
+     0.01992852655121472,
+     0.02002388924637758
+    ],
+    "ratio_to_submitted_median": 0.5349514238686613
+   },
+   "whole_first_4502": {
+    "median_ms_per_img": 0.021235283652844605,
+    "iqr_ms_per_img": 0.0008727709913714417,
+    "passes_ms_per_img": [
+     0.023379055975605054,
+     0.020691214126691154,
+     0.02112473611608611,
+     0.019524644602009235,
+     0.021425667481393185,
+     0.022393398267506182,
+     0.02054216970183232,
+     0.021224061084588203,
+     0.021094463128776105,
+     0.021110545091264497,
+     0.021235283652844605,
+     0.02744497045765369,
+     0.021290848067609336,
+     0.020818580630989823,
+     0.021261599732949537,
+     0.022640324078229995,
+     0.02160944358002436,
+     0.02192133873870883,
+     0.022196545980113377,
+     0.021048567747337387,
+     0.020934298312602736
+    ],
+    "ratio_to_submitted_median": 0.552711753804339
+   },
+   "batch1_p50_ms": 0.6662995001534,
+   "batch1_p90_ms": 0.7537773009971716
+  }
+ },
+ "e_timing_gpu": {
+  "verdict": "INFO: candidate/submitted median ratio 0.575 (25,498 images), 0.575 (4,502 images)",
+  "loadavg_before": [
+   11.16650390625,
+   3.8447265625,
+   2.64990234375
+  ],
+  "loadavg_after": [
+   8.994140625,
+   3.72119140625,
+   2.6279296875
+  ],
+  "versions": {
+   "tensorflow": "2.21.0",
+   "keras": "3.15.1",
+   "numpy": "2.5.5"
+  },
+  "submitted": {
+   "first_call_ms_4502": 1411.9495740014827,
+   "whole_fitted_25498": {
+    "median_ms_per_img": 0.011113732802575226,
+    "iqr_ms_per_img": 9.435853796398684e-05,
+    "passes_ms_per_img": [
+     0.011199470390000646,
+     0.011238649384325094,
+     0.011024309867570107,
+     0.011234211938202251,
+     0.011107823907738505,
+     0.011048256765048671,
+     0.011140300494108126,
+     0.01114572597835016,
+     0.011224817750663089,
+     0.011077298376337232,
+     0.011054686406774933,
+     0.011171656914301218,
+     0.011152807789057376,
+     0.010999631931818842,
+     0.01111139928614441,
+     0.011067863440239462,
+     0.011113732802575226,
+     0.011098803004104797,
+     0.011133924072339306,
+     0.011204639344374313,
+     0.01109192548435574
+    ]
+   },
+   "whole_first_4502": {
+    "median_ms_per_img": 0.01102359151544843,
+    "iqr_ms_per_img": 9.107307903251372e-05,
+    "passes_ms_per_img": [
+     0.01114813482859687,
+     0.010940340737315634,
+     0.011061703687693956,
+     0.01078564660248048,
+     0.010869568858410181,
+     0.011064614615385946,
+     0.01102359151544843,
+     0.01088458596139063,
+     0.010970630608661443,
+     0.010902586184366639,
+     0.01102139937705561,
+     0.011033834295688874,
+     0.011174940694426982,
+     0.011256523767155432,
+     0.011137707463356197,
+     0.010988796311996419,
+     0.011024403376237401,
+     0.010977346068650513,
+     0.01103255975058148,
+     0.011049941137362407,
+     0.010978071746028615
+    ]
+   },
+   "batch1_p50_ms": 0.38207000034162775,
+   "batch1_p90_ms": 0.4490567007451318
+  },
+  "candidate": {
+   "first_call_ms_4502": 444.0885000003618,
+   "whole_fitted_25498": {
+    "median_ms_per_img": 0.006367486155800483,
+    "iqr_ms_per_img": 8.885924375754556e-05,
+    "passes_ms_per_img": [
+     0.006622139422638411,
+     0.006565466350159168,
+     0.006367486155800483,
+     0.006357533414242742,
+     0.006192910581211548,
+     0.006348574319723435,
+     0.006310792611165498,
+     0.0064502923367204595,
+     0.006387039532276115,
+     0.006233331123906978,
+     0.0064484441918373735,
+     0.006338309396838009,
+     0.006425008902499484,
+     0.006226295631013398,
+     0.006338166875900748,
+     0.006371219036802078,
+     0.006385443525091831,
+     0.006366796925320628,
+     0.0064270261196582934,
+     0.006251585928284674,
+     0.006440623774411941
+    ],
+    "ratio_to_submitted_median": 0.5745543498771379
+   },
+   "whole_first_4502": {
+    "median_ms_per_img": 0.006332559306291397,
+    "iqr_ms_per_img": 0.00013284473472573947,
+    "passes_ms_per_img": [
+     0.0064274260327754715,
+     0.006202699023278025,
+     0.006377412483569542,
+     0.006253540205389844,
+     0.006321906707980759,
+     0.0064111028436861185,
+     0.006278103508598447,
+     0.00639384451303329,
+     0.006238782097086325,
+     0.006073687695184936,
+     0.006332559306291397,
+     0.0063408745007942375,
+     0.006611505552738146,
+     0.006386384940115584,
+     0.006476688582589995,
+     0.006351227010297724,
+     0.006185640159237535,
+     0.006284942470776101,
+     0.006347210571795734,
+     0.006189720790045272,
+     0.00626816814807225
+    ],
+    "ratio_to_submitted_median": 0.5746755235640738
+   },
+   "batch1_p50_ms": 0.383284997951705,
+   "batch1_p90_ms": 0.4470312014746014
+  }
+ },
+ "f_versions": {
+  "verdict": "PASS: TF 2.16.2 / Keras 3.3.3: rebuilt + load_weights (TypeError), 25,498/25,498 equal, max diff 0.0e+00, smoke ok; TF 2.18.1 / Keras 3.8.0: rebuilt + load_weights (TypeError), 25,498/25,498 equal, max diff 0.0e+00, smoke ok; TF 2.22.0 / Keras 3.15.1: load_model, 25,498/25,498 equal, max diff 0.0e+00, smoke ok; TF 2.21.0 / Keras 3.15.1: load_model, 25,498/25,498 equal, max diff 0.0e+00, smoke ok",
+  "rows": [
+   {
+    "env": "old",
+    "python": "3.12.13",
+    "tensorflow": "2.16.2",
+    "keras": "3.3.3",
+    "numpy": "1.26.4",
+    "load_path": "rebuilt + load_weights (TypeError)",
+    "pred_equal_vs_project": 25498,
+    "n": 25498,
+    "max_prob_diff_vs_project": 0.0,
+    "cell1_smoke_passed": true,
+    "cell1_smoke_error": ""
+   },
+   {
+    "env": "mid",
+    "python": "3.12.13",
+    "tensorflow": "2.18.1",
+    "keras": "3.8.0",
+    "numpy": "2.0.2",
+    "load_path": "rebuilt + load_weights (TypeError)",
+    "pred_equal_vs_project": 25498,
+    "n": 25498,
+    "max_prob_diff_vs_project": 0.0,
+    "cell1_smoke_passed": true,
+    "cell1_smoke_error": ""
+   },
+   {
+    "env": "latest",
+    "python": "3.12.13",
+    "tensorflow": "2.22.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.5",
+    "load_path": "load_model",
+    "pred_equal_vs_project": 25498,
+    "n": 25498,
+    "max_prob_diff_vs_project": 0.0,
+    "cell1_smoke_passed": true,
+    "cell1_smoke_error": ""
+   },
+   {
+    "env": "project",
+    "python": "3.12.13",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.5",
+    "load_path": "load_model",
+    "pred_equal_vs_project": 25498,
+    "n": 25498,
+    "max_prob_diff_vs_project": 0.0,
+    "cell1_smoke_passed": true,
+    "cell1_smoke_error": ""
+   }
+  ]
+ },
+ "sym_check": null,
+ "layer_output_shapes": [
+  [
+   "spectrum",
+   "InputLayer",
+   [
+    null,
+    32,
+    32,
+    1
+   ]
+  ],
+  [
+   "inv_spec",
+   "SpectralInverse2D",
+   [
+    null,
+    32,
+    32,
+    1
+   ]
+  ],
+  [
+   "norm_inv",
+   "Normalization",
+   [
+    null,
+    32,
+    32,
+    1
+   ]
+  ],
+  [
+   "add_coords",
+   "AddCoords2D",
+   [
+    null,
+    32,
+    32,
+    4
+   ]
+  ],
+  [
+   "half_plane",
+   "HalfPlaneCrop",
+   [
+    null,
+    16,
+    32,
+    4
+   ]
+  ],
+  [
+   "s1_c1",
+   "Conv2D",
+   [
+    null,
+    16,
+    32,
+    24
+   ]
+  ],
+  [
+   "s1_c2",
+   "Conv2D",
+   [
+    null,
+    16,
+    32,
+    24
+   ]
+  ],
+  [
+   "s1_pool",
+   "MaxPooling2D",
+   [
+    null,
+    8,
+    16,
+    24
+   ]
+  ],
+  [
+   "s2_c1",
+   "Conv2D",
+   [
+    null,
+    8,
+    16,
+    48
+   ]
+  ],
+  [
+   "s2_c2",
+   "Conv2D",
+   [
+    null,
+    8,
+    16,
+    48
+   ]
+  ],
+  [
+   "s2_pool",
+   "MaxPooling2D",
+   [
+    null,
+    4,
+    8,
+    48
+   ]
+  ],
+  [
+   "s3_c1",
+   "Conv2D",
+   [
+    null,
+    4,
+    8,
+    96
+   ]
+  ],
+  [
+   "gap",
+   "GlobalAveragePooling2D",
+   [
+    null,
+    96
+   ]
+  ],
+  [
+   "probs",
+   "Dense",
+   [
+    null,
+    9
+   ]
+  ]
+ ],
+ "layer_params": [
+  [
+   "spectrum",
+   0
+  ],
+  [
+   "inv_spec",
+   0
+  ],
+  [
+   "norm_inv",
+   0
+  ],
+  [
+   "add_coords",
+   0
+  ],
+  [
+   "half_plane",
+   0
+  ],
+  [
+   "s1_c1",
+   888
+  ],
+  [
+   "s1_c2",
+   5208
+  ],
+  [
+   "s1_pool",
+   0
+  ],
+  [
+   "s2_c1",
+   10416
+  ],
+  [
+   "s2_c2",
+   20784
+  ],
+  [
+   "s2_pool",
+   0
+  ],
+  [
+   "s3_c1",
+   41568
+  ],
+  [
+   "gap",
+   0
+  ],
+  [
+   "probs",
+   873
+  ]
+ ]
+}

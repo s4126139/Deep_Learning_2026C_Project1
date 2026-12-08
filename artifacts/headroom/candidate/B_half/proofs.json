@@ -16,7 +16,7 @@
   }
  },
  "a_teachers_equal_submitted": {
-  "verdict": "PASS: the teacher code path differs from the submitted Cell 1 only in AddCoords2D, which gives bit-identical output on 32-row maps; all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
+  "verdict": "PASS: with half_plane=False (the teachers) Cell 1 runs the submitted teacher code (the changed lines are the new flag, the new crop layer, and AddCoords2D, whose output is bit-identical on 32-row maps); all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
   "cell1_changed_lines_vs_submitted": [
    "-    \"\"\"Append fixed Fourier-centred (u, v, r) coordinate channels to (B, 32, 32, C).\"\"\"",
    "+    \"\"\"Append fixed Fourier-centred (u, v, r) coordinate channels to (B, H, 32, C) for the map's first H rows.\"\"\"",

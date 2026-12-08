@@ -10,10 +10,7 @@ rehearsal on 4,502 of 4,502 predictions.
 zero-cost change gains more than 0.25 points (best: EMA 0.997, −0.00 ± 0.01). The best five-seed mean,
 width 34 (86.85 ± 0.09%, +0.16 ± 0.07), doubles the parameters and needed +0.5.
 
-**Two efficiency changes pass.** Feeding the student only rows 0 to 16 of the point-symmetric
-autocorrelation map loses no information: same 79,737 parameters, same accuracy (86.78 ± 0.28%,
-+0.09 ± 0.17), 46% less CPU time (0.0210 against 0.0395 ms per image). It dominates the submission.
-With width 20 as well: 30% fewer parameters, 56% less CPU time, −0.17 ± 0.08 points.
+**Efficiency changes pass.** The autocorrelation map is point-symmetric, so rows 0 to 16 hold all of it. Rows 1 to 16 (H16, the pick) drop only row 0, the lag -16 row, which is its own mirror: one of the 17 independent rows is removed, and accuracy does not notice (86.74 ± 0.20%, paired +0.04 ± 0.06). H16 keeps the 79,737 parameters, cuts CPU time per image by 47% in whole-split calls, and is not slower at batch 1 (ratio 0.996). Rows 0 to 16 (B) cut 45% but are 24% slower at batch 1: 17 to 19 rows hit a slow convolution path on the CPU. Width 20 on rows 0 to 16 (C): 30% fewer parameters, −0.17 ± 0.08 points.
 
 **Why accuracy cannot rise:** averaging 10 or 20 teachers saturates at 87.2%, 0.5 points above the
 base, and that gain sits entirely in the clean band; 88 to 89% is out of reach on this split.
@@ -53,11 +50,13 @@ Paired difference: variant minus base on the same seed, ± SE. Base: 86.69 ± 0.
 
 | Variant | Seeds | Accuracy (%) | Paired diff (pp) | Clean / transition / above tau (%) | Parameters | FLOPs | CPU ms/img | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| half | 5 | 86.78 ± 0.28 | +0.09 ± 0.17 | 95.29 / 54.88 / 13.36 | 79,737 | 17,270,072 | 0.0210 | passes (efficiency) |
-| half_w20 | 5 | 86.52 ± 0.11 | -0.17 ± 0.08 | 95.10 / 53.94 / 13.19 | 55,649 | 12,135,192 | 0.0173 | passes (efficiency) |
-| w20 | 5 | 86.46 ± 0.22 | -0.24 ± 0.17 | 95.04 / 53.68 / 13.61 | 55,649 | 23,706,072 | 0.0327 | passes (efficiency) |
-| l1221 | 2 | 86.44 ± 0.14 | -0.34 ± 0.06 | 95.05 / 54.09 / 12.18 | 74,529 | 23,112,440 | 0.0295 | stopped at two seeds |
-| s1half | 2 | 86.36 ± 0.31 | -0.42 ± 0.07 | 95.00 / 54.09 / 11.55 | 70,209 | 22,215,416 | 0.0290 | stopped at two seeds |
+| half | 5 | 86.78 ± 0.28 | +0.09 ± 0.17 | 95.29 / 54.88 / 13.36 | 79,737 | 17,270,072 | 0.0211 | passes (efficiency) |
+| h20 | 5 | 86.74 ± 0.15 | +0.04 ± 0.10 | 95.19 / 54.80 / 14.20 | 79,737 | 21,099,512 | 0.0254 | passes (efficiency) |
+| h16 | 5 | 86.74 ± 0.20 | +0.04 ± 0.06 | 95.23 / 54.92 / 13.36 | 79,737 | 16,881,400 | 0.0204 | passes (efficiency) |
+| half_w20 | 5 | 86.52 ± 0.11 | -0.17 ± 0.08 | 95.10 / 53.94 / 13.19 | 55,649 | 12,135,192 | 0.0176 | passes (efficiency) |
+| w20 | 5 | 86.46 ± 0.22 | -0.24 ± 0.17 | 95.04 / 53.68 / 13.61 | 55,649 | 23,706,072 | 0.0319 | passes (efficiency) |
+| l1221 | 2 | 86.44 ± 0.14 | -0.34 ± 0.06 | 95.05 / 54.09 / 12.18 | 74,529 | 23,112,440 | 0.0288 | stopped at two seeds |
+| s1half | 2 | 86.36 ± 0.31 | -0.42 ± 0.07 | 95.00 / 54.09 / 11.55 | 70,209 | 22,215,416 | 0.0283 | stopped at two seeds |
 | crop24 | 2 | 86.14 ± 0.00 | -0.64 ± 0.16 | 94.72 / 53.98 / 11.97 | 79,737 | 18,990,456 | n/a | stopped at two seeds |
 | crop20 | 2 | 85.03 ± 0.06 | -1.75 ± 0.20 | 93.43 / 53.23 / 13.03 | 79,737 | 13,190,552 | n/a | stopped at two seeds |
 
@@ -97,45 +96,62 @@ variant's trajectory no longer tracks the base's.
 
 | Configuration | Accuracy (%) | Clean (%) | Parameters | FLOPs | CPU ms/img [IQR] | Cell 1: networks, GPU min | Dominated |
 |---|---|---|---|---|---|---|---|
-| submission (w24, rehearsal) | 86.69 ± 0.18 | 95.33 | 79,737 | 33,753,848 | 0.0395 [0.0025] | 11, 23.6 | yes (half) |
-| w34 | 86.85 ± 0.09 | 95.47 | 158,857 | 66,614,728 | 0.0735 [0.0060] | 11, 24.1 | yes (submission (w24, rehearsal)) |
-| w28 | 86.80 ± 0.14 | 95.38 | 108,145 | 45,571,096 | 0.0527 [0.0036] | 11, 23.4 | yes (submission (w24, rehearsal)) |
-| half | 86.78 ± 0.28 | 95.29 | 79,737 | 17,270,072 | 0.0210 [0.0015] | 11, 23.0 | no |
-| ema997 | 86.69 ± 0.17 | 95.35 | 79,737 | 33,753,848 | 0.0395 [0.0025] | 11, 23.4 | yes (half) |
-| pool20 | 86.69 ± 0.17 | 95.21 | 79,737 | 33,753,848 | 0.0395 [0.0025] | 21, 41.6 | yes (half) |
-| combo3 | 86.68 ± 0.07 | 95.29 | 108,145 | 45,571,096 | 0.0527 [0.0036] | 21, 41.5 | yes (submission (w24, rehearsal)) |
-| signedlog | 86.63 ± 0.20 | 95.27 | 79,953 | 34,199,289 | 0.0414 [0.0030] | 11, 23.5 | yes (submission (w24, rehearsal)) |
-| half_w20 | 86.52 ± 0.11 | 95.10 | 55,649 | 12,135,192 | 0.0173 [0.0016] | 11, 22.6 | no |
-| st_t150 | 86.47 ± 0.22 | 95.11 | 79,737 | 33,753,848 | 0.0395 [0.0025] | 11, 42.5 | yes (half) |
-| w20 | 86.46 ± 0.22 | 95.04 | 55,649 | 23,706,072 | 0.0327 [0.0014] | 11, 23.3 | yes (half_w20) |
-| ref: w34 distilled (step 5, early-stopped, 10 seeds) | 87.14 ± 0.11 | 95.65 | 158,857 | 66,614,728 | 0.0735 [0.0060] | 11, n/a | no |
-| ref: ten-teacher ensemble | 87.23 | 95.81 | 1,588,570 | 666,147,280 | 0.5550 [0.0426] | 10, 21.4 | yes (ref: w34 distilled (step 5, early-stopped, 10 seeds)) |
+| submission (w24, rehearsal) | 86.69 ± 0.18 | 95.33 | 79,737 | 33,753,848 | 0.0382 [0.0011] | 11, 23.6 | yes (half) |
+| w34 | 86.85 ± 0.09 | 95.47 | 158,857 | 66,614,728 | 0.0708 [0.0033] | 11, 24.1 | yes (submission (w24, rehearsal)) |
+| w28 | 86.80 ± 0.14 | 95.38 | 108,145 | 45,571,096 | 0.0523 [0.0019] | 11, 23.4 | yes (submission (w24, rehearsal)) |
+| half | 86.78 ± 0.28 | 95.29 | 79,737 | 17,270,072 | 0.0211 [0.0010] | 11, 23.0 | yes (h16) |
+| h20 | 86.74 ± 0.15 | 95.19 | 79,737 | 21,099,512 | 0.0254 [0.0006] | 11, 22.8 | yes (half) |
+| h16 | 86.74 ± 0.20 | 95.23 | 79,737 | 16,881,400 | 0.0204 [0.0008] | 11, 22.6 | yes (half_w20) |
+| ema997 | 86.69 ± 0.17 | 95.35 | 79,737 | 33,753,848 | 0.0382 [0.0011] | 11, 23.4 | yes (half) |
+| pool20 | 86.69 ± 0.17 | 95.21 | 79,737 | 33,753,848 | 0.0382 [0.0011] | 21, 41.6 | yes (half) |
+| combo3 | 86.68 ± 0.07 | 95.29 | 108,145 | 45,571,096 | 0.0523 [0.0019] | 21, 41.5 | yes (submission (w24, rehearsal)) |
+| signedlog | 86.63 ± 0.20 | 95.27 | 79,953 | 34,199,289 | 0.0401 [0.0017] | 11, 23.5 | yes (submission (w24, rehearsal)) |
+| half_w20 | 86.52 ± 0.11 | 95.10 | 55,649 | 12,135,192 | 0.0176 [0.0008] | 11, 22.6 | no |
+| st_t150 | 86.47 ± 0.22 | 95.11 | 79,737 | 33,753,848 | 0.0382 [0.0011] | 11, 42.5 | yes (half) |
+| w20 | 86.46 ± 0.22 | 95.04 | 55,649 | 23,706,072 | 0.0319 [0.0011] | 11, 23.3 | yes (half_w20) |
+| ref: w34 distilled (step 5, early-stopped, 10 seeds) | 87.14 ± 0.11 | 95.65 | 158,857 | 66,614,728 | 0.0708 [0.0033] | 11, n/a | no |
+| ref: ten-teacher ensemble | 87.23 | 95.81 | 1,588,570 | 666,147,280 | 0.5499 [0.0532] | 10, 21.4 | yes (ref: w34 distilled (step 5, early-stopped, 10 seeds)) |
 
 Dominated: another row is at least as good on accuracy (within 0.25 points), parameters, and CPU time
 (within 3%), and better on one. Figure: `frontier.png`.
 
-- **A. Most accurate: half-plane, width 24, the same as B.** Width 34 has the highest mean (86.85%) but
-  is dominated: +0.07 ± 0.11 over A for 2.0 times the parameters and 3.5 times A's CPU time. The step 5
-  width-34 reference (87.14%) was early-stopped on validation.
-- **B. Balanced: half-plane, width 24** (`candidate/B_half`): +0.09 ± 0.17 points (not established),
-  parameters unchanged, CPU time −46% (certain: IQRs 0.0015 and 0.0025 ms).
-- **C. Most efficient within 0.5 points of A: half-plane, width 20** (`candidate/C_half_w20`):
-  −0.17 ± 0.08 points (about two SE), parameters −30% (55,649), CPU time −56%.
+Batch-1 check (one interleaved CPU session, 4,502 validation images, load 0.92 at start, GPU idle;
+`timing_rows.json`): whole split at batch 1,024 and batch-1 median over 1,000 calls, as ratios to the base.
 
-Adopting B or C: a weight-free crop layer and height-aware coordinates in Cells 1 and 2 (teachers
-unchanged), about 23 GPU minutes of Cell 1, version checks, report Sections 1, 4.2, 6, 8. The test
-evaluation (86.38%) would no longer describe the submitted model, and a second is forbidden. Details:
-each candidate's `NOTE.md`.
+| Rows | Accuracy (5 seeds) | Paired diff | Whole split ms/img (ratio) | Batch 1 median / p90 ms (ratio) |
+|---|---|---|---|---|
+| 0 to 31 (submission) | 86.69 ± 0.18 | | 0.0374 (1.000) | 0.674 / 0.753 (1.000) |
+| 0 to 16 (B) | 86.78 ± 0.28 | +0.09 ± 0.17 | 0.0211 (0.571) | 0.834 / 0.907 (1.237) |
+| 1 to 16 (H16, pick) | 86.74 ± 0.20 | +0.04 ± 0.06 | 0.0215 (0.580) | 0.671 / 0.745 (0.996) |
+| 0 to 19 (H20) | 86.74 ± 0.15 | +0.04 ± 0.10 | 0.0254 (0.678) | 0.718 / 0.794 (1.059) |
 
-**Recommendation.** If the submission changes, submit B: it gives up nothing measurable (+0.09 ± 0.17
-points) for 46% less CPU time; the accuracy difference is inside the seed noise, the time difference is
-not. C trades a further 0.26 ± 0.17 points against B for 30% fewer parameters and 18% less time; I rank
-it second. Keeping the submission is also defensible: B beats it only on CPU time (0.019 ms per image),
-and changing costs the test-split estimate and a report revision on the deadline day.
+The batch-1 excess sits in the two full-resolution stage-1 convolutions, which cost about twice as much at 17, 18, or 19
+rows as at 15, 16, or 20 to 32 rows (`candidate/b1_stage_diag.json`, `candidate/b1_height_sweep.json`).
+
+- **A. Most accurate: rows 1 to 16 (H16), tied with rows 0 to 16 (B).** B scores 86.78% and H16 86.74%, inside the band.
+  Their whole-split times are equal within session noise (H16 / B 0.96 in the frontier session, which marks B
+  dominated by a 3% margin; 1.02 in the batch-1 session), and B is 24% slower at batch 1, so H16 is preferred.
+  Width 34 has the highest mean (86.85%) but is dominated: inside the band of H16 for 2.0 times the parameters.
+  The step 5 width-34 reference (87.14%) was early-stopped on validation.
+- **B. Balanced: rows 1 to 16, H16 (the pick; `candidate/H16`).** +0.04 ± 0.06 points, parameters unchanged, CPU time
+  47% lower in whole-split calls and not slower at batch 1. It removes row 0 (lag -16, its own mirror), one of
+  the 17 independent rows. Rows 0 to 16 (`candidate/B_half`) stay as the alternative that removes nothing; they lose at batch 1.
+- **C. Most efficient within 0.5 points of A: rows 0 to 16, width 20** (`candidate/C_half_w20`): −0.17 ± 0.08 points,
+  parameters −30% (55,649), CPU time 54% lower. By the 0.25-point band it dominates H16 in the frontier
+  table, but its 17-row maps take the batch-1 slow path that B shows (not timed at batch 1), which the dominance rule does not see.
+
+Adopting H16: a weight-free crop of rows 1 to 16 after the coordinate channels in Cells 1 and 2 (`AddCoords2D` and the
+teachers unchanged), about 21 GPU minutes of Cell 1, and report Sections 1, 4.2, 6, 8. The test evaluation (86.38%) would no
+longer describe the submitted model, and a second is forbidden unless omp runs it once for the adopted candidate against
+its `test_expectation.json`. Details and proofs: `candidate/H16/NOTE.md`.
+
+**Recommendation.** If the submission changes, submit H16: it gives up nothing measurable (+0.04 ± 0.06 points)
+for 47% less CPU time in whole-split calls and the same batch-1 latency; the accuracy difference is inside the seed noise,
+the time difference is not. Keeping the submission remains defensible: H16 beats it only on time, and changing costs the
+test-split estimate and a report revision on the deadline day.
 
 ## GPU minutes and what is not finished
 
-254 GPU minutes in 113 runs (cap 300): stage 0, 2.2; 1, 94.3; 2, 29.1; 3, 15.7; 4, 50.1; 5, 40.0;
-frontier widths, 19.7; candidate checks, 2.6; plus about 5 for two RepVGG runs rerun after a GPU parity
-check. Not run: deep mutual learning (implemented; stopped by the rule) and anti-aliased pooling.
-Candidates were not trained on training plus validation or version-checked.
+268 GPU minutes in 123 runs (cap 300): stage 0, 2.2; 1, 94.3; 2, 29.1; 3, 15.7; 4, 50.1; 5, 40.0;
+frontier widths, 19.7; candidate checks, 2.6; H16 and H20 screens, 13.5; plus about 5 for two RepVGG runs rerun after a GPU parity
+check. Candidate builds (Cell 1 twice each on training plus validation): B 41.5, C 40.2, H16 41.4 GPU minutes. Not run: deep mutual learning (implemented; stopped by the rule) and anti-aliased pooling.

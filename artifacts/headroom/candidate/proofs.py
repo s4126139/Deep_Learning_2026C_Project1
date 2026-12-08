@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "notebooks"))
 import project1_utils as p1  # noqa: E402
 
 name = sys.argv[1]
-tag = {"B_half": "B", "C_half_w20": "C"}[name]
+tag = {"B_half": "B", "C_half_w20": "C", "H16": "H16"}[name]
 CD = ROOT / "artifacts" / "headroom" / "candidate" / name
 MD = ROOT / "models" / f"cand{tag}"
 model_path = CD / "s4126139_project1_model.keras"
@@ -92,7 +92,8 @@ if (ROOT / "models" / f"headroom_cell1_{tag}_run2.npz").exists():
     teacher_same_runs = bool(np.array_equal(z1["teacher_probs_fit"], z2["teacher_probs_fit"]))
 a_ok = coords_equal and all(losses.get("run1", [None]) [i] == step6_losses[i] for i in range(10))
 proofs["a_teachers_equal_submitted"] = {
-    "verdict": ("PASS: the teacher code path differs from the submitted Cell 1 only in AddCoords2D, which gives bit-identical output on 32-row maps; "
+    "verdict": ("PASS: with half_plane=False (the teachers) Cell 1 runs the submitted teacher code (the changed lines are the new flag, "
+                "the new crop layer" + (", and AddCoords2D, whose output is bit-identical on 32-row maps" if any("AddCoords2D" in l or "rows = int" in l for l in diff) else "") + "); "
                 "all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals")
                if a_ok else "FAIL",
     "cell1_changed_lines_vs_submitted": diff,

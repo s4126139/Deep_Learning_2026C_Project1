@@ -16,7 +16,7 @@
   }
  },
  "a_teachers_equal_submitted": {
-  "verdict": "PASS: the teacher code path differs from the submitted Cell 1 only in AddCoords2D, which gives bit-identical output on 32-row maps; all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
+  "verdict": "PASS: with half_plane=False (the teachers) Cell 1 runs the submitted teacher code (the changed lines are the new flag, the new crop layer, and AddCoords2D, whose output is bit-identical on 32-row maps); all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
   "cell1_changed_lines_vs_submitted": [
    "-# Cell 1: Define and Train the final width-24 CoordConv model from student_dataset.npz.",
    "+# Cell 1: Define and Train the final width-20 CoordConv model from student_dataset.npz.",

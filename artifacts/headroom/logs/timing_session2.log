@@ -1,0 +1,17 @@
+load before frontier timing: 0.14 0.52 1.32 3/3338 1854928
+base                         0.0382 ms/img [IQR 0.0011] ratio 1.000
+half                         0.0211 ms/img [IQR 0.0010] ratio 0.553
+h16                          0.0204 ms/img [IQR 0.0008] ratio 0.525
+h20                          0.0254 ms/img [IQR 0.0006] ratio 0.669
+w20                          0.0319 ms/img [IQR 0.0011] ratio 0.829
+half_w20                     0.0176 ms/img [IQR 0.0008] ratio 0.463
+l1221                        0.0288 ms/img [IQR 0.0011] ratio 0.763
+s1half                       0.0283 ms/img [IQR 0.0010] ratio 0.745
+w28                          0.0523 ms/img [IQR 0.0019] ratio 1.363
+w34                          0.0708 ms/img [IQR 0.0033] ratio 1.859
+signedlog                    0.0401 ms/img [IQR 0.0017] ratio 1.053
+multik                       0.0415 ms/img [IQR 0.0013] ratio 1.081
+silu                         0.0521 ms/img [IQR 0.0014] ratio 1.372
+ens10_w34                    0.5499 ms/img [IQR 0.0532] ratio 14.188
+load average before (5.16796875, 1.578125, 1.65478515625), after (24.740234375, 9.4130859375, 4.45849609375)
+frontier timing done Wed Dec  9 05:31:41 +07 2026
