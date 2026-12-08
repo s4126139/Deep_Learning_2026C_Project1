@@ -37,7 +37,7 @@ L.append(f"The submitted pipeline with one change in the student only: after `Sp
          + "The ten width-34 teachers, the targets, the schedule, the seeds, and the split asserts are unchanged.\n")
 L.append("**Why nothing is lost, for any input (omp's fact, checked).** The real part of the DFT of a real array is even, "
          "so the map a returned by `SpectralInverse2D` satisfies a[y, x] = a[(32 - y) % 32, (32 - x) % 32] for every real input, "
-         "symmetric or not; rows 17 to 31 repeat rows 15 to 1. `sym_check.json` applies the candidate's layer to 4,000 random "
+         "symmetric or not; rows 17 to 31 repeat rows 15 to 1. `" + ("sym_check.json" if width == 24 else "../B_half/sym_check.json") + "` applies the candidate's layer to 4,000 random "
          "inputs that are not point-symmetric (uniform, normal with negative values, sparse spikes, centre pixel 1): the output "
          "asymmetry is 0.0 in float32 and the full map rebuilt from rows 0 to 16 matches exactly (maximum error 0.0).\n")
 FR = {r["name"]: r for r in json.loads((ROOT / "artifacts" / "headroom" / "frontier.json").read_text())["rows"]}
@@ -61,7 +61,8 @@ L.append(f"- `s4126139_project1_model.keras` (git-ignored, kept on this machine)
 L.append(f"- `test_expectation.json` (committed before the model existed): {E['centre_pct']}% "
          f"[{E['interval_95_pct'][0]}%, {E['interval_95_pct'][1]}%] on the test split, from the five-seed rehearsal "
          f"{E['derivation']['rehearsal_cpu_fp32_mean_pct']:.2f}% plus 0.3 points for 21% more training images.")
-L.append("- `proofs.json`: every proof below with its numbers; `sym_check.json`; `timing_cpu.json`, `timing_gpu.json`.\n")
+L.append("- `proofs.json`: every proof below with its numbers" + ("; `sym_check.json`; `timing_cpu.json`, `timing_gpu.json`" if width == 24 else
+         " (for this candidate the brief asked for proofs b, c, and d; timing and the version matrix were done for B only)") + ".\n")
 L.append("## Proofs\n")
 for k, title in (("a_teachers_equal_submitted", "a. Teachers equal the submitted Cell 1's"), ("b_second_run_bit_for_bit", "b. Second fresh run, bit for bit"),
                  ("c_cell2_loading", "c. Cell 2 loading (fresh CPU process)"), ("d_fitted_images", "d. Fitted images and agreement"),

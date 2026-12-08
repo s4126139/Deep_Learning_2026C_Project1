@@ -28,3 +28,15 @@ GPU submitted  first 1427.4 ms | 25,498: 0.0111 [0.0001] | 4,502: 0.0110 [0.0003
 GPU candidate  first 453.9 ms | 25,498: 0.0062 [0.0002] | 4,502: 0.0063 [0.0003] ms/img | b1 p50 0.530 p90 0.592 ms
 ratios {'fitted_25498': 0.5670388066921749, 'first_4502': 0.5743425510691439} load [10.70654296875, 3.65283203125, 2.41650390625] [8.5556640625, 3.52197265625, 2.39306640625]
 timing done Wed Dec  9 03:35:54 +07 2026
+C run1 done Wed Dec  9 03:55:57 +07 2026
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763357.669191 1586984 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763358.310633 1586984 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+{"load_path": "load_model", "versions": {"python": "3.12.13", "tensorflow": "2.21.0", "keras": "3.15.1", "numpy": "2.5.5"}, "trainable_params": 55649, "total_params": 55652, "layer_classes": ["AddCoords2D", "Conv2D", "Dense", "GlobalAveragePooling2D", "HalfPlaneCrop", "InputLayer", "MaxPooling2D", "Normalization", "SpectralInverse2D"]}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763362.393483 1587471 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763363.032738 1587471 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+{"load_path": "rebuilt + load_weights (RuntimeError)", "versions": {"python": "3.12.13", "tensorflow": "2.21.0", "keras": "3.15.1", "numpy": "2.5.5"}, "trainable_params": 55649, "total_params": 55652, "layer_classes": ["AddCoords2D", "Conv2D", "Dense", "GlobalAveragePooling2D", "HalfPlaneCrop", "InputLayer", "MaxPooling2D", "Normalization", "SpectralInverse2D"]}
+C cpu checks done Wed Dec  9 03:56:06 +07 2026

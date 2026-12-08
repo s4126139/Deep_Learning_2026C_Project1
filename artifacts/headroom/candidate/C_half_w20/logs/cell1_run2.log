@@ -1,0 +1,17 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763357.342678 1586985 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796763358.000294 1586985 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5
+Teacher seed 0: 60/100 ep in 1.89 min (train loss 0.6876)
+Teacher seed 1: 60/100 ep in 1.85 min (train loss 0.6895)
+Teacher seed 2: 60/100 ep in 1.85 min (train loss 0.7018)
+Teacher seed 3: 60/100 ep in 1.85 min (train loss 0.6890)
+Teacher seed 4: 60/100 ep in 1.86 min (train loss 0.6972)
+Teacher seed 5: 60/100 ep in 1.86 min (train loss 0.6927)
+Teacher seed 6: 60/100 ep in 1.86 min (train loss 0.6889)
+Teacher seed 7: 60/100 ep in 1.84 min (train loss 0.6842)
+Teacher seed 8: 60/100 ep in 1.86 min (train loss 0.6941)
+Teacher seed 9: 60/100 ep in 1.86 min (train loss 0.6885)
+Student seed 0: 100/100 ep in 1.37 min (train loss 1.1249) | Cell 1 total: 20.17 min | trainable params: 55,649
+[run_cell1] C_run2: wall 20.21 min, sha256 179ac9afc2e223aafb2b5895c7c3df25bc11c88c023dab29e1c9a40c2c6d537f, 274,281 bytes, trainable 55,649

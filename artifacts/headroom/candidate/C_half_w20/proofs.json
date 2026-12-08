@@ -1,0 +1,382 @@
+{
+ "model": {
+  "path": "artifacts/headroom/candidate/C_half_w20/s4126139_project1_model.keras",
+  "sha256": "19b3ac5a576f40873dd8d0d86e21ce9db321797e9b0f124de40b2bd5b01f66b5",
+  "bytes": 274281,
+  "trainable_params": 55649,
+  "total_params": 55652,
+  "flops_per_image": 12135192,
+  "cell1_wall_min_gpu_run1": 20.01375334158329,
+  "cell1_stdout_run1": "Python 3.12.13 | TensorFlow 2.21.0 | Keras 3.15.1 | NumPy 2.5.5\nTeacher seed 0: 60/100 ep in 1.85 min (train loss 0.6876)\nTeacher seed 1: 60/100 ep in 1.82 min (train loss 0.6895)\nTeacher seed 2: 60/100 ep in 1.84 min (train loss 0.7018)\nTeacher seed 3: 60/100 ep in 1.85 min (train loss 0.6890)\nTeacher seed 4: 60/100 ep in 1.83 min (train loss 0.6972)\nTeacher seed 5: 60/100 ep in 1.85 min (train loss 0.6927)\nTeacher seed 6: 60/100 ep in 1.84 min (train loss 0.6889)\nTeacher seed 7: 60/100 ep in 1.83 min (train loss 0.6842)\nTeacher seed 8: 60/100 ep in 1.85 min (train loss 0.6941)\nTeacher seed 9: 60/100 ep in 1.85 min (train loss 0.6885)\nStudent seed 0: 100/100 ep in 1.37 min (train loss 1.1249) | Cell 1 total: 19.98 min | trainable params: 55,649\n",
+  "versions": {
+   "tensorflow": "2.21.0",
+   "keras": "3.15.1",
+   "numpy": "2.5.5",
+   "python": "3.12.13"
+  }
+ },
+ "a_teachers_equal_submitted": {
+  "verdict": "PASS: the teacher code path differs from the submitted Cell 1 only in AddCoords2D, which gives bit-identical output on 32-row maps; all ten teacher training losses equal the submitted Cell 1's (step 6) to the printed 4 decimals",
+  "cell1_changed_lines_vs_submitted": [
+   "-# Cell 1: Define and Train the final width-24 CoordConv model from student_dataset.npz.",
+   "+# Cell 1: Define and Train the final width-20 CoordConv model from student_dataset.npz.",
+   "-    \"\"\"Append fixed Fourier-centred (u, v, r) coordinate channels to (B, 32, 32, C).\"\"\"",
+   "+    \"\"\"Append fixed Fourier-centred (u, v, r) coordinate channels to (B, H, 32, C) for the map's first H rows.\"\"\"",
+   "-        # Construct fixed (u, v, r) coordinates centred at (16, 16) and tile over the batch.",
+   "+        # Construct fixed (u, v, r) coordinates centred at (16, 16), keep the input's rows, and tile over the batch.",
+   "+        rows = int(inputs.shape[1])",
+   "-        grid = np.stack([uu, vv, np.sqrt(uu * uu + vv * vv).astype(np.float32)], axis=-1)[None]",
+   "+        grid = np.stack([uu, vv, np.sqrt(uu * uu + vv * vv).astype(np.float32)], axis=-1)[None, :rows]",
+   "-            tf.concat([tf.shape(inputs)[:1], [32, 32, 3]], axis=0),",
+   "+            tf.concat([tf.shape(inputs)[:1], [rows, 32, 3]], axis=0),",
+   "+",
+   "+",
+   "+@keras.saving.register_keras_serializable(package=\"project1\")",
+   "+class HalfPlaneCrop(keras.layers.Layer):",
+   "+    \"\"\"Keep rows 0 to 16 of the point-symmetric autocorrelation map, which hold every lag (no weights).\"\"\"",
+   "+",
+   "+    def call(self, inputs):",
+   "+        return inputs[:, :17, :, :]",
+   "-# Construct the 3-stage plain CoordConv architecture (width 34 teachers or width 24 student).",
+   "-def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool) -> keras.Model:",
+   "+# Construct the 3-stage plain CoordConv architecture (width 34 teachers or width 20 student).",
+   "+def _build_coordconv(ref_inv: np.ndarray, width: int, seed: int, include_aug: bool, half_plane: bool = False) -> keras.Model:",
+   "+    # Student only: keep rows 0 to 16 of the map and adapt the Normalization on the same rows.",
+   "+    if half_plane:",
+   "+        inv_t = HalfPlaneCrop(name=\"half_plane\")(inv_t)",
+   "+        ref_inv = ref_inv[:, :17]",
+   "-def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray) -> keras.Model:",
+   "+def _strip_augmentations(trained_mdl: keras.Model, ref_inv: np.ndarray, width: int, check_batch: np.ndarray, half_plane: bool = False) -> keras.Model:",
+   "-    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False)",
+   "+    clean = _build_coordconv(ref_inv=ref_inv, width=width, seed=0, include_aug=False, half_plane=half_plane)",
+   "-def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100):",
+   "+def _train_single(ref_inv: np.ndarray, y_target: np.ndarray, width: int, seed: int, stop_epoch: int, schedule_epochs: int = 100, half_plane: bool = False):",
+   "-    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True)",
+   "+    mdl = _build_coordconv(ref_inv=ref_inv, width=width, seed=seed, include_aug=True, half_plane=half_plane)",
+   "-    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256])",
+   "+    clean = _strip_augmentations(mdl, ref_inv=ref_inv, width=width, check_batch=X_fit[:256], half_plane=half_plane)",
+   "-# Train the final width-24 student (seed 0, 100 epochs, debiased EMA weights; no file written).",
+   "+# Train the final width-20 half-plane student (seed 0, 100 epochs, debiased EMA weights; no file written).",
+   "-    width=24,",
+   "+    width=20,",
+   "+    half_plane=True,"
+  ],
+  "addcoords_new_equals_old_on_32_rows": true,
+  "teacher_losses_candidate_run1": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_losses_candidate_run2": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_losses_submitted_step6": [
+   0.6876,
+   0.6895,
+   0.7018,
+   0.689,
+   0.6972,
+   0.6927,
+   0.6889,
+   0.6842,
+   0.6941,
+   0.6885
+  ],
+  "teacher_probs_equal_run1_run2": true,
+  "teacher_probs_sha256_run1": "e007dc3e18226a580639f085bb49514fdc511c97e5e1f8d51a19136a09bf0a0c",
+  "what_was_compared": "Code (diff above) and the ten teachers' final training losses. Teacher weights of the submitted run are not saved, so a weight-level comparison would need a 21-minute retraining of the submitted teachers; not done."
+ },
+ "b_second_run_bit_for_bit": {
+  "verdict": "PASS: every weight equal bit for bit",
+  "n_weight_tensors": 15,
+  "max_abs_diff": 0.0,
+  "run2_model_sha256": "179ac9afc2e223aafb2b5895c7c3df25bc11c88c023dab29e1c9a40c2c6d537f",
+  "same_file_sha256": false,
+  "teacher_probs_equal": true,
+  "gpu_probs_equal": true,
+  "cell1_wall_min_gpu_run2": 20.21008670584997,
+  "weights_h5_in_archive_byte_identical": true,
+  "archive_sha_note": "The .keras archives differ only in metadata.json (date_saved) and in config.json's shared_object_id (a Python memory address); model.weights.h5 is byte-identical."
+ },
+ "c_cell2_loading": {
+  "verdict": "PASS: load_model and the forced fallback both load the file; probabilities equal Cell 1's model on all fitted images (max diff 0.0); safe_mode load passes; no training-only layer in the file",
+  "paths": {
+   "load_model": {
+    "load_path": "load_model",
+    "max_prob_diff_vs_cell1_cpu": 0.0,
+    "pred_equal_vs_cell1_cpu": 25498,
+    "n": 25498,
+    "layer_classes": [
+     "AddCoords2D",
+     "Conv2D",
+     "Dense",
+     "GlobalAveragePooling2D",
+     "HalfPlaneCrop",
+     "InputLayer",
+     "MaxPooling2D",
+     "Normalization",
+     "SpectralInverse2D"
+    ],
+    "trainable_params": 55649,
+    "total_params": 55652
+   },
+   "fallback": {
+    "load_path": "rebuilt + load_weights (RuntimeError)",
+    "max_prob_diff_vs_cell1_cpu": 0.0,
+    "pred_equal_vs_cell1_cpu": 25498,
+    "n": 25498,
+    "layer_classes": [
+     "AddCoords2D",
+     "Conv2D",
+     "Dense",
+     "GlobalAveragePooling2D",
+     "HalfPlaneCrop",
+     "InputLayer",
+     "MaxPooling2D",
+     "Normalization",
+     "SpectralInverse2D"
+    ],
+    "trainable_params": 55649,
+    "total_params": 55652
+   }
+  },
+  "safe_mode_load_ok": true,
+  "training_only_names_in_config": [],
+  "cell1_gpu_vs_cpu_pred_flips": 2
+ },
+ "d_fitted_images": {
+  "verdict": "INFO: 89.99% on the 25,498 images it was trained on (submitted model 90.39%); agrees with the submitted model on 24,113 of 25,498",
+  "n": 25498,
+  "accuracy": 0.899913718723037,
+  "correct": 22946,
+  "submitted_accuracy": 0.9038748137108793,
+  "submitted_correct": 23047,
+  "agreement_with_submitted": 24113,
+  "clean_n": 21645,
+  "clean_correct": 21235,
+  "clean_accuracy": 0.981057981057981,
+  "clean_submitted_accuracy": 0.9841071841071841,
+  "transition_n": 2565,
+  "transition_correct": 1421,
+  "transition_accuracy": 0.5539961013645224,
+  "transition_submitted_accuracy": 0.5625730994152047,
+  "streak_n": 1288,
+  "streak_correct": 290,
+  "streak_accuracy": 0.2251552795031056,
+  "streak_submitted_accuracy": 0.23524844720496896,
+  "note": "Training-set (fitted) accuracy is a fit check, not an estimate of test accuracy."
+ },
+ "sym_check": null,
+ "layer_output_shapes": [
+  [
+   "spectrum",
+   "InputLayer",
+   [
+    null,
+    32,
+    32,
+    1
+   ]
+  ],
+  [
+   "inv_spec",
+   "SpectralInverse2D",
+   [
+    null,
+    32,
+    32,
+    1
+   ]
+  ],
+  [
+   "half_plane",
+   "HalfPlaneCrop",
+   [
+    null,
+    17,
+    32,
+    1
+   ]
+  ],
+  [
+   "norm_inv",
+   "Normalization",
+   [
+    null,
+    17,
+    32,
+    1
+   ]
+  ],
+  [
+   "add_coords",
+   "AddCoords2D",
+   [
+    null,
+    17,
+    32,
+    4
+   ]
+  ],
+  [
+   "s1_c1",
+   "Conv2D",
+   [
+    null,
+    17,
+    32,
+    20
+   ]
+  ],
+  [
+   "s1_c2",
+   "Conv2D",
+   [
+    null,
+    17,
+    32,
+    20
+   ]
+  ],
+  [
+   "s1_pool",
+   "MaxPooling2D",
+   [
+    null,
+    8,
+    16,
+    20
+   ]
+  ],
+  [
+   "s2_c1",
+   "Conv2D",
+   [
+    null,
+    8,
+    16,
+    40
+   ]
+  ],
+  [
+   "s2_c2",
+   "Conv2D",
+   [
+    null,
+    8,
+    16,
+    40
+   ]
+  ],
+  [
+   "s2_pool",
+   "MaxPooling2D",
+   [
+    null,
+    4,
+    8,
+    40
+   ]
+  ],
+  [
+   "s3_c1",
+   "Conv2D",
+   [
+    null,
+    4,
+    8,
+    80
+   ]
+  ],
+  [
+   "gap",
+   "GlobalAveragePooling2D",
+   [
+    null,
+    80
+   ]
+  ],
+  [
+   "probs",
+   "Dense",
+   [
+    null,
+    9
+   ]
+  ]
+ ],
+ "layer_params": [
+  [
+   "spectrum",
+   0
+  ],
+  [
+   "inv_spec",
+   0
+  ],
+  [
+   "half_plane",
+   0
+  ],
+  [
+   "norm_inv",
+   0
+  ],
+  [
+   "add_coords",
+   0
+  ],
+  [
+   "s1_c1",
+   740
+  ],
+  [
+   "s1_c2",
+   3620
+  ],
+  [
+   "s1_pool",
+   0
+  ],
+  [
+   "s2_c1",
+   7240
+  ],
+  [
+   "s2_c2",
+   14440
+  ],
+  [
+   "s2_pool",
+   0
+  ],
+  [
+   "s3_c1",
+   28880
+  ],
+  [
+   "gap",
+   0
+  ],
+  [
+   "probs",
+   729
+  ]
+ ]
+}
