@@ -306,7 +306,7 @@ work is committed and pushed.
 
 ## Off-limits
 
-- The test split: no use for any decision before step 6, then exactly once.
+- The test split: no use for any decision before step 6, then once per frozen final model, with the expectation recorded beforehand. It was read on 1/12 (the 32-row model) and, by the student's decision of 9/12, once more for the adopted 16-row model, after the choice was made. It is never trained on in any form and never read again.
 - `course-notes/`: read-only (it is another repository).
 - Course data and experiment models: never commit them.
 - Pretrained weights, external code, and outside methods: only with a citation.
