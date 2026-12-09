@@ -1,18 +1,19 @@
 {
  "rule": "first clean-band test image of class f that the model classifies as f",
+ "split": "test",
  "dataset_index": 241,
  "true": "f",
  "pred": "f",
  "probs": [
-  0.0012868434423580766,
-  0.006248618476092815,
-  0.011987483128905296,
-  0.0033187237568199635,
-  0.008545052260160446,
-  0.9527079463005066,
-  0.002016073791310191,
-  0.006885549519211054,
-  0.007003679405897856
+  0.0027607600204646587,
+  0.02174784615635872,
+  0.01306646317243576,
+  0.006958769168704748,
+  0.007664934266358614,
+  0.9260939359664917,
+  0.0041630566120147705,
+  0.008123820647597313,
+  0.009420369751751423
  ],
  "classes": [
   "a",
@@ -30,6 +31,7 @@
   "inv_spec": 0,
   "norm_inv": 0,
   "add_coords": 0,
+  "half_plane": 0,
   "s1_c1": 888,
   "s1_c2": 5208,
   "s1_pool": 0,
@@ -45,6 +47,7 @@
   "inv_spec": 0,
   "norm_inv": 3,
   "add_coords": 0,
+  "half_plane": 0,
   "s1_c1": 0,
   "s1_c2": 0,
   "s1_pool": 0,
@@ -55,6 +58,202 @@
   "gap": 0,
   "probs": 0
  },
+ "blocks": [
+  {
+   "id": "input",
+   "name": "Stored spectrum",
+   "layers": [
+    "spectrum"
+   ],
+   "shape": [
+    32,
+    32,
+    1
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "inv_spec",
+   "name": "Fixed transform",
+   "layers": [
+    "inv_spec"
+   ],
+   "shape": [
+    32,
+    32,
+    1
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "norm_inv",
+   "name": "Norm + coords",
+   "layers": [
+    "norm_inv",
+    "add_coords"
+   ],
+   "shape": [
+    32,
+    32,
+    4
+   ],
+   "params": 0,
+   "nontrain": 3,
+   "learned": false
+  },
+  {
+   "id": "half_plane",
+   "name": "Half-plane crop",
+   "layers": [
+    "half_plane"
+   ],
+   "shape": [
+    16,
+    32,
+    4
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "s1_c1",
+   "name": "Conv 3\u00d73 \u00b7 24",
+   "layers": [
+    "s1_c1"
+   ],
+   "shape": [
+    16,
+    32,
+    24
+   ],
+   "params": 888,
+   "nontrain": 0,
+   "learned": true
+  },
+  {
+   "id": "s1_c2",
+   "name": "Conv 3\u00d73 \u00b7 24",
+   "layers": [
+    "s1_c2"
+   ],
+   "shape": [
+    16,
+    32,
+    24
+   ],
+   "params": 5208,
+   "nontrain": 0,
+   "learned": true
+  },
+  {
+   "id": "s1_pool",
+   "name": "Max pool 2\u00d72",
+   "layers": [
+    "s1_pool"
+   ],
+   "shape": [
+    8,
+    16,
+    24
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "s2_c1",
+   "name": "Conv 3\u00d73 \u00b7 48",
+   "layers": [
+    "s2_c1"
+   ],
+   "shape": [
+    8,
+    16,
+    48
+   ],
+   "params": 10416,
+   "nontrain": 0,
+   "learned": true
+  },
+  {
+   "id": "s2_c2",
+   "name": "Conv 3\u00d73 \u00b7 48",
+   "layers": [
+    "s2_c2"
+   ],
+   "shape": [
+    8,
+    16,
+    48
+   ],
+   "params": 20784,
+   "nontrain": 0,
+   "learned": true
+  },
+  {
+   "id": "s2_pool",
+   "name": "Max pool 2\u00d72",
+   "layers": [
+    "s2_pool"
+   ],
+   "shape": [
+    4,
+    8,
+    48
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "s3_c1",
+   "name": "Conv 3\u00d73 \u00b7 96",
+   "layers": [
+    "s3_c1"
+   ],
+   "shape": [
+    4,
+    8,
+    96
+   ],
+   "params": 41568,
+   "nontrain": 0,
+   "learned": true
+  },
+  {
+   "id": "gap",
+   "name": "Global avg pool",
+   "layers": [
+    "gap"
+   ],
+   "shape": [
+    96
+   ],
+   "params": 0,
+   "nontrain": 0,
+   "learned": false
+  },
+  {
+   "id": "probs",
+   "name": "Dense + softmax",
+   "layers": [
+    "probs"
+   ],
+   "shape": [
+    9
+   ],
+   "params": 873,
+   "nontrain": 0,
+   "learned": true
+  }
+ ],
  "total_trainable": 79737,
+ "total_nontrainable": 3,
+ "file_bytes": 370633,
  "colour_clip_percentile": 98
 }

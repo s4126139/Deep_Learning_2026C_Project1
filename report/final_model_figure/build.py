@@ -4,7 +4,7 @@ Run from the repository root:
     env -u LD_LIBRARY_PATH .venv/bin/python report/final_model_figure/build.py
 
 It loads s4126139_project1_model.keras on CPU, picks three test images by fixed rules from the
-step 6 predictions already saved in artifacts/runs/step6_test_preds.npz (no new evaluation),
+saved predictions of the submitted model in artifacts/runs/step8_test_preds.npz (no new evaluation),
 reads every layer's output for them, and writes:
   - report/final_model_figure/final-model-architecture.html (self-contained, interactive);
   - artifacts/final_model_figure.json (the facts the report pins: image index, probabilities, parameters).
@@ -106,7 +106,7 @@ if DRY:
     ]
 else:
     split, idx = "test", te
-    saved = np.load(ROOT / "artifacts/runs/step6_test_preds.npz")
+    saved = np.load(ROOT / "artifacts/runs/step8_test_preds.npz")
     assert np.array_equal(saved["test_idx"], te)
     pred_saved = saved["test_preds"].astype(int); y_sp = yall[te]
     lr = p1.compute_line_ratio(X[te]); lr = lr[0] if isinstance(lr, tuple) else lr
