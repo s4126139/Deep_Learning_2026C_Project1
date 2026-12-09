@@ -30,6 +30,24 @@
 </nav>
 
 <main id="main" data-outline>
+  <section class="open-note" aria-label="9 December submission update" style="margin:0 0 18px;padding:14px 18px;">
+    <p style="margin:0 0 6px"><b>9 December 2026 update — submitted model is the 16-row half-plane variant.</b> The final model changed on 9 December from the full-map (32-row) width-24 network to the same width-24 network fed rows 1 to 16 of the autocorrelation map (<code>HalfPlaneCrop</code>). The numbers on this page that describe the previous (full-map) model stay as the record of Step 6; the submitted model's own numbers (below) and the reason for the change appear in Sections 6.4 and 7.1 of <code>s4126139_project1_report.pdf</code>.</p>
+    <div class="table-wrap" style="margin:8px 0 0">
+      <table>
+        <thead>
+          <tr><th>Measure</th><th>Submitted 16-row model (9 Dec)</th><th>Previous full-map model (1 Dec)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Architecture &amp; file</td><td>Width-24 CoordConv on rows 1–16 · 79,737 trainable params · 370,633 B (SHA-256 <code>af76ad88...</code>)</td><td>Width-24 CoordConv on all 32 rows · 79,737 trainable params · 367,889 B</td></tr>
+          <tr><td>Validation rehearsal (5 seeds, fixed ep)</td><td>86.74% ± 0.20</td><td>86.69% ± 0.18</td></tr>
+          <tr><td>Test accuracy (read once after choice, CPU FP32)</td><td>3,882 / 4,502 = <b>86.23%</b> (95% Wilson CI 85.19% to 87.20%; inside [85.9%, 88.1%])</td><td>3,889 / 4,502 = 86.38% (paired 59 vs 52 discordant, exact McNemar <i>p</i> = 0.57)</td></tr>
+          <tr><td>CPU / GPU whole-split (batch 1,024, no XLA)</td><td><b>0.0199 ms/img</b> CPU (batch-1 0.666 ms) · <b>0.0064 ms/img</b> GPU</td><td>0.0373 ms/img CPU (batch-1 0.664 ms) · 0.0111 ms/img GPU</td></tr>
+          <tr><td>Cell 1 training (11 nets, 25,498 images)</td><td>20.8 GPU min · 77.9 CPU min</td><td>23.4 GPU min · 84.0 CPU min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- 1. HERO -->
   <section class="hero">
     <div class="hero-kicker">

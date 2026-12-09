@@ -400,6 +400,7 @@
 
   <!-- 7. FINAL MODEL AND ITS CANDIDATES SIDE BY SIDE AT ONE SHARED SCALE -->
   <h2 class="section-head" id="finalists" data-toc="Final model and candidates" data-level="basic">The Final Model and Its Candidates Side by Side</h2>
+  <p class="open-note"><b>9 December 2026 note:</b> the submitted model uses the same 79,737-parameter width-24 architecture marked as final below, fed rows 1 to 16 of the autocorrelation map (<code>HalfPlaneCrop</code>), cutting CPU inference time from 0.0373 to 0.0199 ms/img at matching accuracy (validation 86.74% ± 0.20; test 86.23%).</p>
   <p class="prose">After Stages 5H to 5K, every ten-seed model within X = 0.50 pp of the most accurate one was a candidate for the final model, and Stage 5G part 2 measured each on an idle CPU with interleaved timing (<a href="references.html#ref-dehghani2022">Dehghani et al., 2022</a>; <a href="references.html#ref-reddi2020">Reddi et al., 2020</a>). Below, the final model and every row of that comparison are drawn to one shared geometric scale: identical spatial height scaling and identical channel thickness scaling. The final model is the width-24 plain CoordConv convnet distilled from ten width-34 teachers (<code>5g_reh_kd1_w24</code>, 79,737 trainable parameters). The eleven earlier Stage 5G part 1 finalists are listed in the timeline above.</p>
 
   <section class="widget-card" data-widget="models-finalists" id="lab-finalists" data-toc="Lab: final model at one scale" data-level="try">
