@@ -2,7 +2,7 @@
 *.npz
 !artifacts/runs/*.npz
 *.keras
-!s4126139_project1_model.keras
+!/s4126139_project1_model.keras
 models/
 
 # Link to the ai-learning-lab weekly notes; machine-specific.
