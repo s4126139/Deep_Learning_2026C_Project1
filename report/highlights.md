@@ -993,3 +993,50 @@ run, and the GPU time.
   were delegated on 1 December under rules the student had set, the exploratory session of
   Section 6.3, and that every reported number is recomputed by the report notebook from
   logged runs.
+
+## Step 8: Headroom check and the half-plane input (Sections 6.4, 4, 7; added 9 December)
+
+The student asked on 8 December for every remaining way of raising the score to be tried until
+the limit could be explained. The submitted model changed as a result (Decisions, 9/12 in
+`PROGRESS.md`). Where earlier sections of this file say "the final model", they describe the
+width-24 network on the full 32-row map that Section 6.3 chose; the submitted model is that
+network on rows 1 to 16 of the map. Ranked by omp under the 1/12 delegation.
+
+**1. Half of the map is enough: the same accuracy at about half the inference time (Lead).**
+- *What.* The real part of an inverse DFT of a real array is point-symmetric, so rows 17 to 31
+  of the autocorrelation map repeat rows 15 to 1. Feeding rows 1 to 16 keeps 79,737 parameters
+  and validation accuracy (86.74% ± 0.20 against 86.69% ± 0.18; paired +0.04 ± 0.06, five
+  seeds), halves the FLOPs (16.9 M against 33.8 M), and cuts whole-split CPU time by 42 to 47%
+  and GPU time by 43%, with batch-1 latency unchanged.
+- *Why 16 rows and not 17.* Rows 0 to 16 hold every independent lag, but a 17-row map is 24%
+  slower than the full map at batch 1 on the CPU: the two full-resolution convolutions hit a slow
+  path at 17 to 19 rows. Sixteen rows drop row 0 (lag −16); accuracy does not notice.
+- *For the whole project.* It is the last efficiency step and the only one found that costs
+  nothing measurable. Centre crops lose accuracy (−0.64 at 24 × 24), so the outer lags matter.
+
+**2. Accuracy has no room left for this model family, and the reasons are measured (Lead).**
+- Of 32 student variants and two teacher pools (123 runs, validation only), none passes the
+  rule; the best zero-cost change is 0.00 ± 0.01. Averaging 1, 2, 5, 10, 20 teachers gives
+  86.69, 86.95, 87.12, 87.18, 87.18%.
+- Labels above tau cannot be predicted (five feature sets, two classifiers, 5-fold: 10.0 to
+  13.3% against 11.1%); removing the streak before prediction lowers every band; the
+  transition band behaves alike for one network and for ten.
+- The four hyperparameter screens that step 5 left unconfirmed were tested on the width-24
+  student: each ties or loses.
+
+**3. The test split was read once more, after the choice (Lead; Section 7.1).**
+- The 16-row model: 3,882 of 4,502, 86.23% (85.19 to 87.20%), inside the expectation recorded
+  before it was trained. The previous model: 3,889, 86.38%. Paired: 59 against 52 discordant
+  images, exact McNemar p = 0.57. The choice used validation and timing only.
+
+**4. The smaller option that was not taken (Supporting).** The half-plane with width 20 has
+55,649 parameters and is faster still, for −0.17 ± 0.08 points; it also sits on the slow
+batch-1 path at 17 rows. Named in Section 6.4 and in the possible improvements.
+
+### Tried in the notebook, mentioned briefly (step 8)
+
+Distillation weight and temperature; band-aware targets; dropping above-tau images; the
+decompression constant; weight-averaging decay; schedule length; SiLU; mixup strength; a
+twenty-teacher pool; multi-scale and signed-log inputs; point-symmetric coordinates;
+sharpness-aware minimisation; re-parameterised convolutions; widths 20, 28, 34; thinner first
+stages; 17-row and 20-row maps (`notebooks/08_headroom.ipynb`, `artifacts/headroom_runs.csv`).
