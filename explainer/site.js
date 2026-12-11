@@ -99,14 +99,24 @@
     "accuracy-macro-f1": ["Accuracy vs macro-F1", "Accuracy votes per image; macro-F1 averages each class's F1 score equally from the confusion matrix."],
     "params-flops-latency": ["Params, FLOPs, latency & throughput", "Four distinct compute metrics that can disagree (Dehghani et al., 2022), plus exact Conv2D FLOPs."],
     "pareto-front": ["Pareto front & dominance", "Models where no other model beats you on accuracy, parameter count, AND speed simultaneously."],
+    "dense-layers-activations": ["Dense layers & activations", "z = Wx + b per layer; ReLU between layers keeps a deep stack from collapsing into one linear map."],
+    "softmax-cross-entropy": ["Softmax & cross-entropy", "Logits to probabilities; loss −ln p(true class). Nine equal logits give ln 9 ≈ 2.197 before training."],
+    "gradient-descent-backprop": ["Gradient descent & backpropagation", "Chain-rule gradients and mini-batch steps: 165 steps per epoch on 20,996 images at batch 128."],
+    "adam-optimisers": ["Adam & adaptive optimisers", "Running means of g and g² with bias correction; step size about α whatever the gradient scale."],
+    "normalisation-layers": ["Normalisation layers", "Normalization(axis=None) adapted on train inside the model; BatchNorm switches to moving statistics at inference."],
+    "conv-pooling-coordconv": ["Convolution, pooling, GAP & CoordConv", "Sliding filters and pooling; GAP forgets position, which on a centred spectrum is frequency; CoordConv adds u, v, r."],
+    "overfitting-underfitting-capacity": ["Overfitting, underfitting & capacity", "Training error always falls with capacity; validation error is U-shaped, and noisy labels lower its ceiling."],
+    "early-stopping": ["Early stopping & checkpointing", "Stop after `patience` epochs without a strict improvement and restore the best epoch's weights."],
+    "data-augmentation": ["Data augmentation", "Label-preserving training copies; on our spectra flips, 90° turns and shifts break labels, 180° about (16, 16) changes nothing."],
+    "label-smoothing": ["Label smoothing", "Targets (1 − ε)y + ε/K: 0.9111 and 0.0111 for K = 9, ε = 0.1; the best logit gap becomes finite (ln 82)."],
     // Backwards-compatible keys used on step-0..7 pages
     "concept-splits": ["Train / validation / test sets", "Three non-overlapping slices: train learns weights, validation guides choices, test gives one final unbiased score."],
     "concept-leakage": ["Data leakage", "Information from validation or test images sneaking into training or preprocessing decisions."],
     "concept-overfitting": ["Overfitting & underfitting", "Underfitting = too simple to learn; overfitting = memorising training quirks so validation gets worse."],
     "concept-early-stopping": ["Early stopping", "Stopping training once validation stops improving and restoring the best epoch's weights."],
     "concept-cnn": ["Convolutional neural network (CNN)", "Sliding local pattern filters (conv) and spatial shrinkers (pooling) that share weights across an image."],
-    "concept-normalisation": ["Normalisation", "Rescaling pixels using training mean and std so inputs centre near 0 with spread ~1."],
-    "concept-augmentation": ["Data augmentation", "Label-preserving tweaks to training copies (e.g., tiny rotations) to reduce overfitting."],
+    "concept-normalisation": ["Normalisation", "Rescaling inputs with the training mean and SD inside the saved model; axis=None keeps the spectrum's shape."],
+    "concept-augmentation": ["Data augmentation", "Label-preserving tweaks to training copies; on our spectra only tiny rotations or mild noise are candidates."],
     "concept-fourier": ["Fourier spectrum", "A 2-D equaliser chart showing the strength of every stripe width (distance from centre) and direction."],
     "concept-corr-nn": ["Correlation & 1-NN", "Pearson r measures pixel pattern similarity (-1 to +1); 1-NN finds the single closest other image."],
     "concept-pca-tsne": ["PCA & t-SNE", "PCA finds main variance axes; t-SNE flattens high-D points into 2-D so neighbours stay near each other."],
@@ -118,7 +128,7 @@
     "concept-seed": ["Seed & seed variance", "Random initialisation/batch order shifts model accuracy (Picard found a 1.82 pp range on CIFAR-10)."],
     "concept-sha256": ["SHA-256 hashing", "A deterministic 64-hex fingerprint whose outputs never drift across Python or NumPy versions."],
     "concept-label-noise": ["Label noise (closed vs open-set)", "Closed-set = wrong class from the valid set; open-set = alien image belonging to no valid class."],
-    "concept-label-smoothing": ["Label smoothing", "Softening hard 1/0 targets (e.g., ε = 0.1) so noisy labels yank weights less violently."],
+    "concept-label-smoothing": ["Label smoothing", "Softening hard 1/0 targets to 0.9111 / 0.0111 (ε = 0.1, 9 classes) so random labels pull the weights less hard."],
     "concept-acc-f1": ["Accuracy vs macro-F1", "Accuracy votes per image; macro-F1 averages each class's F1 score equally."],
     "concept-compute": ["Params, FLOPs, latency, throughput", "Params = model size; FLOPs = math ops; latency = batch-1 time; throughput = batch speed (ms/img)."],
     "concept-pareto": ["Pareto front", "Models where no other model beats you on accuracy, parameter count, AND speed at the same time."]
@@ -4520,6 +4530,896 @@
   }
 
   /* =====================================================================
+     16b. NEURAL-NETWORK CONCEPT WIDGETS (concepts batch 2)
+     One shared shell (nnShell) wires the controls of every [data-widget="nn-*"] card:
+     sliders and selects [data-nn="key"], toggles [data-nn-set="key:value"], presets
+     [data-nn-preset], Prev / Play / Next [data-nn-step] [data-nn-play], Reset, and the
+     arrow keys on the plot. Each widget supplies its state, presets, the number of
+     animation frames, and one render(S) that draws the SVG and returns the readout.
+     ===================================================================== */
+  const NN_NS = "http://www.w3.org/2000/svg";
+  const NN_CLASSES = ["a", "b", "c", "d", "e", "f", "g", "h", "k"];
+  function nnEl(tag, attrs, parent, text) {
+    const node = document.createElementNS(NN_NS, tag);
+    Object.keys(attrs || {}).forEach(k => node.setAttribute(k, attrs[k]));
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  // Fixed decimals with a true minus sign; "−0.0" is shown as "0.0"
+  function nnNum(x, d) {
+    const s = Math.abs(x).toFixed(d);
+    return (x < 0 && Number(s) !== 0 ? "\u2212" : "") + s;
+  }
+  const nnInt = n => Math.round(n).toLocaleString("en-US");
+  function nnTicks(lo, hi, n) {
+    const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= raw);
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(10)));
+    return out;
+  }
+  // mulberry32 PRNG and Box-Muller normals: the same streams as the Python figures and checks
+  function nnRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function nnGauss(r) {
+    const u = Math.max(r(), 1e-12), v = r();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function nnSoftmax(z) {
+    const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), s = e.reduce((a, b) => a + b, 0);
+    return e.map(v => v / s);
+  }
+  // Least squares by Householder QR (stable enough for the degree-11 Legendre fit)
+  function nnLstsq(A, y) {
+    const m = A.length, n = A[0].length, Q = A.map(row => row.slice()), b = y.slice();
+    for (let k = 0; k < n; k++) {
+      let norm = 0;
+      for (let i = k; i < m; i++) norm += Q[i][k] * Q[i][k];
+      norm = Math.sqrt(norm);
+      if (norm === 0) continue;
+      const alpha = Q[k][k] > 0 ? -norm : norm, v = new Array(m).fill(0);
+      for (let i = k; i < m; i++) v[i] = Q[i][k];
+      v[k] -= alpha;
+      let vv = 0;
+      for (let i = k; i < m; i++) vv += v[i] * v[i];
+      if (vv === 0) continue;
+      for (let j = k; j < n; j++) {
+        let s = 0;
+        for (let i = k; i < m; i++) s += v[i] * Q[i][j];
+        s = 2 * s / vv;
+        for (let i = k; i < m; i++) Q[i][j] -= s * v[i];
+      }
+      let s = 0;
+      for (let i = k; i < m; i++) s += v[i] * b[i];
+      s = 2 * s / vv;
+      for (let i = k; i < m; i++) b[i] -= s * v[i];
+    }
+    const c = new Array(n).fill(0);
+    for (let k = n - 1; k >= 0; k--) {
+      let s = b[k];
+      for (let j = k + 1; j < n; j++) s -= Q[k][j] * c[j];
+      c[k] = s / Q[k][k];
+    }
+    return c;
+  }
+  function nnLegendre(x, d) {
+    const P = [1];
+    if (d >= 1) P.push(x);
+    for (let k = 2; k <= d; k++) P.push(((2 * k - 1) * x * P[k - 1] - (k - 1) * P[k - 2]) / k);
+    return P;
+  }
+  // Keras 3 EarlyStopping rule: strict improvement resets wait; stop once wait >= patience (epoch > 0)
+  function nnEarlyStopRun(vals, mode, patience) {
+    let best = null, bestEp = 0, wait = 0, stopped = null;
+    const waits = [];
+    for (let ep = 0; ep < vals.length; ep++) {
+      wait += 1;
+      const v = vals[ep];
+      if (best === null || (mode === "max" ? v > best : v < best)) {
+        best = v; bestEp = ep; wait = 0; waits.push(0);
+        continue;
+      }
+      waits.push(wait);
+      if (wait >= patience && ep > 0) { stopped = ep; break; }
+    }
+    return { best: bestEp + 1, stop: stopped === null ? vals.length : stopped + 1, waits };
+  }
+  // Example curves of the early-stopping page (illustrative formulas, epochs 1..100)
+  function nnEsCurves(e) {
+    return {
+      ta: 0.111 + 0.80 * (1 - Math.exp(-e / 5)) + 0.089 * (1 - Math.exp(-Math.max(0, e - 12) / 18)),
+      va: 0.111 + 0.74 * (1 - Math.exp(-e / 5)) - 0.0007 * Math.max(0, e - 24) + 0.006 * Math.sin(1.3 * e) + 0.004 * Math.sin(0.47 * e + 1),
+      vl: 2.197 * Math.exp(-e / 3.5) + 0.43 + 0.0004 * Math.pow(Math.max(0, e - 9), 2) + 0.006 * Math.sin(1.1 * e + 0.5)
+    };
+  }
+  // Label smoothing for K classes: targets, best logit gap ln(1 + K(1 - eps)/eps), loss floor H(q)
+  function nnSmoothing(eps, K) {
+    const qt = 1 - eps + eps / K, qo = eps / K;
+    const gap = eps > 0 ? Math.log(1 + K * (1 - eps) / eps) : Infinity;
+    const floor = -(qt * Math.log(qt) + (qo > 0 ? (K - 1) * qo * Math.log(qo) : 0));
+    return { qt, qo, gap, floor };
+  }
+
+  function nnShell(root, cfg) {
+    const svg = root.querySelector("svg.nn-svg");
+    const plot = root.querySelector(".nn-plot");
+    const readout = root.querySelector(".widget-readout");
+    const stepOut = root.querySelector(".nn-step");
+    const playBtn = root.querySelector("[data-nn-play]");
+    const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const S = Object.assign({}, cfg.base, cfg.presets[cfg.basePreset] || {}, { frame: null, playing: false, preset: cfg.basePreset });
+    let timer = 0;
+    svg.setAttribute("viewBox", "0 0 " + cfg.W + " " + cfg.H);
+    const frames = () => cfg.frames(S);
+    function sync() {
+      root.querySelectorAll("[data-nn]").forEach(inp => { if (Number(inp.value) !== Number(S[inp.dataset.nn])) inp.value = S[inp.dataset.nn]; });
+      root.querySelectorAll("[data-nn-out]").forEach(o => { const k = o.dataset.nnOut; o.textContent = cfg.fmt[k] ? cfg.fmt[k](S[k], S) : String(S[k]); });
+      root.querySelectorAll("[data-nn-set]").forEach(b => {
+        const kv = b.dataset.nnSet.split(":"), on = String(S[kv[0]]) === kv[1];
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      root.querySelectorAll("[data-nn-preset]").forEach(b => {
+        const on = b.dataset.nnPreset === S.preset;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      if (playBtn) {
+        playBtn.disabled = reduceMQ.matches || frames() < 2;
+        playBtn.textContent = S.playing ? "Pause" : "Play";
+        playBtn.setAttribute("aria-pressed", String(S.playing));
+      }
+    }
+    function render() {
+      svg.textContent = "";
+      const out = cfg.render(S, svg) || {};
+      readout.innerHTML = out.readout || "";
+      stepOut.innerHTML = out.step || "";
+      sync();
+    }
+    function stop() { clearTimeout(timer); timer = 0; S.playing = false; }
+    function setFrame(f) { S.frame = Math.max(0, Math.min(frames() - 1, f)); render(); }
+    function stepBy(d) {
+      stop();
+      const n = frames();
+      if (n < 1) return;
+      setFrame(S.frame === null ? (d > 0 ? 0 : n - 1) : S.frame + d);
+    }
+    function play() {
+      if (reduceMQ.matches || frames() < 2) return;
+      S.playing = true;
+      if (S.frame === null || S.frame >= frames() - 1) S.frame = 0;
+      render();
+      const tick = () => {
+        if (!S.playing) return;
+        if (S.frame >= frames() - 1) { S.playing = false; render(); return; }
+        S.frame += 1;
+        render();
+        timer = setTimeout(tick, cfg.stepMs);
+      };
+      timer = setTimeout(tick, cfg.stepMs);
+    }
+    function change(patch) { stop(); Object.assign(S, patch); S.frame = null; render(); }
+    // A slider may also switch a mode it only affects (cfg.onSlide), so every control has a visible effect
+    root.querySelectorAll("[data-nn]").forEach(inp => inp.addEventListener("input", () => {
+      const k = inp.dataset.nn;
+      change(Object.assign({ [k]: Number(inp.value), preset: null }, cfg.onSlide && cfg.onSlide[k] ? cfg.onSlide[k] : {}));
+    }));
+    root.querySelectorAll("[data-nn-set]").forEach(b => b.addEventListener("click", () => {
+      const kv = b.dataset.nnSet.split(":");
+      change({ [kv[0]]: isNaN(Number(kv[1])) ? kv[1] : Number(kv[1]), preset: null });
+    }));
+    root.querySelectorAll("[data-nn-preset]").forEach(b => b.addEventListener("click", () => {
+      const key = b.dataset.nnPreset;
+      change(Object.assign({}, cfg.base, cfg.presets[key], { preset: key }));
+    }));
+    root.querySelectorAll("[data-nn-step]").forEach(b => b.addEventListener("click", () => stepBy(Number(b.dataset.nnStep))));
+    if (playBtn) playBtn.addEventListener("click", () => { if (S.playing) { stop(); render(); } else play(); });
+    const resetBtn = root.querySelector(".btn-reset");
+    if (resetBtn) resetBtn.addEventListener("click", () => change(Object.assign({}, cfg.base, cfg.presets[cfg.basePreset] || {}, { preset: cfg.basePreset })));
+    if (plot) plot.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      ev.preventDefault();
+      stepBy(ev.key === "ArrowRight" ? 1 : -1);
+    });
+    reduceMQ.addEventListener("change", () => { if (reduceMQ.matches) stop(); render(); });
+    render();
+  }
+  // Shared drawing helpers for the nn widgets
+  function nnAxisY(svg, L, R, ticks, Y, fmt) {
+    ticks.forEach(t => {
+      nnEl("line", { x1: L, x2: R, y1: Y(t), y2: Y(t), class: "nn-grid" }, svg);
+      nnEl("text", { x: L - 6, y: Y(t) + 4, "text-anchor": "end" }, svg, fmt(t));
+    });
+  }
+  const nnPts = (xs, ys, X, Y) => xs.map((x, i) => X(x).toFixed(1) + "," + Y(ys[i]).toFixed(1)).join(" ");
+  function nnClip(svg, id, x, y, w, h) {
+    const cp = nnEl("clipPath", { id }, svg);
+    nnEl("rect", { x, y, width: w, height: h }, cp);
+    return nnEl("g", { "clip-path": "url(#" + id + ")" }, svg);
+  }
+  let nnUid = 0;
+
+  // 1. ReLU kink builder (dense-layers-activations)
+  function initNnRelu(root) {
+    const U = [{ w: 1, b: 0.5, v: 1 }, { w: 1, b: -0.5, v: -2 }, { w: -1, b: -1.5, v: 1.5 },
+      { w: 1, b: -1.5, v: 2 }, { w: -1, b: 0, v: -0.8 }, { w: 1, b: -2.5, v: -1.5 }];
+    const L = 56, R = 584, T = 20, B = 258, X0 = -3, X1 = 3;
+    const xs = Array.from({ length: 241 }, (_, i) => X0 + (X1 - X0) * i / 240);
+    nnShell(root, {
+      W: 600, H: 300, stepMs: 900,
+      base: { act: "relu", units: 4, h: 128 }, basePreset: "zig",
+      presets: { lin: { act: "linear" }, hinge: { units: 1 }, zig: {}, six: { units: 6 } },
+      fmt: {},
+      frames: S => S.units,
+      render(S, svg) {
+        const n = S.frame === null ? S.units : S.frame + 1;
+        const act = S.act === "relu" ? z => Math.max(0, z) : z => z;
+        const used = U.slice(0, n);
+        const f = x => used.reduce((s, u) => s + u.v * act(u.w * x + u.b), 0);
+        const parts = used.map(u => xs.map(x => u.v * act(u.w * x + u.b)));
+        const sum = xs.map(f);
+        let lo = Math.min(-1, ...sum), hi = Math.max(1, ...sum);
+        parts.forEach(p => { lo = Math.min(lo, ...p); hi = Math.max(hi, ...p); });
+        const pad = (hi - lo) * 0.08;
+        lo -= pad; hi += pad;
+        const X = x => L + (x - X0) / (X1 - X0) * (R - L), Y = y => B - (y - lo) / (hi - lo) * (B - T);
+        nnAxisY(svg, L, R, nnTicks(lo, hi, 5), Y, t => nnNum(t, Number.isInteger(t) ? 0 : 1));
+        for (let x = X0; x <= X1; x++) nnEl("text", { x: X(x), y: B + 16, "text-anchor": "middle" }, svg, nnNum(x, 0));
+        nnEl("line", { x1: L, x2: R, y1: B, y2: B, class: "nn-axis" }, svg);
+        nnEl("line", { x1: L, x2: L, y1: T, y2: B, class: "nn-axis" }, svg);
+        nnEl("text", { x: R, y: B + 34, "text-anchor": "end" }, svg, "input x");
+        nnEl("text", { x: L, y: B + 34 }, svg, "thick: network output · dashed: one unit each");
+        parts.forEach((p, k) => nnEl("polyline", { points: nnPts(xs, p, X, Y), fill: "none", stroke: used[k].v > 0 ? "#e69f00" : "#6f9fd8",
+          "stroke-width": S.frame !== null && k === n - 1 ? 2.6 : 1.4, "stroke-dasharray": "5,3" }, svg));
+        nnEl("polyline", { points: nnPts(xs, sum, X, Y), fill: "none", stroke: "#005ab5", "stroke-width": 3.2 }, svg);
+        const kinks = used.map(u => -u.b / u.w).sort((a, b) => a - b);
+        if (S.act === "relu") kinks.forEach(k => nnEl("circle", { cx: X(k), cy: Y(f(k)), r: 4.5, fill: "#c8102e", stroke: "#fff", "stroke-width": 1.5 }, svg));
+        const slope = used.reduce((s, u) => s + u.v * u.w, 0), icpt = used.reduce((s, u) => s + u.v * u.b, 0);
+        const hidden = 1024 * S.h + S.h, outL = 9 * S.h + 9, total = hidden + outL;
+        const shape = S.act === "relu"
+          ? "<b>" + n + " ReLU unit" + (n > 1 ? "s" : "") + ":</b> " + n + " bend" + (n > 1 ? "s" : "") + " at x = " + kinks.map(k => nnNum(k, 1)).join(", ") + ", so " + (n + 1) + " straight pieces."
+          : "<b>No activation:</b> the " + n + " unit" + (n > 1 ? "s add" : " gives") + " up to one straight line, y = " + nnNum(slope, 2) + "·x " + (icpt < 0 ? "− " : "+ ") + Math.abs(icpt).toFixed(2) + ". Zero bends, whatever the number of units.";
+        const u = used[n - 1];
+        return {
+          readout: shape + "<br><b>Width " + S.h + " on 1,024 inputs:</b> (1,024 × " + S.h + " + " + S.h + ") + (9 × " + S.h + " + 9) = <code>" + nnInt(total) +
+            "</code> trainable parameters, " + (total / 20996).toFixed(2) + " per training image." + (S.act === "relu" ? "" : " Without an activation they compute a map that 9,225 parameters express exactly."),
+          step: S.frame === null ? "Press <i>Play</i> or <i>Next</i> to add the units one at a time."
+            : "<b>Unit " + n + " of " + S.units + ":</b> " + nnNum(u.v, 1) + " × " + (S.act === "relu" ? "ReLU" : "identity") + "(" + nnNum(u.w, 0) + "·x " + (u.b < 0 ? "− " : "+ ") + Math.abs(u.b).toFixed(1) + ")" +
+              (S.act === "relu" ? ", switching at x = " + nnNum(-u.b / u.w, 1) + "; the output slope changes there by " + nnNum(u.v * u.w, 1) + "." : ": still a straight line, so the sum stays straight.")
+        };
+      }
+    });
+  }
+
+  // 2. Softmax and cross-entropy explorer
+  function initNnSoftmax(root) {
+    const LN9 = Math.log(9);
+    const L1 = 40, PT = 36, PB = 206, L2 = 372, R2 = 584;
+    nnShell(root, {
+      W: 600, H: 280, stepMs: 450,
+      base: { t: 0, boost: 0, m: 0, T: 1, s: 0 }, basePreset: "init",
+      presets: { init: {}, right: { m: 6 }, wrong: { boost: 1, m: 6 }, shift: { m: 6, s: 40 }, hot: { m: 6, T: 4 } },
+      fmt: { t: v => NN_CLASSES[v], boost: v => NN_CLASSES[v], m: v => nnNum(v, 1), T: v => v.toFixed(2), s: v => (v > 0 ? "+" : "") + nnNum(v, 0) },
+      frames: () => 25,
+      render(S, svg) {
+        const m = S.frame === null ? S.m : S.frame * 0.5;
+        const z = NN_CLASSES.map((_, k) => (k === S.boost ? m : 0) + S.s);
+        const p = nnSoftmax(z.map(v => v / S.T));
+        const loss = -Math.log(p[S.t]);
+        const lossAt = g => Math.log(Math.exp(g / S.T) + 8) - (S.boost === S.t ? g / S.T : 0);
+        nnEl("text", { x: L1, y: 18, class: "nn-ink nn-b" }, svg, "softmax probabilities");
+        nnEl("text", { x: L2 - 26, y: 18, class: "nn-ink nn-b" }, svg, "loss −ln p(true) vs raised logit");
+        const Yp = v => PB - v * (PB - PT);
+        [0, 0.5, 1].forEach(t => {
+          nnEl("line", { x1: L1, x2: L1 + 268, y1: Yp(t), y2: Yp(t), class: "nn-grid" }, svg);
+          nnEl("text", { x: L1 - 6, y: Yp(t) + 4, "text-anchor": "end" }, svg, t.toFixed(1));
+        });
+        nnEl("line", { x1: L1, x2: L1 + 268, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        p.forEach((pk, k) => {
+          const x = L1 + 6 + k * 29, isT = k === S.t, isB = k === S.boost && !isT;
+          nnEl("rect", { x, y: Yp(pk), width: 21, height: Math.max(0.5, PB - Yp(pk)), fill: isT ? "#005ab5" : isB ? "#e69f00" : "#b8c1ce" }, svg);
+          if (isT || isB) nnEl("text", { x: x + 10.5, y: Math.max(PT - 4, Yp(pk) - 5), "text-anchor": "middle", class: isT ? "nn-b nn-train" : "nn-b nn-val" }, svg, pk.toFixed(3));
+          nnEl("text", { x: x + 10.5, y: PB + 15, "text-anchor": "middle", class: isT ? "nn-b nn-train" : "nn-ink" }, svg, NN_CLASSES[k]);
+          nnEl("text", { x: x + 10.5, y: PB + 30, "text-anchor": "middle" }, svg, nnNum(z[k], Math.abs(z[k]) >= 10 ? 0 : 1));
+        });
+        nnEl("text", { x: L1 - 6, y: PB + 30, "text-anchor": "end" }, svg, "z");
+        nnEl("text", { x: L1, y: PB + 50 }, svg, "blue: true class · orange: raised wrong class");
+        const G0 = -2, G1 = 12, Ymax = 14;
+        const Xg = g => L2 + (g - G0) / (G1 - G0) * (R2 - L2), Yl = v => PB - Math.min(v, Ymax) / Ymax * (PB - PT);
+        nnAxisY(svg, L2, R2, [0, 4, 8, 12], Yl, t => String(t));
+        nnEl("line", { x1: L2, x2: R2, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        nnEl("line", { x1: L2, x2: L2, y1: PT, y2: PB, class: "nn-axis" }, svg);
+        [-2, 0, 2, 4, 6, 8, 10, 12].forEach(g => nnEl("text", { x: Xg(g), y: PB + 15, "text-anchor": "middle" }, svg, nnNum(g, 0)));
+        nnEl("text", { x: R2, y: PB + 32, "text-anchor": "end" }, svg, "logit gap of the raised class");
+        nnEl("line", { x1: L2, x2: R2, y1: Yl(LN9), y2: Yl(LN9), stroke: "#a85400", "stroke-dasharray": "5,3" }, svg);
+        nnEl("text", { x: R2 - 4, y: Yl(LN9) - 5, "text-anchor": "end", class: "nn-val nn-halo" }, svg, "ln 9 = 2.197");
+        const gs = Array.from({ length: 141 }, (_, i) => G0 + i * 0.1);
+        const g = nnClip(svg, "nnsm" + (++nnUid), L2, PT - 2, R2 - L2, PB - PT + 4);
+        nnEl("polyline", { points: nnPts(gs, gs.map(lossAt), Xg, Yl), fill: "none", stroke: S.boost === S.t ? "#005ab5" : "#c8102e", "stroke-width": 2.4 }, g);
+        nnEl("circle", { cx: Xg(m), cy: Yl(lossAt(m)), r: 5.5, fill: "#1b202b", stroke: "#fff", "stroke-width": 1.5 }, svg);
+        const notes = [];
+        if (S.s !== 0) notes.push("Every logit was shifted by " + (S.s > 0 ? "+" : "") + S.s + ". Softmax first subtracts the largest logit (z − max z), so the probabilities are exactly those of shift 0.");
+        if (S.T !== 1) notes.push("Temperature " + S.T.toFixed(2) + " divides the logits, so a gap of " + nnNum(m, 1) + " acts like " + nnNum(m / S.T, 2) + ".");
+        if (S.boost !== S.t && m > 0) notes.push("The raised logit belongs to a wrong class: the loss grows by about one unit per unit of gap, with no ceiling.");
+        return {
+          readout: "<b>p(true = " + NN_CLASSES[S.t] + ")</b> = " + p[S.t].toFixed(4) + ", <b>loss</b> = −ln " + p[S.t].toFixed(4) + " = <code>" + loss.toFixed(4) +
+            "</code> (an untrained model gives ln 9 = 2.1972). Gradient on the true logit: p − 1 = " + nnNum(p[S.t] - 1, 4) + "." + (notes.length ? "<br>" + notes.join(" ") : ""),
+          step: S.frame === null ? "Press <i>Play</i> to grow the raised logit from 0 to 12."
+            : "<b>Gap " + nnNum(m, 1) + ":</b> p(true) = " + p[S.t].toFixed(4) + ", loss " + loss.toFixed(3) + "."
+        };
+      }
+    });
+  }
+
+  // 3. Mini-batch descent on the toy straight-line fit (same 200 points as the figure)
+  function initNnMinibatch(root) {
+    const N = 200, rd = nnRng(3007), X = [], Yd = [];
+    for (let i = 0; i < N; i++) { const x = 2 * rd(); const n = nnGauss(rd); X.push(x); Yd.push(1.5 * x + 0.5 + 0.3 * n); }
+    const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+    const Sxx = mean(X.map(x => x * x)), Sx = mean(X), Sxy = mean(X.map((x, i) => x * Yd[i])), Sy = mean(Yd), Syy = mean(Yd.map(y => y * y));
+    const det = Sxx - Sx * Sx, wOpt = (Sxy - Sx * Sy) / det, bOpt = (Sy * Sxx - Sx * Sxy) / det;
+    const loss = (w, b) => 0.5 * (Sxx * w * w + 2 * Sx * w * b + b * b - 2 * Sxy * w - 2 * Sy * b + Syy);
+    const Lstar = loss(wOpt, bOpt), tr = Sxx + 1, disc = Math.sqrt(tr * tr / 4 - det);
+    const lam = [tr / 2 + disc, tr / 2 - disc];
+    const vec = lam.map(l => { const v = [Sx, l - Sxx], n = Math.hypot(v[0], v[1]); return [v[0] / n, v[1] / n]; });
+    const START = [-0.5, 2.8], STEPS = 60;
+    function path(B, lr) {
+      const rs = nnRng(11), P = [START.slice()];
+      let order = [], pos = N, w = START[0], b = START[1];
+      for (let s = 0; s < STEPS; s++) {
+        if (pos >= N) {
+          order = Array.from({ length: N }, (_, i) => i);
+          for (let i = N - 1; i > 0; i--) { const j = Math.floor(rs() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+          pos = 0;
+        }
+        const idx = order.slice(pos, pos + B);
+        pos += B;
+        let gw = 0, gb = 0;
+        idx.forEach(i => { const e = w * X[i] + b - Yd[i]; gw += e * X[i]; gb += e; });
+        w -= lr * gw / idx.length;
+        b -= lr * gb / idx.length;
+        P.push([w, b]);
+      }
+      return P;
+    }
+    const W0 = -1, W1 = 2.5, B0 = -0.5, B1 = 3, PL = 50, PR = 330, PT = 24, PB = 244, QL = 384, QR = 584;
+    const PX = w => PL + (w - W0) / (W1 - W0) * (PR - PL), PY = b => PB - (b - B0) / (B1 - B0) * (PB - PT);
+    const LLO = Math.log10(0.04), LHI = Math.log10(10);
+    const QX = s => QL + s / STEPS * (QR - QL), QY = v => PB - (Math.min(LHI, Math.max(LLO, Math.log10(v))) - LLO) / (LHI - LLO) * (PB - PT);
+    nnShell(root, {
+      W: 600, H: 290, stepMs: 160,
+      base: { B: 200, lr: 0.5 }, basePreset: "full",
+      presets: { full: {}, mini: { B: 8 }, sgd: { B: 1 }, big: { lr: 1.0 } },
+      fmt: { lr: v => v.toFixed(2) },
+      frames: () => STEPS + 1,
+      render(S, svg) {
+        const P = path(S.B, S.lr), t = S.frame === null ? STEPS : S.frame, shown = P.slice(0, t + 1);
+        const g = nnClip(svg, "nnmb" + (++nnUid), PL, PT, PR - PL, PB - PT);
+        [0.05, 0.2, 0.5, 1, 2].forEach(c => {
+          const pts = [];
+          for (let k = 0; k < 48; k++) {
+            const a = 2 * Math.PI * k / 48, r0 = Math.sqrt(2 * c / lam[0]) * Math.cos(a), r1 = Math.sqrt(2 * c / lam[1]) * Math.sin(a);
+            pts.push(PX(wOpt + vec[0][0] * r0 + vec[1][0] * r1).toFixed(1) + "," + PY(bOpt + vec[0][1] * r0 + vec[1][1] * r1).toFixed(1));
+          }
+          nnEl("polygon", { points: pts.join(" "), fill: "none", stroke: "#c9d2de" }, g);
+        });
+        nnEl("polyline", { points: shown.map(q => PX(q[0]).toFixed(1) + "," + PY(q[1]).toFixed(1)).join(" "), fill: "none", stroke: S.B === 200 ? "#005ab5" : "#a85400", "stroke-width": 2 }, g);
+        const cur = shown[shown.length - 1];
+        nnEl("circle", { cx: PX(cur[0]), cy: PY(cur[1]), r: 5, fill: "#1b202b", stroke: "#fff", "stroke-width": 1.5 }, g);
+        nnEl("circle", { cx: PX(wOpt), cy: PY(bOpt), r: 5, fill: "#1e6b43", stroke: "#fff", "stroke-width": 1.5 }, svg);
+        nnEl("rect", { x: PL, y: PT, width: PR - PL, height: PB - PT, fill: "none", class: "nn-axis" }, svg);
+        [-1, 0, 1, 2].forEach(w => nnEl("text", { x: PX(w), y: PB + 15, "text-anchor": "middle" }, svg, nnNum(w, 0)));
+        [0, 1, 2, 3].forEach(b => nnEl("text", { x: PL - 6, y: PY(b) + 4, "text-anchor": "end" }, svg, String(b)));
+        nnEl("text", { x: PR, y: PB + 32, "text-anchor": "end" }, svg, "slope w (green: minimum)");
+        nnEl("text", { x: 14, y: (PT + PB) / 2, "text-anchor": "middle", transform: "rotate(-90 14 " + (PT + PB) / 2 + ")" }, svg, "intercept b");
+        nnEl("text", { x: PL, y: 16, class: "nn-ink nn-b" }, svg, "path over the loss contours");
+        nnEl("text", { x: QL, y: 16, class: "nn-ink nn-b" }, svg, "loss after each step (log)");
+        nnAxisY(svg, QL, QR, [0.05, 0.1, 0.5, 1, 5], QY, v => String(v));
+        nnEl("line", { x1: QL, x2: QR, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        nnEl("line", { x1: QL, x2: QL, y1: PT, y2: PB, class: "nn-axis" }, svg);
+        [0, 20, 40, 60].forEach(s => nnEl("text", { x: QX(s), y: PB + 15, "text-anchor": "middle" }, svg, String(s)));
+        nnEl("text", { x: QR, y: PB + 32, "text-anchor": "end" }, svg, "step");
+        nnEl("line", { x1: QL, x2: QR, y1: QY(Lstar), y2: QY(Lstar), stroke: "#1e6b43", "stroke-dasharray": "4,3" }, svg);
+        nnEl("polyline", { points: shown.map((q, i) => QX(i).toFixed(1) + "," + QY(loss(q[0], q[1])).toFixed(1)).join(" "), fill: "none", stroke: S.B === 200 ? "#005ab5" : "#a85400", "stroke-width": 2 }, svg);
+        const perEpoch = Math.ceil(N / S.B), lastB = N - (perEpoch - 1) * S.B, Lc = loss(cur[0], cur[1]);
+        const diverge = S.lr > 2 / lam[0];
+        return {
+          readout: "<b>Batch " + S.B + ":</b> " + perEpoch + " step" + (perEpoch > 1 ? "s" : "") + " per epoch on the 200 toy points" + (lastB !== S.B ? " (last batch " + lastB + ")" : "") +
+            ". After " + t + " steps (" + (t / perEpoch).toFixed(2) + " epochs): loss <code>" + (isFinite(Lc) ? Lc.toPrecision(3) : "∞") + "</code>, minimum " + Lstar.toFixed(4) + ".<br>" +
+            "<b>Step-size limit:</b> the bowl's steepest curvature is " + lam[0].toFixed(3) + ", so α must stay below 2 / " + lam[0].toFixed(3) + " = " + (2 / lam[0]).toFixed(3) +
+            (diverge ? "; α = " + S.lr.toFixed(2) + " overshoots further at every step." : "; α = " + S.lr.toFixed(2) + " is inside it.") +
+            "<br><b>Project 1:</b> ⌈20,996 / 128⌉ = 165 steps per epoch at the Step 3 batch size" + (S.B < 200 ? "; ⌈20,996 / " + S.B + "⌉ = " + nnInt(Math.ceil(20996 / S.B)) + " at batch " + S.B + "." : "."),
+          step: S.frame === null ? "Press <i>Play</i> to take the 60 steps one at a time."
+            : "<b>Step " + t + "</b> (epoch " + (Math.floor(Math.max(0, t - 1) / perEpoch) + 1) + "): w = " + nnNum(cur[0], 3) + ", b = " + nnNum(cur[1], 3) + "."
+        };
+      }
+    });
+  }
+
+  // 4. Optimiser race on the valley 0.5 (x^2 + 25 y^2)
+  function initNnOptim(root) {
+    const KAP = 25, START = [-4.5, 1.0], STEPS = 60, LR = [0.07, 0.02, 0.15, 0.3];
+    const NAMES = ["SGD", "Momentum", "RMSprop", "Adam"], COLS = ["#4a5568", "#a85400", "#1e6b43", "#005ab5"];
+    function run(scale, k, bias) {
+      const grad = p => [scale * p[0], scale * KAP * p[1]];
+      const out = [[], [], [], []], adam = [];
+      let p = START.slice();
+      out[0].push(p.slice());
+      for (let t = 0; t < STEPS; t++) { const g = grad(p); p = [p[0] - LR[0] * k * g[0], p[1] - LR[0] * k * g[1]]; out[0].push(p.slice()); }
+      p = START.slice(); let u = [0, 0];
+      out[1].push(p.slice());
+      for (let t = 0; t < STEPS; t++) { const g = grad(p); u = [0.9 * u[0] + g[0], 0.9 * u[1] + g[1]]; p = [p[0] - LR[1] * k * u[0], p[1] - LR[1] * k * u[1]]; out[1].push(p.slice()); }
+      p = START.slice(); let s = [0, 0];
+      out[2].push(p.slice());
+      for (let t = 0; t < STEPS; t++) { const g = grad(p); s = [0.9 * s[0] + 0.1 * g[0] * g[0], 0.9 * s[1] + 0.1 * g[1] * g[1]]; p = [p[0] - LR[2] * k * g[0] / (Math.sqrt(s[0]) + 1e-7), p[1] - LR[2] * k * g[1] / (Math.sqrt(s[1]) + 1e-7)]; out[2].push(p.slice()); }
+      p = START.slice(); let m = [0, 0], v = [0, 0];
+      out[3].push(p.slice());
+      adam.push(null);
+      for (let t = 1; t <= STEPS; t++) {
+        const g = grad(p);
+        m = [0.9 * m[0] + 0.1 * g[0], 0.9 * m[1] + 0.1 * g[1]];
+        v = [0.999 * v[0] + 0.001 * g[0] * g[0], 0.999 * v[1] + 0.001 * g[1] * g[1]];
+        const mh = bias ? m.map(x => x / (1 - Math.pow(0.9, t))) : m, vh = bias ? v.map(x => x / (1 - Math.pow(0.999, t))) : v;
+        const step = [LR[3] * k * mh[0] / (Math.sqrt(vh[0]) + 1e-7), LR[3] * k * mh[1] / (Math.sqrt(vh[1]) + 1e-7)];
+        p = [p[0] - step[0], p[1] - step[1]];
+        out[3].push(p.slice());
+        adam.push({ g: g[0], mh: mh[0], vh: vh[0], step: step[0] });
+      }
+      return { out, adam };
+    }
+    const f = p => 0.5 * (p[0] * p[0] + KAP * p[1] * p[1]);
+    const sig = x => x.toPrecision(3).replace("-", "\u2212");
+    const L = 40, R = 584, T = 22, B = 238, X0 = -5, X1 = 1.5, Y0 = -1.1, Y1 = 1.25;
+    const X = x => L + (x - X0) / (X1 - X0) * (R - L), Y = y => B - (y - Y0) / (Y1 - Y0) * (B - T);
+    nnShell(root, {
+      W: 600, H: 276, stepMs: 140,
+      base: { scale: 1, k: 1, bias: "on" }, basePreset: "base",
+      presets: { base: {}, tiny: { scale: 0.01 }, steep: { scale: 10 }, nobias: { bias: "off" } },
+      fmt: { k: v => "× " + v.toFixed(2) },
+      frames: () => STEPS + 1,
+      render(S, svg) {
+        const res = run(S.scale, S.k, S.bias === "on"), t = S.frame === null ? STEPS : S.frame;
+        const g = nnClip(svg, "nnop" + (++nnUid), L, T, R - L, B - T);
+        [0.5, 2, 5, 10, 20].forEach(c => {
+          const pts = [];
+          for (let k = 0; k < 60; k++) { const a = 2 * Math.PI * k / 60; pts.push(X(Math.sqrt(2 * c) * Math.cos(a)).toFixed(1) + "," + Y(Math.sqrt(2 * c / KAP) * Math.sin(a)).toFixed(1)); }
+          nnEl("polygon", { points: pts.join(" "), fill: "none", stroke: "#c9d2de" }, g);
+        });
+        res.out.forEach((P, i) => {
+          const sh = P.slice(0, t + 1).map(q => [Math.max(-1e4, Math.min(1e4, q[0])), Math.max(-1e4, Math.min(1e4, q[1]))]);
+          nnEl("polyline", { points: sh.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" "), fill: "none", stroke: COLS[i], "stroke-width": i === 3 ? 2.4 : 1.8 }, g);
+          const c = sh[sh.length - 1];
+          nnEl("circle", { cx: X(c[0]), cy: Y(c[1]), r: 4, fill: COLS[i], stroke: "#fff", "stroke-width": 1.2 }, g);
+        });
+        nnEl("rect", { x: L, y: T, width: R - L, height: B - T, fill: "none", class: "nn-axis" }, svg);
+        nnEl("circle", { cx: X(START[0]), cy: Y(START[1]), r: 4.5, fill: "#1b202b" }, svg);
+        nnEl("text", { x: X(START[0]) + 9, y: Y(START[1]) - 6, class: "nn-ink nn-halo" }, svg, "start");
+        nnEl("circle", { cx: X(0), cy: Y(0), r: 4.5, fill: "none", stroke: "#1e6b43", "stroke-width": 2 }, svg);
+        [-4, -2, 0].forEach(x => nnEl("text", { x: X(x), y: B + 15, "text-anchor": "middle" }, svg, nnNum(x, 0)));
+        [-1, 0, 1].forEach(y => nnEl("text", { x: L - 6, y: Y(y) + 4, "text-anchor": "end" }, svg, nnNum(y, 0)));
+        nnEl("text", { x: R, y: B + 32, "text-anchor": "end" }, svg, "x (the shallow direction); y is 25 times steeper");
+        nnEl("text", { x: L, y: 15, class: "nn-ink nn-b" }, svg, "loss " + (S.scale === 1 ? "" : S.scale + " × ") + "½(x² + 25y²), step " + t + " of " + STEPS);
+        const rows = res.out.map((P, i) => {
+          const q = P[t], v = S.scale * f(q);
+          return "<span style='color:" + COLS[i] + "'><b>" + NAMES[i] + "</b></span> " + (isFinite(v) && v < 1e9 ? v.toPrecision(3) : "diverged");
+        });
+        const a = res.adam[Math.max(1, t)];
+        return {
+          readout: "<b>Loss after " + t + " steps:</b> " + rows.join(" · ") + "<br><b>Adam, x-coordinate, step " + Math.max(1, t) + ":</b> gradient " + sig(a.g) +
+            ", " + (S.bias === "on" ? "corrected m " + sig(a.mh) + ", corrected v " + sig(a.vh) : "uncorrected m " + sig(a.mh) + ", uncorrected v " + sig(a.vh)) +
+            ", step " + sig(a.step) + " (α = " + (LR[3] * S.k).toFixed(3) + ")." +
+            (S.scale !== 1 ? "<br>Gradients × " + S.scale + ": SGD and momentum take " + S.scale + " times the steps; RMSprop and Adam divide the factor out and repeat the path of scale 1." : ""),
+          step: S.frame === null ? "Press <i>Play</i> to run the four optimisers side by side for 60 steps." : "<b>Step " + t + ".</b> Every optimiser starts at (−4.5, 1.0); the minimum is the green ring at (0, 0)."
+        };
+      }
+    });
+  }
+
+  // 5. Convolution and pooling explorer on an 8 x 8 toy spectrum
+  function initNnConv(root) {
+    const KER = {
+      h: [[-0.5, -0.5, -0.5], [1, 1, 1], [-0.5, -0.5, -0.5]],
+      v: [[-0.5, 1, -0.5], [-0.5, 1, -0.5], [-0.5, 1, -0.5]],
+      d: [[-0.5, -0.5, 1], [-0.5, 1, -0.5], [1, -0.5, -0.5]],
+      a: [[1, -0.5, -0.5], [-0.5, 1, -0.5], [-0.5, -0.5, 1]]
+    };
+    function image(ang, shift) {
+      const th = ang * Math.PI / 180, cx = 4 + shift, cy = 4, img = [];
+      for (let i = 0; i < 8; i++) {
+        const row = [];
+        for (let j = 0; j < 8; j++) {
+          const d = Math.abs((j - cx) * Math.sin(th) + (i - cy) * Math.cos(th));
+          row.push(i === cy && j === cx ? 1 : 0.8 * Math.max(0, 1 - d));
+        }
+        img.push(row);
+      }
+      return img;
+    }
+    function conv(img, ker, pad) {
+      const off = pad === "same" ? 1 : 0, n = pad === "same" ? 8 : 6, out = [];
+      for (let r = 0; r < n; r++) {
+        const row = [];
+        for (let c = 0; c < n; c++) {
+          let s = 0;
+          for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+            const i = r + a - off, j = c + b - off;
+            if (i >= 0 && i < 8 && j >= 0 && j < 8) s += ker[a][b] * img[i][j];
+          }
+          row.push(s);
+        }
+        out.push(row);
+      }
+      return out;
+    }
+    const relu = M => M.map(r => r.map(v => Math.max(0, v)));
+    const gap = M => M.flat().reduce((s, v) => s + v, 0) / M.flat().length;
+    nnShell(root, {
+      W: 600, H: 300, stepMs: 260,
+      base: { ang: 45, ker: "d", pad: "valid", shift: 0 }, basePreset: "match",
+      presets: { match: {}, mismatch: { ker: "h" }, shifted: { shift: 2 }, same: { pad: "same" } },
+      fmt: { shift: v => (v > 0 ? "+" : "") + nnNum(v, 0) },
+      frames: S => (S.pad === "same" ? 64 : 36),
+      render(S, svg) {
+        const img = image(S.ang, S.shift), ker = KER[S.ker], raw = conv(img, ker, S.pad), out = relu(raw), n = out.length;
+        const out0 = relu(conv(image(S.ang, 0), ker, S.pad));
+        const off = S.pad === "same" ? 1 : 0;
+        let best = [0, 0];
+        out.forEach((row, r) => row.forEach((v, c) => { if (v > out[best[0]][best[1]]) best = [r, c]; }));
+        const cur = S.frame === null ? best : [Math.floor(S.frame / n), S.frame % n];
+        const IC = 26, IX = 20, IY = 50, KX = 262, KY = 124, OC = n === 6 ? 34 : 26, OX = 384, OY = 50;
+        nnEl("text", { x: IX, y: 38, class: "nn-ink nn-b" }, svg, "toy spectrum 8 × 8");
+        nnEl("text", { x: KX, y: KY - 12, class: "nn-ink nn-b" }, svg, "kernel 3 × 3");
+        nnEl("text", { x: OX, y: 38, class: "nn-ink nn-b" }, svg, "ReLU output " + n + " × " + n);
+        img.forEach((row, i) => row.forEach((v, j) => nnEl("rect", { x: IX + j * IC, y: IY + i * IC, width: IC, height: IC, fill: "#1b202b", "fill-opacity": (0.04 + 0.86 * v).toFixed(3), stroke: "#d6dce6", "stroke-width": 0.6 }, svg)));
+        nnEl("rect", { x: IX + 4 * IC + 9, y: IY + 4 * IC + 9, width: 8, height: 8, fill: "none", stroke: "#e69f00", "stroke-width": 1.4 }, svg);
+        nnEl("rect", { x: IX + (cur[1] - off) * IC, y: IY + (cur[0] - off) * IC, width: 3 * IC, height: 3 * IC, fill: "none", stroke: "#a85400", "stroke-width": 2.6, "stroke-dasharray": S.pad === "same" ? "6,3" : "none" }, svg);
+        ker.forEach((row, a) => row.forEach((v, b) => {
+          nnEl("rect", { x: KX + b * IC, y: KY + a * IC, width: IC, height: IC, fill: v > 0 ? "#fff6eb" : "#fff", stroke: "#a85400" }, svg);
+          nnEl("text", { x: KX + b * IC + IC / 2, y: KY + a * IC + 17, "text-anchor": "middle", class: "nn-ink" }, svg, v > 0 ? "1" : "−.5");
+        }));
+        const omax = Math.max(1e-9, ...out.flat());
+        out.forEach((row, r) => row.forEach((v, c) => {
+          const on = r === cur[0] && c === cur[1];
+          nnEl("rect", { x: OX + c * OC, y: OY + r * OC, width: OC, height: OC, fill: "#1e6b43", "fill-opacity": (0.05 + 0.6 * v / omax).toFixed(3), stroke: on ? "#a85400" : "#d6dce6", "stroke-width": on ? 2.6 : 0.6 }, svg);
+          nnEl("text", { x: OX + c * OC + OC / 2, y: OY + r * OC + OC / 2 + 4, "text-anchor": "middle", class: v / omax > 0.6 ? "nn-white" : "nn-ink" }, svg, v === 0 ? "0" : v.toFixed(1));
+        }));
+        const ci = cur[0] + 1 - off, cj = cur[1] + 1 - off, u = (cj - 4) / 4, vv = (ci - 4) / 4;
+        const bi = best[0] + 1 - off, bj = best[1] + 1 - off, bu = (bj - 4) / 4, bv = (bi - 4) / 4;
+        const G = gap(out), G0 = gap(out0);
+        const flatDiff = Math.sqrt(out.flat().reduce((s, v, k) => s + Math.pow(v - out0.flat()[k], 2), 0));
+        const terms = [];
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+          const i = cur[0] + a - off, j = cur[1] + b - off;
+          const x = i >= 0 && i < 8 && j >= 0 && j < 8 ? img[i][j] : 0;
+          if (x > 0) terms.push((ker[a][b] > 0 ? "" : "−0.5×") + x.toFixed(2));
+        }
+        return {
+          readout: "<b>Output</b> " + n + " × " + n + " (" + (S.pad === "same" ? "zero border keeps 8 × 8" : "valid: 8 − 3 + 1 = 6") + "). <b>GAP</b> = mean of the " + (n * n) + " ReLU outputs = <code>" + G.toFixed(3) +
+            "</code>; with the pattern centred it is " + G0.toFixed(3) + " (" + (G0 > 0 ? (100 * (G - G0) / G0 >= 0 ? "+" : "") + (100 * (G - G0) / G0).toFixed(1) + "%" : "both zero") + "). <b>Flatten</b> keeps all " + (n * n) +
+            " values; they moved by " + flatDiff.toFixed(2) + " (L2 distance) from the centred pattern.<br><b>Strongest response</b> at input ("+ bi + ", " + bj + "): CoordConv channels u = " + nnNum(bu, 2) + ", v = " + nnNum(bv, 2) + ", r = " + Math.hypot(bu, bv).toFixed(2) +
+            ". GAP forgets this location; Flatten and coordinate channels keep it, and on a centred spectrum it is the frequency.",
+          step: "<b>Window centred at (" + ci + ", " + cj + ")</b>, u = " + nnNum(u, 2) + ", v = " + nnNum(vv, 2) + ": " + (terms.length ? terms.join(" + ").replace(/\+ −/g, "− ") : "all zeros") + " = " + nnNum(raw[cur[0]][cur[1]], 2) +
+            " → ReLU " + out[cur[0]][cur[1]].toFixed(2) + "." + (S.frame === null ? " Press <i>Play</i> to slide the window." : "")
+        };
+      }
+    });
+  }
+
+  // 6. Normalisation mode explorer (four example images, six pixels from centre to edge)
+  function initNnNorm(root) {
+    const IMGS = [[0.95, 0.60, 0.30, 0.12, 0.05, 0.02], [0.90, 0.45, 0.35, 0.10, 0.04, 0.03], [0.85, 0.55, 0.20, 0.15, 0.06, 0.01], [0.92, 0.40, 0.25, 0.08, 0.03, 0.02]];
+    const stats = vals => { const m = vals.reduce((s, v) => s + v, 0) / vals.length; return { m, v: vals.reduce((s, x) => s + (x - m) * (x - m), 0) / vals.length }; };
+    const pooled = stats(IMGS.flat());
+    const perPix = [0, 1, 2, 3, 4, 5].map(j => stats(IMGS.map(r => r[j])));
+    const MODES = { raw: "Raw", pooled: "Normalization(axis=None)", pixel: "Per-pixel", bntrain: "BatchNorm, training", bninfer: "BatchNorm, inference" };
+    function transform(S) {
+      const x = IMGS[S.img];
+      if (S.mode === "pooled") return { y: x.map(v => (v - pooled.m) / Math.max(Math.sqrt(pooled.v), 1e-7)), note: "one mean " + pooled.m.toFixed(3) + " and SD " + Math.sqrt(pooled.v).toFixed(3) + " from all 24 training values" };
+      if (S.mode === "pixel") return { y: x.map((v, j) => (v - perPix[j].m) / Math.max(Math.sqrt(perPix[j].v), 1e-7)), note: "each pixel uses its own mean and SD over the 4 images (edge SD " + Math.sqrt(perPix[5].v).toFixed(4) + ")" };
+      if (S.mode === "bntrain") {
+        const batch = S.mate === S.img ? x : x.concat(IMGS[S.mate]), st = stats(batch);
+        return { y: x.map(v => (v - st.m) / Math.sqrt(st.v + 1e-3)), note: "batch statistics of image " + (S.img + 1) + (S.mate === S.img ? " alone" : " and image " + (S.mate + 1)) + ": mean " + st.m.toFixed(3) + ", SD " + Math.sqrt(st.v).toFixed(3) };
+      }
+      if (S.mode === "bninfer") return { y: x.map(v => (v - pooled.m) / Math.sqrt(pooled.v + 1e-3)), note: "moving averages (taken here as converged to the training mean and variance)" };
+      return { y: x.slice(), note: "values in [0, 1]" };
+    }
+    const L = 50, R = 584, T = 44, B = 220;
+    nnShell(root, {
+      W: 600, H: 262, stepMs: 120,
+      base: { mode: "pooled", img: 0, mate: 1 }, basePreset: "pooled",
+      presets: { pooled: {}, pixel: { mode: "pixel" }, bn: { mode: "bntrain" } },
+      fmt: { mate: v => "image " + (v + 1) },
+      onSlide: { mate: { mode: "bntrain" } },
+      frames: () => 11,
+      render(S, svg) {
+        const x = IMGS[S.img], tr = transform(S), t = S.frame === null ? 1 : S.frame / 10;
+        const y = tr.y.map(v => v * t);
+        const lo = Math.min(-1.5, ...tr.y, 0), hi = Math.max(1.5, ...tr.y, 1);
+        const Y = v => B - (v - lo) / (hi - lo) * (B - T);
+        nnAxisY(svg, L, R, nnTicks(lo, hi, 5), Y, v => nnNum(v, Number.isInteger(v) ? 0 : 1));
+        nnEl("line", { x1: L, x2: R, y1: Y(0), y2: Y(0), class: "nn-axis" }, svg);
+        nnEl("text", { x: L, y: 18, class: "nn-ink nn-b" }, svg, "image " + (S.img + 1) + ": grey = raw, blue = " + MODES[S.mode]);
+        x.forEach((v, j) => {
+          const cx = L + 30 + j * 88;
+          nnEl("rect", { x: cx, y: Math.min(Y(v), Y(0)), width: 26, height: Math.abs(Y(v) - Y(0)), fill: "#b8c1ce" }, svg);
+          nnEl("rect", { x: cx + 30, y: Math.min(Y(y[j]), Y(0)), width: 26, height: Math.max(0.5, Math.abs(Y(y[j]) - Y(0))), fill: S.mode === "pixel" ? "#e69f00" : "#005ab5" }, svg);
+          nnEl("text", { x: cx + 43, y: (y[j] >= 0 ? Y(y[j]) - 5 : Y(y[j]) + 14), "text-anchor": "middle", class: "nn-ink nn-halo" }, svg, nnNum(y[j], 2));
+          nnEl("text", { x: cx + 28, y: B + 18, "text-anchor": "middle" }, svg, j === 0 ? "centre" : j === 5 ? "edge" : "pixel " + (j + 1));
+        });
+        const rr = v => (v[0] - v[1]) / (v[1] - v[2]);
+        const keepsOrder = tr.y.every((v, j) => j === 0 || Math.sign(v - tr.y[j - 1]) === Math.sign(x[j] - x[j - 1]));
+        let extra = "";
+        if (S.mode === "bntrain") {
+          const other = IMGS.map((_, k) => k).filter(k => k !== S.img && k !== S.mate)[0];
+          const alt = stats(x.concat(IMGS[other])), v0 = (x[0] - alt.m) / Math.sqrt(alt.v + 1e-3);
+          extra = "<br>With image " + (other + 1) + " as batch-mate instead, the centre pixel of the same image would become " + nnNum(v0, 2) + " instead of " + nnNum(tr.y[0], 2) + ": in training mode an output depends on its batch.";
+        }
+        return {
+          readout: "<b>" + MODES[S.mode] + ":</b> " + tr.note + ".<br>Ratio of differences (p1 − p2)/(p2 − p3): raw " + rr(x).toFixed(3) + ", normalised " + rr(tr.y).toFixed(3) +
+            (Math.abs(rr(x) - rr(tr.y)) < 1e-9 ? " (kept exactly: one shift, one scale)" : " (changed)") + "; order of neighbouring pixels " + (keepsOrder ? "kept" : "<b>changed</b>") +
+            "; centre minus edge " + (x[0] - x[5]).toFixed(2) + " raw, " + nnNum(tr.y[0] - tr.y[5], 2) + " normalised." + extra,
+          step: S.frame === null ? "Press <i>Play</i> to morph the blue bars from 0 to their normalised values." : "Morph " + Math.round(t * 100) + "%."
+        };
+      }
+    });
+  }
+
+  // 7. Capacity explorer: Legendre polynomial fits to the toy data of the overfitting page
+  function initNnCapacity(root) {
+    function toy(noise) {
+      const r = nnRng(7), NT = 12, NV = 40;
+      const xt = [], yt = [], xv = [], yv = [];
+      for (let i = 0; i < NT; i++) xt.push(-1 + 2 * (i + 0.5) / NT + 0.04 * (r() - 0.5));
+      xt.forEach(x => yt.push(0.8 * Math.sin(Math.PI * x) + 0.15 * nnGauss(r)));
+      for (let i = 0; i < NV; i++) xv.push(-1 + 2 * (i + 0.5) / NV + 0.04 * (r() - 0.5));
+      xv.forEach(x => yv.push(0.8 * Math.sin(Math.PI * x) + 0.15 * nnGauss(r)));
+      if (noise) {
+        const rn = nnRng(99);
+        [[yt, 1], [yv, 4]].forEach(([arr, n]) => {
+          const chosen = [];
+          while (chosen.length < n) { const c = Math.floor(rn() * arr.length); if (!chosen.includes(c)) chosen.push(c); }
+          chosen.forEach(c => { arr[c] = -1 + 2 * rn(); });
+        });
+      }
+      return { xt, yt, xv, yv };
+    }
+    const DATA = [toy(false), toy(true)];
+    const fits = DATA.map(D => Array.from({ length: 12 }, (_, d) => {
+      const c = nnLstsq(D.xt.map(x => nnLegendre(x, d)), D.yt);
+      const fx = x => nnLegendre(x, d).reduce((s, p, k) => s + p * c[k], 0);
+      const mse = (xs, ys) => xs.reduce((s, x, i) => s + Math.pow(fx(x) - ys[i], 2), 0) / xs.length;
+      return { fx, tr: mse(D.xt, D.yt), va: mse(D.xv, D.yv) };
+    }));
+    const PL = 40, PR = 290, PT = 30, PB = 226, QL = 352, QR = 584;
+    const PX = x => PL + (x + 1) / 2 * (PR - PL), PY = y => (PT + PB) / 2 - y / 1.5 * (PB - PT) / 2;
+    const QX = d => QL + d / 11 * (QR - QL), QY = v => PB - (Math.max(-4, Math.min(1, Math.log10(Math.max(v, 1e-4)))) + 4) / 5 * (PB - PT);
+    nnShell(root, {
+      W: 600, H: 290, stepMs: 700,
+      base: { d: 3, noise: 0 }, basePreset: "good",
+      presets: { under: { d: 1 }, good: {}, over: { d: 11 }, noisy: { d: 8, noise: 1 } },
+      fmt: { d: v => String(v) },
+      frames: () => 12,
+      render(S, svg) {
+        const d = S.frame === null ? S.d : S.frame, D = DATA[S.noise], F = fits[S.noise], fit = F[d];
+        const g = nnClip(svg, "nncp" + (++nnUid), PL, PT, PR - PL, PB - PT);
+        nnEl("line", { x1: PL, x2: PR, y1: PY(0), y2: PY(0), class: "nn-grid" }, g);
+        const xs = Array.from({ length: 161 }, (_, i) => -1 + i / 80);
+        nnEl("polyline", { points: nnPts(xs, xs.map(x => Math.max(-3, Math.min(3, fit.fx(x)))), PX, PY), fill: "none", stroke: d <= 2 ? "#4a5568" : fit.va > 2 * Math.min(...F.map(q => q.va)) ? "#c8102e" : "#1e6b43", "stroke-width": 2.4 }, g);
+        D.xv.forEach((x, i) => nnEl("circle", { cx: PX(x), cy: PY(D.yv[i]), r: 2.6, fill: "#fff", stroke: "#a85400", "stroke-width": 1.3 }, g));
+        D.xt.forEach((x, i) => nnEl("circle", { cx: PX(x), cy: PY(D.yt[i]), r: 3.6, fill: "#005ab5" }, g));
+        nnEl("rect", { x: PL, y: PT, width: PR - PL, height: PB - PT, fill: "none", class: "nn-axis" }, svg);
+        nnEl("text", { x: PL, y: 20, class: "nn-ink nn-b" }, svg, "degree " + d + " fit (blue: train, orange: val)");
+        nnEl("text", { x: QL, y: 20, class: "nn-ink nn-b" }, svg, "error against degree (log)");
+        nnAxisY(svg, QL, QR, [1e-3, 1e-2, 1e-1, 1, 10], QY, v => String(v));
+        nnEl("line", { x1: QL, x2: QR, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        nnEl("line", { x1: QL, x2: QL, y1: PT, y2: PB, class: "nn-axis" }, svg);
+        [0, 3, 6, 9, 11].forEach(k => nnEl("text", { x: QX(k), y: PB + 15, "text-anchor": "middle" }, svg, String(k)));
+        nnEl("text", { x: QR, y: PB + 32, "text-anchor": "end" }, svg, "degree (capacity)");
+        const degs = F.map((_, k) => k);
+        nnEl("polyline", { points: nnPts(degs, F.map(q => q.tr), QX, QY), fill: "none", stroke: "#005ab5", "stroke-width": 2 }, svg);
+        nnEl("polyline", { points: nnPts(degs, F.map(q => q.va), QX, QY), fill: "none", stroke: "#a85400", "stroke-width": 2 }, svg);
+        nnEl("line", { x1: QX(d), x2: QX(d), y1: PT, y2: PB, stroke: "#1b202b", "stroke-dasharray": "3,3" }, svg);
+        nnEl("circle", { cx: QX(d), cy: QY(fit.tr), r: 4.5, fill: "#005ab5", stroke: "#fff", "stroke-width": 1.3 }, svg);
+        nnEl("circle", { cx: QX(d), cy: QY(fit.va), r: 4.5, fill: "#a85400", stroke: "#fff", "stroke-width": 1.3 }, svg);
+        nnEl("text", { x: QL, y: PB + 48 }, svg, "blue: train   orange: validation");
+        const bestD = F.reduce((b, q, k) => (q.va < F[b].va ? k : b), 0);
+        const regime = d < bestD - 1 ? "underfitting: both errors are high" : d > bestD + 3 || fit.va > 3 * F[bestD].va ? "overfitting: training error keeps falling while validation error rises" : "near the best capacity";
+        return {
+          readout: "<b>Degree " + d + "</b> (" + (d + 1) + " coefficients, 12 training points): training error <code>" + fit.tr.toFixed(4) + "</code>, validation error <code>" + fit.va.toFixed(4) +
+            "</code>, " + regime + ". Best validation degree for these data: <b>" + bestD + "</b> (error " + F[bestD].va.toFixed(3) + ")" + (S.noise ? ", with 1 of 12 training and 4 of 40 validation targets replaced by random values." : "."),
+          step: S.frame === null ? "Press <i>Play</i> to sweep the degree from 0 to 11." : "<b>Degree " + d + ":</b> train " + fit.tr.toFixed(4) + ", validation " + fit.va.toFixed(4) + "."
+        };
+      }
+    });
+  }
+
+  // 8. Early-stopping simulator on the example curves of Section 4
+  function initNnEarlyStop(root) {
+    const E = 100, C = Array.from({ length: E }, (_, i) => nnEsCurves(i + 1));
+    const VA = C.map(c => c.va), VL = C.map(c => c.vl), SHOW = 60;
+    const L = 56, R = 584, AT = 30, AB = 130, LT = 160, LB = 250;
+    const X = e => L + (e - 1) / (SHOW - 1) * (R - L), YA = a => AB - (a - 0.7) / 0.3 * (AB - AT), YL = v => LB - (v - 0.4) / 1.2 * (LB - LT);
+    nnShell(root, {
+      W: 600, H: 290, stepMs: 120,
+      base: { mon: "acc", pat: 10, restore: 1 }, basePreset: "proj",
+      presets: { proj: {}, loss: { mon: "loss" }, impatient: { pat: 0 }, norestore: { restore: 0 } },
+      fmt: { pat: v => String(v) },
+      frames: S => nnEarlyStopRun(S.mon === "acc" ? VA : VL, S.mon === "acc" ? "max" : "min", S.pat).stop,
+      render(S, svg) {
+        const run = nnEarlyStopRun(S.mon === "acc" ? VA : VL, S.mon === "acc" ? "max" : "min", S.pat);
+        const ep = S.frame === null ? run.stop : S.frame + 1;
+        const partial = nnEarlyStopRun((S.mon === "acc" ? VA : VL).slice(0, ep), S.mon === "acc" ? "max" : "min", S.pat);
+        const bestNow = partial.best, wait = run.waits[ep - 1];
+        const ga = nnClip(svg, "nnesa" + (++nnUid), L, AT, R - L, AB - AT), gl = nnClip(svg, "nnesl" + nnUid, L, LT, R - L, LB - LT);
+        nnEl("rect", { x: X(bestNow), y: AT, width: Math.max(0, X(ep) - X(bestNow)), height: LB - AT, fill: "#fff6eb" }, svg);
+        nnAxisY(svg, L, R, [0.7, 0.8, 0.9, 1.0], YA, v => Math.round(v * 100) + "%");
+        nnAxisY(svg, L, R, [0.5, 1.0, 1.5], YL, v => v.toFixed(1));
+        nnEl("rect", { x: L, y: AT, width: R - L, height: AB - AT, fill: "none", class: "nn-axis" }, svg);
+        nnEl("rect", { x: L, y: LT, width: R - L, height: LB - LT, fill: "none", class: "nn-axis" }, svg);
+        const es = Array.from({ length: SHOW }, (_, i) => i + 1), upto = es.slice(0, Math.min(ep, SHOW));
+        nnEl("polyline", { points: nnPts(es, C.slice(0, SHOW).map(c => c.ta), X, YA), fill: "none", stroke: "#9bc0e6", "stroke-width": 1.4 }, ga);
+        nnEl("polyline", { points: nnPts(es, VA.slice(0, SHOW), X, YA), fill: "none", stroke: "#e7b778", "stroke-width": 1.4 }, ga);
+        nnEl("polyline", { points: nnPts(es, VL.slice(0, SHOW), X, YL), fill: "none", stroke: "#e7b778", "stroke-width": 1.4, "stroke-dasharray": "5,3" }, gl);
+        nnEl("polyline", { points: nnPts(upto, C.map(c => c.ta), X, YA), fill: "none", stroke: "#005ab5", "stroke-width": 2.2 }, ga);
+        nnEl("polyline", { points: nnPts(upto, VA, X, YA), fill: "none", stroke: "#a85400", "stroke-width": 2.4 }, ga);
+        nnEl("polyline", { points: nnPts(upto, VL, X, YL), fill: "none", stroke: "#a85400", "stroke-width": 2.4, "stroke-dasharray": "6,3" }, gl);
+        const monY = S.mon === "acc" ? YA(VA[bestNow - 1]) : YL(VL[bestNow - 1]);
+        nnEl("line", { x1: X(bestNow), x2: X(bestNow), y1: AT, y2: LB, stroke: "#1e6b43", "stroke-width": 1.6, "stroke-dasharray": "4,3" }, svg);
+        nnEl("line", { x1: X(ep), x2: X(ep), y1: AT, y2: LB, stroke: "#c8102e", "stroke-width": 1.6 }, svg);
+        nnEl("circle", { cx: X(bestNow), cy: monY, r: 5.5, fill: "#1e6b43", stroke: "#fff", "stroke-width": 1.5 }, svg);
+        [1, 10, 20, 30, 40, 50, 60].forEach(e => nnEl("text", { x: X(e), y: LB + 15, "text-anchor": "middle" }, svg, String(e)));
+        nnEl("text", { x: R, y: LB + 32, "text-anchor": "end" }, svg, "epoch (example curves, not Project 1 results)");
+        nnEl("text", { x: L, y: 20, class: "nn-ink nn-b" }, svg, "accuracy: train (blue), validation (orange)");
+        nnEl("text", { x: L, y: LT - 8, class: "nn-ink nn-b" }, svg, "validation loss");
+        const kept = S.restore ? run.best : run.stop, acc = v => (100 * v).toFixed(1) + "%";
+        const maxAcc = Math.max(...VA);
+        return {
+          readout: "<b>Monitor " + (S.mon === "acc" ? "val_accuracy (mode max)" : "val_loss (mode min)") + ", patience " + S.pat + ":</b> best epoch <b>" + run.best + "</b>, stops after epoch <b>" + run.stop +
+            "</b> (" + run.stop + " × 165 = " + nnInt(run.stop * 165) + " steps at batch 128, " + nnInt((run.stop - run.best) * 165) + " after the best).<br>Kept weights: epoch " + kept + (S.restore ? " (restored)" : " (last epoch run)") +
+            ", validation accuracy <code>" + acc(VA[kept - 1]) + "</code>; the best these curves ever reach is " + acc(maxAcc) + " at epoch " + (VA.indexOf(maxAcc) + 1) + ".",
+          step: S.frame === null ? "Press <i>Play</i> to run the epochs; the shaded band is the patience window since the last improvement."
+            : "<b>Epoch " + ep + ":</b> val_accuracy " + acc(VA[ep - 1]) + ", val_loss " + VL[ep - 1].toFixed(3) + "; best so far epoch " + bestNow + ", wait = " + wait + " of " + S.pat + (ep === run.stop && run.stop < E ? ": <b>stop</b>." : ".")
+        };
+      }
+    });
+  }
+
+  // 9. Augmentation safety dial on the Step 1 class median streak angles
+  function initNnAugSafe(root) {
+    const MED = CLASS_MEDIANS.map(c => ({ cls: c.cls, th: c.median }));
+    const VERDICT = {
+      none: ["Reference", "the Step 1 class medians."],
+      r180: ["No-op; skip", "conjugate symmetry makes the 180° turn about (16, 16) the identity on every spectrum (r = 1.0000)."],
+      lr: ["Unsafe", "θ → 180° − θ sends b, g and the five diagonal medians (115°–151°) to 29°–65°, inside the sparse 15°–75° sector."],
+      ud: ["Unsafe", "for axial angles an up–down flip is also θ → 180° − θ: the same damage as the left–right flip."],
+      r90: ["Unsafe", "θ → θ + 90° turns e, c (about 100°) to about 10°, where a and d already have 23%–26% of their images."],
+      small: ["Test carefully (±5°)", "within-class spread is tens of degrees (IQRs 24°–42°), so a few degrees stay inside each class; Keras pivots at (15.5, 15.5), not (16, 16)."]
+    };
+    function target(th, S) {
+      if (S.tf === "lr" || S.tf === "ud") return 180 - th;
+      if (S.tf === "r90") return th + 90;
+      if (S.tf === "r180") return th + 180;
+      if (S.tf === "small") return th + S.delta;
+      return th;
+    }
+    const CX = 300, CY = 236, RAD = 168;
+    const P = (th, r) => [CX + r * Math.cos(th * Math.PI / 180), CY - r * Math.sin(th * Math.PI / 180)];
+    const mod = th => ((th % 180) + 180) % 180;
+    // Group labels whose angles are within 4.5° so letters never collide
+    function groups(list) {
+      const s = list.slice().sort((a, b) => a.th - b.th), out = [];
+      s.forEach(it => { const last = out[out.length - 1]; if (last && it.th - last.items[last.items.length - 1].th < 4.5) last.items.push(it); else out.push({ items: [it] }); });
+      out.forEach((g, i) => { g.th = g.items.reduce((a, it) => a + it.th, 0) / g.items.length; g.text = g.items.map(it => it.cls).join(", "); g.ring = i > 0 && g.th - out[i - 1].th < 9 && !out[i - 1].ring ? 1 : 0; });
+      return out;
+    }
+    function label(svg, g, r, cls, inner) {
+      const rr = r + (inner ? -g.ring * 15 : g.ring * 15), p = P(g.th, rr), right = g.th < 90;
+      const anchor = Math.abs(g.th - 90) < 6 ? "middle" : right !== Boolean(inner) ? "start" : "end";
+      nnEl("text", { x: p[0], y: p[1] + 4, "text-anchor": anchor, class: cls }, svg, g.text);
+    }
+    nnShell(root, {
+      W: 600, H: 262, stepMs: 90,
+      base: { tf: "lr", delta: 5 }, basePreset: "flip",
+      presets: { flip: {}, turn90: { tf: "r90" }, noop: { tf: "r180" }, small: { tf: "small", delta: 5 } },
+      fmt: { delta: v => (v > 0 ? "+" : "") + nnNum(v, 0) + "°" },
+      onSlide: { delta: { tf: "small" } },
+      frames: () => 21,
+      render(S, svg) {
+        const t = S.frame === null ? 1 : S.frame / 20;
+        const moved = MED.map(m => ({ cls: m.cls, th: mod(m.th + t * (target(m.th, S) - m.th)) }));
+        const p15 = P(15, RAD), p75 = P(75, RAD);
+        nnEl("path", { d: "M" + CX + "," + CY + " L" + p15[0] + "," + p15[1] + " A" + RAD + "," + RAD + " 0 0 0 " + p75[0] + "," + p75[1] + " Z", fill: "#fff6eb", stroke: "#e7b778" }, svg);
+        nnEl("path", { d: "M" + (CX - RAD) + "," + CY + " A" + RAD + "," + RAD + " 0 0 1 " + (CX + RAD) + "," + CY, fill: "none", class: "nn-axis" }, svg);
+        nnEl("line", { x1: CX - RAD - 8, x2: CX + RAD + 8, y1: CY, y2: CY, class: "nn-axis" }, svg);
+        nnEl("text", { x: CX + RAD + 14, y: CY + 4 }, svg, "0°");
+        nnEl("text", { x: CX - RAD - 14, y: CY + 4, "text-anchor": "end" }, svg, "180°");
+        nnEl("text", { x: CX, y: CY - RAD - 50, "text-anchor": "middle" }, svg, "90°");
+        const pm = P(45, 92);
+        nnEl("text", { x: pm[0], y: pm[1] + 30, "text-anchor": "middle", class: "nn-val" }, svg, "sparse 15°–75°");
+        MED.forEach(m => { const a = P(m.th, RAD + 2), b = P(m.th, RAD + 16); nnEl("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#005ab5", "stroke-width": 2.2 }, svg); });
+        groups(MED).forEach(g => label(svg, g, RAD + 22, "nn-b nn-train"));
+        moved.forEach(m => { const a = P(m.th, RAD - 2), b = P(m.th, RAD - 16); nnEl("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#c8102e", "stroke-width": 2.6 }, svg); });
+        groups(moved).forEach(g => label(svg, g, RAD - 24, "nn-b nn-noise", true));
+        nnEl("text", { x: 20, y: 254, class: "nn-train" }, svg, "outside: Step 1 class medians");
+        nnEl("text", { x: 580, y: 254, "text-anchor": "end", class: "nn-noise" }, svg, "inside: after the transformation");
+        const fin = MED.map(m => ({ cls: m.cls, th: mod(target(m.th, S)) }));
+        const nearest = fin.map(m => { let best = null; MED.forEach(o => { const dd = Math.min(Math.abs(m.th - o.th), 180 - Math.abs(m.th - o.th)); if (!best || dd < best.d) best = { o: o.cls, d: dd }; }); return { cls: m.cls, th: m.th, o: best.o, d: best.d }; });
+        const foreign = nearest.filter(n => n.o !== n.cls);
+        const v = VERDICT[S.tf];
+        return {
+          readout: "<b>" + v[0] + ":</b> " + v[1] + "<br>After the transformation: " + fin.map(m => m.cls + " " + m.th.toFixed(1) + "°").join(", ") + "." +
+            (S.tf === "none" || S.tf === "r180" ? "" : "<br>Nearest original median: " + (foreign.length ? foreign.map(n => n.cls + " → " + n.o + " (" + n.d.toFixed(1) + "° away)").join(", ") : "every class stays nearest to its own median") + "."),
+          step: S.frame === null ? "Press <i>Play</i> to animate the transformation." : "Transformation " + Math.round(t * 100) + "% applied."
+        };
+      }
+    });
+  }
+
+  // 10. Label-smoothing explorer (K = 9)
+  function initNnSmooth(root) {
+    const K = 9, LN9 = Math.log(9);
+    const L1 = 40, PT = 36, PB = 206, L2 = 366, R2 = 584, G1 = 12, YMAX = 2.4;
+    nnShell(root, {
+      W: 600, H: 262, stepMs: 300,
+      base: { eps: 0.1, gap: 4.4 }, basePreset: "armd",
+      presets: { hard: { eps: 0 }, armd: {}, heavy: { eps: 0.3 }, over: { gap: 10 } },
+      fmt: { eps: v => v.toFixed(2), gap: v => v.toFixed(1) },
+      frames: () => 25,
+      render(S, svg) {
+        const gapNow = S.frame === null ? S.gap : S.frame * 0.5;
+        const sm = nnSmoothing(S.eps, K);
+        const pt = Math.exp(gapNow) / (Math.exp(gapNow) + K - 1), po = 1 / (Math.exp(gapNow) + K - 1);
+        const lossS = g => Math.log(Math.exp(g) + K - 1) - sm.qt * g, lossH = g => Math.log(Math.exp(g) + K - 1) - g;
+        const Yp = v => PB - v * (PB - PT);
+        nnEl("text", { x: L1, y: 18, class: "nn-ink nn-b" }, svg, "target (light) and prediction (dark)");
+        nnEl("text", { x: L2 - 10, y: 18, class: "nn-ink nn-b" }, svg, "loss against the logit gap Δ");
+        [0, 0.5, 1].forEach(t => { nnEl("line", { x1: L1, x2: L1 + 270, y1: Yp(t), y2: Yp(t), class: "nn-grid" }, svg); nnEl("text", { x: L1 - 6, y: Yp(t) + 4, "text-anchor": "end" }, svg, t.toFixed(1)); });
+        NN_CLASSES.forEach((c, k) => {
+          const x = L1 + 6 + k * 29, q = k === 6 ? sm.qt : sm.qo, p = k === 6 ? pt : po;
+          nnEl("rect", { x, y: Yp(q), width: 20, height: Math.max(0.5, PB - Yp(q)), fill: k === 6 ? "#9bc0e6" : "#d6dce6" }, svg);
+          nnEl("rect", { x: x + 6, y: Yp(p), width: 8, height: Math.max(0.5, PB - Yp(p)), fill: k === 6 ? "#005ab5" : "#4a5568" }, svg);
+          nnEl("text", { x: x + 10, y: PB + 15, "text-anchor": "middle", class: k === 6 ? "nn-b nn-train" : "" }, svg, c);
+        });
+        nnEl("line", { x1: L1, x2: L1 + 270, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        nnEl("text", { x: L1, y: PB + 34 }, svg, "label g: target " + sm.qt.toFixed(4) + ", others " + sm.qo.toFixed(4));
+        const X = g => L2 + g / G1 * (R2 - L2), Y = v => PB - Math.min(v, YMAX) / YMAX * (PB - PT);
+        nnAxisY(svg, L2, R2, [0, 0.5, 1, 1.5, 2], Y, v => v.toFixed(1));
+        nnEl("line", { x1: L2, x2: R2, y1: PB, y2: PB, class: "nn-axis" }, svg);
+        nnEl("line", { x1: L2, x2: L2, y1: PT, y2: PB, class: "nn-axis" }, svg);
+        [0, 3, 6, 9, 12].forEach(g => nnEl("text", { x: X(g), y: PB + 15, "text-anchor": "middle" }, svg, String(g)));
+        nnEl("text", { x: R2, y: PB + 34, "text-anchor": "end" }, svg, "logit gap Δ");
+        const gs = Array.from({ length: 121 }, (_, i) => i * 0.1), gc = nnClip(svg, "nnls" + (++nnUid), L2, PT - 2, R2 - L2, PB - PT + 4);
+        nnEl("polyline", { points: nnPts(gs, gs.map(lossH), X, Y), fill: "none", stroke: "#4a5568", "stroke-width": 2 }, gc);
+        nnEl("polyline", { points: nnPts(gs, gs.map(lossS), X, Y), fill: "none", stroke: "#005ab5", "stroke-width": 2.6 }, gc);
+        if (isFinite(sm.gap) && sm.gap <= G1) {
+          nnEl("line", { x1: X(sm.gap), x2: X(sm.gap), y1: Y(sm.floor), y2: PB, stroke: "#005ab5", "stroke-dasharray": "3,3" }, svg);
+          nnEl("text", { x: X(sm.gap), y: Y(sm.floor) - 9, "text-anchor": "middle", class: "nn-train nn-b nn-halo" }, svg, "best Δ " + sm.gap.toFixed(2));
+        }
+        nnEl("circle", { cx: X(gapNow), cy: Y(lossS(gapNow)), r: 5, fill: "#005ab5", stroke: "#fff", "stroke-width": 1.5 }, svg);
+        nnEl("circle", { cx: X(gapNow), cy: Y(lossH(gapNow)), r: 4.5, fill: "#4a5568", stroke: "#fff", "stroke-width": 1.5 }, svg);
+        nnEl("text", { x: L2 + 6, y: PB + 50 }, svg, "grey: hard target · blue: smoothed");
+        return {
+          readout: "<b>ε = " + S.eps.toFixed(2) + ":</b> target " + sm.qt.toFixed(4) + " on the label, " + sm.qo.toFixed(4) + " on each other class. " +
+            (isFinite(sm.gap) ? "Best logit gap ln(1 + 9(1 − ε)/ε) = <code>" + sm.gap.toFixed(4) + "</code>, loss floor H(q) = <code>" + sm.floor.toFixed(4) + "</code>." : "Hard target: no finite best gap; the loss only approaches 0.") +
+            "<br><b>At Δ = " + gapNow.toFixed(1) + ":</b> p(label) = " + pt.toFixed(4) + ", smoothed loss " + lossS(gapNow).toFixed(4) + ", hard loss " + lossH(gapNow).toFixed(4) +
+            ", gradient on the labelled logit p − q = " + nnNum(pt - sm.qt, 4) + (pt - sm.qt > 0 ? " (pushes the gap back down)." : " (pushes the gap up).") + (gapNow === 0 ? " All logits equal: both losses are ln 9 = " + LN9.toFixed(4) + "." : ""),
+          step: S.frame === null ? "Press <i>Play</i> to grow Δ from 0 to 12." : "<b>Δ = " + gapNow.toFixed(1) + "</b>"
+        };
+      }
+    });
+  }
+
+  /* =====================================================================
      17. BOOTSTRAP + EXPOSE PURE HELPERS FOR AUTOMATED CHECKS
      ===================================================================== */
   window.Project1Explainer = {
@@ -4533,6 +5433,13 @@
     svd2x2,
     cmMetrics,
     paretoNonDominated,
+    nnEarlyStopRun,
+    nnEsCurves,
+    nnSmoothing,
+    nnLstsq,
+    nnLegendre,
+    nnRng,
+    nnGauss,
     SPLIT_STRATA,
     TAU_THRESHOLDS,
     CLASS_MEDIANS
@@ -4563,6 +5470,16 @@
       if (kind === "cm-calc")         initCmCalc(el);
       if (kind === "hash-avalanche")  initHashAvalanche(el);
       if (kind === "pareto-scatter")  initParetoScatter(el);
+      if (kind === "nn-relu")         initNnRelu(el);
+      if (kind === "nn-softmax")      initNnSoftmax(el);
+      if (kind === "nn-minibatch")    initNnMinibatch(el);
+      if (kind === "nn-optim")        initNnOptim(el);
+      if (kind === "nn-conv")         initNnConv(el);
+      if (kind === "nn-norm")         initNnNorm(el);
+      if (kind === "nn-capacity")     initNnCapacity(el);
+      if (kind === "nn-earlystop")    initNnEarlyStop(el);
+      if (kind === "nn-augsafe")      initNnAugSafe(el);
+      if (kind === "nn-smooth")       initNnSmooth(el);
     });
   });
 })();

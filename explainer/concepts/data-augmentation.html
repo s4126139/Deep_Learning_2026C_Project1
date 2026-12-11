@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Augmentation (and Spectral Safety) — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-nn">Neural Networks &amp; Training</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Data Augmentation (and Spectral Safety)</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Neural Networks &amp; Training</span>
+      <a class="tag tag-train" href="../step-5.html">Used in Steps 1 &amp; 5</a>
+    </div>
+    <h1>Data Augmentation (and Spectral Safety)</h1>
+    <p class="hero-question">Training on label-preserving copies of the images, and why the usual flips, 90° turns, shifts and brightness changes break the labels of centred Fourier spectra while a 180° turn about (16, 16) changes nothing.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Augmentation is one of the regularisers on the <a
+href="../step-5.html">Step 5</a> list: train on randomly transformed
+copies of each image so the network cannot memorise the exact pixels. It
+only works if every transformation <strong>preserves the label</strong>
+(<a href="../references.html#ref-shorten2019">Shorten &amp;
+Khoshgoftaar, 2019</a>); a transformation that turns a
+class-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+image into something that looks like class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+teaches the network wrong answers. The book’s standard choice, random
+horizontal flips and rotations (<a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson,
+2025</a>), assumes photographs. Our images are centred Fourier magnitude
+spectra, so <a href="../step-1.html">Step 1</a> checked each
+transformation against the spectrum’s geometry and the class streak
+angles before any training.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="overfitting-underfitting-capacity.html">Overfitting,
+Underfitting &amp; Model Capacity</a> · <a
+href="fourier-transform.html">Fourier Transform (1-D &amp; 2-D
+DFT)</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Step 1 measured each class’s median streak angle (an axial angle in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mi>°</mi><mo>,</mo><mn>180</mn><mi>°</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0°, 180°)</annotation></semantics></math>).
+Mirror every image left to right and every angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi><mo>−</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">180° - \theta</annotation></semantics></math>:
+the nine class medians, which all lie between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99.9</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">99.9°</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>150.7</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">150.7°</annotation></semantics></math>,
+land between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">29.3°</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80.1</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">80.1°</annotation></semantics></math>,
+inside a sector that the real data barely uses.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 262" role="img" aria-label="A half-circle of streak angles from 0 to 180 degrees. The nine class medians sit on the left between 99.9 and 150.7 degrees: e and c near 101, b at 114.9, g at 128.2, h, f and k near 138.6, a at 146.4, d at 150.7. After a left–right flip they move to the right between 29.3 and 80.1 degrees, mostly inside the sparse 15 to 75 degree sector.">
+<path d="M300,215 L464.2,171.0 A170,170 0 0 0 344.0,50.8 Z" fill="#fff6eb" stroke="#e7b778"/>
+<path d="M130,215 A170,170 0 0 1 470,215" fill="none" stroke="#8a94a6" stroke-width="1.5"/>
+<line x1="122" y1="215" x2="478" y2="215" stroke="#8a94a6"/>
+<text x="486" y="219" font-size="11" fill="#4a5263">0°</text>
+<text x="114" y="219" text-anchor="end" font-size="11" fill="#4a5263">180°</text>
+<text x="300" y="30" text-anchor="middle" font-size="11" fill="#4a5263">90°</text>
+<line x1="300" y1="45" x2="300" y2="53" stroke="#8a94a6"/>
+<text x="374" y="182" text-anchor="middle" font-size="11.5" fill="#a85400">sparse 15°–75° sector</text>
+<g stroke="#005ab5" stroke-width="2.2">
+<line x1="272.1" y1="55.4" x2="269.4" y2="39.7"/><line x1="265.5" y1="56.7" x2="262.1" y2="41.1"/><line x1="231.8" y1="68.1" x2="225.1" y2="53.5"/><line x1="199.8" y1="87.7" x2="189.9" y2="75.1"/><line x1="180.9" y1="105.1" x2="169.2" y2="94.3"/><line x1="177.7" y1="108.7" x2="165.7" y2="98.2"/><line x1="176.6" y1="110.0" x2="164.4" y2="99.6"/><line x1="165.1" y1="125.4" x2="151.7" y2="116.5"/><line x1="158.7" y1="135.7" x2="144.8" y2="127.9"/>
+</g>
+<g stroke="#c8102e" stroke-width="2.2">
+<line x1="327.9" y1="55.4" x2="330.6" y2="39.7"/><line x1="334.5" y1="56.7" x2="337.9" y2="41.1"/><line x1="368.2" y1="68.1" x2="374.9" y2="53.5"/><line x1="400.2" y1="87.7" x2="410.1" y2="75.1"/><line x1="419.1" y1="105.1" x2="430.8" y2="94.3"/><line x1="422.3" y1="108.7" x2="434.3" y2="98.2"/><line x1="423.4" y1="110.0" x2="435.6" y2="99.6"/><line x1="434.9" y1="125.4" x2="448.3" y2="116.5"/><line x1="441.3" y1="135.7" x2="455.2" y2="127.9"/>
+</g>
+<g font-size="12" font-weight="700" fill="#005ab5" text-anchor="end">
+<text x="264" y="36">e, c</text><text x="222" y="50">b</text><text x="185" y="73">g</text><text x="160" y="96">h, f, k</text><text x="145" y="116">a</text><text x="126" y="121">d</text>
+</g>
+<g font-size="12" font-weight="700" fill="#c8102e">
+<text x="336" y="36">c, e</text><text x="378" y="50">b</text><text x="415" y="73">g</text><text x="440" y="96">h, f, k</text><text x="455" y="116">a</text><text x="474" y="121">d</text>
+</g>
+<line x1="166" y1="146" x2="428" y2="146" stroke="#4a5263" stroke-width="1.3" stroke-dasharray="5,3"/>
+<path d="M428,141 L436,146 L428,151 Z" fill="#4a5263"/>
+<text x="300" y="138" text-anchor="middle" font-size="12" fill="#1b202b">flip: θ → 180° − θ (d: 150.7° → 29.3°)</text>
+<line x1="150" y1="242" x2="172" y2="242" stroke="#005ab5" stroke-width="2.5"/>
+<text x="178" y="246" font-size="12" fill="#005ab5">class medians (Step 1)</text>
+<line x1="350" y1="242" x2="372" y2="242" stroke="#c8102e" stroke-width="2.5"/>
+<text x="378" y="246" font-size="12" fill="#c8102e">after a left–right flip</text>
+</svg>
+</div>
+<figcaption>
+Step 1 class median streak angles before (blue) and after (red) a
+left–right flip. Every class moves into a range of angles that no class
+occupies; a network trained on flipped copies would learn to call
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">29°</annotation></semantics></math>
+streaks
+“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>”,
+a pattern that real
+class-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+images do not show.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>What six transformations do to one example spectrum with a streak at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>140</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">140°</annotation></semantics></math>
+through the zero-frequency centre
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+(the small cross marks the true centre).</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 214" role="img" aria-label="Six panels of the same example spectrum, a streak at 140 degrees through the centre. Original: 140 degrees. 180 degree turn about (16, 16): identical, a no-op. Left–right flip: 40 degrees, unsafe. 90 degree turn: 50 degrees, unsafe. Shift by 3 pixels: the centre peak moves off (16, 16), unsafe. Turn by 5 degrees: 145 degrees, to be tested.">
+<g font-size="12" font-weight="700" fill="#1b202b" text-anchor="middle">
+<text x="52" y="30">original</text><text x="150" y="30">180° turn</text><text x="248" y="30">L–R flip</text><text x="346" y="30">90° turn</text><text x="444" y="30">shift 3 px</text><text x="542" y="30">turn +5°</text>
+</g>
+<g fill="#1b202b" stroke="#4a5568">
+<rect x="12" y="40" width="80" height="80"/><rect x="110" y="40" width="80" height="80"/><rect x="208" y="40" width="80" height="80"/><rect x="306" y="40" width="80" height="80"/><rect x="404" y="40" width="80" height="80"/><rect x="502" y="40" width="80" height="80"/>
+</g>
+<g stroke="#f4f6f9" stroke-width="3" stroke-linecap="round" opacity="0.85">
+<line x1="26.0" y1="58.1" x2="78.0" y2="101.9"/>
+<line x1="124.0" y1="58.1" x2="176.0" y2="101.9"/>
+<line x1="274.0" y1="58.1" x2="222.0" y2="101.9"/>
+<line x1="367.9" y1="54.0" x2="324.1" y2="106.0"/>
+<line x1="433.5" y1="58.1" x2="485.5" y2="101.9"/>
+<line x1="514.1" y1="60.5" x2="569.9" y2="99.5"/>
+</g>
+<g fill="#fff"><circle cx="52" cy="80" r="4.5"/><circle cx="150" cy="80" r="4.5"/><circle cx="248" cy="80" r="4.5"/><circle cx="346" cy="80" r="4.5"/><circle cx="451.5" cy="80" r="4.5"/><circle cx="542" cy="80" r="4.5"/></g>
+<g stroke="#e69f00" stroke-width="1.4">
+<line x1="438" y1="80" x2="450" y2="80"/><line x1="444" y1="74" x2="444" y2="86"/>
+</g>
+<g font-size="11.5" fill="#4a5263" text-anchor="middle">
+<text x="52" y="138">140°</text><text x="150" y="138">140°, identical</text><text x="248" y="138">40°</text><text x="346" y="138">50°</text><text x="444" y="138">centre moved</text><text x="542" y="138">145°</text>
+</g>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<text x="52" y="158" fill="#4a5568">reference</text><text x="150" y="158" fill="#1e6b43">no-op</text><text x="248" y="158" fill="#c8102e">unsafe</text><text x="346" y="158" fill="#c8102e">unsafe</text><text x="444" y="158" fill="#c8102e">unsafe</text><text x="542" y="158" fill="#a85400">test ±5°</text>
+</g>
+<text x="300" y="186" text-anchor="middle" font-size="12" fill="#1b202b">in a centred spectrum, position is frequency and angle is orientation</text>
+<text x="300" y="204" text-anchor="middle" font-size="11.5" fill="#4a5263">(example spectrum; the orange cross marks (16, 16) where it differs from the peak)</text>
+</svg>
+</div>
+<figcaption>
+One example spectrum under six transformations. Conjugate symmetry makes
+the 180° turn about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+an exact no-op; flips and 90° turns change the streak angle that
+separates the classes; a shift moves the zero-frequency peak, which
+changes the meaning of every pixel; only small turns stay within the
+spread of each class.
+</figcaption>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>A <strong>label-preserving transformation</strong> is a map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+on images with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>y</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y(T(x)) = y(x)</annotation></semantics></math>
+for (almost) every image
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+of the task. <strong>Data augmentation</strong> replaces the training
+objective
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>∑</mo><mi>i</mi></msub><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\frac{1}{N}\sum_i \ell(f(x_i), y_i)</annotation></semantics></math>
+by its average over random transformations,
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>T</mi><mo>∼</mo><mi mathvariant="script">𝒯</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>ℓ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{1}{N}\sum_{i=1}^{N} \mathbb{E}_{T \sim \mathcal{T}}\big[\ell\big(f(T(x_i)),\, y_i\big)\big],</annotation></semantics></math></div>
+in practice by drawing a fresh
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+for each image in each batch, only during training (<a
+href="../references.html#ref-shorten2019">Shorten &amp; Khoshgoftaar,
+2019</a>). Keras augmentation layers (<code>RandomFlip</code>,
+<code>RandomRotation</code>, …) do this inside the model and are
+inactive at inference.</p>
+<p>For our images,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is the centred magnitude spectrum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>F</mi><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo></mrow><annotation encoding="application/x-tex">|F|</annotation></semantics></math>
+of a real
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+image, with zero frequency at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>.
+Conjugate symmetry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>u</mi><mo>,</mo><mi>−</mi><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mover><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo accent="true" stretchy="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">F(-u, -v) = \overline{F(u, v)}</annotation></semantics></math>
+gives
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>F</mi><msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mi>F</mi><msub><mo stretchy="false" form="prefix" lspace="0" rspace="0">|</mo><mrow><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow><mo>,</mo><mspace width="0.278em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">|F|_{i,j} = |F|_{(32 - i) \bmod 32,\; (32 - j) \bmod 32},</annotation></semantics></math></div>
+a point reflection through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>.
+A streak at axial angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi><mo>−</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">180° - \theta</annotation></semantics></math>
+under a left–right or an up–down flip,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>+</mo><mn>90</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">\theta + 90°</annotation></semantics></math>
+under a 90° turn, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">\theta + \delta</annotation></semantics></math>
+under a turn by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+(all modulo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">180°</annotation></semantics></math>).</p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<ol type="1">
+<li><strong>180° about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>.</strong>
+It maps pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mi>i</mi><mo>,</mo><mn>32</mn><mo>−</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(32 - i, 32 - j)</annotation></semantics></math>,
+which by the identity above holds the same value: the transformation
+changes no pixel at all. Step 1 measured the correlation between each
+image and its reflection as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1.0000</mn></mrow><annotation encoding="application/x-tex">r = 1.0000</annotation></semantics></math>.
+Augmenting with it adds nothing.</li>
+<li><strong>The same turn in Keras.</strong> An array turned by 180°
+maps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>31</mn><mo>−</mo><mi>i</mi><mo>,</mo><mn>31</mn><mo>−</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(31 - i, 31 - j)</annotation></semantics></math>,
+a turn about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>15.5</mn><mo>,</mo><mn>15.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(15.5, 15.5)</annotation></semantics></math>.
+That moves the peak from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mo>,</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(15, 15)</annotation></semantics></math>:
+not a no-op but a one-pixel shift. Keras’s <code>RandomRotation</code>
+pivots at the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>15.5</mn><mo>,</mo><mn>15.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(15.5, 15.5)</annotation></semantics></math>.</li>
+<li><strong>Flips.</strong> For an axial angle,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi><mo>,</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>↦</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi><mo>,</mo><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mspace width="0.1667em"></mspace><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\cos\theta, \sin\theta) \mapsto (-\cos\theta, \sin\theta)</annotation></semantics></math>
+is the angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi><mo>−</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">180° - \theta</annotation></semantics></math>;
+an up–down flip gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>θ</mi><mo>≡</mo><mn>180</mn><mi>°</mi><mo>−</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">-\theta \equiv 180° - \theta</annotation></semantics></math>
+too. Class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>’s
+median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>150.7</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">150.7°</annotation></semantics></math>
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">29.3°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>114.9</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">114.9°</annotation></semantics></math>)
+becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65.1</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">65.1°</annotation></semantics></math>.</li>
+<li><strong>Shifts.</strong> In a centred spectrum pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+holds frequency
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>16</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i - 16, j - 16)</annotation></semantics></math>.
+Shifting the array by 3 pixels relabels every frequency: the
+zero-frequency peak, which is the brightest pixel of every image, ends
+up at a frequency of 3 cycles.</li>
+<li><strong>Brightness and contrast.</strong> Every image has minimum
+exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+and maximum exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+(asserted in the report notebook), with the maximum at the centre.
+Adding a constant or rescaling breaks that invariant, so the network
+would see inputs that never occur at test time.</li>
+</ol>
+<details>
+<summary>Go deeper: when is a small rotation safe enough to test?</summary>
+<p>A turn by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+moves every streak angle by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>.
+The Step 1 class medians are only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">0.6°</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">13.3°</annotation></semantics></math>
+apart (consecutive gaps), so a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">5°</annotation></semantics></math>
+turn moves some class medians past their neighbours’. That does not by
+itself change labels, because the classes are not separated by their
+medians: within each class the streak angles spread over tens of degrees
+(interquartile ranges
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">24°</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>42</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">42°</annotation></semantics></math>),
+so a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">5°</annotation></semantics></math>
+turn keeps an image well inside the spread of its own class. Whether
+that helps the network or blurs a fine angular cue can only be measured,
+which is why the table says “test carefully” and Step 5 compares it
+against no augmentation on the same seeds. A turn also has to pivot at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+and resample the grid; interpolation blurs the sharp central peak
+slightly, and corners rotate in from outside the image. Mild noise has a
+similar caveat: random noise breaks the exact point symmetry unless it
+is symmetrised,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><msub><mi>n</mi><mtext mathvariant="normal">reflected</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tfrac{1}{2}(n + n_{\text{reflected}})</annotation></semantics></math>,
+and clipped back to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>.</p>
+</details>
+<h2
+id="worked-example-project-1-the-step-1-augmentation-safety-table">7.
+Worked example (Project 1, the Step 1 augmentation-safety table)</h2>
+<p>The table produced in <a href="../step-1.html">Step 1</a> from the
+class medians and the symmetry check, copied exactly:</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Transform</th>
+<th>Evidence</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>180° reflect <code>(16, 16)</code></td>
+<td>Already exact (<code>r = 1.0000</code>)</td>
+<td><strong>No-op; skip</strong></td>
+</tr>
+<tr>
+<td>L–R / U–D flip</td>
+<td>Sends <code>b, g</code>, and the five diagonal medians
+(<code>115°–151°</code>) to <code>29°–65°</code>, inside the sparse
+<code>15°–75°</code> sector</td>
+<td><strong>Unsafe</strong></td>
+</tr>
+<tr>
+<td>90° rotation</td>
+<td>Turns <code>e, c</code> (≈100°) to ≈10°, where <code>a</code> and
+<code>d</code> already have 23%–26% of their images</td>
+<td><strong>Unsafe</strong></td>
+</tr>
+<tr>
+<td>Translation / shift</td>
+<td>Moves constant peak off <code>(16, 16)</code></td>
+<td><strong>Unsafe</strong></td>
+</tr>
+<tr>
+<td>Brightness / contrast</td>
+<td>Breaks exact <code>[0, 1]</code> scaling</td>
+<td><strong>Unsafe as-is</strong></td>
+</tr>
+<tr>
+<td>Small rotation <code>(16, 16)</code></td>
+<td>Within-class spread is tens of degrees (IQRs 24°–42°), so a few
+degrees stay inside each class; Keras pivots
+<code>(15.5, 15.5)</code></td>
+<td><strong>Test carefully (±5°)</strong></td>
+</tr>
+<tr>
+<td>Zoom / mild noise</td>
+<td>Rescales texture / breaks symmetry unless symmetrised</td>
+<td><strong>Test in Step 5</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Checking two rows by hand with the class medians:</p>
+<ol type="1">
+<li><strong>Flip.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>180</mn><mi>°</mi><mo>−</mo><mn>114.9</mn><mi>°</mi><mo>=</mo><mn>65.1</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">180° - 114.9° = 65.1°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>51.8</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">51.8°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>,</mo><mi>f</mi><mo>,</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">h, f, k</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>42.7</mn><mi>°</mi><mo>,</mo><mn>41.0</mn><mi>°</mi><mo>,</mo><mn>40.4</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">42.7°, 41.0°, 40.4°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>33.6</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">33.6°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">29.3°</annotation></semantics></math>.
+All seven land in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>29</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">29°</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">65°</annotation></semantics></math>,
+inside the sparse
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">15°</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>75</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">75°</annotation></semantics></math>
+sector.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+land at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80.1</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">80.1°</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>77.7</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">77.7°</annotation></semantics></math>,
+just outside it but where no class median lies.</li>
+<li><strong>90° turn.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99.9</mn><mi>°</mi><mo>+</mo><mn>90</mn><mi>°</mi><mo>=</mo><mn>189.9</mn><mi>°</mi><mo>≡</mo><mn>9.9</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">99.9° + 90° = 189.9° \equiv 9.9°</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>192.3</mn><mi>°</mi><mo>≡</mo><mn>12.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">192.3° \equiv 12.3°</annotation></semantics></math>.
+Near-horizontal streaks are where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+already have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>23.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">23.0\%</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">26.2\%</annotation></semantics></math>
+of their images, so turned
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+images would look like a known part of classes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>.</li>
+</ol>
+<p>So only small turns about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+and symmetrised mild noise remain as Step 5 candidates; the 180° turn is
+skipped because it is already built into the data.</p>
+<h2 id="try-it-augmentation-safety-dial">8. Try it: Augmentation Safety
+Dial</h2>
+<div>
+<section class="widget-card" data-widget="nn-augsafe">
+  <div class="widget-head">
+    <h3>Augmentation Safety Dial</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Pick <i>180° about (16, 16)</i>: which class medians move? Then try <i>left–right flip</i> and <i>90° turn</i> and press <i>Play</i> to watch the medians travel. How far can the small-rotation slider go before a class median passes its neighbour's?</p>
+  <div class="widget-controls" role="group" aria-label="Transformation">
+    <button type="button" class="btn" data-nn-set="tf:none">None</button>
+    <button type="button" class="btn" data-nn-set="tf:r180">180° about (16, 16)</button>
+    <button type="button" class="btn" data-nn-set="tf:lr">Left–right flip</button>
+    <button type="button" class="btn" data-nn-set="tf:ud">Up–down flip</button>
+    <button type="button" class="btn" data-nn-set="tf:r90">90° turn</button>
+    <button type="button" class="btn" data-nn-set="tf:small">Small turn</button>
+  </div>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="au-d"><span>Small turn δ (degrees):</span> <span data-nn-out="delta"></span></label>
+      <input id="au-d" type="range" min="-15" max="15" step="1" value="5" data-nn="delta">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="flip">Flip (unsafe)</button>
+    <button type="button" class="btn" data-nn-preset="turn90">90° turn (unsafe)</button>
+    <button type="button" class="btn" data-nn-preset="noop">180° (no-op)</button>
+    <button type="button" class="btn" data-nn-preset="small">±5° candidate</button>
+  </div>
+  <div class="nn-plot" tabindex="0" aria-label="Half-circle of streak angles with the nine class medians before and after the transformation. Use the left and right arrow keys to step the animation.">
+    <svg class="nn-svg" role="img" aria-label="Class median streak angles on a half-circle from 0 to 180 degrees, original and transformed"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Animate the transformation">
+    <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-nn-step="1">Next ▶</button>
+  </div>
+  <p class="nn-step" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> A transformation is safe only if it keeps every class where that class lives. On these spectra the 180° turn about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math> is already in the data, flips and 90° turns move the classes into empty or foreign angles, and only turns of a few degrees stay inside each class's spread.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A random 32 x 32 image and its centred magnitude spectrum (zero frequency at (16, 16))</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3007</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>spec <span class="op">=</span> np.<span class="bu">abs</span>(np.fft.fftshift(np.fft.fft2(rng.random((<span class="dv">32</span>, <span class="dv">32</span>)))))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> (<span class="dv">32</span> <span class="op">-</span> np.arange(<span class="dv">32</span>)) <span class="op">%</span> <span class="dv">32</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>about_16 <span class="op">=</span> spec[np.ix_(idx, idx)]        <span class="co"># point reflection through (16, 16)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>about_15_5 <span class="op">=</span> np.rot90(spec, <span class="dv">2</span>)           <span class="co"># a plain 180-degree turn of the array</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;180 deg about (16, 16) changes nothing:&quot;</span>, np.allclose(about_16, spec))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;180 deg about (15.5, 15.5) changes nothing:&quot;</span>, np.allclose(about_15_5, spec),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;| peak moves to&quot;</span>, <span class="bu">tuple</span>(<span class="bu">int</span>(v) <span class="cf">for</span> v <span class="kw">in</span> np.unravel_index(np.argmax(about_15_5), spec.shape)))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1 class median streak angles (axial, degrees in [0, 180))</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>medians <span class="op">=</span> {<span class="st">&quot;e&quot;</span>: <span class="fl">99.9</span>, <span class="st">&quot;c&quot;</span>: <span class="fl">102.3</span>, <span class="st">&quot;b&quot;</span>: <span class="fl">114.9</span>, <span class="st">&quot;g&quot;</span>: <span class="fl">128.2</span>, <span class="st">&quot;h&quot;</span>: <span class="fl">137.3</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;f&quot;</span>: <span class="fl">139.0</span>, <span class="st">&quot;k&quot;</span>: <span class="fl">139.6</span>, <span class="st">&quot;a&quot;</span>: <span class="fl">146.4</span>, <span class="st">&quot;d&quot;</span>: <span class="fl">150.7</span>}</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>flip <span class="op">=</span> {c: <span class="bu">round</span>((<span class="dv">180</span> <span class="op">-</span> t) <span class="op">%</span> <span class="dv">180</span>, <span class="dv">1</span>) <span class="cf">for</span> c, t <span class="kw">in</span> medians.items()}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>turn90 <span class="op">=</span> {c: <span class="bu">round</span>((t <span class="op">+</span> <span class="dv">90</span>) <span class="op">%</span> <span class="dv">180</span>, <span class="dv">1</span>) <span class="cf">for</span> c, t <span class="kw">in</span> medians.items()}</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;left-right flip:&quot;</span>, flip[<span class="st">&quot;b&quot;</span>], <span class="st">&quot;to&quot;</span>, flip[<span class="st">&quot;d&quot;</span>], <span class="st">&quot;| 90-degree turn of e, c:&quot;</span>, turn90[<span class="st">&quot;e&quot;</span>], turn90[<span class="st">&quot;c&quot;</span>])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 180 deg about (16, 16) changes nothing: True</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 180 deg about (15.5, 15.5) changes nothing: False | peak moves to (15, 15)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># left-right flip: 65.1 to 29.3 | 90-degree turn of e, c: 9.9 12.3</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Flips are always safe for images.”</strong> They are for
+most photographs; for spectra whose classes differ by streak angle, a
+flip maps an angle to its mirror image and so to the wrong class or to
+no class.</li>
+<li><strong>“A 180° turn is a strong augmentation.”</strong> On a
+centred magnitude spectrum it is the identity, provided it pivots at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>;
+pivoting at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>15.5</mn><mo>,</mo><mn>15.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(15.5, 15.5)</annotation></semantics></math>,
+as array turns and Keras do, makes it a one-pixel shift instead.</li>
+<li><strong>“Augmentation is applied to the validation and test images
+too.”</strong> It is a training-time regulariser; Keras augmentation
+layers are inactive at inference, and validation and test images are
+never transformed.</li>
+<li><strong>“More augmentation always means less overfitting.”</strong>
+Only label-preserving augmentation regularises; label-breaking
+augmentation adds label noise, which Project 1 already has about 10%
+of.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Which pixel holds the same value as pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10, 20)</annotation></semantics></math>
+in every spectrum, and why?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow><mo>,</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>22</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">((32 - 10) \bmod 32,\, (32 - 20) \bmod 32) = (22, 12)</annotation></semantics></math>,
+by conjugate symmetry of the DFT of a real image: the frequency
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>6</mn><mo>,</mo><mi>+</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-6, +4)</annotation></semantics></math>
+is the conjugate of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>+</mi><mn>6</mn><mo>,</mo><mi>−</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(+6, -4)</annotation></semantics></math>,
+and both have the same magnitude.</p>
+</details>
+<details>
+<summary>Exercise 2: A turn by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>8</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">+8°</annotation></semantics></math>
+is applied. Which class median would land closest to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>’s
+original median
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>139.6</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">139.6°</annotation></semantics></math>)?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128.2</mn><mi>°</mi><mo>+</mo><mn>8</mn><mi>°</mi><mo>=</mo><mn>136.2</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">128.2° + 8° = 136.2°</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.4</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">3.4°</annotation></semantics></math>
+away;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+moves to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>145.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">145.3°</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.7</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">5.7°</annotation></semantics></math>
+away. Class medians are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.6</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">0.6°</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13.3</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">13.3°</annotation></semantics></math>
+apart, so even an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>°</mi></mrow><annotation encoding="application/x-tex">8°</annotation></semantics></math>
+turn reorders them, which is why only a few degrees are proposed for
+testing.</p>
+</details>
+<details>
+<summary>Exercise 3: Why is “brightness ×0.9” unsafe as-is, but “brightness
+×0.9 followed by re-normalising the maximum to 1” a no-op?</summary>
+<p>Scaling by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9</mn><annotation encoding="application/x-tex">0.9</annotation></semantics></math>
+makes the maximum
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9</mn><annotation encoding="application/x-tex">0.9</annotation></semantics></math>,
+a value no real image has. Re-normalising divides by the new maximum and
+undoes the scaling exactly, so the image is unchanged; brightness
+changes are either out of distribution or nothing at all.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-shorten2019">Shorten &amp;
+Khoshgoftaar (2019)</a> (augmentation must preserve labels) · <a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a> (Keras augmentation layers inside the model) · <a
+href="../references.html#ref-gonzalez2018">Gonzalez &amp; Woods
+(2018)</a> (centred spectrum, conjugate symmetry) · Step 1
+augmentation-safety table (<a href="../step-1.html">Step 1</a>); Step 5
+candidates (<a href="../step-5.html">Step 5</a>).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="early-stopping.html">← Previous in Neural Networks &amp; Training: Early Stopping &amp; Checkpointing</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="label-smoothing.html">Next in Neural Networks &amp; Training: Label Smoothing →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

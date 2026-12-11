@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dense Layers &amp; Activation Functions — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-nn">Neural Networks &amp; Training</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Dense Layers &amp; Activation Functions</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Neural Networks &amp; Training</span>
+      <a class="tag tag-train" href="../step-3.html">Used in Step 3</a>
+    </div>
+    <h1>Dense Layers &amp; Activation Functions</h1>
+    <p class="hero-question">A dense layer is one matrix product plus a bias; ReLU between layers is what stops a deep stack collapsing into a single linear map.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>The <a href="../step-3.html">Step 3</a> baseline ladder climbs from a
+<strong>linear softmax on the 1,024 pixels</strong> (rung 2) to a
+<strong>one-hidden-layer dense network</strong> (rung 3) before any
+convolution is tried. Each rung must earn its extra parameters, because
+trainable parameters are one of the two efficiency measures the project
+ranks. This page shows exactly what a <code>Dense</code> layer computes,
+how many parameters it costs on a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+spectrum, and why the hidden layer only adds expressive power when an
+activation such as ReLU sits between the two matrix products (<a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson,
+2025</a>).</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="vectors-dot-product-cosine.html">Vectors, Dot Product &amp;
+Cosine</a> · <a href="matrices-covariance-svd.html">Matrices,
+Covariance, Eigen &amp; SVD</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>Take an input with three values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.2</mn><mo>,</mo><mn>0.5</mn><mo>,</mo><mn>0.9</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x = (0.2, 0.5, 0.9)</annotation></semantics></math>
+and a dense layer with two units. Each unit takes one dot product of its
+weight row with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+adds its bias, and passes the result through ReLU, which keeps positive
+numbers and replaces negative ones by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 236" role="img" aria-label="A 2 by 3 weight matrix W with rows 1.0, −2.0, 0.5 and −1.0, 1.0, 1.0 multiplies the input column x = 0.2, 0.5, 0.9; adding the bias 0.1, 0.2 gives z = −0.25, 1.4; ReLU clips −0.25 to 0 and keeps 1.4.">
+<text x="93" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#005ab5">W (2 × 3)</text>
+<text x="213" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568">x (3 × 1)</text>
+<text x="291" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568">b</text>
+<text x="376" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1b202b">z = Wx + b</text>
+<text x="516" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1b202b">h = ReLU(z)</text>
+<rect x="24" y="80" width="46" height="30" fill="#eef5fc" stroke="#005ab5"/>
+<rect x="70" y="80" width="46" height="30" fill="#eef5fc" stroke="#005ab5"/>
+<rect x="116" y="80" width="46" height="30" fill="#eef5fc" stroke="#005ab5"/>
+<rect x="24" y="110" width="46" height="30" fill="#e3ecf7" stroke="#005ab5"/>
+<rect x="70" y="110" width="46" height="30" fill="#e3ecf7" stroke="#005ab5"/>
+<rect x="116" y="110" width="46" height="30" fill="#e3ecf7" stroke="#005ab5"/>
+<text x="47" y="100" text-anchor="middle" font-size="12.5" fill="#1b202b">1.0</text>
+<text x="93" y="100" text-anchor="middle" font-size="12.5" fill="#1b202b">−2.0</text>
+<text x="139" y="100" text-anchor="middle" font-size="12.5" fill="#1b202b">0.5</text>
+<text x="47" y="130" text-anchor="middle" font-size="12.5" fill="#1b202b">−1.0</text>
+<text x="93" y="130" text-anchor="middle" font-size="12.5" fill="#1b202b">1.0</text>
+<text x="139" y="130" text-anchor="middle" font-size="12.5" fill="#1b202b">1.0</text>
+<text x="176" y="115" text-anchor="middle" font-size="15" fill="#4a5263">·</text>
+<rect x="190" y="65" width="46" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<rect x="190" y="95" width="46" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<rect x="190" y="125" width="46" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="213" y="85" text-anchor="middle" font-size="12.5" fill="#1b202b">0.2</text>
+<text x="213" y="115" text-anchor="middle" font-size="12.5" fill="#1b202b">0.5</text>
+<text x="213" y="145" text-anchor="middle" font-size="12.5" fill="#1b202b">0.9</text>
+<text x="252" y="116" text-anchor="middle" font-size="15" fill="#4a5263">+</text>
+<rect x="268" y="80" width="46" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<rect x="268" y="110" width="46" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<text x="291" y="100" text-anchor="middle" font-size="12.5" fill="#1b202b">0.1</text>
+<text x="291" y="130" text-anchor="middle" font-size="12.5" fill="#1b202b">0.2</text>
+<text x="330" y="116" text-anchor="middle" font-size="15" fill="#4a5263">=</text>
+<rect x="346" y="80" width="60" height="30" fill="#fdf1f3" stroke="#c8102e"/>
+<rect x="346" y="110" width="60" height="30" fill="#eef7f1" stroke="#1e6b43"/>
+<text x="376" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c8102e">−0.25</text>
+<text x="376" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e6b43">1.4</text>
+<line x1="416" y1="110" x2="476" y2="110" stroke="#4a5263" stroke-width="1.5"/>
+<path d="M476,105 L484,110 L476,115 Z" fill="#4a5263"/>
+<text x="446" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#4a5263">ReLU</text>
+<rect x="486" y="80" width="60" height="30" fill="#f0f2f5" stroke="#4a5568"/>
+<rect x="486" y="110" width="60" height="30" fill="#eef7f1" stroke="#1e6b43"/>
+<text x="516" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4a5568">0</text>
+<text x="516" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e6b43">1.4</text>
+<text x="556" y="100" font-size="11" fill="#c8102e">clipped</text>
+<text x="556" y="130" font-size="11" fill="#1e6b43">kept</text>
+<text x="24" y="186" font-size="12" fill="#1b202b">unit 1: 1.0 × 0.2 − 2.0 × 0.5 + 0.5 × 0.9 + 0.1 = −0.25 → ReLU gives 0</text>
+<text x="24" y="208" font-size="12" fill="#1b202b">unit 2: −1.0 × 0.2 + 1.0 × 0.5 + 1.0 × 0.9 + 0.2 = 1.4 → ReLU gives 1.4</text>
+<text x="24" y="230" font-size="11" fill="#4a5263">2 × 3 weights + 2 biases = 8 trainable parameters</text>
+</svg>
+</div>
+<figcaption>
+One dense layer: each row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+is one unit. The matrix product gives the pre-activations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>;
+ReLU zeroes the negative one and passes the positive one unchanged.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>Without an activation, two layers in a row are still one
+straight-line map. Composing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_1(x) = 2x + 1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>3</mn><mi>u</mi><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">f_2(u) = -3u + 4</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_2(f_1(x)) = -6x + 1</annotation></semantics></math>:
+depth bought nothing. Put ReLU between them and the line bends where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2x + 1</annotation></semantics></math>
+crosses zero.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 250" role="img" aria-label="Left panel: linear then linear gives the single straight line −6x + 1 over x from −2 to 1. Right panel: linear, ReLU, linear gives a flat line at 4 for x below −0.5, then a line of slope −6, with a kink at x = −0.5.">
+<text x="160" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#4a5568">linear → linear</text>
+<text x="450" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#005ab5">linear → ReLU → linear</text>
+<line x1="40" y1="155" x2="280" y2="155" stroke="#dce2eb"/>
+<line x1="330" y1="155" x2="570" y2="155" stroke="#dce2eb"/>
+<line x1="40" y1="200" x2="280" y2="200" stroke="#8a94a6"/>
+<line x1="40" y1="45" x2="40" y2="200" stroke="#8a94a6"/>
+<line x1="330" y1="200" x2="570" y2="200" stroke="#8a94a6"/>
+<line x1="330" y1="45" x2="330" y2="200" stroke="#8a94a6"/>
+<text x="34" y="159" text-anchor="end" font-size="11" fill="#4a5263">0</text>
+<text x="34" y="121.5" text-anchor="end" font-size="11" fill="#4a5263">5</text>
+<text x="34" y="84" text-anchor="end" font-size="11" fill="#4a5263">10</text>
+<text x="324" y="159" text-anchor="end" font-size="11" fill="#4a5263">0</text>
+<text x="324" y="121.5" text-anchor="end" font-size="11" fill="#4a5263">5</text>
+<text x="324" y="84" text-anchor="end" font-size="11" fill="#4a5263">10</text>
+<text x="40" y="215" text-anchor="middle" font-size="11" fill="#4a5263">−2</text>
+<text x="120" y="215" text-anchor="middle" font-size="11" fill="#4a5263">−1</text>
+<text x="200" y="215" text-anchor="middle" font-size="11" fill="#4a5263">0</text>
+<text x="280" y="215" text-anchor="middle" font-size="11" fill="#4a5263">1</text>
+<text x="330" y="215" text-anchor="middle" font-size="11" fill="#4a5263">−2</text>
+<text x="410" y="215" text-anchor="middle" font-size="11" fill="#4a5263">−1</text>
+<text x="490" y="215" text-anchor="middle" font-size="11" fill="#4a5263">0</text>
+<text x="570" y="215" text-anchor="middle" font-size="11" fill="#4a5263">1</text>
+<line x1="40" y1="57.5" x2="280" y2="192.5" stroke="#4a5568" stroke-width="2.4"/>
+<polyline points="330,125 450,125 570,192.5" fill="none" stroke="#005ab5" stroke-width="2.4"/>
+<circle cx="450" cy="125" r="5" fill="#c8102e" stroke="#fff" stroke-width="1.5"/>
+<text x="450" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#c8102e">kink at x = −0.5</text>
+<text x="150" y="80" font-size="12.5" font-weight="700" fill="#4a5568">−6x + 1</text>
+<text x="352" y="146" font-size="12" fill="#005ab5">flat: ReLU outputs 0</text>
+<text x="522" y="140" font-size="12" fill="#005ab5">slope −6</text>
+<text x="160" y="240" text-anchor="middle" font-size="12" fill="#1b202b">one straight line, at any depth</text>
+<text x="450" y="240" text-anchor="middle" font-size="12" fill="#1b202b">each ReLU adds at most one bend</text>
+</svg>
+</div>
+<figcaption>
+The same two affine maps with and without ReLU between them. The input
+runs along the horizontal axis and the output up the vertical one.
+Without ReLU the composition is the line
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-6x + 1</annotation></semantics></math>;
+with ReLU it is flat until
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2x + 1 = 0</annotation></semantics></math>,
+then follows the slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">-6</annotation></semantics></math>.
+</figcaption>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p>A <strong>dense</strong> (fully connected) layer with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+inputs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+units maps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">x \in \mathbb{R}^n</annotation></semantics></math>
+to
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>=</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup><mo>,</mo><mspace width="0.278em"></mspace><mi>b</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>m</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">h = \phi(z), \qquad z = Wx + b, \qquad W \in \mathbb{R}^{m \times n},\; b \in \mathbb{R}^m,</annotation></semantics></math></div>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+holds one row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+weights per unit,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+holds one bias per unit,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+is the vector of <strong>pre-activations</strong>, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>
+is an <strong>activation function</strong> applied to each entry
+separately. The <strong>rectified linear unit</strong> is
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ReLU</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mfrac><mi>d</mi><mrow><mi>d</mi><mi>z</mi></mrow></mfrac><mrow><mi mathvariant="normal">ReLU</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>z</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>z</mi><mo>&lt;</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\operatorname{ReLU}(z) = \max(0, z), \qquad \frac{d}{dz}\operatorname{ReLU}(z) = \begin{cases} 1 &amp; z &gt; 0 \\ 0 &amp; z &lt; 0. \end{cases}</annotation></semantics></math></div>
+The layer has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(n + 1)</annotation></semantics></math>
+trainable parameters
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math>
+weights and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+biases) and costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math>
+multiply-adds per input. A network stacks such layers:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>ϕ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>W</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><msup><mi>h</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>+</mo><msup><mi>b</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>ℓ</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h^{(\ell)} = \phi\big(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)}\big)</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">h^{(0)} = x</annotation></semantics></math>;
+the last layer of a classifier uses softmax instead of ReLU (<a
+href="softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a>).</p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<ol type="1">
+<li>Two dense layers without an activation compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">W_2(W_1 x + b_1) + b_2</annotation></semantics></math>.</li>
+<li>Distribute the outer product over the sum:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">W_2 W_1 x + W_2 b_1 + b_2</annotation></semantics></math>.</li>
+<li>Name the products:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">W = W_2 W_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">b = W_2 b_1 + b_2</annotation></semantics></math>.
+The stack is the single affine map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Wx + b</annotation></semantics></math>.</li>
+<li>By induction, any depth of activation-free layers collapses to one
+affine map, and the rank of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+is at most the smallest layer width. For a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>→</mo><mn>128</mn><mo>→</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1{,}024 \to 128 \to 9</annotation></semantics></math>
+stack,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+is a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">9 \times 1{,}024</annotation></semantics></math>
+matrix of rank at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math>,
+exactly what the linear softmax rung already learns.</li>
+<li>With ReLU in between, step 2 fails:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>⋅</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(0, \cdot)</annotation></semantics></math>
+does not distribute over sums, so the composition is no longer
+affine.</li>
+</ol>
+<details>
+<summary>Go deeper: ReLU networks are piecewise linear, one bend per unit in
+one dimension</summary>
+<p>For a scalar input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+hidden ReLU units, the output is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>c</mi><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><msub><mi>v</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>w</mi><mi>i</mi></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y(x) = c + \sum_{i=1}^{m} v_i \max(0, w_i x + b_i)</annotation></semantics></math>.
+Unit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+is either
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+or the line
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>i</mi></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v_i(w_i x + b_i)</annotation></semantics></math>,
+and it switches at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>−</mi><msub><mi>b</mi><mi>i</mi></msub><mi>/</mi><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x = -b_i / w_i</annotation></semantics></math>.
+Between consecutive switch points every unit is fixed in its state, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is linear there; at the switch point of unit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+the slope of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+jumps by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">v_i w_i</annotation></semantics></math>.
+Hence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+units give at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+bends and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m + 1</annotation></semantics></math>
+straight pieces, and adding units adds pieces. With enough pieces a ReLU
+network can follow any continuous curve on a closed interval as closely
+as wanted; in many input dimensions the pieces become polytopes cut out
+by hyperplanes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_i^\top x + b_i = 0</annotation></semantics></math>.</p>
+<p>The derivative of ReLU is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z &lt; 0</annotation></semantics></math>,
+so a unit whose pre-activation is negative for every training image
+passes no gradient back and stops learning (a “dead” unit). At exactly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z = 0</annotation></semantics></math>
+the derivative is undefined; frameworks use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+there, which never matters in practice because exact zeros have
+probability zero for float inputs.</p>
+</details>
+<h2 id="worked-example-project-1-parameter-counts-on-32-32-spectra">7.
+Worked example (Project 1, parameter counts on 32 × 32 spectra)</h2>
+<p>A <code>Flatten</code> layer turns one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>
+spectrum into a vector of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>1,024</mn></mrow><annotation encoding="application/x-tex">32 \times 32 = 1{,}024</annotation></semantics></math>
+values. These are architectural hand counts, not training results:</p>
+<ol type="1">
+<li><strong>Linear softmax (rung 2):</strong> one dense layer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>→</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1{,}024 \to 9</annotation></semantics></math>
+has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>9,225</mn></mrow><annotation encoding="application/x-tex">1{,}024 \times 9 + 9 = 9{,}225</annotation></semantics></math>
+trainable parameters,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.44</mn><annotation encoding="application/x-tex">0.44</annotation></semantics></math>
+per training image
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9,225</mn><mi>/</mi><mn>20,996</mn></mrow><annotation encoding="application/x-tex">9{,}225 / 20{,}996</annotation></semantics></math>).</li>
+<li><strong>One hidden layer of width 128</strong> (an example width;
+Step 3 screens several): the hidden layer has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>×</mo><mn>128</mn><mo>+</mo><mn>128</mn><mo>=</mo><mn>131,200</mn></mrow><annotation encoding="application/x-tex">1{,}024 \times 128 + 128 = 131{,}200</annotation></semantics></math>
+parameters and the output layer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>128</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>1,161</mn></mrow><annotation encoding="application/x-tex">128 \times 9 + 9 = 1{,}161</annotation></semantics></math>,
+so the network has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>132,361</mn></mrow><annotation encoding="application/x-tex">132{,}361</annotation></semantics></math>,
+which is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>14.3</mn><annotation encoding="application/x-tex">14.3</annotation></semantics></math>
+times the linear rung and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6.30</mn><annotation encoding="application/x-tex">6.30</annotation></semantics></math>
+parameters per training image.</li>
+<li><strong>General width
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1,024</mn><mi>w</mi><mo>+</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mi>w</mi><mo>+</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1,034</mn><mspace width="0.167em"></mspace><mi>w</mi><mo>+</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">(1{,}024 w + w) + (9w + 9) = 1{,}034\,w + 9</annotation></semantics></math>
+parameters and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,033</mn><mspace width="0.167em"></mspace><mi>w</mi></mrow><annotation encoding="application/x-tex">1{,}033\,w</annotation></semantics></math>
+multiply-adds per image.</li>
+</ol>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Hidden width
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></th>
+<th style="text-align: right;">Trainable parameters</th>
+<th style="text-align: right;">Multiply-adds per image</th>
+<th style="text-align: right;">Parameters per training image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">none (linear)</td>
+<td style="text-align: right;">9,225</td>
+<td style="text-align: right;">9,216</td>
+<td style="text-align: right;">0.44</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">33,097</td>
+<td style="text-align: right;">33,056</td>
+<td style="text-align: right;">1.58</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">66,185</td>
+<td style="text-align: right;">66,112</td>
+<td style="text-align: right;">3.15</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">132,361</td>
+<td style="text-align: right;">132,224</td>
+<td style="text-align: right;">6.30</td>
+</tr>
+<tr>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">264,713</td>
+<td style="text-align: right;">264,448</td>
+<td style="text-align: right;">12.61</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>Normalization(axis=None)</code> layer in front adds three
+non-trainable values (its mean, variance, and count; checked in Keras
+3.15.1), so it changes none of these trainable counts. Without ReLU the
+width-128 network would spend
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>132,361</mn></mrow><annotation encoding="application/x-tex">132{,}361</annotation></semantics></math>
+parameters on a map that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9,225</mn></mrow><annotation encoding="application/x-tex">9{,}225</annotation></semantics></math>
+parameters express exactly (Section 6).</p>
+<h2 id="try-it-relu-kink-builder">8. Try it: ReLU Kink Builder</h2>
+<div>
+<section class="widget-card" data-widget="nn-relu">
+  <div class="widget-head">
+    <h3>ReLU Kink Builder</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> Choose <i>Linear stack</i>: four hidden units feed one output. How many bends will the output curve have? Then switch to ReLU and press <i>Play</i> to add the units one at a time.</p>
+  <div class="widget-controls" role="group" aria-label="Activation between the layers">
+    <button type="button" class="btn" data-nn-set="act:linear">No activation (linear)</button>
+    <button type="button" class="btn" data-nn-set="act:relu">ReLU</button>
+  </div>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="nr-units"><span>Hidden units in the sum:</span> <span data-nn-out="units"></span></label>
+      <input id="nr-units" type="range" min="1" max="6" step="1" value="4" data-nn="units">
+    </div>
+    <div class="control-group">
+      <label for="nr-h"><span>Hidden width on 1,024 inputs:</span> <span data-nn-out="h"></span></label>
+      <input id="nr-h" type="range" min="1" max="512" step="1" value="128" data-nn="h">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="lin">Linear stack (4 units)</button>
+    <button type="button" class="btn" data-nn-preset="hinge">1 ReLU unit</button>
+    <button type="button" class="btn" data-nn-preset="zig">4 ReLU units</button>
+    <button type="button" class="btn" data-nn-preset="six">6 ReLU units</button>
+  </div>
+  <div class="nn-plot" tabindex="0" aria-label="Output of the network over inputs x from −3 to 3. Use the left and right arrow keys to add or remove units.">
+    <svg class="nn-svg" role="img" aria-label="Each hidden unit's contribution as a thin line and their sum as a thick line"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Build the sum one unit at a time">
+    <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-nn-step="1">Next ▶</button>
+  </div>
+  <p class="nn-step" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> Without an activation, any number of units adds up to one straight line, so extra width and depth buy nothing. Each ReLU unit switches on at its own point and adds one bend, which is where a hidden layer's extra parameters become extra expressive power.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One dense layer: 3 inputs -&gt; 2 ReLU units (Section 3)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> np.array([[<span class="fl">1.0</span>, <span class="op">-</span><span class="fl">2.0</span>, <span class="fl">0.5</span>], [<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>, <span class="fl">1.0</span>]])</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="fl">0.1</span>, <span class="fl">0.2</span>])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> W <span class="op">@</span> x <span class="op">+</span> b</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> np.maximum(<span class="fl">0.0</span>, z)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;z =&quot;</span>, [<span class="bu">round</span>(<span class="bu">float</span>(v), <span class="dv">4</span>) <span class="cf">for</span> v <span class="kw">in</span> z], <span class="st">&quot; h =&quot;</span>, [<span class="bu">round</span>(<span class="bu">float</span>(v), <span class="dv">4</span>) <span class="cf">for</span> v <span class="kw">in</span> h])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Two linear layers 1,024 -&gt; 128 -&gt; 9 collapse into one 9 x 1,024 layer</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>W1, b1 <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">128</span>, <span class="dv">1024</span>)), rng.normal(size<span class="op">=</span><span class="dv">128</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>W2, b2 <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">128</span>)), rng.normal(size<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> rng.random((<span class="dv">5</span>, <span class="dv">1024</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>stacked <span class="op">=</span> (X <span class="op">@</span> W1.T <span class="op">+</span> b1) <span class="op">@</span> W2.T <span class="op">+</span> b2</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>W_eq, b_eq <span class="op">=</span> W2 <span class="op">@</span> W1, W2 <span class="op">@</span> b1 <span class="op">+</span> b2</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;same outputs:&quot;</span>, np.allclose(stacked, X <span class="op">@</span> W_eq.T <span class="op">+</span> b_eq), <span class="st">&quot; rank:&quot;</span>, np.linalg.matrix_rank(W_eq))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Parameter counts on Project 1&#39;s 32 x 32 = 1,024 inputs and 9 classes</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> width <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">128</span>):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">1024</span> <span class="op">*</span> <span class="dv">9</span> <span class="op">+</span> <span class="dv">9</span> <span class="cf">if</span> width <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> (<span class="dv">1024</span> <span class="op">*</span> width <span class="op">+</span> width) <span class="op">+</span> (width <span class="op">*</span> <span class="dv">9</span> <span class="op">+</span> <span class="dv">9</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;hidden width </span><span class="sc">{</span>width<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>n<span class="sc">:,}</span><span class="ss"> trainable parameters&quot;</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># z = [-0.25, 1.4]  h = [0.0, 1.4]</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># same outputs: True  rank: 9</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># hidden width 0: 9,225 trainable parameters</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># hidden width 128: 132,361 trainable parameters</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“A deeper dense network is always more expressive.”</strong>
+Only with a non-linearity between the layers. Activation-free layers
+collapse to one affine map (Section 6).</li>
+<li><strong>“ReLU is linear because each piece is a line.”</strong> It
+is piecewise linear: the bend at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+is exactly what breaks the collapse.</li>
+<li><strong>“Parameters measure computation.”</strong> For a dense layer
+they nearly coincide
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math>
+multiply-adds for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(n + 1)</annotation></semantics></math>
+parameters), but a convolution reuses each weight at every position, so
+its multiply-adds can exceed its parameters a thousandfold (<a
+href="params-flops-latency.html">Parameters, FLOPs, Latency &amp;
+Throughput</a>).</li>
+<li><strong>“The <code>Normalization</code> layer adds trainable
+parameters.”</strong> Its mean and variance are fixed by
+<code>adapt()</code> on the training split and stored as non-trainable
+weights.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: How many trainable parameters has a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>→</mo><mn>64</mn><mo>→</mo><mn>64</mn><mo>→</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1{,}024 \to 64 \to 64 \to 9</annotation></semantics></math>
+ReLU network?</summary>
+<p>Layer by layer:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn><mo>×</mo><mn>64</mn><mo>+</mo><mn>64</mn><mo>=</mo><mn>65,600</mn></mrow><annotation encoding="application/x-tex">1{,}024 \times 64 + 64 = 65{,}600</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>64</mn><mo>+</mo><mn>64</mn><mo>=</mo><mn>4,160</mn></mrow><annotation encoding="application/x-tex">64 \times 64 + 64 = 4{,}160</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>585</mn></mrow><annotation encoding="application/x-tex">64 \times 9 + 9 = 585</annotation></semantics></math>.
+Total
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>65,600</mn><mo>+</mo><mn>4,160</mn><mo>+</mo><mn>585</mn><mo>=</mo><mn>70,345</mn></mrow><annotation encoding="application/x-tex">65{,}600 + 4{,}160 + 585 = 70{,}345</annotation></semantics></math>.
+The first layer holds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>93</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">93\%</annotation></semantics></math>
+of them, because it is the only one that touches all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn></mrow><annotation encoding="application/x-tex">1{,}024</annotation></semantics></math>
+pixels.</p>
+</details>
+<details>
+<summary>Exercise 2: In Section 4, replace ReLU by the identity. Why does
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_2(f_1(x))</annotation></semantics></math>
+equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-6x + 1</annotation></semantics></math>,
+and where would a ReLU after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>2</mn></msub><annotation encoding="application/x-tex">f_2</annotation></semantics></math>
+bend the curve instead?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>3</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>4</mn><mo>=</mo><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_2(f_1(x)) = -3(2x + 1) + 4 = -6x + 1</annotation></semantics></math>.
+A ReLU after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>2</mn></msub><annotation encoding="application/x-tex">f_2</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(0, -6x + 1)</annotation></semantics></math>,
+which bends where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-6x + 1 = 0</annotation></semantics></math>,
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>6</mn><mo>≈</mo><mn>0.167</mn></mrow><annotation encoding="application/x-tex">x = 1/6 \approx 0.167</annotation></semantics></math>:
+positive to the left, flat at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+to the right.</p>
+</details>
+<details>
+<summary>Exercise 3: A unit has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">w = 2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">b = -1</annotation></semantics></math>
+and output weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>−</mi><mn>1.5</mn></mrow><annotation encoding="application/x-tex">v = -1.5</annotation></semantics></math>.
+Where is its bend, and by how much does it change the slope of the
+network output?</summary>
+<p>It switches on at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>−</mi><mi>b</mi><mi>/</mi><mi>w</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">x = -b/w = 0.5</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">x &gt; 0.5</annotation></semantics></math>
+it adds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.5</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-1.5(2x - 1)</annotation></semantics></math>,
+so the slope of the output changes by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>w</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">v w = -3</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">x = 0.5</annotation></semantics></math>.</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a> (dense layers, ReLU, the universal workflow’s baseline first)
+· <a href="../references.html#ref-canziani2016">Canziani et
+al. (2016)</a> (parameter counts against accuracy) · Used in the Step 3
+baseline ladder (<a href="../step-3.html">Step 3</a>).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="../concepts.html">← Back to Concept Map</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="softmax-cross-entropy.html">Next in Neural Networks &amp; Training: Softmax &amp; Cross-Entropy Loss →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

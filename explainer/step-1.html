@@ -54,7 +54,7 @@
       <b>Fourier spectrum</b>
       <span>A 2-D equaliser chart showing how strong every stripe thickness and tilt angle is.</span>
     </a>
-    <a class="term-chip" href="concepts.html#batch2-augmentation">
+    <a class="term-chip" href="concepts/data-augmentation.html">
       <b>Data augmentation</b>
       <span>Label-preserving tweaks to training copies—unsafe transforms break accuracy here.</span>
     </a>
@@ -121,7 +121,7 @@
     <div class="idea-body">
       <h3>2. Angle ordering explains why flips are unsafe</h3>
       <p>Pairwise Pearson correlation across all 36 pairs of class mean images is <b>0.958–0.996</b>. Across the <b>23,542 directional images (78.5%)</b> with elongation above <code>0.15</code> (excluded shares range from <code>11.7%</code> in <code>d</code> to <code>32.9%</code> in <code>h</code>), unwrapping the axial streak angle at <code>45°</code> orders the classes from <code>e, c</code> near vertical (<code>99.9°</code>, <code>102.3°</code>), through <code>b</code> (<code>114.9°</code>) and <code>g</code> (<code>128.2°</code>), to a five-class diagonal cluster between <code>137.3°</code> and <code>150.7°</code> (<code>h, f, k, a, d</code>; consecutive gaps <code>0.6°–13.3°</code>). Repeating at elongation cut-offs <code>0.10</code> (<b>90.0%</b> kept) and <code>0.25</code> (<b>48.2%</b> kept) preserves <code>e, c, b, g</code> followed by the five-class cluster, while the rank order inside that five-class cluster shifts at <code>0.25</code> (its medians sit only a few degrees apart). Within-class spread is far wider—interquartile ranges span <b>23.8°–41.7°</b>—so angle alone cannot identify a class; surrounding texture separates neighbouring classes.</p>
-      <p>Because <a class="term" href="concepts.html#batch2-augmentation" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard flips fail: mirroring sends <code>b, g</code> and the five diagonal medians (<code>115°–151°</code>) into the almost empty <code>29°–65°</code> zone!</p>
+      <p>Because <a class="term" href="concepts/data-augmentation.html" data-term="concept-augmentation">augmentations</a> must preserve labels (Shorten &amp; Khoshgoftaar, 2019), standard flips fail: mirroring sends <code>b, g</code> and the five diagonal medians (<code>115°–151°</code>) into the almost empty <code>29°–65°</code> zone!</p>
       <details>
         <summary>Full augmentation-safety table (input to Step 5)</summary>
         <div class="table-wrap">

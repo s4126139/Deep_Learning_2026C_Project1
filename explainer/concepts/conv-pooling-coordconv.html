@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolution, Pooling, GAP vs Flatten &amp; CoordConv — Concepts Library · COSC3007 Project 1</title>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="site-nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-dot" aria-hidden="true"></span>COSC3007 Project 1</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../step-0.html">0</a></li>
+      <li><a href="../step-1.html">1</a></li>
+      <li><a href="../step-2.html">2</a></li>
+      <li><a href="../step-3.html">3</a></li>
+      <li><a href="../step-4.html">4</a></li>
+      <li><a href="../step-5.html">5</a></li>
+      <li><a href="../step-6.html">6</a></li>
+      <li><a href="../step-7.html">7</a></li>
+      <li><a href="../concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="../references.html">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="../index.html">Home</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html">Concepts</a> <span aria-hidden="true">/</span>
+    <a href="../concepts.html#topic-nn">Neural Networks &amp; Training</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Convolution, Pooling, GAP vs Flatten &amp; CoordConv</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Neural Networks &amp; Training</span>
+      <a class="tag tag-train" href="../step-3.html">Used in Steps 3–5</a>
+    </div>
+    <h1>Convolution, Pooling, GAP vs Flatten &amp; CoordConv</h1>
+    <p class="hero-question">Sliding 3 × 3 filters, padding and max pooling, receptive fields, what global average pooling throws away compared with Flatten, and why coordinate channels matter when position in a centred spectrum means frequency.</p>
+  </section>
+
+  <article class="concept-article">
+<h2 id="why-it-matters-here">1. Why it matters here</h2>
+<p>Rungs 4 and 5 of the <a href="../step-3.html">Step 3</a> ladder are
+convnets: the book’s small convnet adapted to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>,
+which ends in <strong>global average pooling</strong> (GAP), and the
+same network with <strong>coordinate channels</strong> appended to the
+input (CoordConv). A Flatten head is screened against both (<a
+href="../references.html#ref-chollet2025">Chollet &amp; Watson,
+2025</a>). The reason for three heads is specific to this data: every
+image is a centred Fourier magnitude spectrum (<a
+href="fourier-transform.html">Fourier Transform</a>), where the distance
+of a pixel from the centre
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>
+is a spatial frequency and its angle is an orientation. A convolution
+applies the same filter everywhere and GAP averages over all positions,
+so together they can lose exactly the “where” that carries meaning in a
+spectrum.</p>
+<h2 id="prerequisites">2. Prerequisites</h2>
+<p><a href="dense-layers-activations.html">Dense Layers &amp; Activation
+Functions</a> · <a href="fourier-transform.html">Fourier Transform (1-D
+&amp; 2-D DFT)</a> · <a href="params-flops-latency.html">Parameters,
+FLOPs, Latency &amp; Throughput</a>.</p>
+<h2 id="concrete-example">3. Concrete example</h2>
+<p>A
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+filter that responds to a diagonal line (weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+on the diagonal,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math>
+elsewhere) slides over a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5 \times 5</annotation></semantics></math>
+input holding a diagonal streak. With <code>padding="valid"</code> it
+fits in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+positions; at each one it multiplies the 9 overlapping values by the 9
+weights and adds them up.</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 262" role="img" aria-label="A 5 by 5 input with a bright diagonal streak, a 3 by 3 diagonal-detector kernel with 1 on the diagonal and −0.5 elsewhere, and the 3 by 3 valid output: 2.5, −0.65, −0.6; −0.65, 2.4, −0.65; −0.6, −0.65, 2.5. The top-left window gives 2.7 − 0.2 = 2.5. After ReLU the global average is 7.4 / 9 = 0.822.">
+<text x="95" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">input 5 × 5</text>
+<text x="270" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a85400">kernel 3 × 3</text>
+<text x="431" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b202b">output 3 × 3 (valid)</text>
+<g font-size="11.5" text-anchor="middle" fill="#1b202b">
+<rect x="20" y="36" width="30" height="30" fill="#1b202b" fill-opacity="0.72"/><text x="35" y="55" fill="#fff">0.9</text>
+<rect x="50" y="36" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="65" y="55">0.1</text>
+<rect x="80" y="36" width="30" height="30" fill="#fff"/><text x="95" y="55">0</text>
+<rect x="110" y="36" width="30" height="30" fill="#fff"/><text x="125" y="55">0</text>
+<rect x="140" y="36" width="30" height="30" fill="#fff"/><text x="155" y="55">0</text>
+<rect x="20" y="66" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="35" y="85">0.1</text>
+<rect x="50" y="66" width="30" height="30" fill="#1b202b" fill-opacity="0.64"/><text x="65" y="85" fill="#fff">0.8</text>
+<rect x="80" y="66" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="95" y="85">0.1</text>
+<rect x="110" y="66" width="30" height="30" fill="#fff"/><text x="125" y="85">0</text>
+<rect x="140" y="66" width="30" height="30" fill="#fff"/><text x="155" y="85">0</text>
+<rect x="20" y="96" width="30" height="30" fill="#fff"/><text x="35" y="115">0</text>
+<rect x="50" y="96" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="65" y="115">0.1</text>
+<rect x="80" y="96" width="30" height="30" fill="#1b202b" fill-opacity="0.8"/><text x="95" y="115" fill="#fff">1.0</text>
+<rect x="110" y="96" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="125" y="115">0.1</text>
+<rect x="140" y="96" width="30" height="30" fill="#fff"/><text x="155" y="115">0</text>
+<rect x="20" y="126" width="30" height="30" fill="#fff"/><text x="35" y="145">0</text>
+<rect x="50" y="126" width="30" height="30" fill="#fff"/><text x="65" y="145">0</text>
+<rect x="80" y="126" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="95" y="145">0.1</text>
+<rect x="110" y="126" width="30" height="30" fill="#1b202b" fill-opacity="0.64"/><text x="125" y="145" fill="#fff">0.8</text>
+<rect x="140" y="126" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="155" y="145">0.1</text>
+<rect x="20" y="156" width="30" height="30" fill="#fff"/><text x="35" y="175">0</text>
+<rect x="50" y="156" width="30" height="30" fill="#fff"/><text x="65" y="175">0</text>
+<rect x="80" y="156" width="30" height="30" fill="#fff"/><text x="95" y="175">0</text>
+<rect x="110" y="156" width="30" height="30" fill="#1b202b" fill-opacity="0.08"/><text x="125" y="175">0.1</text>
+<rect x="140" y="156" width="30" height="30" fill="#1b202b" fill-opacity="0.72"/><text x="155" y="175" fill="#fff">0.9</text>
+</g>
+<rect x="20" y="36" width="150" height="150" fill="none" stroke="#8a94a6"/>
+<rect x="20" y="36" width="90" height="90" fill="none" stroke="#a85400" stroke-width="2.5"/>
+<g font-size="11.5" text-anchor="middle">
+<rect x="225" y="66" width="30" height="30" fill="#fff6eb" stroke="#a85400"/><text x="240" y="85" fill="#1b202b">1</text>
+<rect x="255" y="66" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="270" y="85" fill="#1b202b">−0.5</text>
+<rect x="285" y="66" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="300" y="85" fill="#1b202b">−0.5</text>
+<rect x="225" y="96" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="240" y="115" fill="#1b202b">−0.5</text>
+<rect x="255" y="96" width="30" height="30" fill="#fff6eb" stroke="#a85400"/><text x="270" y="115" fill="#1b202b">1</text>
+<rect x="285" y="96" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="300" y="115" fill="#1b202b">−0.5</text>
+<rect x="225" y="126" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="240" y="145" fill="#1b202b">−0.5</text>
+<rect x="255" y="126" width="30" height="30" fill="#fff" stroke="#a85400"/><text x="270" y="145" fill="#1b202b">−0.5</text>
+<rect x="285" y="126" width="30" height="30" fill="#fff6eb" stroke="#a85400"/><text x="300" y="145" fill="#1b202b">1</text>
+</g>
+<line x1="176" y1="111" x2="214" y2="111" stroke="#a85400" stroke-width="1.5"/>
+<path d="M214,106 L222,111 L214,116 Z" fill="#a85400"/>
+<line x1="322" y1="111" x2="372" y2="111" stroke="#4a5263" stroke-width="1.5"/>
+<path d="M372,106 L380,111 L372,116 Z" fill="#4a5263"/>
+<text x="347" y="102" text-anchor="middle" font-size="11.5" fill="#4a5263">slide</text>
+<g font-size="12" text-anchor="middle" font-weight="700">
+<rect x="380" y="61" width="34" height="34" fill="#eef7f1" stroke="#1e6b43" stroke-width="2.5"/><text x="397" y="82" fill="#1e6b43">2.5</text>
+<rect x="414" y="61" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="431" y="82" fill="#c8102e">−0.65</text>
+<rect x="448" y="61" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="465" y="82" fill="#c8102e">−0.6</text>
+<rect x="380" y="95" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="397" y="116" fill="#c8102e">−0.65</text>
+<rect x="414" y="95" width="34" height="34" fill="#eef7f1" stroke="#1e6b43"/><text x="431" y="116" fill="#1e6b43">2.4</text>
+<rect x="448" y="95" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="465" y="116" fill="#c8102e">−0.65</text>
+<rect x="380" y="129" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="397" y="150" fill="#c8102e">−0.6</text>
+<rect x="414" y="129" width="34" height="34" fill="#fdf1f3" stroke="#c8102e"/><text x="431" y="150" fill="#c8102e">−0.65</text>
+<rect x="448" y="129" width="34" height="34" fill="#eef7f1" stroke="#1e6b43"/><text x="465" y="150" fill="#1e6b43">2.5</text>
+</g>
+<text x="498" y="98" font-size="12" fill="#1b202b">ReLU, then</text>
+<text x="498" y="116" font-size="12" font-weight="700" fill="#1b202b">GAP = 7.4 / 9</text>
+<text x="498" y="134" font-size="12" font-weight="700" fill="#1b202b">= 0.822</text>
+<text x="20" y="214" font-size="12" fill="#a85400">top-left window (orange): (0.9 + 0.8 + 1.0) × 1 − (0.1 + 0.1 + 0.1 + 0.1) × 0.5 = 2.5</text>
+<text x="20" y="236" font-size="12" fill="#4a5263">10 parameters (9 weights + 1 bias) reused at all 9 positions: 81 multiply-adds</text>
+</svg>
+</div>
+<figcaption>
+One filter, nine positions. The output is large where the input looks
+like the kernel (the diagonal) and negative elsewhere; ReLU keeps only
+the matches. Global average pooling then reduces the map to one number
+per filter, which no longer says where the matches were.
+</figcaption>
+</figure>
+<h2 id="schematic">4. Schematic</h2>
+<p>The book’s small convnet (listing 8.1) shrinks the spatial grid while
+widening the channels; on a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>
+spectrum its last feature map is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">4 \times 4 \times 256</annotation></semantics></math>.
+The head then either averages each channel (GAP) or keeps every position
+(Flatten).</p>
+<figure class="stf">
+<div>
+<svg viewBox="0 0 600 292" role="img" aria-label="Input 32 by 32 by 1, Conv 64 to 30 by 30 by 64 with 640 parameters, max pool to 15 by 15 by 64, Conv 128 to 13 by 13 by 128 with 73,856 parameters, pool to 6 by 6 by 128, Conv 256 to 4 by 4 by 256 with 295,168 parameters. GAP head: average each 4 by 4 channel to 256 values, Dense 9 with 2,313 parameters. Flatten head: 4,096 values, Dense 9 with 36,873 parameters. Totals 371,977 and 406,537.">
+<text x="50" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#4a5568">input</text>
+<text x="148" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">Conv 64</text>
+<text x="238" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">Pool 2</text>
+<text x="308" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">Conv 128</text>
+<text x="368" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">Pool 2</text>
+<text x="420" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#005ab5">Conv 256</text>
+<polygon points="16,98.0 18.8,96.0 82.8,96.0 80,98.0" fill="#f0f2f5" stroke="#4a5568" stroke-linejoin="round"/>
+<polygon points="80,98.0 82.8,96.0 82.8,160.0 80,162.0" fill="#f0f2f5" stroke="#4a5568" stroke-linejoin="round"/>
+<rect x="16" y="98.0" width="64" height="64" fill="#f0f2f5" stroke="#4a5568"/>
+<polygon points="110,100.0 126.8,88.0 186.8,88.0 170,100.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<polygon points="170,100.0 186.8,88.0 186.8,148.0 170,160.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<rect x="110" y="100.0" width="60" height="60" fill="#eef5fc" stroke="#005ab5"/>
+<polygon points="215,115.0 231.8,103.0 261.8,103.0 245,115.0" fill="#e3ecf7" stroke="#005ab5" stroke-linejoin="round"/>
+<polygon points="245,115.0 261.8,103.0 261.8,133.0 245,145.0" fill="#e3ecf7" stroke="#005ab5" stroke-linejoin="round"/>
+<rect x="215" y="115.0" width="30" height="30" fill="#e3ecf7" stroke="#005ab5"/>
+<polygon points="285,117.0 304.6,103.0 330.6,103.0 311,117.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<polygon points="311,117.0 330.6,103.0 330.6,129.0 311,143.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<rect x="285" y="117.0" width="26" height="26" fill="#eef5fc" stroke="#005ab5"/>
+<polygon points="352,124.0 371.6,110.0 383.6,110.0 364,124.0" fill="#e3ecf7" stroke="#005ab5" stroke-linejoin="round"/>
+<polygon points="364,124.0 383.6,110.0 383.6,122.0 364,136.0" fill="#e3ecf7" stroke="#005ab5" stroke-linejoin="round"/>
+<rect x="352" y="124.0" width="12" height="12" fill="#e3ecf7" stroke="#005ab5"/>
+<polygon points="405,126.0 427.4,110.0 435.4,110.0 413,126.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<polygon points="413,126.0 435.4,110.0 435.4,118.0 413,134.0" fill="#eef5fc" stroke="#005ab5" stroke-linejoin="round"/>
+<rect x="405" y="126.0" width="8" height="8" fill="#eef5fc" stroke="#005ab5"/>
+<g stroke="#4a5263" stroke-width="1.3">
+<line x1="86" y1="130" x2="104" y2="130"/><line x1="190" y1="130" x2="209" y2="130"/><line x1="265" y1="130" x2="279" y2="130"/><line x1="334" y1="130" x2="346" y2="130"/><line x1="387" y1="130" x2="399" y2="130"/>
+</g>
+<g fill="#4a5263">
+<path d="M102,126 L108,130 L102,134 Z"/><path d="M207,126 L213,130 L207,134 Z"/><path d="M277,126 L283,130 L277,134 Z"/><path d="M344,126 L350,130 L344,134 Z"/><path d="M397,126 L403,130 L397,134 Z"/>
+</g>
+<text x="50" y="186" text-anchor="middle" font-size="11.5" fill="#1b202b">32×32×1</text>
+<text x="148" y="186" text-anchor="middle" font-size="11.5" fill="#1b202b">30×30×64</text>
+<text x="308" y="186" text-anchor="middle" font-size="11.5" fill="#1b202b">13×13×128</text>
+<text x="420" y="186" text-anchor="middle" font-size="11.5" fill="#1b202b">4×4×256</text>
+<text x="148" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">640</text>
+<text x="308" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">73,856</text>
+<text x="420" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#005ab5">295,168</text>
+<text x="238" y="166" text-anchor="middle" font-size="11.5" fill="#4a5263">15×15×64</text>
+<text x="368" y="160" text-anchor="middle" font-size="11.5" fill="#4a5263">6×6×128</text>
+<path d="M438,118 C448,118 448,80 460,80" fill="none" stroke="#1e6b43" stroke-width="1.5"/>
+<path d="M438,124 C448,124 448,176 460,176" fill="none" stroke="#a85400" stroke-width="1.5"/>
+<rect x="462" y="52" width="128" height="58" rx="6" fill="#eef7f1" stroke="#1e6b43"/>
+<text x="526" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e6b43">GAP: mean of 4×4</text>
+<text x="526" y="86" text-anchor="middle" font-size="11.5" fill="#1b202b">256 → Dense 9</text>
+<text x="526" y="102" text-anchor="middle" font-size="11.5" fill="#1b202b">2,313 params</text>
+<rect x="462" y="148" width="128" height="58" rx="6" fill="#fff6eb" stroke="#a85400"/>
+<text x="526" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a85400">Flatten: keeps 4×4</text>
+<text x="526" y="182" text-anchor="middle" font-size="11.5" fill="#1b202b">4,096 → Dense 9</text>
+<text x="526" y="198" text-anchor="middle" font-size="11.5" fill="#1b202b">36,873 params</text>
+<text x="20" y="240" font-size="12" fill="#1b202b">total: 371,977 parameters with the GAP head, 406,537 with the Flatten head</text>
+<text x="20" y="260" font-size="12" fill="#1b202b">one 4×4×256 unit sees an 18×18 patch of the 32×32 input (its receptive field)</text>
+<text x="20" y="280" font-size="12" fill="#4a5263">CoordConv input 32×32×4 (spectrum, u, v, r): first conv 2,368 parameters, +1,728</text>
+</svg>
+</div>
+<figcaption>
+Shapes and parameter counts of the book’s listing 8.1 layer stack on one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 1</annotation></semantics></math>
+spectrum with 9 classes (a hand count, verified in Section 9). Slab
+height is drawn to scale with the spatial size and depth grows with the
+number of channels. GAP keeps “how much” of each pattern; Flatten keeps
+“how much, and where”, at 16 times the head’s parameters.
+</figcaption>
+</figure>
+<h2 id="formal-definition">5. Formal definition</h2>
+<p><strong>Convolution.</strong> A <code>Conv2D</code> layer with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+filters of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">k \times k</annotation></semantics></math>
+on an input with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+channels has weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>k</mi><mo>×</mo><mi>k</mi><mo>×</mo><mi>C</mi><mo>×</mo><mi>F</mi></mrow></msup></mrow><annotation encoding="application/x-tex">w \in \mathbb{R}^{k \times k \times C \times F}</annotation></semantics></math>
+and biases
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>F</mi></msup></mrow><annotation encoding="application/x-tex">b \in \mathbb{R}^F</annotation></semantics></math>,
+and computes, at output position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+and filter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>,
+<div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>,</mo><mi>f</mi></mrow></msub><mo>=</mo><msub><mi>b</mi><mi>f</mi></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><munderover><mo>∑</mo><mrow><msup><mi>b</mi><mo>′</mo></msup><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msub><mi>w</mi><mrow><mi>a</mi><mo>,</mo><msup><mi>b</mi><mo>′</mo></msup><mo>,</mo><mi>c</mi><mo>,</mo><mi>f</mi></mrow></msub><mspace width="0.278em"></mspace><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mi>a</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>j</mi><mo>+</mo><msup><mi>b</mi><mo>′</mo></msup><mo>,</mo><mspace width="0.167em"></mspace><mi>c</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">y_{i,j,f} = b_f + \sum_{a=0}^{k-1}\sum_{b&#39;=0}^{k-1}\sum_{c=1}^{C} w_{a,b&#39;,c,f}\; x_{i+a,\,j+b&#39;,\,c}.</annotation></semantics></math></div>
+It has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>k</mi><mn>2</mn></msup><mi>C</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">(k^2 C + 1)F</annotation></semantics></math>
+parameters. With <code>padding="valid"</code> an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>×</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">H \times W</annotation></semantics></math>
+input gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(H - k + 1) \times (W - k + 1)</annotation></semantics></math>
+outputs; <code>padding="same"</code> adds a border of zeros so the
+output stays
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>×</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">H \times W</annotation></semantics></math>.</p>
+<p><strong>Max pooling</strong> with size 2 keeps the largest of each
+non-overlapping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2 \times 2</annotation></semantics></math>
+block, giving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>H</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>×</mo><mo stretchy="false" form="prefix">⌊</mo><mi>W</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor H/2 \rfloor \times \lfloor W/2 \rfloor</annotation></semantics></math>;
+it has no parameters.</p>
+<p><strong>Receptive field.</strong> Through a stack of layers with
+kernel sizes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">k_\ell</annotation></semantics></math>
+and strides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">s_\ell</annotation></semantics></math>,
+the patch of input that one output unit sees grows as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>ℓ</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>J</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">r_\ell = r_{\ell-1} + (k_\ell - 1)\,J_{\ell-1}</annotation></semantics></math>,
+with jump
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>J</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>ℓ</mi></msub></mrow><annotation encoding="application/x-tex">J_\ell = J_{\ell-1}\,s_\ell</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><msub><mi>J</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r_0 = J_0 = 1</annotation></semantics></math>.</p>
+<p><strong>Heads.</strong> For a final map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>F</mi></mrow></msup></mrow><annotation encoding="application/x-tex">z \in \mathbb{R}^{H \times W \times F}</annotation></semantics></math>,
+<strong>global average pooling</strong> gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>f</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>H</mi><mi>W</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>,</mo><mi>f</mi></mrow></msub></mrow><annotation encoding="application/x-tex">g_f = \frac{1}{HW}\sum_{i,j} z_{i,j,f}</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+values); <strong>Flatten</strong> reshapes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>W</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">HWF</annotation></semantics></math>
+values.</p>
+<p><strong>CoordConv</strong> concatenates fixed coordinate channels to
+the input before the first convolution. For a centred
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+spectrum a natural choice measures from the zero-frequency pixel:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>−</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">u_{i,j} = (j - 16)/16</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">v_{i,j} = (i - 16)/16</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msqrt><mrow><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mrow><annotation encoding="application/x-tex">r_{i,j} = \sqrt{u_{i,j}^2 + v_{i,j}^2}</annotation></semantics></math>.
+The channels have no trainable weights of their own; only the first
+convolution grows, from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">C + 3</annotation></semantics></math>
+input channels.</p>
+<h2 id="step-by-step-derivation">6. Step-by-step derivation</h2>
+<p><strong>Equivariance, then invariance.</strong></p>
+<ol type="1">
+<li>Shift the input by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>δ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>δ</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\delta_i, \delta_j)</annotation></semantics></math>
+(ignoring borders). The sum in Section 5 runs over the same weights at
+every position, so the output map shifts by the same amount: convolution
+is <strong>translation-equivariant</strong>. ReLU and max pooling act
+locally and keep this property (pooling up to its stride).</li>
+<li>GAP sums over all positions, and a sum does not depend on the order
+of its terms. A shifted map therefore has the same average: the GAP head
+is (approximately) <strong>translation-invariant</strong>.</li>
+<li>So a network of convolutions, pooling, and GAP produces nearly the
+same features for a pattern at radius 3 from the centre as for the same
+pattern at radius 12. Only the borders break the symmetry: near the edge
+a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+window overlaps the zero padding or the image boundary, which leaks some
+position.</li>
+</ol>
+<p><strong>Why that matters for spectra.</strong> In a centred magnitude
+spectrum the pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+holds the frequency
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>16</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i - 16, j - 16)</annotation></semantics></math>;
+its distance from the centre is how fine the image’s stripes are, and
+its angle is their orientation. A streak at radius 3 and a streak at
+radius 12 mean different images. CoordConv gives the first filters the
+values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u, v, r)</annotation></semantics></math>
+at each position, so a filter can respond differently near the centre
+and near the edge, and GAP can then keep that information in its
+averages.</p>
+<details>
+<summary>Go deeper: receptive field of the book’s stack, and what Flatten
+costs</summary>
+<p>Apply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>ℓ</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>J</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">r_\ell = r_{\ell-1} + (k_\ell - 1)J_{\ell-1}</annotation></semantics></math>
+through conv 3 (stride 1), pool 2 (stride 2), conv 3, pool 2, conv 3:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">r = 3, 4, 8, 10, 18</annotation></semantics></math>
+with jumps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">J = 1, 2, 2, 4, 4</annotation></semantics></math>.
+One unit of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
+map sees an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>×</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">18 \times 18</annotation></semantics></math>
+input patch, and the four units in a row start
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
+pixels apart, so together they cover input rows and columns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>17</mn><mo>=</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">3 \times 4 + 17 = 29</annotation></semantics></math>.
+Rows and columns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>31</mn><annotation encoding="application/x-tex">31</annotation></semantics></math>
+reach no output at all: the second pooling floors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>13</mn><annotation encoding="application/x-tex">13</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
+and drops the last row and column of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>×</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">13 \times 13</annotation></semantics></math>
+map, which were the only units that saw them.</p>
+<p>A Flatten head gives each of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">4 \times 4 = 16</annotation></semantics></math>
+positions its own
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">256 \times 9</annotation></semantics></math>
+weight block:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4,096</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>36,873</mn></mrow><annotation encoding="application/x-tex">4{,}096 \times 9 + 9 = 36{,}873</annotation></semantics></math>
+parameters,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15.9</mn><annotation encoding="application/x-tex">15.9</annotation></semantics></math>
+times GAP’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,313</mn></mrow><annotation encoding="application/x-tex">2{,}313</annotation></semantics></math>.
+It keeps position through position-specific weights, at the price of
+more parameters and the loss of translation invariance. CoordConv keeps
+position at the cost of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>64</mn><mo>=</mo><mn>1,728</mn></mrow><annotation encoding="application/x-tex">3 \times 9 \times 64 = 1{,}728</annotation></semantics></math>
+extra first-layer weights in this stack.</p>
+</details>
+<h2 id="worked-example-project-1-hand-counts-on-32-32-1">7. Worked
+example (Project 1, hand counts on 32 × 32 × 1)</h2>
+<p>The book’s listing 8.1 layer stack (three
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+convolutions with 64, 128, and 256 filters, two max pools,
+<code>padding="valid"</code>), rebuilt for one-channel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+inputs and 9 classes. These are architectural counts, not training
+results; the Step 3 notebook builds and logs its own rungs.</p>
+<div class="table-wrap"><table style="width:100%;">
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 28%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Output shape</th>
+<th style="text-align: right;">Parameters</th>
+<th style="text-align: right;">Multiply-adds per image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conv2D 64,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>30</mn><mo>×</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">30 \times 30 \times 64</annotation></semantics></math></td>
+<td style="text-align: right;">640</td>
+<td style="text-align: right;">518,400</td>
+</tr>
+<tr>
+<td>MaxPooling2D 2</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mn>15</mn><mo>×</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">15 \times 15 \times 64</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Conv2D 128,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>×</mo><mn>13</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">13 \times 13 \times 128</annotation></semantics></math></td>
+<td style="text-align: right;">73,856</td>
+<td style="text-align: right;">12,460,032</td>
+</tr>
+<tr>
+<td>MaxPooling2D 2</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn><mo>×</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">6 \times 6 \times 128</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Conv2D 256,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">4 \times 4 \times 256</annotation></semantics></math></td>
+<td style="text-align: right;">295,168</td>
+<td style="text-align: right;">4,718,592</td>
+</tr>
+<tr>
+<td>GAP, then Dense 9</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math></td>
+<td style="text-align: right;">2,313</td>
+<td style="text-align: right;">2,304</td>
+</tr>
+<tr>
+<td><em>or</em> Flatten, then Dense 9</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math></td>
+<td style="text-align: right;">36,873</td>
+<td style="text-align: right;">36,864</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><strong>Totals.</strong> GAP head:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>640</mn><mo>+</mo><mn>73,856</mn><mo>+</mo><mn>295,168</mn><mo>+</mo><mn>2,313</mn><mo>=</mo><mn>371,977</mn></mrow><annotation encoding="application/x-tex">640 + 73{,}856 + 295{,}168 + 2{,}313 = 371{,}977</annotation></semantics></math>
+parameters and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17,699,328</mn></mrow><annotation encoding="application/x-tex">17{,}699{,}328</annotation></semantics></math>
+multiply-adds per image. Flatten head:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>406,537</mn></mrow><annotation encoding="application/x-tex">406{,}537</annotation></semantics></math>
+parameters. The second convolution holds only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">20\%</annotation></semantics></math>
+of the parameters but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>70</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">70\%</annotation></semantics></math>
+of the multiply-adds, because it runs on a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>×</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">13 \times 13</annotation></semantics></math>
+grid.</li>
+<li><strong>Pooling floors.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>6.5</mn></mrow><annotation encoding="application/x-tex">13 / 2 = 6.5</annotation></semantics></math>
+rounds down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>:
+the last row and column of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>×</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">13 \times 13</annotation></semantics></math>
+map are dropped.</li>
+<li><strong>CoordConv.</strong> Appending
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u, v, r)</annotation></semantics></math>
+makes the input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">32 \times 32 \times 4</annotation></semantics></math>;
+the first convolution grows to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>64</mn><mo>=</mo><mn>2,368</mn></mrow><annotation encoding="application/x-tex">(9 \times 4 + 1) \times 64 = 2{,}368</annotation></semantics></math>
+parameters
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1,728</mn></mrow><annotation encoding="application/x-tex">+1{,}728</annotation></semantics></math>)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,073,600</mn></mrow><annotation encoding="application/x-tex">2{,}073{,}600</annotation></semantics></math>
+multiply-adds
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1,555,200</mn></mrow><annotation encoding="application/x-tex">+1{,}555{,}200</annotation></semantics></math>).
+The total becomes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>373,705</mn></mrow><annotation encoding="application/x-tex">373{,}705</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.46</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">0.46\%</annotation></semantics></math>
+more than the GAP network.</li>
+<li><strong>Position on these spectra.</strong> The zero-frequency peak
+sits at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>16</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 16)</annotation></semantics></math>,
+and the Step 1 augmentation table marks translations as unsafe because
+they move it (<a href="data-augmentation.html">Data Augmentation</a>). A
+convnet with GAP is built to ignore exactly that kind of shift, which is
+the hypothesis rung 5 tests.</li>
+<li><strong>Pixels the stack never sees.</strong> Section 6’s
+receptive-field count shows that input rows and columns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>31</mn><annotation encoding="application/x-tex">31</annotation></semantics></math>
+never reach the output:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>32</mn><mn>2</mn></msup><mo>−</mo><msup><mn>30</mn><mn>2</mn></msup><mo>=</mo><mn>124</mn></mrow><annotation encoding="application/x-tex">32^2 - 30^2 = 124</annotation></semantics></math>
+of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1,024</mn></mrow><annotation encoding="application/x-tex">1{,}024</annotation></semantics></math>
+pixels (checked with gradients in Keras). Conjugate symmetry rescues
+most of them, because pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j)</annotation></semantics></math>
+equals pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow><mo>,</mo><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>−</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mn>32</mn></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">((32 - i) \bmod 32, (32 - j) \bmod 32)</annotation></semantics></math>
+in a magnitude spectrum, so row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
+repeats row
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>.
+Only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+pixels,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
+of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>514</mn><annotation encoding="application/x-tex">514</annotation></semantics></math>
+independent values, lose both copies: the highest frequencies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>±</mi><mn>14</mn><mo>,</mo><mi>∓</mi><mn>14</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\pm 14, \mp 14)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>±</mi><mn>15</mn><mo>,</mo><mi>∓</mi><mn>15</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\pm 15, \mp 15)</annotation></semantics></math>
+near two corners. With <code>padding="same"</code> every pixel is
+seen.</li>
+</ol>
+<h2 id="try-it-convolution-pooling-explorer">8. Try it: Convolution
+&amp; Pooling Explorer</h2>
+<div>
+<section class="widget-card" data-widget="nn-conv">
+  <div class="widget-head">
+    <h3>Convolution &amp; Pooling Explorer</h3>
+    <button type="button" class="btn-reset">Reset</button>
+  </div>
+  <p class="predict-prompt"><b>Predict:</b> The toy spectrum has its centre at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4, 4)</annotation></semantics></math> and a streak through it. Press <i>Play</i> to slide the filter. Then use <i>Shift the pattern</i>: will the GAP value change much? Will the location of the strongest response, and its coordinates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u, v, r)</annotation></semantics></math>, change?</p>
+  <div class="widget-controls" role="group" aria-label="Streak angle">
+    <button type="button" class="btn" data-nn-set="ang:0">Streak 0°</button>
+    <button type="button" class="btn" data-nn-set="ang:45">45°</button>
+    <button type="button" class="btn" data-nn-set="ang:90">90°</button>
+    <button type="button" class="btn" data-nn-set="ang:135">135°</button>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Kernel">
+    <button type="button" class="btn" data-nn-set="ker:h">Kernel: horizontal</button>
+    <button type="button" class="btn" data-nn-set="ker:d">diagonal 45°</button>
+    <button type="button" class="btn" data-nn-set="ker:v">vertical</button>
+    <button type="button" class="btn" data-nn-set="ker:a">diagonal 135°</button>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Padding">
+    <button type="button" class="btn" data-nn-set="pad:valid">padding="valid"</button>
+    <button type="button" class="btn" data-nn-set="pad:same">padding="same"</button>
+  </div>
+  <div class="widget-controls">
+    <div class="control-group">
+      <label for="cv-shift"><span>Shift the pattern sideways (pixels):</span> <span data-nn-out="shift"></span></label>
+      <input id="cv-shift" type="range" min="-2" max="2" step="1" value="0" data-nn="shift">
+    </div>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Presets">
+    <button type="button" class="btn" data-nn-preset="match">Matched filter</button>
+    <button type="button" class="btn" data-nn-preset="mismatch">Wrong orientation</button>
+    <button type="button" class="btn" data-nn-preset="shifted">Shifted by 2</button>
+    <button type="button" class="btn" data-nn-preset="same">Same padding</button>
+  </div>
+  <div class="nn-plot" tabindex="0" aria-label="Input grid, kernel, and output map. Use the left and right arrow keys to move the filter window.">
+    <svg class="nn-svg" role="img" aria-label="An 8 by 8 toy spectrum, a 3 by 3 kernel, and the ReLU output map with the current window highlighted"></svg>
+  </div>
+  <div class="widget-controls" role="group" aria-label="Slide the filter">
+    <button type="button" class="btn" data-nn-step="-1">◀ Prev</button>
+    <button type="button" class="btn" data-nn-play aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-nn-step="1">Next ▶</button>
+  </div>
+  <p class="nn-step" aria-live="polite"></p>
+  <div class="widget-readout" aria-live="polite"></div>
+  <p class="takeaway"><b>Takeaway:</b> A filter responds where the input looks like it, wherever that is. GAP keeps how strongly each filter fired but forgets where, so shifting the pattern barely changes it. Flatten and coordinate channels keep the location, which on a centred spectrum is the frequency.</p>
+</section>
+</div>
+<h2 id="runnable-python-code">9. Runnable Python code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;TF_CPP_MIN_LOG_LEVEL&quot;</span>] <span class="op">=</span> <span class="st">&quot;3&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Section 3: a 3 x 3 diagonal detector slides over a 5 x 5 input (&quot;valid&quot;: no padding)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([[<span class="fl">0.9</span>, <span class="fl">0.1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="fl">0.1</span>, <span class="fl">0.8</span>, <span class="fl">0.1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">1.0</span>, <span class="fl">0.1</span>, <span class="dv">0</span>],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.8</span>, <span class="fl">0.1</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.9</span>]])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>], [<span class="op">-</span><span class="fl">0.5</span>, <span class="dv">1</span>, <span class="op">-</span><span class="fl">0.5</span>], [<span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="dv">1</span>]])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> np.array([[np.<span class="bu">sum</span>(x[i:i <span class="op">+</span> <span class="dv">3</span>, j:j <span class="op">+</span> <span class="dv">3</span>] <span class="op">*</span> k) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>relu <span class="op">=</span> np.maximum(out, <span class="dv">0</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;output row 0:&quot;</span>, out[<span class="dv">0</span>].<span class="bu">round</span>(<span class="dv">2</span>).tolist(), <span class="st">&quot; GAP after ReLU:&quot;</span>, <span class="bu">round</span>(relu.mean(), <span class="dv">4</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Book-style stack on one 32 x 32 x 1 spectrum, two heads</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stack(channels_in, head):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    inp <span class="op">=</span> keras.Input((<span class="dv">32</span>, <span class="dv">32</span>, channels_in))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layers.Conv2D(<span class="dv">64</span>, <span class="dv">3</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>)(inp)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layers.MaxPooling2D(<span class="dv">2</span>)(h)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layers.Conv2D(<span class="dv">128</span>, <span class="dv">3</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>)(h)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layers.MaxPooling2D(<span class="dv">2</span>)(h)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layers.Conv2D(<span class="dv">256</span>, <span class="dv">3</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>)(h)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> head()(h)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> keras.Model(inp, layers.Dense(<span class="dv">9</span>, activation<span class="op">=</span><span class="st">&quot;softmax&quot;</span>)(h))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> stack(<span class="dv">1</span>, layers.GlobalAveragePooling2D)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>flat <span class="op">=</span> stack(<span class="dv">1</span>, layers.Flatten)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>coord <span class="op">=</span> stack(<span class="dv">4</span>, layers.GlobalAveragePooling2D)   <span class="co"># u, v, r appended: 1 + 3 channels</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;last feature map:&quot;</span>, gap.layers[<span class="op">-</span><span class="dv">3</span>].output.shape)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;GAP head </span><span class="sc">{</span>gap<span class="sc">.</span>count_params()<span class="sc">:,}</span><span class="ss"> | Flatten head </span><span class="sc">{</span>flat<span class="sc">.</span>count_params()<span class="sc">:,}</span><span class="ss"> | &quot;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f&quot;GAP + CoordConv </span><span class="sc">{</span>coord<span class="sc">.</span>count_params()<span class="sc">:,}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># output row 0: [2.5, -0.65, -0.6]  GAP after ReLU: 0.8222</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># last feature map: (None, 4, 4, 256)</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># GAP head 371,977 | Flatten head 406,537 | GAP + CoordConv 373,705</span></span></code></pre></div>
+<h2 id="common-misconceptions">10. Common misconceptions</h2>
+<ul>
+<li><strong>“Convolutional networks are translation-invariant.”</strong>
+Convolutions are translation-equivariant; invariance comes from pooling,
+and GAP makes it nearly complete. Whether that is a virtue depends on
+the data: on photographs a cat is a cat anywhere, on a centred spectrum
+position is meaning.</li>
+<li><strong>“GAP is just a cheaper Flatten.”</strong> It throws away the
+spatial layout of the last feature map. The saving is real
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,313</mn></mrow><annotation encoding="application/x-tex">2{,}313</annotation></semantics></math>
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36,873</mn></mrow><annotation encoding="application/x-tex">36{,}873</annotation></semantics></math>
+head parameters here), but so is the loss.</li>
+<li><strong>“CoordConv adds a learned position embedding.”</strong> The
+coordinate channels are fixed numbers; the only new trainable weights
+are the first convolution’s extra input channels.</li>
+<li><strong>“<code>padding="same"</code> keeps everything the
+same.”</strong> It keeps the spatial size, but the border outputs now
+mix real pixels with padded zeros, which is one way absolute position
+leaks into a convnet.</li>
+</ul>
+<h2 id="exercises">11. Exercises</h2>
+<details>
+<summary>Exercise 1: Replace the first convolution by 32 filters (the rest
+unchanged). What are its parameters and the second convolution’s?</summary>
+<p>First:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>32</mn><mo>=</mo><mn>320</mn></mrow><annotation encoding="application/x-tex">(9 \times 1 + 1) \times 32 = 320</annotation></semantics></math>.
+Second:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>×</mo><mn>32</mn><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mn>128</mn><mo>=</mo><mn>36,992</mn></mrow><annotation encoding="application/x-tex">(9 \times 32 + 1) \times 128 = 36{,}992</annotation></semantics></math>,
+half of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73,856</mn></mrow><annotation encoding="application/x-tex">73{,}856</annotation></semantics></math>,
+because its input now has 32 channels instead of 64.</p>
+</details>
+<details>
+<summary>Exercise 2: With <code>padding="same"</code> in all three
+convolutions, what is the last feature map, and how many parameters does
+a Flatten head then need?</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>→</mo><mn>32</mn><mo>→</mo><mn>16</mn><mo>→</mo><mn>16</mn><mo>→</mo><mn>8</mn><mo>→</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">32 \to 32 \to 16 \to 16 \to 8 \to 8</annotation></semantics></math>:
+the last map is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn><mo>×</mo><mn>256</mn><mo>=</mo><mn>16,384</mn></mrow><annotation encoding="application/x-tex">8 \times 8 \times 256 = 16{,}384</annotation></semantics></math>
+values, so the Flatten head needs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16,384</mn><mo>×</mo><mn>9</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>147,465</mn></mrow><annotation encoding="application/x-tex">16{,}384 \times 9 + 9 = 147{,}465</annotation></semantics></math>
+parameters. The convolutions keep their counts; GAP’s head stays at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2,313</mn></mrow><annotation encoding="application/x-tex">2{,}313</annotation></semantics></math>.</p>
+</details>
+<details>
+<summary>Exercise 3: Compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u, v, r)</annotation></semantics></math>
+at the pixel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>24</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i, j) = (16, 24)</annotation></semantics></math>
+and at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(8, 8)</annotation></semantics></math>
+with the convention of Section 5.</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>24</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16, 24)</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>8</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">u = 8/16 = 0.5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v = 0</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">r = 0.5</annotation></semantics></math>
+(a horizontal frequency of 8 cycles per 32 pixels).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(8, 8)</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi><mo>=</mo><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">u = v = -0.5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msqrt><mn>0.5</mn></msqrt><mo>=</mo><mn>0.707</mn></mrow><annotation encoding="application/x-tex">r = \sqrt{0.5} = 0.707</annotation></semantics></math>
+(a diagonal frequency, about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>11.3</mn><annotation encoding="application/x-tex">11.3</annotation></semantics></math>
+cycles per 32 pixels).</p>
+</details>
+<h2 id="sources">12. Sources</h2>
+<p><a href="../references.html#ref-chollet2025">Chollet &amp; Watson
+(2025)</a> (convolution, max pooling, the small convnet of listings 8.1
+and 8.7 with global average pooling) · <a
+href="../references.html#ref-gonzalez2018">Gonzalez &amp; Woods
+(2018)</a> (the centred 2-D Fourier spectrum, where position is
+frequency) · <a href="../references.html#ref-canziani2016">Canziani et
+al. (2016)</a> (parameters and operations as separate costs) · Used in
+the Step 3 ladder, rungs 4 and 5, and the Flatten screen (<a
+href="../step-3.html">Step 3</a>).</p>
+
+  </article>
+
+  <nav class="pager" aria-label="Concept navigation">
+    <a href="normalisation-layers.html">← Previous in Neural Networks &amp; Training: Normalisation Layers (Normalization &amp; BatchNormalization)</a>
+    <a href="../concepts.html">Concept Map</a>
+    <a href="overfitting-underfitting-capacity.html">Next in Neural Networks &amp; Training: Overfitting, Underfitting &amp; Model Capacity →</a>
+  </nav>
+</main>
+
+<script src="../site.js"></script>
+</body>
+</html>

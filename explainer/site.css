@@ -1597,6 +1597,34 @@ math[display="block"] {
   .concept-article li,
   .concept-article summary { overflow-x: auto; max-width: 100%; }
 }
+/* Neural-network concept widgets (concepts/*: data-widget="nn-*"): one shared plot style.
+   Plots keep a fixed 600-unit viewBox; on phones they scroll sideways instead of shrinking labels. */
+.nn-plot {
+  margin: 4px 0 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto;
+  min-width: 0;
+}
+.nn-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nn-svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
+@media (max-width: 600px) { .nn-svg { min-width: 560px; } }
+.nn-svg text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.nn-svg .nn-ink { fill: var(--ink); }
+.nn-svg .nn-b { font-weight: 700; }
+.nn-svg .nn-train { fill: var(--train); }
+.nn-svg .nn-val { fill: var(--val); }
+.nn-svg .nn-noise { fill: var(--noise); }
+.nn-svg .nn-white { fill: #fff; }
+.nn-svg .nn-halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.nn-svg .nn-axis { stroke: #8a94a6; stroke-width: 1; fill: none; }
+.nn-svg .nn-grid { stroke: #e3e8ef; stroke-width: 1; }
+.nn-step { font-size: .9rem; margin: 4px 0 0; min-height: 1.4em; }
+.nn-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .86rem; color: var(--muted); margin: 4px 0; }
+.nn-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+[data-widget^="nn-"] .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
 @media print {
   .site-nav, .pager, .widget-controls, .btn-reset { display: none; }
   body { background: #fff; }

@@ -27,9 +27,10 @@ TOPICS = [
     ("data", "Data & Evaluation", "Splitting without leakage, stratification, RNGs, and SHA-256."),
     ("signals", "Signals & Images", "Fourier transforms, 2-D symmetry, PCA, and t-SNE."),
     ("metrics", "Data Quality, Metrics & Efficiency", "Label noise, accuracy vs macro-F1, FLOPs, and Pareto fronts."),
+    ("nn", "Neural Networks & Training", "Layers, losses, optimisation, regularisation, and generalisation."),
 ]
 
-# Canonical learning order (23 batch-1 pages)
+# Canonical learning order (23 batch-1 pages, then 10 batch-2 neural-network pages)
 CONCEPT_ORDER = [
     # Maths foundations (3)
     "probability-random-variables",
@@ -59,15 +60,17 @@ CONCEPT_ORDER = [
     "accuracy-macro-f1",
     "params-flops-latency",
     "pareto-front",
-]
-
-BATCH2_PREVIEW = [
-    ("batch2-cnn", "Convolutional neural network (CNN)", "Sliding local pattern filters (conv) and spatial shrinkers (pooling) sharing weights across an image."),
-    ("batch2-normalisation", "Normalisation", "Rescaling pixels using training mean and variance inside the saved model (LeCun et al., 2012)."),
-    ("batch2-augmentation", "Data augmentation", "Label-preserving tweaks to training copies to reduce overfitting (Shorten & Khoshgoftaar, 2019)."),
-    ("batch2-overfitting", "Overfitting & underfitting", "Underfitting = too simple to learn; overfitting = memorising training quirks while validation degrades (Chollet & Watson, 2025)."),
-    ("batch2-early-stopping", "Early stopping", "Stopping training once validation stops improving and restoring the best weights (Li et al., 2020)."),
-    ("batch2-label-smoothing", "Label smoothing", "Softening hard 1/0 target vectors (e.g., ε = 0.1) so noisy labels yank weights less violently."),
+    # Neural networks and training (10, batch 2)
+    "dense-layers-activations",
+    "softmax-cross-entropy",
+    "gradient-descent-backprop",
+    "adam-optimisers",
+    "normalisation-layers",
+    "conv-pooling-coordconv",
+    "overfitting-underfitting-capacity",
+    "early-stopping",
+    "data-augmentation",
+    "label-smoothing",
 ]
 
 
@@ -222,6 +225,17 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
         "accuracy-macro-f1":            (294, 482, "Acc vs Macro-F1"),
         "params-flops-latency":         (530, 482, "Params & FLOPs"),
         "pareto-front":                 (766, 482, "Pareto Front"),
+        # Rows 6-7: Neural networks & training — 5 evenly spaced boxes each
+        "dense-layers-activations":      (28, 588, "Dense & ReLU"),
+        "softmax-cross-entropy":         (218, 588, "Softmax & CE"),
+        "gradient-descent-backprop":     (408, 588, "GD & Backprop"),
+        "adam-optimisers":               (598, 588, "Adam & Optimisers"),
+        "normalisation-layers":          (788, 588, "Normalisation"),
+        "conv-pooling-coordconv":        (28, 694, "Conv, GAP & Coord"),
+        "label-smoothing":               (218, 694, "Label Smoothing"),
+        "early-stopping":                (408, 694, "Early Stopping"),
+        "overfitting-underfitting-capacity": (598, 694, "Over/Underfitting"),
+        "data-augmentation":             (788, 694, "Augmentation"),
     }
     topic_fill = {
         "maths":   ("#eef5fc", "#005ab5"),
@@ -229,6 +243,7 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
         "signals": ("#eef7f1", "#1e6b43"),
         "data":    ("#f0f2f5", "#4a5568"),
         "metrics": ("#fdf1f3", "#c8102e"),
+        "nn":      ("#f4eef8", "#6f3c8f"),
     }
     box_w, box_h = 142, 42
     # Selected key prerequisite edges (clean, readable, non-spaghetti)
@@ -249,6 +264,15 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
         ("wilson-interval", "label-noise"),
         ("accuracy-macro-f1", "pareto-front"),
         ("params-flops-latency", "pareto-front"),
+        # Neural networks & training
+        ("dense-layers-activations", "softmax-cross-entropy"),
+        ("softmax-cross-entropy", "gradient-descent-backprop"),
+        ("gradient-descent-backprop", "adam-optimisers"),
+        ("dense-layers-activations", "conv-pooling-coordconv"),
+        ("softmax-cross-entropy", "label-smoothing"),
+        ("gradient-descent-backprop", "overfitting-underfitting-capacity"),
+        ("overfitting-underfitting-capacity", "early-stopping"),
+        ("overfitting-underfitting-capacity", "data-augmentation"),
     ]
 
     edge_svg = []
@@ -258,8 +282,9 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
         cx1, cy1 = x1 + box_w / 2, y1 + box_h
         cx2, cy2 = x2 + box_w / 2, y2
         if abs(y1 - y2) < 10:
-            cx1, cy1 = x1 + box_w, y1 + box_h / 2
-            cx2, cy2 = x2, y2 + box_h / 2
+            # Same row: join facing edges, whichever side the target is on
+            cy1 = cy2 = y1 + box_h / 2
+            cx1, cx2 = (x1 + box_w, x2) if x2 > x1 else (x1, x2 + box_w)
         edge_svg.append(
             f'<line x1="{cx1:.0f}" y1="{cy1:.0f}" x2="{cx2:.0f}" y2="{cy2:.0f}" '
             f'stroke="#9aa4b5" stroke-width="1.35" marker-end="url(#cmap-arr)"/>'
@@ -284,13 +309,14 @@ def build_concept_map_svg(records: dict[str, dict[str, str]]) -> str:
         (236, "Statistics (cont.) & Signals / Images"),
         (344, "Data & Evaluation"),
         (450, "Data Quality, Metrics & Efficiency"),
+        (556, "Neural Networks & Training"),
     ]
     row_svg = [
         f'<text x="20" y="{y}" font-size="11.5" font-weight="700" fill="#4a5263">{html.escape(lbl)}</text>'
         for y, lbl in row_labels
     ]
 
-    return f"""<svg class="concept-map-svg" viewBox="0 0 980 540" role="img" aria-label="Interactive prerequisite concept map of all 23 batch-1 concepts grouped by topic. Click or Tab to any node to open its full page.">
+    return f"""<svg class="concept-map-svg" viewBox="0 0 980 750" role="img" aria-label="Interactive prerequisite concept map of all {len(layout)} concepts grouped by topic. Click or Tab to any node to open its full page.">
   <defs>
     <marker id="cmap-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <path d="M0,0 L7,3.5 L0,7 z" fill="#7c8799"/>
@@ -335,15 +361,6 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
   </section>"""
         )
 
-    batch2_cards = "\n".join(
-        f"""    <aside class="concept" id="{bid}">
-      <h3>{html.escape(btitle)}</h3>
-      <p>{html.escape(bdesc)}</p>
-      <p style="font-size:.82rem;color:var(--muted)">Full maths page planned in Batch 2 (before Step 3).</p>
-    </aside>"""
-        for bid, btitle, bdesc in BATCH2_PREVIEW
-    )
-
     map_svg = build_concept_map_svg(records)
 
     return f"""<!DOCTYPE html>
@@ -361,12 +378,12 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
 
 <main id="main">
   <section class="hero">
-    <div class="hero-kicker"><span>Concepts Library · Batch 1 (Steps 0–2 · 23 Maths-Complete Pages)</span></div>
+    <div class="hero-kicker"><span>Concepts Library · Batches 1–2 (Steps 0–5 · {len(CONCEPT_ORDER)} Maths-Complete Pages)</span></div>
     <h1>Concept Map &amp; Library</h1>
-    <p class="prose">Every concept behind Steps 0–2 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 22 report sources in <code>references.bib</code>.</p>
+    <p class="prose">Every concept behind Steps 0–5 has its own dedicated chapter following <b>concrete example → schematic → formal maths → step-by-step derivation → project worked example → interactive widget / runnable Python → misconceptions → exercises</b>. All citations come strictly from the 25 report sources in <code>references.bib</code>.</p>
     <div class="glossary-search-bar">
       <label for="concept-search" class="skip-link">Filter concepts</label>
-      <input id="concept-search" class="search-input" type="search" placeholder="Filter all 23 concepts (e.g., Fourier, Wilson, McNemar, SVD, FLOPs, Pareto)…" autocomplete="off">
+      <input id="concept-search" class="search-input" type="search" placeholder="Filter all {len(CONCEPT_ORDER)} concepts (e.g., Fourier, Wilson, softmax, Adam, CoordConv, augmentation)…" autocomplete="off">
       <button type="button" id="concept-clear" class="btn-reset">Clear</button>
       <span id="concept-count" style="font-size:.88rem;color:var(--muted)" aria-live="polite"></span>
     </div>
@@ -380,6 +397,8 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
       <li><b>Step 1 (EDA &amp; Spectra):</b> <a href="concepts/fourier-transform.html">Fourier Transform</a> → <a href="concepts/eta-squared.html">Eta-Squared (η²)</a> → <a href="concepts/correlation-nearest-neighbour.html">Correlation &amp; 1-NN</a> → <a href="concepts/pca.html">PCA</a> → <a href="concepts/tsne.html">t-SNE</a> → <a href="concepts/label-noise.html">Label Noise</a></li>
       <li><b>Step 1 (Metrics &amp; Efficiency):</b> <a href="concepts/accuracy-macro-f1.html">Accuracy vs Macro-F1</a> → <a href="concepts/params-flops-latency.html">Params, FLOPs &amp; Latency</a> → <a href="concepts/pareto-front.html">Pareto Front</a></li>
       <li><b>Step 2 (Splitting &amp; Comparisons):</b> <a href="concepts/train-val-test-generalisation.html">Train/Val/Test</a> → <a href="concepts/data-leakage.html">Data Leakage</a> → <a href="concepts/standard-error-ci.html">SE &amp; 95% CI</a> → <a href="concepts/stratified-sampling.html">Stratified Sampling</a> → <a href="concepts/prng-reproducibility.html">PRNGs</a> → <a href="concepts/sha256-hashing.html">SHA-256</a> → <a href="concepts/wilson-interval.html">Wilson CI</a> → <a href="concepts/hypothesis-tests-p-values.html">Hypothesis Tests</a> → <a href="concepts/chi-squared-test.html">χ² Test</a> → <a href="concepts/mcnemar-test.html">McNemar's Test</a> → <a href="concepts/seed-variance.html">Seed Variance</a></li>
+      <li><b>Step 3 (Networks &amp; Training):</b> <a href="concepts/dense-layers-activations.html">Dense Layers &amp; ReLU</a> → <a href="concepts/softmax-cross-entropy.html">Softmax &amp; Cross-Entropy</a> → <a href="concepts/gradient-descent-backprop.html">Gradient Descent &amp; Backprop</a> → <a href="concepts/adam-optimisers.html">Adam</a> → <a href="concepts/normalisation-layers.html">Normalisation Layers</a> → <a href="concepts/conv-pooling-coordconv.html">Convolution, GAP &amp; CoordConv</a></li>
+      <li><b>Steps 4–5 (Capacity &amp; Regularisation):</b> <a href="concepts/overfitting-underfitting-capacity.html">Overfitting &amp; Capacity</a> → <a href="concepts/early-stopping.html">Early Stopping</a> → <a href="concepts/data-augmentation.html">Data Augmentation</a> → <a href="concepts/label-smoothing.html">Label Smoothing</a></li>
     </ol>
   </section>
 
@@ -393,17 +412,9 @@ def render_concepts_index(records: dict[str, dict[str, str]]) -> str:
 
 {chr(10).join(topic_sections)}
 
-  <section class="topic-block" id="topic-batch2">
-    <h2 class="section-head">Coming in Batch 2 (Neural-Network Concepts · Before Step 3)</h2>
-    <p class="prose" style="color:var(--muted);margin-bottom:12px">These Step 3–5 topics keep their one-line definitions and tooltips now and will receive full maths pages in Batch 2.</p>
-    <div class="glossary-grid">
-{batch2_cards}
-    </div>
-  </section>
-
   <nav class="pager" aria-label="Page navigation">
     <a href="index.html">← Project Hub</a>
-    <a href="references.html">References (22 report sources) →</a>
+    <a href="references.html">References (25 report sources) →</a>
   </nav>
 </main>
 
