@@ -16,7 +16,7 @@ Finished and submitted. The submitted files sit at the repository root:
   (30 pages), the PDF export of [`report/report.ipynb`](report/report.ipynb).
 - [`s4126139_project1_reduced_notebook.ipynb`](s4126139_project1_reduced_notebook.ipynb):
   three code cells (train, load, evaluate).
-- `s4126139_project1_model.keras`: the trained model.
+- [`s4126139_project1_model.keras`](s4126139_project1_model.keras): the trained model.
 
 The final model is a width-24 CoordConv network distilled from ten teachers,
 reading rows 1 to 16 of the decompressed autocorrelation map: 79,737
