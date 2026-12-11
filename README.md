@@ -2,7 +2,7 @@
 
 Image classification with Keras (TensorFlow backend): 30,000 single-channel
 32×32 images, nine pattern classes `{a, b, c, d, e, f, g, h, k}`.
-Individual assessment, due 9 December 2026.
+Individual assessment, submitted on 9 December 2026.
 
 The model is ranked on both predictive performance and efficiency (trainable
 parameters and inference time), so every experiment records validation
@@ -10,9 +10,22 @@ accuracy, parameter count, and inference time together.
 
 ## Status
 
-See [`PROGRESS.md`](PROGRESS.md) for the plan, the current step, the decisions
-and their reasons, and the log. Rules for AI agents are in
-[`AGENTS.md`](AGENTS.md).
+Finished and submitted. The submitted files sit at the repository root:
+
+- [`s4126139_project1_report.pdf`](s4126139_project1_report.pdf): the report
+  (30 pages), the PDF export of [`report/report.ipynb`](report/report.ipynb).
+- [`s4126139_project1_reduced_notebook.ipynb`](s4126139_project1_reduced_notebook.ipynb):
+  three code cells (train, load, evaluate).
+- `s4126139_project1_model.keras`: the trained model.
+
+The final model is a width-24 CoordConv network distilled from ten teachers,
+reading rows 1 to 16 of the decompressed autocorrelation map: 79,737
+trainable parameters, 86.23% accuracy on the held-out test split (3,882 of
+4,502, read once), and about 0.02 ms per image on the CPU at batch 1,024.
+The tag `submission` marks the commit the report links to.
+
+See [`PROGRESS.md`](PROGRESS.md) for the plan, the decisions and their
+reasons, and the log. Rules for AI agents are in [`AGENTS.md`](AGENTS.md).
 
 ## Setup
 
