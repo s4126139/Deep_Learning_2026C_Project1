@@ -1,0 +1,14 @@
+[
+ {"run_id": "ph_Bt_s0", "variant": "B_teacher", "seed": 0, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s1", "variant": "B_teacher", "seed": 1, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s2", "variant": "B_teacher", "seed": 2, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s3", "variant": "B_teacher", "seed": 3, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s4", "variant": "B_teacher", "seed": 4, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s5", "variant": "B_teacher", "seed": 5, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s6", "variant": "B_teacher", "seed": 6, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s7", "variant": "B_teacher", "seed": 7, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s8", "variant": "B_teacher", "seed": 8, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"run_id": "ph_Bt_s9", "variant": "B_teacher", "seed": 9, "cfg": {"role": "teacher", "width": 34, "epochs": 60, "sched_epochs": 100}, "src": {"p": 1.0}, "hypothesis": "B: rehearsal teacher trained with the source redraw"},
+ {"kind": "pool", "name": "Bt", "run_ids": ["ph_Bt_s0", "ph_Bt_s1", "ph_Bt_s2", "ph_Bt_s3", "ph_Bt_s4", "ph_Bt_s5", "ph_Bt_s6", "ph_Bt_s7", "ph_Bt_s8", "ph_Bt_s9"]},
+ {"kind": "pool", "name": "C5", "run_ids": ["ph_C_s0", "ph_C_s1", "ph_C_s2", "ph_C_s3", "ph_C_s4"]}
+]
