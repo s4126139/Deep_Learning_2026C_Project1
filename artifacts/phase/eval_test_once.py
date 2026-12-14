@@ -81,7 +81,11 @@ else:
         m = keras.models.load_model(f, compile=False)
         p_src.append(0.5 * (probs_of(m, xs) + probs_of(m, np.ascontiguousarray(xs[:, ::-1, ::-1]))))
     probs = 0.5 * p_spec + 0.5 * np.mean(p_src, axis=0)
+    # Diagnostics only (no choice is made on them): the two halves of the ensemble on their own.
+    components = {"spectrum_teachers_10": p_spec, "source_classifiers": np.mean(p_src, axis=0)}
 
+if args.kind == "student":
+    components = {}
 preds = probs.argmax(1)
 correct = int(np.sum(preds == y_test))
 lo, hi = p1.wilson_ci(correct, len(y_test))[1:]
@@ -99,6 +103,7 @@ result = {
     "submitted_test_correct": int(np.sum(sub_preds == y_test)),
     "mcnemar_vs_submitted": mc,
     "expectation": expect[args.tag],
+    "component_acc_pct_diagnostic": {k: 100.0 * float(np.mean(v.argmax(1) == y_test)) for k, v in components.items()},
 }
 e = expect[args.tag]
 result["inside_expected_interval"] = bool(e["low_pct"] <= result["test_acc_pct"] <= e["high_pct"])

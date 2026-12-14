@@ -40,12 +40,18 @@ summary = {"base_h16": {s: acc(p.argmax(1)) for s, p in base.items()}}
 rows = []
 
 
-def paired(prefix: str, seeds) -> None:
+def paired(prefix: str, seeds, against: str = "base_h16") -> None:
+    """Per-seed accuracy and the paired difference against the base of the same seed ("base_h16" or a phase prefix)."""
     present = [s for s in seeds if (RUNS / f"{prefix}_s{s}.npz").exists()]
     if not present:
         return
     accs = {s: acc(probs(RUNS / f"{prefix}_s{s}.npz").argmax(1)) for s in present}
-    diffs = np.array([accs[s]["acc"] - summary["base_h16"][s]["acc"] for s in present if s in base])
+    if against == "base_h16":
+        ref = {s: summary["base_h16"][s]["acc"] for s in base}
+    else:
+        ref = {s: acc(probs(RUNS / f"{against}_s{s}.npz").argmax(1))["acc"] for s in range(10)
+               if (RUNS / f"{against}_s{s}.npz").exists()}
+    diffs = np.array([accs[s]["acc"] - ref[s] for s in present if s in ref])
     rec = {
         "seeds": present,
         "acc_mean": float(np.mean([a["acc"] for a in accs.values()])),
@@ -58,12 +64,15 @@ def paired(prefix: str, seeds) -> None:
         rec["paired_diff_mean_pp"] = float(diffs.mean())
         rec["paired_diff_se_pp"] = float(diffs.std(ddof=1) / np.sqrt(len(diffs))) if len(diffs) > 1 else None
         rec["seeds_up"] = int(np.sum(diffs > 0))
+    rec["paired_against"] = against
     summary[prefix] = rec
-    rows.append((prefix, rec))
+    rows.append((prefix if against == "base_h16" else f"{prefix} vs C", rec))
 
 
-for prefix in ("ph_A_p10", "ph_A_p05", "ph_A_best", "ph_B", "ph_D", "ph_D2", "ph_C"):
+for prefix in ("ph_A_p10", "ph_A_p05", "ph_B", "ph_D", "ph_C"):
     paired(prefix, range(5))
+for prefix in ("ph_Cw48", "ph_Ce100"):
+    paired(prefix, range(5), against="ph_C")
 
 
 def pool_probs(prefix: str, seeds) -> np.ndarray | None:
@@ -77,6 +86,7 @@ with np.load(ROOT / "models" / "step5_5g_reh_teacher_e60_probs.npz") as d:
     reh = d["probs_val"].astype(np.float64)
 ens = {"reh_teachers_10": reh}
 c5 = pool_probs("ph_C", range(5))
+c100 = pool_probs("ph_Ce100", range(5))
 bt = pool_probs("ph_Bt", range(10))
 base5 = np.mean(list(base.values()), axis=0)
 if c5 is not None:
@@ -87,6 +97,11 @@ if bt is not None:
     ens["Bt_teachers_10"] = bt
 if bt is not None and c5 is not None:
     ens["E_Bt_teachers+source_classifiers"] = 0.5 * bt + 0.5 * c5
+if c100 is not None:
+    ens["source_classifiers_e100_5"] = c100
+    ens["E_reh_teachers+source_e100"] = 0.5 * reh + 0.5 * c100
+    if bt is not None:
+        ens["E_Bt_teachers+source_e100"] = 0.5 * bt + 0.5 * c100
 summary["ensembles"] = {k: acc(v.argmax(1)) for k, v in ens.items()}
 (HERE / "summary.json").write_text(json.dumps(summary, indent=1))
 

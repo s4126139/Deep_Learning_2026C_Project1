@@ -1,0 +1,11 @@
+{
+ "E": {
+  "written_utc": "2026-12-14 (before final_fit E finished and before any test image was predicted)",
+  "pipeline": "Equal-weight average of ten width-34 spectrum teachers (the submitted Cell 1 teacher recipe, no redraw) and five 100-epoch source classifiers that read the recovered digit (phase retrieval at prediction, 180-degree average); all retrained on training + validation (25,498 images)",
+  "validation_reference_pct": 88.16,
+  "basis": "Validation with training-only models: 88.16%. The submitted pipeline went from 86.74% (validation, training-only models) to 86.23% on the test split (-0.51); the previous model from 86.69% to 86.38% (-0.31). Expected gap about -0.4 points; binomial 95% half-width at n = 4,502 is about 0.97 points.",
+  "point_pct": 87.7,
+  "low_pct": 86.7,
+  "high_pct": 88.8
+ }
+}

@@ -414,5 +414,68 @@
    "p": 1.0
   },
   "hypothesis": "B: teachers and student trained with the redraw"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Cw48_s0",
+  "seed": 0,
+  "cfg": {
+   "width": 48
+  },
+  "hypothesis": "C screen: width 48 source classifier"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Ce100_s0",
+  "seed": 0,
+  "cfg": {
+   "epochs": 100
+  },
+  "hypothesis": "C screen: 100 epochs"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Cw48_s1",
+  "seed": 1,
+  "cfg": {
+   "width": 48
+  },
+  "hypothesis": "C screen: width 48 source classifier"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Ce100_s1",
+  "seed": 1,
+  "cfg": {
+   "epochs": 100
+  },
+  "hypothesis": "C screen: 100 epochs"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Ce100_s2",
+  "seed": 2,
+  "cfg": {
+   "epochs": 100
+  },
+  "hypothesis": "C confirm: 100 epochs (two-seed screen +0.29 pp, the better of two screens)"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Ce100_s3",
+  "seed": 3,
+  "cfg": {
+   "epochs": 100
+  },
+  "hypothesis": "C confirm: 100 epochs (two-seed screen +0.29 pp, the better of two screens)"
+ },
+ {
+  "kind": "srccnn",
+  "run_id": "ph_Ce100_s4",
+  "seed": 4,
+  "cfg": {
+   "epochs": 100
+  },
+  "hypothesis": "C confirm: 100 epochs (two-seed screen +0.29 pp, the better of two screens)"
  }
 ]

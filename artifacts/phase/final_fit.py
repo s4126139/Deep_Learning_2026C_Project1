@@ -29,6 +29,8 @@ parser.add_argument("--student-p", type=float, required=True)
 parser.add_argument("--teacher-aug", action="store_true")
 parser.add_argument("--teacher-p", type=float, default=1.0)
 parser.add_argument("--src-pool", type=int, default=0)
+parser.add_argument("--no-student", action="store_true", help="train only the teachers and source classifiers")
+parser.add_argument("--src-epochs", type=int, default=60, help="epochs of each source classifier")
 args = parser.parse_args()
 
 import os  # noqa: E402
@@ -87,7 +89,7 @@ def train_single(ref_inv, y_target, width, seed, stop_epoch, half_plane, p):
 
 def train_source_classifier(seed):
     """The validation-stage source classifier (srccnn), trained on the training + validation sources."""
-    cfg = dict(C.DEFAULT)
+    cfg = {**C.DEFAULT, "epochs": int(args.src_epochs)}
     x = C.normalise(sources_fit)
     y = keras.utils.to_categorical(y_fit, 9).astype(np.float32)
     keras.backend.clear_session()
@@ -132,11 +134,12 @@ if args.src_pool > 0:
         print(f"source classifier {seed}: {secs / 60:.2f} min", flush=True)
     pool = 0.5 * pool + 0.5 * (src_sum / args.src_pool)
 
-targets = ns["_blend_kd_targets"](pool.astype(np.float32), y_fit, temp=2.0, alpha=0.5)
-student, secs = train_single(ref_inv, targets, 24, 0, 100, True, args.student_p)
-student.save(out_dir / f"final_{args.tag}_student.keras")
-log["student_minutes"] = secs / 60
+if not args.no_student:
+    targets = ns["_blend_kd_targets"](pool.astype(np.float32), y_fit, temp=2.0, alpha=0.5)
+    student, secs = train_single(ref_inv, targets, 24, 0, 100, True, args.student_p)
+    student.save(out_dir / f"final_{args.tag}_student.keras")
+    log["student_minutes"] = secs / 60
+    log["student_trainable_params"] = int(sum(int(np.prod(w.shape)) for w in student.trainable_weights))
 log["total_minutes"] = (time.perf_counter() - t_all) / 60
-log["student_trainable_params"] = int(sum(int(np.prod(w.shape)) for w in student.trainable_weights))
 (out_dir / f"final_{args.tag}_fit.json").write_text(json.dumps(log, indent=1))
 print(json.dumps(log), flush=True)

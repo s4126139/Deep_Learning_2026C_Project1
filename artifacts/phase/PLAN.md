@@ -38,6 +38,17 @@ weight is tuned on validation.
 Not tried in this plan (so a negative result is not a rejection): elastic deformation, stroke thickness,
 other ranges, augmenting transition-band images, a source classifier wider than 32.
 
+## Added during the runs (14/12, before the results they decide were seen)
+
+- Source-classifier screens at two seeds (two screens): width 48, +0.14 pp; 100 epochs, +0.29 pp against
+  the 60-epoch classifier of the same seed. The 100-epoch classifier is confirmed on seeds 2 to 4 and
+  replaces the 60-epoch one in E if its five-seed paired mean is at least +0.15 pp with at least 4 of 5
+  seeds up.
+- The spectrum half of E is the ten-teacher pool with the higher validation accuracy as a pool: the
+  rehearsal teachers (no redraw) or the redraw teachers of B.
+- A, B, and D did not pass their rule (see summary.json), so no zero-cost pipeline is read on the test
+  split. Only E is read.
+
 ## The test split
 
 Read once per pipeline, after the choice on validation, with the expectation written in
