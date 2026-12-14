@@ -1,0 +1,59 @@
+{
+ "tag": "E",
+ "kind": "ensemble",
+ "timestamp_utc": "2026-12-14T07:16:13+00:00",
+ "device": "CPU float32, batch 1,024",
+ "model_files": [
+  "final_E_teacher_s0.keras",
+  "final_E_teacher_s1.keras",
+  "final_E_teacher_s2.keras",
+  "final_E_teacher_s3.keras",
+  "final_E_teacher_s4.keras",
+  "final_E_teacher_s5.keras",
+  "final_E_teacher_s6.keras",
+  "final_E_teacher_s7.keras",
+  "final_E_teacher_s8.keras",
+  "final_E_teacher_s9.keras",
+  "final_E_source_s0.keras",
+  "final_E_source_s1.keras",
+  "final_E_source_s2.keras",
+  "final_E_source_s3.keras",
+  "final_E_source_s4.keras"
+ ],
+ "n_test": 4502,
+ "test_correct": 3958,
+ "test_acc_pct": 87.91648156374944,
+ "wilson_95_pct": [
+  86.93192469244137,
+  88.8363869803253
+ ],
+ "band_acc_pct": {
+  "clean": 97.09992090693382,
+  "transition": 48.80478087649402,
+  "streak": 14.492753623188406
+ },
+ "submitted_test_correct": 3882,
+ "mcnemar_vs_submitted": {
+  "b_a_only": 30,
+  "c_b_only": 106,
+  "discordant": 136,
+  "p_value": 3.816056031663096e-11,
+  "acc_a": 0.8622834295868503,
+  "acc_b": 0.8791648156374945,
+  "diff_pp": 1.6881386050644154
+ },
+ "expectation": {
+  "written_utc": "2026-12-14 (before final_fit E finished and before any test image was predicted)",
+  "pipeline": "Equal-weight average of ten width-34 spectrum teachers (the submitted Cell 1 teacher recipe, no redraw) and five 100-epoch source classifiers that read the recovered digit (phase retrieval at prediction, 180-degree average); all retrained on training + validation (25,498 images)",
+  "validation_reference_pct": 88.16,
+  "basis": "Validation with training-only models: 88.16%. The submitted pipeline went from 86.74% (validation, training-only models) to 86.23% on the test split (-0.51); the previous model from 86.69% to 86.38% (-0.31). Expected gap about -0.4 points; binomial 95% half-width at n = 4,502 is about 0.97 points.",
+  "point_pct": 87.7,
+  "low_pct": 86.7,
+  "high_pct": 88.8
+ },
+ "component_acc_pct_diagnostic": {
+  "spectrum_teachers_10": 87.0501999111506,
+  "source_classifiers": 87.93869391381608
+ },
+ "inside_expected_interval": true
+}

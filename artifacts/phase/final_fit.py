@@ -116,8 +116,14 @@ onehot = keras.utils.to_categorical(y_fit, 9).astype(np.float32)
 prob_sum = np.zeros((len(X_fit), 9), np.float64)
 log["teacher_minutes"] = []
 for seed in range(10):
-    t_mdl, secs = train_single(ref_inv, onehot, 34, seed, 60, False, args.teacher_p if args.teacher_aug else 0.0)
-    t_mdl.save(out_dir / f"final_{args.tag}_teacher_s{seed}.keras")
+    t_path = out_dir / f"final_{args.tag}_teacher_s{seed}.keras"
+    if t_path.exists():
+        # Resume: a teacher saved by an interrupted run is reloaded instead of retrained.
+        t_mdl = keras.models.load_model(t_path, compile=False)
+        secs = float("nan")
+    else:
+        t_mdl, secs = train_single(ref_inv, onehot, 34, seed, 60, False, args.teacher_p if args.teacher_aug else 0.0)
+        t_mdl.save(t_path)
     prob_sum += ns["_predict_probs"](t_mdl, X_fit, batch_size=1024).astype(np.float64)
     log["teacher_minutes"].append(secs / 60)
     print(f"teacher {seed}: {secs / 60:.2f} min", flush=True)
@@ -127,8 +133,14 @@ if args.src_pool > 0:
     src_sum = np.zeros_like(pool)
     log["source_minutes"] = []
     for seed in range(args.src_pool):
-        s_mdl, secs, p_fit = train_source_classifier(seed)
-        C.save_inference_copy(s_mdl, out_dir / f"final_{args.tag}_source_s{seed}.keras")
+        s_path = out_dir / f"final_{args.tag}_source_s{seed}.keras"
+        if s_path.exists():
+            s_mdl = keras.models.load_model(s_path, compile=False)
+            secs = float("nan")
+            p_fit = C.tta_probs(s_mdl, C.normalise(sources_fit))
+        else:
+            s_mdl, secs, p_fit = train_source_classifier(seed)
+            C.save_inference_copy(s_mdl, s_path)
         src_sum += p_fit.astype(np.float64)
         log["source_minutes"].append(secs / 60)
         print(f"source classifier {seed}: {secs / 60:.2f} min", flush=True)
